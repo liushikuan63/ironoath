@@ -3,6 +3,8 @@ package com.ironoath.core.power;
 import com.ironoath.common.num.FixedPoint;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -234,6 +236,61 @@ class PowerSystemTest {
         assertThat(PowerBandGuard.check(self, 40_000L, 20, sqrt).allowed()).isFalse();
     }
 
+    @ParameterizedTest
+    @CsvSource({
+            "1001, 16, 126, 8008",
+            "1, 2, 1, 2",
+            "6, 9, 1, 36",
+            "100000, 50, 7072, 1414200",
+            "1000, 20, 112, 8944",
+            "1001, 1, 501, 2002",
+            "1000, 1, 500, 2000"
+    })
+    @DisplayName("战力闭区间只在最终端点向内取整，紧邻的区间外目标必须拒绝")
+    void rallyBoundsRoundInward(long power, int size, long lower, long upper) {
+        PowerBandGuard.Rules rules = bandRules();
+        PowerBandGuard.Band band = PowerBandGuard.bandOf(power, size, rules);
+        assertThat(band.lowerBound()).isEqualTo(lower);
+        assertThat(band.upperBound()).isEqualTo(upper);
+        assertThat(PowerBandGuard.check(power, lower, size, rules).allowed()).isTrue();
+        assertThat(PowerBandGuard.check(power, upper, size, rules).allowed()).isTrue();
+        assertThat(PowerBandGuard.check(power, lower - 1, size, rules).reason())
+                .isEqualTo(PowerBandGuard.RejectReason.TARGET_TOO_WEAK);
+        assertThat(PowerBandGuard.check(power, upper + 1, size, rules).reason())
+                .isEqualTo(PowerBandGuard.RejectReason.TARGET_TOO_STRONG);
+    }
+
+    @Test
+    @DisplayName("自定义倍率与定点 √2 直接计算端点，四位倍率仅供展示")
+    void rallyDoesNotRoundRatiosBeforeCalculatingLimits() {
+        PowerBandGuard.Rules rules = new PowerBandGuard.Rules(
+                FixedPoint.parse("0.3751"), FixedPoint.parse("1.5001"), true);
+        // ceil(100000 × 3751 / 14142) 与 floor(100000 × 15001 × 14142 / 100000000)
+        assertThat(PowerBandGuard.bandOf(100_000L, 2, rules))
+                .isEqualTo(new PowerBandGuard.Band(2652L, 21214L, 26_524L, 212_144L));
+    }
+
+    @Test
+    @DisplayName("零战力不能进攻，正战力集结不能把下限放宽到零")
+    void zeroPowerCannotAttackOrSlipUnderPositiveRallyFloor() {
+        assertThat(PowerBandGuard.bandOf(0L, 16, bandRules()))
+                .isEqualTo(new PowerBandGuard.Band(0L, 0L, 0L, 0L));
+        assertThat(PowerBandGuard.check(0L, 0L, 16, bandRules()).allowed()).isFalse();
+        assertThat(PowerBandGuard.check(1L, 0L, 16, bandRules()).reason())
+                .isEqualTo(PowerBandGuard.RejectReason.TARGET_TOO_WEAK);
+    }
+
+    @Test
+    @DisplayName("端点在 long 内时允许中间积越界，最终战力溢出仍报错")
+    void powerRangeRetainsLongPrecision() {
+        long power = Long.MAX_VALUE / 2;
+        PowerBandGuard.Band band = PowerBandGuard.bandOf(power, 1, bandRules());
+        assertThat(band.lowerBound()).isEqualTo(power / 2 + 1);
+        assertThat(band.upperBound()).isEqualTo(Long.MAX_VALUE - 1);
+        assertThatThrownBy(() -> PowerBandGuard.bandOf(power + 1, 1, bandRules()))
+                .isInstanceOf(ArithmeticException.class);
+    }
+
     @Test
     @DisplayName("√N 用定点开方，边界值不因浮点精度分歧（FixedPoint.sqrt 的存在理由）")
     void sqrtIsExactAtBoundaries() {
@@ -298,6 +355,48 @@ class PowerSystemTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .as("0 战力目标会让 R 变成无穷大，必须拒绝而不是记一个天文数字")
                 .hasMessageContaining("战力为 0");
+    }
+
+    @Test
+    @DisplayName("验收6：圈层允许的两倍大额战力，普通与击溃分别累积 100、200")
+    void tyrannyHandlesLargeMatchPowersAtBandEdge() {
+        long defender = Long.MAX_VALUE / 4;
+        long attacker = defender * 2;
+        assertAllowed(attacker, defender);
+        assertThat(Tyranny.accumulate(attacker, defender, false, tyrannyRules())).isEqualTo(100L);
+        assertThat(Tyranny.accumulate(attacker, defender, true, tyrannyRules())).isEqualTo(200L);
+    }
+
+    @Test
+    @DisplayName("验收6：大额战力比先按四位小数 HALF_UP，再与 1.5 严格比较")
+    void tyrannyRoundsLargeRatioBeforeThreshold() {
+        long defender = 2_000_000_000_000_000_000L;
+        long halfStep = defender / (2 * FixedPoint.SCALE);
+        long midpoint = defender + defender / 2 + halfStep; // R = 1.50005
+        assertThat(Tyranny.accumulate(midpoint - 1, defender, false, tyrannyRules())).isZero();
+        assertThat(Tyranny.accumulate(midpoint, defender, false, tyrannyRules())).isEqualTo(50L);
+    }
+
+    @Test
+    @DisplayName("定点战力比或击溃后的暴虐增量超出 long 时抛出异常")
+    void tyrannyRejectsRatioAndCrushOverflow() {
+        assertThatThrownBy(() -> Tyranny.accumulate(Long.MAX_VALUE, 1L, false, tyrannyRules()))
+                .isInstanceOf(ArithmeticException.class);
+        Tyranny.Rules rules = new Tyranny.Rules(FixedPoint.parse("1.5"), 100L, Long.MAX_VALUE / 100 + 1,
+                FixedPoint.parse("0.20"), 100L, 300L, 600L);
+        assertThat(Tyranny.accumulate(2L, 1L, false, rules)).isEqualTo(100L);
+        assertThatThrownBy(() -> Tyranny.accumulate(2L, 1L, true, rules))
+                .isInstanceOf(ArithmeticException.class);
+    }
+
+    @Test
+    @DisplayName("每单位点数按整数结算，最终增量超出 long 时抛出异常")
+    void tyrannyPreservesLongPerUnitUntilFinalRounding() {
+        Tyranny.Rules rules = new Tyranny.Rules(FixedPoint.parse("1.5"), Long.MAX_VALUE, 2L,
+                FixedPoint.parse("0.20"), 100L, 300L, 600L);
+        assertThat(Tyranny.accumulate(2L, 1L, false, rules)).isEqualTo(Long.MAX_VALUE);
+        assertThatThrownBy(() -> Tyranny.accumulate(3L, 1L, false, rules))
+                .isInstanceOf(ArithmeticException.class);
     }
 
     @Test

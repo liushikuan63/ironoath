@@ -42,12 +42,18 @@ export interface StageStars {
 }
 
 /**
- * 一关的历史最好成绩。
+ * 一关的历史最好成绩。三个条件分别记录是否曾经达成，跨次挑战按 OR 累计，不要求在同一次挑战中全部满足。
  */
 export interface StageProgressView {
   stageId: string
   /** 历史最好星级。**只升不降**：重试打得更差不该扣星，否则玩家会因为怕掉星而不敢重试，而重试正是养成的动力 */
   stars: number
+  /** 历史上是否曾经通关。未挑战或只有败绩时为 false，与 attempted 分开表达 */
+  cleared: boolean
+  /** 历史上是否曾经无损通关，语义与 StageStars.noLoss 一致。跨次挑战累计，后续失败不清除 */
+  noLoss: boolean
+  /** 历史上是否曾经在回合上限内通关。跨次挑战累计，可能与无损条件在不同挑战中达成 */
+  withinRounds: boolean
   /** 历史最少回合数，0 表示尚未通关 */
   bestRounds: number
   /** 首次通关的服务端时刻；未通关为 0 */
@@ -136,9 +142,11 @@ export interface ChallengeStageReq {
  * POST /stage/challenge 响应体。
  */
 export interface ChallengeStageResp {
-  /** 战报 id，可用 GET /battle/report 取完整回放。战斗结果本身不在这里重复下发 —— 逐回合数据只在玩家点开回放时才需要 */
+  /** 战报 id，可用 GET /battle/report 取完整回放。逐回合数据在玩家点开回放时获取 */
   reportId: string
   stars: StageStars
+  /** 本场仅守方胜为 true，攻方胜与平局均为 false。旧回执缺失时胜负未知，不能根据是否通关推算战败。 */
+  defeated: boolean | null
   /** 本次获得的星数（不是历史最好） */
   starsEarned: number
   /** 本次是否刷新了历史最好成绩。客户端据此播放「新纪录」动效 */
@@ -173,8 +181,10 @@ export interface SweepResp {
   totalRewards: StageReward[]
   staminaCost: number
   staminaCharged: number
-  /** 实际执行次数。体力不够时会少于请求次数 —— **照实返回而不是报错**：已经扫了的几次必须给奖励，整批失败会让玩家损失已扣的体力 */
+  /** 实际执行次数，含未通关的场次。提前停止时逐场结算已执行的战斗，奖励以 totalRewards 为准。 */
   executed: number
+  /** 提前停止原因。INSUFFICIENT_STAMINA 表示体力不足，NO_ELIGIBLE_TROOPS 表示无符合关卡要求的可出战兵力。足次为 null，旧响应可缺省。 */
+  stopReason: string | null
   progress: StageProgressView
   serverNow: number
 }
@@ -186,5 +196,7 @@ export interface SweepResult {
   /** 这一次的战斗战报 id。扫荡同样落战报 —— 「扫荡不播放动画」不等于「扫荡没有战斗」，少了战报就没法排查「我扫荡 10 次为什么只拿到 7 次的奖励」 */
   reportId: string
   stars: StageStars
+  /** 本场仅守方胜为 true，攻方胜与平局均为 false。旧回执缺失时胜负未知，不能根据是否通关推算战败。 */
+  defeated: boolean | null
   rewards: StageReward[]
 }

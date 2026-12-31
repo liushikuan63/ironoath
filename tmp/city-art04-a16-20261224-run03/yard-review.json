@@ -1,0 +1,634 @@
+{
+  "status": "PASS",
+  "passed": 9,
+  "positive": 27,
+  "negative": 9,
+  "empty": [
+    360,
+    540,
+    600
+  ],
+  "results": [
+    {
+      "key": "360-north",
+      "diff": {
+        "changed": 226,
+        "sand": 80,
+        "red": [
+          6,
+          5
+        ],
+        "outside": 0,
+        "plaque": 0
+      },
+      "samples": [
+        {
+          "part": "left",
+          "point": [
+            657,
+            197
+          ],
+          "pixel": [
+            106,
+            153
+          ],
+          "alpha": 252,
+          "node": "Grid-20"
+        },
+        {
+          "part": "right",
+          "point": [
+            665,
+            197
+          ],
+          "pixel": [
+            150,
+            153
+          ],
+          "alpha": 252,
+          "node": "Grid-20"
+        },
+        {
+          "part": "yard",
+          "point": [
+            651,
+            200
+          ],
+          "pixel": [
+            74,
+            169
+          ],
+          "alpha": 252,
+          "node": "Grid-20"
+        },
+        {
+          "part": "air",
+          "point": [
+            644,
+            181
+          ],
+          "pixel": [
+            36,
+            66
+          ],
+          "alpha": 0,
+          "node": "CityStage"
+        }
+      ],
+      "requests": 88,
+      "fallbacks": 28
+    },
+    {
+      "key": "360-south",
+      "diff": {
+        "changed": 177,
+        "sand": 62,
+        "red": [
+          4,
+          6
+        ],
+        "outside": 0,
+        "plaque": 0
+      },
+      "samples": [
+        {
+          "part": "left",
+          "point": [
+            248,
+            198
+          ],
+          "pixel": [
+            107,
+            152
+          ],
+          "alpha": 252,
+          "node": "Grid-13"
+        },
+        {
+          "part": "right",
+          "point": [
+            255,
+            199
+          ],
+          "pixel": [
+            150,
+            158
+          ],
+          "alpha": 252,
+          "node": "Grid-13"
+        },
+        {
+          "part": "yard",
+          "point": [
+            243,
+            201
+          ],
+          "pixel": [
+            76,
+            170
+          ],
+          "alpha": 252,
+          "node": "Grid-13"
+        },
+        {
+          "part": "air",
+          "point": [
+            237,
+            184
+          ],
+          "pixel": [
+            39,
+            65
+          ],
+          "alpha": 0,
+          "node": "CityStage"
+        }
+      ],
+      "requests": 92,
+      "fallbacks": 28
+    },
+    {
+      "key": "360-mixed",
+      "diff": {
+        "changed": 242,
+        "sand": 86,
+        "red": [
+          7,
+          6
+        ],
+        "outside": 0,
+        "plaque": 0
+      },
+      "samples": [
+        {
+          "part": "left",
+          "point": [
+            389,
+            177
+          ],
+          "pixel": [
+            109,
+            149
+          ],
+          "alpha": 232,
+          "node": "Grid-15"
+        },
+        {
+          "part": "right",
+          "point": [
+            396,
+            178
+          ],
+          "pixel": [
+            146,
+            155
+          ],
+          "alpha": 252,
+          "node": "Grid-15"
+        },
+        {
+          "part": "yard",
+          "point": [
+            382,
+            181
+          ],
+          "pixel": [
+            73,
+            170
+          ],
+          "alpha": 252,
+          "node": "Grid-15"
+        },
+        {
+          "part": "air",
+          "point": [
+            375,
+            161
+          ],
+          "pixel": [
+            36,
+            65
+          ],
+          "alpha": 0,
+          "node": "CityStage"
+        }
+      ],
+      "requests": 92,
+      "fallbacks": 28
+    },
+    {
+      "key": "540-north",
+      "diff": {
+        "changed": 536,
+        "sand": 202,
+        "red": [
+          16,
+          16
+        ],
+        "outside": 0,
+        "plaque": 0
+      },
+      "samples": [
+        {
+          "part": "left",
+          "point": [
+            761,
+            303
+          ],
+          "pixel": [
+            109,
+            153
+          ],
+          "alpha": 252,
+          "node": "Grid-20"
+        },
+        {
+          "part": "right",
+          "point": [
+            772,
+            304
+          ],
+          "pixel": [
+            147,
+            157
+          ],
+          "alpha": 252,
+          "node": "Grid-20"
+        },
+        {
+          "part": "yard",
+          "point": [
+            751,
+            308
+          ],
+          "pixel": [
+            75,
+            170
+          ],
+          "alpha": 252,
+          "node": "Grid-20"
+        },
+        {
+          "part": "air",
+          "point": [
+            740,
+            277
+          ],
+          "pixel": [
+            37,
+            64
+          ],
+          "alpha": 0,
+          "node": "CityStage"
+        }
+      ],
+      "requests": 88,
+      "fallbacks": 28
+    },
+    {
+      "key": "540-south",
+      "diff": {
+        "changed": 418,
+        "sand": 160,
+        "red": [
+          11,
+          11
+        ],
+        "outside": 0,
+        "plaque": 0
+      },
+      "samples": [
+        {
+          "part": "left",
+          "point": [
+            113,
+            304
+          ],
+          "pixel": [
+            108,
+            150
+          ],
+          "alpha": 239,
+          "node": "Grid-13"
+        },
+        {
+          "part": "right",
+          "point": [
+            123,
+            306
+          ],
+          "pixel": [
+            147,
+            157
+          ],
+          "alpha": 252,
+          "node": "Grid-13"
+        },
+        {
+          "part": "yard",
+          "point": [
+            104,
+            310
+          ],
+          "pixel": [
+            73,
+            173
+          ],
+          "alpha": 252,
+          "node": "Grid-13"
+        },
+        {
+          "part": "air",
+          "point": [
+            95,
+            282
+          ],
+          "pixel": [
+            38,
+            64
+          ],
+          "alpha": 0,
+          "node": "CityStage"
+        }
+      ],
+      "requests": 92,
+      "fallbacks": 28
+    },
+    {
+      "key": "540-mixed",
+      "diff": {
+        "changed": 579,
+        "sand": 223,
+        "red": [
+          15,
+          16
+        ],
+        "outside": 0,
+        "plaque": 0
+      },
+      "samples": [
+        {
+          "part": "left",
+          "point": [
+            335,
+            272
+          ],
+          "pixel": [
+            106,
+            152
+          ],
+          "alpha": 252,
+          "node": "Grid-15"
+        },
+        {
+          "part": "right",
+          "point": [
+            347,
+            273
+          ],
+          "pixel": [
+            146,
+            155
+          ],
+          "alpha": 252,
+          "node": "Grid-15"
+        },
+        {
+          "part": "yard",
+          "point": [
+            325,
+            278
+          ],
+          "pixel": [
+            73,
+            172
+          ],
+          "alpha": 238,
+          "node": "Grid-15"
+        },
+        {
+          "part": "air",
+          "point": [
+            314,
+            246
+          ],
+          "pixel": [
+            37,
+            66
+          ],
+          "alpha": 0,
+          "node": "CityStage"
+        }
+      ],
+      "requests": 92,
+      "fallbacks": 28
+    },
+    {
+      "key": "600-north",
+      "diff": {
+        "changed": 536,
+        "sand": 202,
+        "red": [
+          16,
+          16
+        ],
+        "outside": 0,
+        "plaque": 0
+      },
+      "samples": [
+        {
+          "part": "left",
+          "point": [
+            761,
+            346
+          ],
+          "pixel": [
+            109,
+            153
+          ],
+          "alpha": 252,
+          "node": "Grid-20"
+        },
+        {
+          "part": "right",
+          "point": [
+            772,
+            347
+          ],
+          "pixel": [
+            147,
+            157
+          ],
+          "alpha": 252,
+          "node": "Grid-20"
+        },
+        {
+          "part": "yard",
+          "point": [
+            751,
+            351
+          ],
+          "pixel": [
+            75,
+            170
+          ],
+          "alpha": 252,
+          "node": "Grid-20"
+        },
+        {
+          "part": "air",
+          "point": [
+            740,
+            320
+          ],
+          "pixel": [
+            37,
+            64
+          ],
+          "alpha": 0,
+          "node": "CityStage"
+        }
+      ],
+      "requests": 88,
+      "fallbacks": 28
+    },
+    {
+      "key": "600-south",
+      "diff": {
+        "changed": 418,
+        "sand": 160,
+        "red": [
+          11,
+          11
+        ],
+        "outside": 0,
+        "plaque": 0
+      },
+      "samples": [
+        {
+          "part": "left",
+          "point": [
+            113,
+            347
+          ],
+          "pixel": [
+            108,
+            150
+          ],
+          "alpha": 239,
+          "node": "Grid-13"
+        },
+        {
+          "part": "right",
+          "point": [
+            123,
+            349
+          ],
+          "pixel": [
+            147,
+            157
+          ],
+          "alpha": 252,
+          "node": "Grid-13"
+        },
+        {
+          "part": "yard",
+          "point": [
+            104,
+            353
+          ],
+          "pixel": [
+            73,
+            173
+          ],
+          "alpha": 252,
+          "node": "Grid-13"
+        },
+        {
+          "part": "air",
+          "point": [
+            95,
+            325
+          ],
+          "pixel": [
+            38,
+            64
+          ],
+          "alpha": 0,
+          "node": "CityStage"
+        }
+      ],
+      "requests": 92,
+      "fallbacks": 28
+    },
+    {
+      "key": "600-mixed",
+      "diff": {
+        "changed": 579,
+        "sand": 223,
+        "red": [
+          15,
+          16
+        ],
+        "outside": 0,
+        "plaque": 0
+      },
+      "samples": [
+        {
+          "part": "left",
+          "point": [
+            335,
+            315
+          ],
+          "pixel": [
+            106,
+            152
+          ],
+          "alpha": 252,
+          "node": "Grid-15"
+        },
+        {
+          "part": "right",
+          "point": [
+            347,
+            316
+          ],
+          "pixel": [
+            146,
+            155
+          ],
+          "alpha": 252,
+          "node": "Grid-15"
+        },
+        {
+          "part": "yard",
+          "point": [
+            325,
+            321
+          ],
+          "pixel": [
+            73,
+            172
+          ],
+          "alpha": 238,
+          "node": "Grid-15"
+        },
+        {
+          "part": "air",
+          "point": [
+            314,
+            289
+          ],
+          "pixel": [
+            37,
+            66
+          ],
+          "alpha": 0,
+          "node": "CityStage"
+        }
+      ],
+      "requests": 92,
+      "fallbacks": 28
+    }
+  ]
+}

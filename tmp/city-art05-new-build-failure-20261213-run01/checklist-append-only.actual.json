@@ -1,0 +1,5 @@
+{
+  "command": "bash scripts/check-checklist-append-only.sh",
+  "exitCode": 0,
+  "log": "tmp/city-art05-new-build-failure-20261213-run01/checklist-append-only.log"
+}

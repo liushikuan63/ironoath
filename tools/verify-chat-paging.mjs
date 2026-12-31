@@ -300,7 +300,8 @@ const browser = await chromium.launch({ headless: true })
   }))
   const cursorCalls = []
 
-  const preview = await startPreviewServer({ root: ROOT, backend: BACKEND, port: PORT + 1 })
+  // 第一场已关闭服务。复用声明的回环端口，新 context 隔离两场的设备与路由。
+  const preview = await startPreviewServer({ root: ROOT, backend: BACKEND, port: PORT })
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } })
   await context.addInitScript((v) => localStorage.setItem('ironoath.deviceId', v), `chat-paging-stub-${RUN}`)
   const stub = makeStubRead(context)

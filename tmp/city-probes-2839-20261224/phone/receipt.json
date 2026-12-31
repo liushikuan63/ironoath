@@ -1,0 +1,44 @@
+{
+  "scope": "Chromium desktop + local Web build + loopback dev only",
+  "origin": "D:\\tmp\\iron-oath-run-20261224\\phone-r01",
+  "jarSha256": "bea8ea293158f04d25a5a53bcb90a178d5498f2e6f80b097f6a2db4deb6cf359",
+  "inputs": {
+    "tools/lib/city-phone-layout.mjs": "a6031cbb63cee81b82f24d1fe7165372e17dc5253e1094c43962efaf09240923",
+    "tools/lib/city-phone-layout.test.mjs": "468f35d46035eb10d3c3c38e429da5e0154e13296b4f565d8386605ac3c08e15",
+    "tools/verify-city-phone.mjs": "045c693a713af5762df44a7a4f338e4408a174c5c43b1e08081f32505dbe9809"
+  },
+  "facts": {
+    "beforeQueue": "1/2",
+    "afterQueue": "0/2",
+    "observedRefund": "石料 +240",
+    "observedCssVerticalGap": 4,
+    "viewport": [
+      960,
+      440
+    ],
+    "narrow": [
+      844,
+      390
+    ],
+    "DPR": 2
+  },
+  "readings": [
+    "[phone] 窄视口 844px：提示层=true 文案=「窗口太窄，画面会小到看不清当前宽度 844px；游戏按横屏设计，建议至少 900…」",
+    "[phone] 拉到 960px 后提示层消失=true",
+    "   DetailBuildButton active=true 尺寸=[132,34] 屏幕点=[526,309] 触摸框={\"left\":459.99999999999994,\"right\":592,\"top\":292,\"bottom\":326}",
+    "   DetailSpeedAdButton active=true 尺寸=[82,32] 屏幕点=[571,346] 触摸框={\"left\":530,\"right\":612.0000000000001,\"top\":330,\"bottom\":362}",
+    "   DetailSpeedGoldButton active=true 尺寸=[82,32] 屏幕点=[661,346] 触摸框={\"left\":620,\"right\":702.0000000000001,\"top\":330,\"bottom\":362}",
+    "   DetailPauseButton active=true 尺寸=[82,32] 屏幕点=[751,346] 触摸框={\"left\":710,\"right\":792.0000000000001,\"top\":330,\"bottom\":362}",
+    "   DetailCancelButton active=true 尺寸=[82,32] 屏幕点=[841,346] 触摸框={\"left\":800,\"right\":882.0000000000001,\"top\":330,\"bottom\":362}",
+    "   CollectAllButton active=true 尺寸=[132,34] 屏幕点=[860,265] 触摸框={\"left\":794,\"right\":926.0000000000001,\"top\":248,\"bottom\":282}",
+    "[phone] 触摸点「取消」@{\"verified\":true,\"reason\":null,\"node\":\"DetailCancelButton\",\"x\":841,\"y\":346,\"engine\":{\"x\":1682,\"y\":188},\"dpr\":2,\"camera\":\"Camera\",\"attempts\":[{\"camera\":\"Camera\",\"engine\":{\"x\":1682,\"y\":188},\"css\":{\"x\":841,\"y\":346},\"roundTripDrift\":1.1368683772161603e-13,\"roundTripOk\":true,\"hitTest\":true,\"insideCanvas\":true}],\"compare\":[]} → /city/* 新增 [cancel]",
+    "[phone] 页面报错 0 条",
+    "[phone] 全绿：小屏横屏下动作栏都在画布内、互不重叠，且触摸能真的点到「取消」"
+  ],
+  "artifacts": {
+    "exit.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "output/16-city-small-before-cancel.png": "bed7a2de0b136559a75f868a82eaa665c9901a8843852177c977953783dee4f5",
+    "output/16-city-small-window.png": "7689e1b357fa79c42ed00aaaf930d7e5157f9b5131058a08909856a196138433",
+    "probe.log": "f446f7cd91bc0691613f0dc99d603729b30165e04b299384a748b9a45ec78875"
+  }
+}

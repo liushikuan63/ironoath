@@ -1,0 +1,138 @@
+{
+  "task": "#2771 CITY-ART-04 main-city transparent sprite region",
+  "scope": "Bounded local runtime sample only; no product source changes",
+  "contract": {
+    "source": "art-src/内城场景美术_VibeCoding规格.md:159-161,186",
+    "required": "A transparent region must not select a building; own registered base center still selects its instance."
+  },
+  "productionSource": {
+    "hitRouting": "client/assets/scripts/scene/CityPanelView.ts:1867-1880",
+    "existingRegression": "client/tests/CityPanelViewBuildEntry.test.ts:2739-2850",
+    "sourceHead": "b9cefdfdccf8a390837be166f31ddc1af6e2bd0e",
+    "productSourceChanged": false
+  },
+  "testFixture": {
+    "path": "tmp/city-art02-layouts-20261215-run02/north.actual.json",
+    "sourceHttpProfile": "test",
+    "backingStore": "in-memory repositories",
+    "buildingCount": 15,
+    "mainCity": {
+      "configId": "main_city",
+      "gridX": 3,
+      "gridY": 3,
+      "level": 8,
+      "status": "IDLE"
+    }
+  },
+  "runtime": {
+    "path": "tmp/city-art04-transparent-20261216-run05/north/report.actual.json",
+    "exitCode": 0,
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "cocosCreator": "3.8.7",
+    "isolatedSourceHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+    "cityPanelViewSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c",
+    "localRequests": 21,
+    "fallbacks": 8,
+    "deniedWrites": 0,
+    "blocked": 0,
+    "failed": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "cleanup": {
+      "page": true,
+      "context": true,
+      "browser": true,
+      "preview": true
+    }
+  },
+  "alphaSample": {
+    "asset": "client/assets/resources/ui/generated/buildings/building-main-city-v1.png",
+    "sha256": "5d1cda03ae1e618bad7e9f4254ef99ab290313336c8f914239c19a3920505c44",
+    "dimensions": [
+      512,
+      512
+    ],
+    "pixel": [
+      120,
+      80
+    ],
+    "alpha": 0,
+    "spriteMetaSha256": "708b4f211b8167e6f93e1a417a332123de0f70e1b5399141a95c0c4ac242390f",
+    "originalSize": [
+      512,
+      512
+    ],
+    "artifact": "tmp/city-art04-transparent-20261216-run05/north/sprite-transparent-pixel.actual.json",
+    "sourceTrimRect": [
+      23,
+      3,
+      480,
+      489
+    ],
+    "atlasFrameRect": [
+      283,
+      263,
+      480,
+      489
+    ],
+    "spriteFrameUuid": "8045c171-eb5d-428e-9eb7-38c7871e8af7@f9941"
+  },
+  "interaction": {
+    "transparentPointCss": [
+      656.3835523613963,
+      227.53065708418887
+    ],
+    "roundTripDrift": 5.684341886080802e-14,
+    "iconRectHitTest": true,
+    "insideCanvas": true,
+    "registeredBaseDiamondsContainingPoint": [],
+    "transparentClick": {
+      "selectedId": null,
+      "apiRequests": 0
+    },
+    "ownBaseClick": {
+      "node": "Grid-21",
+      "selectedId": "bld_main_city",
+      "selectedTitle": "主城 Lv8",
+      "selectedStatus": "空闲"
+    },
+    "screenshots": [
+      {
+        "path": "tmp/city-art04-transparent-20261216-run05/north/1-main-city-transparent.png",
+        "sha256": "4de943c1ac62dca011a6a9375725b9e9f03aa990a84e9cbd2fc03f543d0d5b2a"
+      },
+      {
+        "path": "tmp/city-art04-transparent-20261216-run05/north/2-main-city-base.png",
+        "sha256": "455f6235783210019f8a9e01e29b4950195617693b084cfcf2ed189737872b7e"
+      }
+    ]
+  },
+  "preservedFailures": [
+    {
+      "run": "run01",
+      "result": "two actions passed but report exit1 because inherited gate required 3 click/after records"
+    },
+    {
+      "run": "run02",
+      "result": "exit0 but ratio-derived point was opaque castle art; excluded from transparent acceptance"
+    },
+    {
+      "run": "run03",
+      "result": "ReferenceError: Cannot access 'fileHash' before initialization"
+    },
+    {
+      "run": "run04",
+      "result": "wrong expectation treated trimmed atlas rect as full 512x512 frame"
+    }
+  ],
+  "verdict": "PASS_TRANSPARENT_PIXEL_ONLY",
+  "cityArt04Accepted": false,
+  "overallVisualAccepted": false,
+  "overallProjectAccepted": false,
+  "realBackend": "NO_RUN",
+  "playerDatabase": "NO_RUN",
+  "wechatNative": "NO_RUN"
+}

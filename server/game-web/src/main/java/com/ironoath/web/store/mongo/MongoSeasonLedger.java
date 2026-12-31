@@ -74,6 +74,15 @@ public final class MongoSeasonLedger implements SeasonLedgerStore {
     }
 
     @Override
+    public List<Record> goldClaims(String seasonId) {
+        // 全榜都有账，只有奖励线内的金币账需要查钱包。过滤后再反序列化。
+        Query query = Query.query(Criteria.where("seasonId").is(seasonId)
+                .and("record.goldClaimKey").ne(null)).with(Sort.by("playerId"));
+        return mongo.find(query, SeasonLedgerDocument.class, SeasonLedgerDocument.COLLECTION)
+                .stream().map(SeasonLedgerDocument::record).toList();
+    }
+
+    @Override
     public Set<String> seasonIds() {
         return Set.copyOf(mongo.findDistinct(new Query(), "seasonId",
                 SeasonLedgerDocument.COLLECTION, String.class));

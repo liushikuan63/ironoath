@@ -1,0 +1,94 @@
+{
+  "task": "#2779 CITY-ART-02 lumber-camp nameplate/roof bounded readability",
+  "contract": "art-src/内城场景美术_VibeCoding规格.md:185",
+  "verdict": "PASS_LUMBER_NAMEPLATE_SAMPLE_ONLY",
+  "baseHead": "421a998343e34d9dd2fb242dad1291d0b4dd8321",
+  "sourceSha256": "e5ae6f6746445fac1bb2bf13cbc0f8fff860dbf81019fd6228cb40242e6ad02b",
+  "testSha256": "6eefe2336f3b84f066094d9f9cce7b1f41394c408fda27d4a449bfaec410b590",
+  "fixture": {
+    "path": "tmp/city-art02-midgame-20261215-run03/midgame-http-fixture.actual.json",
+    "sha256": "dcee320e0d1e334589029612f84e94ec0eccdd2cb489f846125d9178a0fbc33b",
+    "profile": "test",
+    "backingStore": "in-memory repositories",
+    "buildings": [
+      {
+        "gridX": 1,
+        "configId": "lumber_camp",
+        "gridY": 1
+      },
+      {
+        "gridX": 3,
+        "configId": "main_city",
+        "gridY": 3
+      },
+      {
+        "gridX": 2,
+        "configId": "quarry",
+        "gridY": 1
+      }
+    ],
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN"
+  },
+  "red": {
+    "path": "tmp/city-art02-lumber-nameplate-20261217/run01/report.actual.json",
+    "exit": 0,
+    "screenshotSha256": "44545daf2e832cd8155b9721411090fbeb8a3ed85a5a909372bcc121712aae0a",
+    "finding": "At 1440x900 lumber-camp nameplate lower edge touches/overlays roof pixels; same source/runtime behavior as historical #2766 visual review."
+  },
+  "harnessFailure": {
+    "path": "tmp/city-art02-lumber-nameplate-20261217/run02/report.actual.json",
+    "exit": 1,
+    "message": "Expected values to be strictly equal: actual M client/assets/scripts/scene/CityPanelView.ts, expected  M client/assets/scripts/scene/CityPanelView.ts",
+    "effect": "Assertion before browser start, zero requests/screenshots; preserved as verifier assertion mismatch."
+  },
+  "fix": "Raise only lumber-camp label anchor/touch area above roof using icon height and generated art foot ratio. Preserve tile node, sprite, server ID/grid. If roof offset reduces visible area or conflicts with HUD/resource teaching, fall back to ordinary collision layout.",
+  "checks": {
+    "typescript": "exit0",
+    "focusedNode20": "1 pass, 0 fail; 77 name-filter skips",
+    "fullNode20": {
+      "path": "tmp/city-art02-lumber-nameplate-20261217/tests-full-final.log",
+      "exit": 0,
+      "passed": 78,
+      "failed": 0,
+      "skipped": 0,
+      "command": "D:/Java/nodejs/node20.13.0/node.exe --test --import ../tmp/city-art07-gate-20261217/build-test/tests/_resourceNamesSetup.js ../tmp/city-art07-gate-20261217/build-test/tests/CityPanelViewBuildEntry.test.js",
+      "durationMs": 59689
+    },
+    "cocos": {
+      "version": "3.8.7",
+      "rawExitCode": 36,
+      "buildTask": "web-mobile Finished",
+      "outputFiles": 340,
+      "indexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+      "applicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c891c0fabf9edc65fe695d61a",
+      "stdout": "tmp/city-art02-lumber-nameplate-20261217/cocos-build-final.log",
+      "stderr": "tmp/city-art02-lumber-nameplate-20261217/cocos-build-final.stderr.log",
+      "zeroLengthFiles": 0
+    },
+    "runtime": {
+      "report": "tmp/city-art02-lumber-nameplate-20261217/run04/report.actual.json",
+      "exit": 0,
+      "viewport": "1440x900",
+      "requests": 21,
+      "fallbacks": 10,
+      "deniedWrites": 0,
+      "blocked": 0,
+      "failed": 0,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "cleanup": {
+        "browserClosed": true,
+        "pageClosed": true,
+        "previewClosed": true,
+        "contextClosed": true
+      },
+      "screenshot": "tmp/city-art02-lumber-nameplate-20261217/run04/city-art02-midgame-1440x900.png",
+      "screenshotSha256": "3e20977eb0ff6593fa29cf4610cfd23425b8a10c15f7c6a1d02a2c629b119c92",
+      "sourceHead": "e01ecbce1988e7369244383aac164b61154fb38b",
+      "sourceSha256": "e5ae6f6746445fac1bb2bf13cbc0f8fff860dbf81019fd6228cb40242e6ad02b"
+    }
+  },
+  "limitations": "One legal three-building runtime sample only; CITY-ART-02 and overall visual/project acceptance remain open."
+}

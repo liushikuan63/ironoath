@@ -1,0 +1,83 @@
+{
+  "path": "tmp/city-art02-layouts-20261215-run02/partial.actual.json",
+  "sha256": "eb6f87e4dbd5b549bbe5d66356e51d431621f7e2d06d7c5e75aa76fdf45a5bb5",
+  "profile": "test",
+  "backingStore": "in-memory repositories",
+  "layout": "partial",
+  "playerId": "Pb8acddb72f1a4558a2136290d347bd68",
+  "deviceId": "layout-4d1bae71-2ea5-4ae2-85a3-27a0c223165f",
+  "buildingCount": 8,
+  "target": {
+    "id": "bld_d347bd68_barracks",
+    "configId": "barracks",
+    "name": "兵营",
+    "level": 1,
+    "gridX": 0,
+    "gridY": 2,
+    "status": "IDLE",
+    "finishAt": null,
+    "remainingSeconds": 0,
+    "progress": 10000,
+    "startedAt": 0,
+    "totalSeconds": 0,
+    "helpCount": 0
+  },
+  "buildOptions": [
+    {
+      "configId": "stable",
+      "name": "马厩",
+      "type": "MILITARY",
+      "requireMainLevel": 5,
+      "requireBuilding": null,
+      "requireBuildingName": null
+    },
+    {
+      "configId": "archery_range",
+      "name": "箭场",
+      "type": "MILITARY",
+      "requireMainLevel": 4,
+      "requireBuilding": null,
+      "requireBuildingName": null
+    },
+    {
+      "configId": "siege_workshop",
+      "name": "攻城工坊",
+      "type": "MILITARY",
+      "requireMainLevel": 8,
+      "requireBuilding": null,
+      "requireBuildingName": null
+    },
+    {
+      "configId": "drill_ground",
+      "name": "校场",
+      "type": "MILITARY",
+      "requireMainLevel": 4,
+      "requireBuilding": null,
+      "requireBuildingName": null
+    },
+    {
+      "configId": "hospital",
+      "name": "医院",
+      "type": "UTILITY",
+      "requireMainLevel": 5,
+      "requireBuilding": null,
+      "requireBuildingName": null
+    },
+    {
+      "configId": "academy",
+      "name": "学院",
+      "type": "SCIENCE",
+      "requireMainLevel": 6,
+      "requireBuilding": null,
+      "requireBuildingName": null
+    },
+    {
+      "configId": "embassy",
+      "name": "使馆",
+      "type": "UTILITY",
+      "requireMainLevel": 5,
+      "requireBuilding": null,
+      "requireBuildingName": null
+    }
+  ]
+}

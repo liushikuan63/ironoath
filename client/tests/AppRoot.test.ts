@@ -9,6 +9,7 @@
  * <p>假传输用「路径 → 响应」的路由表而不是脚本队列：根一次启动就要发九个请求，
  * 按顺序排的脚本会让每条断言都依赖前面几条的执行次数（本项目踩过这种假绿）。
  */
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
@@ -33,7 +34,7 @@ import { applyAutoTrainDefaultBatches, autoTrainDefaultBatchBudget } from '../as
 import type { QuestScope } from '../assets/scripts/game/quest/QuestScope'
 import type { QuestListResp } from '../assets/scripts/net/generated/QuestProtocol'
 import type { RallyPanelData } from '../assets/scripts/game/session/AppRoot'
-import type { OfflineReportPopup, PanelTargets, ShopView } from '../assets/scripts/game/session/AppRoot'
+import type { AvatarFramesView, OfflineReportPopup, PanelTargets, ShopView } from '../assets/scripts/game/session/AppRoot'
 import type {
   ChatActionChoice, LineupChoice, ResearchSpeedupChoice, ShareChannelChoice, SpeedupChoice,
 } from '../assets/scripts/game/session/Choices'
@@ -46,6 +47,8 @@ import type { ExpPickView } from '../assets/scripts/game/hero/ExpPick'
 import type { AwakenPickView } from '../assets/scripts/game/hero/AwakenPick'
 import type { HeroComposeView } from '../assets/scripts/game/hero/HeroCompose'
 import type { GachaPanelView } from '../assets/scripts/game/gacha/GachaPanel'
+import type { GachaDisclosure } from '../assets/scripts/game/gacha/GachaDisclosure'
+import type { GachaHistoryView } from '../assets/scripts/game/gacha/GachaHistory'
 import type { LineupEditView } from '../assets/scripts/game/hero/LineupEdit'
 import type { PermissionState } from '../assets/scripts/game/social/PermissionGates'
 import type { CreateEntry, CreateForm, CreateScope } from '../assets/scripts/game/social/SocialCreate'
@@ -56,6 +59,8 @@ import type { ApplicationView } from '../assets/scripts/game/social/AllianceAppl
 import type { SkillPickView } from '../assets/scripts/game/hero/SkillPick'
 import type { MarchComposeView } from '../assets/scripts/game/session/AppRoot'
 import type { ChoiceOption } from '../assets/scripts/game/session/Choices'
+import { buildActivityList } from '../assets/scripts/game/activity/ActivityPanel'
+import type { ActivityListResp } from '../assets/scripts/net/generated/ActivityProtocol'
 import type { ClientReddotTree } from '../assets/scripts/game/reddot/ReddotTree'
 import { resetWorld, initializeWorld, feedViewport } from '../assets/scripts/game/world/WorldContext'
 
@@ -179,8 +184,13 @@ interface MigrationSceneProbe {
 }
 
 function migrationScene(data: NationPanelData) {
-  const clientDir = existsSync(path.resolve(__dirname, '../assets/scripts/scene/NationPanelView.ts'))
-    ? path.resolve(__dirname, '..') : path.resolve(__dirname, '../..')
+  // 编译目录可以嵌套在 client/temp 下，始终从本次测试所属的客户端取真实场景。
+  let clientDir = __dirname
+  while (!existsSync(path.join(clientDir, 'tsconfig.test.json'))) {
+    const parent = path.dirname(clientDir)
+    if (parent === clientDir) throw new Error('找不到迁都测试所属的客户端目录：' + __dirname)
+    clientDir = parent
+  }
   const source = readFileSync(path.join(clientDir, 'assets/scripts/scene/NationPanelView.ts'), 'utf8')
   const output = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2020,
     module: ts.ModuleKind.CommonJS, experimentalDecorators: true } }).outputText
@@ -815,6 +825,8 @@ test('地图采集：可见资源只编成，取消零发送，确认和再次�
     assert.deepEqual(first[0]?.body.units, [{ unitId: 'unit_infantry_t1', count: 100 }])
     assert.equal(h.events.filter(e => e.name === 'march_send').length, 1)
     await h.root.repeatLastMarch()
+    assert.equal(h.http.countOf('/world/march'), 1, '打开采集重复确认不派兵')
+    await repeatDraftControls(h.root).confirmRepeatMarch()
     const sent = h.http.calls.filter(c => c.path === '/world/march')
     assert.equal(sent.length, 2)
     assert.equal(sent[1]?.body.action, 'GATHER')
@@ -1040,7 +1052,8 @@ const ROUTES: Record<string, unknown> = {
   '/hero/lineup': { lineups: [], troopCap: 360, serverNow: SERVER_NOW },
   '/bag/list': { items: [] },
   '/resource/detail': { entries: [], serverNow: SERVER_NOW },
-  '/stage/list': { chapters: [], serverNow: SERVER_NOW },
+  '/stage/list': { stages: [{ stageId: 's1', unitRestriction: 'NONE', unlocked: true }], stamina: 0,
+    serverNow: SERVER_NOW },
   // 体力那一屏（B26 S22）。默认"恢复中、买得动"：满与买满是另外三条用例专门演的
   '/stamina': {
     current: 84, cap: 120, recoverPerHour: 5, nextPointAt: SERVER_NOW + 192_000,
@@ -1188,16 +1201,21 @@ const ROUTES: Record<string, unknown> = {
     overflow: [], mailId: null, seed: 7, serverNow: SERVER_NOW,
   },
   '/stage/sweep': {
-    results: [], totalRewards: [], staminaCost: 6, staminaCharged: 6,
-    // executed 故意小于请求的 10：视图那条「只扫了 7 次」的解释要靠它
-    executed: 3,
-    progress: { stageId: 's1', stars: 3, bestRounds: 2, clearedAt: 1, sweepCount: 3 },
+    results: Array.from({ length: 3 }, (_, index) => ({
+      reportId: 'sweep-' + index, rewards: [],
+      stars: { cleared: false, noLoss: false, withinRounds: false, total: 0 },
+    })),
+    totalRewards: [], staminaCost: 6, staminaCharged: 6,
+    executed: 3, stopReason: 'NO_ELIGIBLE_TROOPS',
+    progress: { stageId: 's1', stars: 3, cleared: true, noLoss: true, withinRounds: true,
+      bestRounds: 2, clearedAt: 1, sweepCount: 3 },
     serverNow: SERVER_NOW,
   },
   '/stage/challenge': {
     reportId: 'r1', stars: { cleared: true, noLoss: true, withinRounds: true, total: 3 },
     starsEarned: 3, newBest: true, rewards: [], losses: [], staminaCost: 6,
-    staminaCharged: 6, progress: { stageId: 's1', stars: 3, bestRounds: 2, clearedAt: 1, sweepCount: 0 },
+    staminaCharged: 6, progress: { stageId: 's1', stars: 3, cleared: true, noLoss: true, withinRounds: true,
+      bestRounds: 2, clearedAt: 1, sweepCount: 0 },
     serverNow: SERVER_NOW,
   },
   '/social/help': { helped: 1, skipped: 0, helpRemainingToday: 5, pendingHelps: 0, speedupGranted: 0, serverNow: SERVER_NOW },
@@ -1537,6 +1555,8 @@ class RoutingHttp implements HttpTransport {
    * 响应带给下一个用例，症状是"单独跑是绿的、整文件跑就红"，而这类失败最难查。
    */
   overrides = new Map<string, unknown>()
+  /** 指定路径按请求发起顺序返回不同数据，用来稳定复现逆序完成的并发读取。 */
+  private readonly orderedResponses = new Map<string, unknown[]>()
   /** 被扣住的路径 → 放行前一直悬着的闸门。见 {@link hold}。 */
   private readonly held = new Map<string, Promise<void>>()
 
@@ -1555,6 +1575,10 @@ class RoutingHttp implements HttpTransport {
       this.held.delete(path)
       release()
     }
+  }
+
+  queueResponses(path: string, ...data: unknown[]): void {
+    this.orderedResponses.set(path, [...data])
   }
 
   post(url: string, bodyText: string,
@@ -1577,6 +1601,9 @@ class RoutingHttp implements HttpTransport {
       body: bodyText === '' ? {} : JSON.parse(bodyText) as Record<string, unknown>,
       headers,
     })
+    const queued = this.orderedResponses.get(path)
+    const hasQueuedResponse = queued !== undefined && queued.length > 0
+    const queuedData = hasQueuedResponse ? queued.shift() : undefined
     const gate = this.held.get(path)
     if (gate !== undefined) {
       this.held.delete(path)
@@ -1586,7 +1613,9 @@ class RoutingHttp implements HttpTransport {
       return { status: 200, bodyText: JSON.stringify({ code: 9999, msg: '服务繁忙', detail: null, data: null, serverNow: SERVER_NOW }) }
     }
     if (!this.bizFailNext) {
-      const data = this.overrides.has(path) ? this.overrides.get(path) : ROUTES[path]
+      const data = hasQueuedResponse
+        ? queuedData
+        : this.overrides.has(path) ? this.overrides.get(path) : ROUTES[path]
       if (data === undefined) {
         throw new Error(`路由表里没有 ${path}：请补上，别让测试拿着空响应假装通过`)
       }
@@ -1635,11 +1664,13 @@ interface Harness {
   /** 一次挑战的结算有没有送到面板。视图里那个渲染器长期零调用点，这条就是盯住投递 */
   readonly lastChallenge: { stageId: string, stars: number } | null
   /** 一次扫荡的结算 + 客户端请求的次数（缺次数就解释不了「要 10 次只扫了 3 次」） */
-  readonly lastSweep: { executed: number, requested: number } | null
+  readonly lastSweep: { executed: number, requested: number, stopReason: string | null } | null
   /** 最近一次落地给榜单面板的整块视图。 */
   readonly lastRank: RankBoardView | null
   readonly lastSeason: SeasonPanelView | null
   readonly lastTech: TechPanelView | null
+  readonly techResetCalls: number
+  readonly techReveals: Array<boolean | undefined>
   readonly lastEquip: EquipPanelView | null
   readonly lastExpPick: { readonly view: ExpPickView, readonly heroName: string } | null
   readonly lastAwakenPick: { readonly view: AwakenPickView, readonly heroName: string } | null
@@ -1648,6 +1679,8 @@ interface Harness {
   readonly lastComposePick: { readonly view: HeroComposeView, readonly purse: readonly string[] } | null
   /** 最近一次推给抽卡面板的整块视图。 */
   readonly lastGacha: GachaPanelView | null
+  readonly disclosures: GachaDisclosure[]
+  readonly historyViews: GachaHistoryView[]
   /** 最近一次推给编队编辑弹层的整块视图。 */
   readonly lastLineupEdit: LineupEditView | null
   /** 最近一次推给面板层的社交权限状态（两个 scope 合并后的那一份）。 */
@@ -1689,6 +1722,9 @@ interface Harness {
   /** 长连接实例。用例要靠它按下"服务端完成了握手"（见 {@link RecordingSocket}）。 */
   readonly sockets: RecordingSocket[]
   readonly store: Store
+  readonly net: NetModule
+  readonly session: GameSession
+  readonly timeSync: TimeSync
   readonly errors: Array<[string, string]>
   readonly blockedLoginMessages: readonly string[]
   readonly attached: string[]
@@ -1744,7 +1780,8 @@ test('教学读取失败使用既有错误回执，下一次打开重新读取�
 })
 
 function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolean, resourceTeaching?: boolean,
-  delay?: NetDeps['delay'] } = {}): Harness {
+  history?: ReturnType<typeof buildingStore>,
+  delay?: NetDeps['delay'], notifyNetwork?: NetDeps['notifyNetwork'] } = {}): Harness {
   resetWorld()
   const http = new RoutingHttp()
   const sockets: RecordingSocket[] = []
@@ -1779,6 +1816,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
       await options.delay?.(ms)
     },
     rng: Prng.of(1),
+    ...(options.notifyNetwork ? { notifyNetwork: options.notifyNetwork } : {}),
     newRequestId: () => `req-${++seq}`,
     newTraceId: () => `trace-${seq}`,
   }
@@ -1791,13 +1829,15 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
   const errors: Array<[string, string]> = []
   const blockedLoginMessages: string[] = []
   const attached: string[] = []
+  let techResetCalls = 0
+  const techReveals: Array<boolean | undefined> = []
   let socialMembers: string[] = []
   let socialHelps: string[] = []
   let lastChat: ChatPanelData | null = null
   let lastStamina: { current: number, cap: number, gold: number | null } | null = null
   let lastStaminaBought: { granted: number, costGold: number } | null = null
   let lastChallenge: { stageId: string, stars: number } | null = null
-  let lastSweep: { executed: number, requested: number } | null = null
+  let lastSweep: { executed: number, requested: number, stopReason: string | null } | null = null
   let lastRank: RankBoardView | null = null
   let lastSeason: SeasonPanelView | null = null
   let lastTech: TechPanelView | null = null
@@ -1807,6 +1847,8 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
   let lastSkillPick: { view: SkillPickView, heroName: string } | null = null
   let lastComposePick: { view: HeroComposeView, purse: readonly string[] } | null = null
   let lastGacha: GachaPanelView | null = null
+  const disclosures: GachaDisclosure[] = []
+  const historyViews: GachaHistoryView[] = []
   let lastLineupEdit: LineupEditView | null = null
   let lastPermissions: PermissionState | null = null
   let lastCreateEntries: Record<CreateScope, CreateEntry> | null = null
@@ -1848,7 +1890,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
   let lastTechSpeedUp: { reduced: number, remaining: number, finished: boolean } | null = null
   let lineupPick: ((choice: LineupChoice) => void) | null = null
 
-  const targets: PanelTargets & { loginBlocked: (message: string) => void } = {
+  const targets: PanelTargets & { loginBlocked: (message: string) => void, techReset?: () => void } = {
     ...(options.resourceTeaching ? { cityHarvestLearning: (value: import('../assets/scripts/net/generated/CityProtocol').CityHarvestLearningResp) => attached.push('cityTeaching:' + JSON.stringify(value)) } : {}),
     city: () => attached.push('city'),
     cityCollect: () => attached.push('cityCollect'),
@@ -1875,7 +1917,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     },
     sweepResult: (resp, requested) => {
       attached.push('sweepResult')
-      lastSweep = { executed: resp.executed, requested }
+      lastSweep = { executed: resp.executed, requested, stopReason: resp.stopReason }
     },
     social: (_resp, helps, members) => {
       attached.push('social')
@@ -1899,14 +1941,20 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
       attached.push('season')
       lastSeason = view
     },
-    tech: (view) => {
+    tech: (view, reveal?: boolean) => {
       attached.push('tech')
       lastTech = view
+      techReveals.push(reveal)
+    },
+    techReset: () => {
+      techResetCalls += 1
+      lastTech = null
     },
     equip: (view) => {
       attached.push('equip')
       lastEquip = view
     },
+    equipReset: () => { lastEquip = null },
     expPick: (view, heroName) => {
       lastExpPick = { view, heroName }
     },
@@ -1922,6 +1970,8 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     gacha: (view) => {
       lastGacha = view
     },
+    gachaDisclosure: view => { disclosures.push(view) },
+    gachaHistory: view => { historyViews.push(view) },
     lineupEdit: (view) => {
       lastLineupEdit = view
     },
@@ -1978,6 +2028,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     activityClaimed: () => attached.push('activityClaimed'),
     reports: () => attached.push('reports'),
     reportReplay: () => attached.push('reportReplay'),
+    reportReplayFailed: () => attached.push('reportReplayFailed'),
     mailClaimed: () => attached.push('mailClaimed'),
     home: () => attached.push('home'),
     guide: () => attached.push('guide'),
@@ -2039,6 +2090,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
   const events: Array<{ name: string, params: Record<string, string> }> = []
   const root = new AppRoot({
     api, session, store, timeSync, targets,
+    buildingHistoryStorage: options.history ?? null,
     tracker: { track: (name, params) => events.push({ name, params: params ?? {} }) },
   })
   return {
@@ -2070,6 +2122,10 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     get lastTech() {
       return lastTech
     },
+    get techResetCalls() {
+      return techResetCalls
+    },
+    techReveals,
     get lastEquip() {
       return lastEquip
     },
@@ -2085,6 +2141,8 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
     get lastComposePick() {
       return lastComposePick
     },
+    disclosures,
+    historyViews,
     get lastGacha() {
       return lastGacha
     },
@@ -2221,7 +2279,7 @@ function harness(options: { transportFails?: boolean, armySpeedupPicker?: boolea
       }
     },
 
-    root, http, sockets, store, errors, attached, events, targets,
+    root, http, sockets, store, net, session, timeSync, errors, attached, events, targets,
   }
 }
 
@@ -2440,6 +2498,249 @@ test('邮件不在首屏预拉里：点开那一格才拉第一次（多一个�
   assert.equal(h.errors.length, 0)
 })
 
+// #2950 打开邮箱与写后刷新可以并发。只有最后一次拉取能更新列表或报告面板错误。
+for (const change of ['read', 'claim', 'refresh'] as const) {
+  test('邮件并发更新后忽略晚到旧列表 ' + change, async () => {
+    const h = harness()
+    await h.root.start('mail-order-' + change, '甲')
+    const seen: number[][] = []
+    h.targets.mail = value => seen.push([value.unreadCount, value.claimedCount])
+    const old = ROUTES['/mail/list'] as import('../assets/scripts/net/generated/MailProtocol').MailListResp
+    const claimed = change === 'claim'
+    h.http.queueResponses('/mail/list', old, {
+      mails: old.mails.map(m => ({ ...m, read: true, claimed })), unreadCount: 0, claimedCount: Number(claimed),
+    })
+    const release = h.http.hold('/mail/list')
+    const pending = h.root.refresh('mail')
+    assert.equal(h.http.countOf('/mail/list'), 1)
+    if (claimed) await h.root.claimAllMail()
+    else if (change === 'read') await h.root.readMail('m-1')
+    else await h.root.refresh('mail')
+    release()
+    await pending
+    assert.deepEqual(seen, [[0, Number(claimed)]])
+    assert.equal(h.http.countOf('/mail/list'), 2)
+    assert.equal(h.attached.filter(v => v === 'mailClaimed').length, Number(claimed))
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('邮件列表忽略迟到拒绝，当前拒绝照常报告', async () => {
+  const h = harness()
+  await h.root.start('mail-errors', '甲')
+  const release = h.http.hold('/mail/list')
+  const pending = h.root.refresh('mail')
+  await h.root.refresh('mail')
+  h.http.failPaths.add('/mail/list')
+  release()
+  await pending
+  assert.deepEqual(h.errors, [])
+  await h.root.refresh('mail')
+  assert.equal(h.errors.length, 1)
+})
+
+for (const route of ['/mail/list', '/mail/read', '/mail/claimAll']) {
+  test('邮件重新登录后忽略旧会话应答 ' + route, async () => {
+    const h = harness()
+    await h.root.start('mail-session-a', '甲')
+    const release = h.http.hold(route)
+    const pending = route === '/mail/list' ? h.root.refresh('mail')
+      : route === '/mail/read' ? h.root.readMail('m-1') : h.root.claimAllMail()
+    assert.equal(h.http.countOf(route), 1)
+    h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'mail-session-b' })
+    assert.equal(await h.root.start('mail-session-b', '乙'), true)
+    h.attached.length = 0
+    release()
+    await pending
+    assert.equal(h.http.countOf('/mail/list'), Number(route === '/mail/list'))
+    assert.deepEqual(h.attached.filter(v => v === 'mail' || v === 'mailClaimed'), [])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('邮件领取重试前换号，不带新身份投递旧意图', async () => {
+  let resume!: () => void
+  let sleeping!: () => void
+  const paused = new Promise<void>(resolve => { sleeping = resolve })
+  const delay = new Promise<void>(resolve => { resume = resolve })
+  const h = harness({ delay: async () => { sleeping(); await delay } })
+  await h.root.start('mail-backoff-a', '甲')
+  const post = h.http.post.bind(h.http)
+  let attempts = 0
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname === '/mail/claimAll' && ++attempts === 1) return { status: 503, bodyText: '' }
+    return post(url, body, headers)
+  }
+  const pending = h.root.claimAllMail()
+  await paused
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'mail-backoff-b' })
+  assert.equal(await h.root.start('mail-backoff-b', '乙'), true)
+  resume()
+  await pending
+  assert.equal(attempts, 1)
+  assert.equal(h.http.countOf('/mail/list'), 0)
+  assert.deepEqual(h.errors, [])
+})
+
+// B16 #2。领奖后的列表、余额和红点与打开面板时的旧请求可以交错完成。
+function activitySnapshot(claimed: boolean): ActivityListResp {
+  return {
+    activities: [{
+      id: 'harvest', name: '丰收', state: claimed ? 'RUNNING' : 'CLAIMABLE',
+      progress: 4, goal: 4, claimed, windowEndAt: SERVER_NOW + 60000, windowStartAt: null,
+      category: 'EVENT', rewards: null, details: null, automatic: false, processing: false,
+    }],
+    serverNow: SERVER_NOW + Number(claimed) * 1000, claimableCount: claimed ? 0 : 1,
+  }
+}
+
+function activityDots(lit: boolean) {
+  return {
+    nodes: [{ key: 'activity', lit, children: [{ key: 'activity/claimable', lit, children: [] }] }],
+    leafCount: 1, serverNow: SERVER_NOW,
+  }
+}
+
+for (const action of ['claim', 'reopen'] as const) {
+  test('活动并发：新列表到达后不再显示旧轮次的可领取按钮 ' + action, async () => {
+    const h = harness()
+    await h.root.start('activity-order-' + action, '甲')
+    const views: unknown[] = []
+    h.targets.activity = (data, now) => {
+      const view = buildActivityList(data, now)
+      views.push([view.rows[0]?.statusText, view.rows[0]?.claimable, view.claimableText, now])
+    }
+    h.http.queueResponses('/activity/list', activitySnapshot(false), activitySnapshot(true))
+    const release = h.http.hold('/activity/list')
+    const pending = h.root.refresh('activity')
+    if (action === 'claim') await h.root.claimActivity('harvest')
+    else await h.root.refresh('activity')
+    release()
+    await pending
+    assert.equal(h.http.countOf('/activity/list'), 2)
+    assert.deepEqual(views, [['本轮已领取', false, null, SERVER_NOW + 1000]])
+    assert.equal(h.attached.filter(key => key === 'activityClaimed').length, Number(action === 'claim'))
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('活动并发：领奖前发出的整树和余额读取不能覆盖新值', async () => {
+  const h = harness()
+  await h.root.start('activity-dependents', '甲')
+  const balances: number[] = []
+  h.targets.resources = data => balances.push(data.serverNow)
+  h.http.queueResponses('/resource/detail', { resources: [], serverNow: SERVER_NOW },
+    { resources: [], serverNow: SERVER_NOW + 1000 })
+  h.http.queueResponses('/social/reddot', activityDots(true), activityDots(false))
+  const releaseDots = h.http.hold('/social/reddot')
+  const releaseBalance = h.http.hold('/resource/detail')
+  const first = Promise.all([h.root.refresh('reddot'), h.root.refresh('resources')])
+  await h.root.claimActivity('harvest')
+  assert.equal(h.reddotTree?.isLit('activity/claimable'), false)
+  releaseBalance()
+  releaseDots()
+  await first
+  assert.deepEqual(balances, [SERVER_NOW + 1000])
+  assert.equal(h.reddotTree?.isLit('activity/claimable'), false)
+  assert.equal(h.reddotTree?.isLit('activity'), false)
+  assert.deepEqual(h.errors, [])
+})
+
+for (const panel of ['activity', 'reddot'] as const) {
+  test('活动并发：旧业务拒绝不报错，当前请求拒绝仍报告 ' + panel, async () => {
+    const h = harness()
+    await h.root.start('activity-rejection-' + panel, '甲')
+    const path = panel === 'activity' ? '/activity/list' : '/social/reddot'
+    const release = h.http.hold(path)
+    const pending = h.root.refresh(panel)
+    await h.root.refresh(panel)
+    h.http.failPaths.add(path)
+    release()
+    await pending
+    assert.equal(h.errors.length, 0)
+    await h.root.refresh(panel)
+    assert.deepEqual(h.errors.map(([key]) => key), [panel])
+  })
+}
+
+for (const path of ['/activity/list', '/activity/claim', '/social/reddot'] as const) {
+  test('活动换号：晚到的应答不得触发回执、报错或补拉 ' + path, async () => {
+    const h = harness()
+    await h.root.start('activity-owner-a', '甲')
+    const release = h.http.hold(path)
+    const pending = path === '/activity/claim' ? h.root.claimActivity('harvest')
+      : h.root.refresh(path === '/activity/list' ? 'activity' : 'reddot')
+    h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'activity-owner-b' })
+    assert.equal(await h.root.start('activity-owner-b', '乙'), true)
+    const count = h.http.calls.length
+    h.attached.length = 0
+    release()
+    await pending
+    assert.deepEqual(h.http.calls.slice(count).map(c => c.path), [])
+    assert.deepEqual(h.attached, [])
+    assert.deepEqual(h.errors, [])
+  })
+
+  test('活动换号：退避时登录后不能以新身份重投 ' + path, async () => {
+    let release!: () => void
+    let entered!: () => void
+    const paused = new Promise<void>(resolve => { entered = resolve })
+    const gate = new Promise<void>(resolve => { release = resolve })
+    const h = harness({ delay: async () => { entered(); await gate } })
+    await h.root.start('activity-retry-a', '甲')
+    const get = h.http.get.bind(h.http)
+    const post = h.http.post.bind(h.http)
+    let failed = false
+    const interrupt = (url: string) => {
+      if (failed || new URL(url).pathname !== path) return false
+      failed = true
+      return true
+    }
+    h.http.get = async (url, headers) => interrupt(url) ? { status: 503, bodyText: '' } : get(url, headers)
+    h.http.post = async (url, body, headers) => interrupt(url) ? { status: 503, bodyText: '' } : post(url, body, headers)
+    const pending = path === '/activity/claim' ? h.root.claimActivity('harvest')
+      : h.root.refresh(path === '/activity/list' ? 'activity' : 'reddot')
+    await paused
+    h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'activity-retry-b' })
+    assert.equal(await h.root.start('activity-retry-b', '乙'), true)
+    const count = h.http.calls.length
+    release()
+    await pending
+    assert.deepEqual(h.http.calls.slice(count).map(c => c.path), [])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('活动弱网：领奖丢包后同键重试，重复领取被拒仍按服务端状态刷新三处', async () => {
+  const signals: string[] = []
+  const h = harness({ notifyNetwork: signal => {
+    if (signal.path === '/activity/claim') signals.push(signal.kind)
+  } })
+  await h.root.start('activity-uncertain', '甲')
+  h.attached.length = 0
+  const post = h.http.post.bind(h.http)
+  const bodies: string[] = []
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname === '/activity/claim') {
+      bodies.push(body)
+      if (bodies.length === 1) throw new Error('连接中断')
+    }
+    return post(url, body, headers)
+  }
+  h.http.bizFailNext = { code: 9999, msg: '本轮已领取', detail: null }
+  h.http.overrides.set('/activity/list', activitySnapshot(true))
+  h.http.overrides.set('/social/reddot', activityDots(false))
+  await h.root.claimActivity('harvest')
+  assert.equal(bodies.length, 2)
+  assert.ok(JSON.parse(bodies[0]!).requestId)
+  assert.equal(bodies[0], bodies[1])
+  assert.deepEqual(signals, ['retry', 'recovered'])
+  assert.deepEqual(h.errors.map(([key]) => key), ['activity'])
+  assert.deepEqual(h.attached, ['activity', 'resources', 'reddot'])
+  assert.equal(h.lastActivityNow, SERVER_NOW + 1000)
+  assert.equal(h.reddotTree?.isLit('activity/claimable'), false)
+})
+
 test('活动列表：刷新打 /activity/list，递下去的是响应 + 服务端时刻（剩余时间靠这两个数相减）', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
@@ -2511,10 +2812,23 @@ test('一键领取：只发 1 次请求（B12 禁止项），成功后重拉列�
     '请求体里不该出现邮件 id 列表：哪几封可领是服务端状态')
 })
 
-test('领取失败与所有面板一样走同一个收口点：给玩家一句话，并发一条 panel_load_failed', async () => {
+test('邮件标已读后补读列表和服务端红点树，不凭当前页推断未读', async () => {
+  const h = harness()
+  await h.root.start('mail-dot', '君')
+  const before = h.http.countOf('/social/reddot')
+  h.attached.length = 0
+  await h.root.readMail('m-1')
+  assert.equal(h.http.countOf('/mail/read'), 1)
+  assert.equal(h.http.countOf('/mail/list'), 1)
+  assert.equal(h.http.countOf('/social/reddot'), before + 1)
+  assert.deepEqual(h.attached.sort(), ['mail', 'reddot'])
+})
+
+test('一键领取同键返回 1002 时保留拒绝提示并查回列表，不补造成功回执', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
   h.events.length = 0
+  h.attached.length = 0
   h.http.bizFailNext = { code: 1002, msg: '请求重复提交', detail: null }
 
   await h.root.claimAllMail()
@@ -2523,8 +2837,121 @@ test('领取失败与所有面板一样走同一个收口点：给玩家一句�
   const failed = h.events.find(e => e.name === 'panel_load_failed')
   assert.equal(failed?.params.panel, 'mail')
   assert.equal(failed?.params.reason, '请求重复提交')
+  assert.equal(h.http.calls.filter(c => c.path === '/mail/list').length, 1)
+  assert.deepEqual(h.attached, ['mail'])
+  assert.equal(h.http.countOf('/mail/claimAll'), 1)
+})
+
+test('领取失败与所有面板一样走同一个收口点：给玩家一句话，并发一条 panel_load_failed', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.events.length = 0
+  h.http.bizFailNext = { code: 1003, msg: '缺少请求编号', detail: null }
+
+  await h.root.claimAllMail()
+
+  assert.equal(h.errors.some(e => e[0] === 'mail'), true, '面板名必须是 mail，玩家才知道是哪一格出错')
+  const failed = h.events.find(e => e.name === 'panel_load_failed')
+  assert.equal(failed?.params.panel, 'mail')
+  assert.equal(failed?.params.reason, '缺少请求编号')
   assert.equal(h.http.calls.filter(c => c.path === '/mail/list').length, 0,
-    '失败就不重拉列表：列表还没变，多拉一次只是把失败藏起来')
+    '确定拒绝不重拉列表')
+})
+
+for (const path of ['/battle/report', '/world/reports']) {
+  for (const nextPlayer of ['B', 'A', null]) {
+    test('B12 战报链路退避 ' + path + ' ' + (nextPlayer ?? '原会话'), async () => {
+      let lost = false
+      let retries = 0
+      const h = harness({ delay: async () => {
+        if (!lost) return
+        retries++
+        if (nextPlayer !== null) await offlineLogin(h, nextPlayer, null, [])
+      } })
+      assert.equal(await offlineLogin(h, 'A', null, []), true)
+      const delivered: string[] = []
+      h.targets.reports = () => delivered.push('战报')
+      h.targets.scoutIntel = () => delivered.push('敌情')
+      h.targets.reportReplay = () => delivered.push('详情')
+      h.targets.reportReplayFailed = () => delivered.push('失败')
+      const get = h.http.get.bind(h.http)
+      h.http.get = async (url, headers) => {
+        const response = await get(url, headers)
+        if (!lost && new URL(url).pathname === path) {
+          lost = true
+          throw new Error('首次回执丢失')
+        }
+        return response
+      }
+      const detail = path === '/battle/report'
+      if (detail) await h.root.openReport('r-1')
+      else await h.root.refresh('reports')
+      assert.equal(retries, 1)
+      assert.equal(h.root.playerId, nextPlayer ?? 'A')
+      const calls = h.http.calls.filter(c => c.path === path)
+      const expected = nextPlayer === null ? ['A', 'A'] : ['A']
+      assert.deepEqual(calls.map(c => c.headers['X-Player-Id']), expected)
+      if (detail) assert.ok(calls.every(c => c.query.get('reportId') === 'r-1'))
+      const current = detail ? ['详情'] : ['战报', '敌情']
+      assert.deepEqual(delivered, nextPlayer === null ? current : [])
+      assert.deepEqual(h.errors, [])
+    })
+  }
+}
+
+for (const nextPlayer of ['B', 'A']) {
+  test('B12 战报链路重登时旧详情和半数已到的列表一起作废 ' + nextPlayer, async () => {
+    const h = harness()
+    assert.equal(await offlineLogin(h, 'A', null, ['old']), true)
+    const delivered: string[] = []
+    h.targets.reports = r => delivered.push(r.reports[0]!.reportId)
+    h.targets.scoutIntel = () => delivered.push('敌情')
+    h.targets.reportReplay = () => delivered.push('回放')
+    h.targets.reportReplayFailed = () => delivered.push('失败')
+    const releaseScouts = h.http.hold('/world/reports')
+    const releaseDetail = h.http.hold('/battle/report')
+    const list = h.root.refresh('reports')
+    const detail = h.root.openReport('old')
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/battle/reports'), 1)
+    assert.equal(await offlineLogin(h, nextPlayer, null, ['new']), true)
+    releaseScouts()
+    releaseDetail()
+    await Promise.all([list, detail])
+    assert.deepEqual(delivered, [])
+    assert.deepEqual(h.errors, [])
+    assert.equal(h.events.some(e => e.name === 'panel_load_failed' && e.params.panel === 'reports'), false)
+    await h.root.refresh('reports')
+    await h.root.openReport('r-1')
+    assert.deepEqual(delivered, ['new', '敌情', '回放'])
+  })
+}
+
+test('B12 战报链路登录未完成或失败时入口关闭，成功后恢复', async () => {
+  const h = harness()
+  assert.equal(await offlineLogin(h, 'A', null, []), true)
+  const panel: string[] = []
+  h.targets.reportsReset = () => panel.push('清空')
+  h.targets.reportReplayLoading = () => panel.push('加载')
+  const releaseLogin = h.http.hold('/player/init')
+  h.http.failPaths.add('/player/init')
+  const login = offlineLogin(h, 'B', null, [])
+  const readReports = async () => {
+    await h.root.refresh('reports')
+    await h.root.openReport('r-1')
+  }
+  await readReports()
+  releaseLogin()
+  assert.equal(await login, false)
+  await readReports()
+  const requests = () => h.http.calls.filter(c => ['/battle/reports', '/world/reports', '/battle/report'].includes(c.path))
+  assert.deepEqual(requests(), [])
+  assert.deepEqual(panel, ['清空'])
+  h.http.failPaths.delete('/player/init')
+  assert.equal(await offlineLogin(h, 'B', null, []), true)
+  await readReports()
+  assert.deepEqual(requests().map(c => c.headers['X-Player-Id']), ['B', 'B', 'B'])
+  assert.deepEqual(panel, ['清空', '清空', '加载'])
 })
 
 test('战报列表：refresh 只发一次 GET，回执落到面板（GameApi 那两个方法第一次有了调用方）', async () => {
@@ -2541,6 +2968,18 @@ test('战报列表：refresh 只发一次 GET，回执落到面板（GameApi 那
   assert.equal(h.errors.length, 0)
 })
 
+test('战报与敌情各按对应列表回包的服务端时刻计算剩余时间', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  const timestamps: number[] = []
+  h.http.overrides.set('/battle/reports', { reports: [], serverNow: SERVER_NOW + 42000 })
+  h.http.overrides.set('/world/reports', { reports: [], serverNow: SERVER_NOW + 43000 })
+  h.targets.reports = (_list, now) => timestamps.push(now)
+  h.targets.scoutIntel = (_list, now) => timestamps.push(now)
+  await h.root.refresh('reports')
+  assert.deepEqual(timestamps, [SERVER_NOW + 42000, SERVER_NOW + 43000])
+})
+
 test('点开一场：只拉详情，不重拉列表（列表刚拉过，重拉会把玩家正看着的那一屏换掉）', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
@@ -2555,13 +2994,89 @@ test('点开一场：只拉详情，不重拉列表（列表刚拉过，重拉�
   assert.deepEqual(h.attached, ['reportReplay'], '详情落到回放，而不是又落一次列表')
 })
 
+test('战报重进使旧列表和旧详情失效，当前列表晚于聊天详情仍可返回', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.attached.length = 0
+  const releaseList = h.http.hold('/battle/reports')
+  const previousList = h.root.refresh('reports')
+  const releaseDetail = h.http.hold('/battle/report')
+  const previousDetail = h.root.openReport('old')
+  h.root.dismissReport()
+  const releaseCurrent = h.http.hold('/world/reports')
+  const currentList = h.root.refresh('reports')
+  await h.root.openReport('r-1')
+  assert.deepEqual(h.attached, ['reportReplay'])
+  releaseDetail()
+  releaseList()
+  await Promise.all([previousList, previousDetail])
+  assert.deepEqual(h.attached, ['reportReplay'])
+  releaseCurrent()
+  await currentList
+  assert.deepEqual(h.attached, ['reportReplay', 'reports'])
+})
+
+test('同页重选战报刷新列表，正在加载的详情仍然打开', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.attached.length = 0
+  const release = h.http.hold('/battle/report')
+  const detail = h.root.openReport('r-1')
+  await h.root.refresh('reports')
+  release()
+  await detail
+  assert.deepEqual(h.attached, ['reports', 'reportReplay'])
+})
+
+test('切换到另一场后，上一场迟到的分享回执不覆盖当前提示', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  await h.root.openReport('r-1')
+  const release = h.http.hold('/battle/share')
+  const share = h.root.shareReport('r-1', 'ALLIANCE')
+  await h.root.openReport('r-2')
+  release()
+  await share
+  assert.equal(h.http.countOf('/battle/share'), 1)
+  assert.deepEqual(h.lastShareOutcome, ['', false])
+})
+
+test('重新进入战报后先前点过的详情晚到，保留新列表', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.attached.length = 0
+  const release = h.http.hold('/battle/report')
+  const previous = h.root.openReport('old')
+  h.root.dismissReport()
+  await h.root.refresh('reports')
+  release()
+  await previous
+  assert.deepEqual(h.attached, ['reports'])
+})
+
+test('切到侦察情报时关闭战报，迟到的失败提示不出现在侦察页', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.attached.length = 0
+  const release = h.http.hold('/battle/report')
+  const detail = h.root.openReport('old')
+  h.root.dismissReport()
+  h.http.failPaths.add('/battle/report')
+  release()
+  await detail
+  assert.deepEqual(h.attached, [])
+  assert.equal(h.errors.some(([panel]) => panel === 'reports'), false)
+})
+
 test('详情拉不到：走所有面板同一个收口点（给玩家一句话 + 一条 panel_load_failed）', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
   h.events.length = 0
   h.http.bizFailNext = { code: 11003, msg: '战报已过期', detail: null }
 
+  h.attached.length = 0
   await h.root.openReport('r-gone')
+  assert.deepEqual(h.attached, ['reportReplayFailed'])
 
   assert.equal(h.errors.some(e => e[0] === 'reports'), true)
   const failed = h.events.find(e => e.name === 'panel_load_failed')
@@ -2638,11 +3153,116 @@ test('领奖：没有候选的任务必须带 null 而不是空串（多传或�
   assert.equal(h.events.find(e => e.name === 'quest_claim')?.params.needsChoice, 'false')
 })
 
+function battleTrackingHarness() {
+  const h = harness()
+  h.http.overrides.set('/stage/list', {
+    stages: [{ stageId: 's1', unitRestriction: 'NONE', unlocked: true }], stamina: 99, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/hero/list', {
+    heroes: [{ heroId: 'h1', name: '卫无咎' }],
+    lineups: [{ presetIndex: 0, main: 'h1', sub1: null, sub2: null,
+      bonus: { commandValue: 120 }, activeBonds: [] }],
+    fragments: [], troopCap: 360, troopsInUse: 4, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/army/list', {
+    ...ROUTES['/army/list'] as object,
+    units: [{ unitId: 'unit_infantry_t1', type: 'INFANTRY', name: '步兵', count: 4 }],
+    troopCap: 360, troopsInUse: 4,
+  })
+  return h
+}
+
+const lostAttempt = {
+  reportId: 'lost-1', defeated: true,
+  stars: { cleared: false, noLoss: false, withinRounds: false, total: 0 }, rewards: [],
+}
+
+function battleLosses(h: Harness) {
+  return h.events.filter(event => event.name === 'battle_lost').map(event => event.params)
+}
+
+test('关卡战败只取本次权威结果，历史三星、平局、旧回执与失败请求不能误报', async () => {
+  const h = battleTrackingHarness()
+  await h.root.start('battle-stage', '甲')
+  const challenge = { ...ROUTES['/stage/challenge'] as object, ...lostAttempt,
+    starsEarned: 0, newBest: false, staminaCharged: 0 }
+  h.http.queueResponses('/stage/challenge',
+    { ...challenge, reportId: 'draw', defeated: false },
+    { ...challenge, reportId: 'old', defeated: undefined },
+    { ...challenge, reportId: 'unknown', defeated: null },
+    challenge, challenge)
+  for (let index = 0; index < 5; index++) {
+    h.root.challenge('s1')
+    h.pickLineup(0)
+    await settle()
+    assert.equal(h.http.countOf('/stage/challenge'), index + 1)
+    assert.equal(battleLosses(h).length, index < 3 ? 0 : 1)
+  }
+  h.http.failPaths.add('/stage/challenge')
+  h.root.challenge('s1')
+  h.pickLineup(0)
+  await settle()
+  assert.equal(h.http.countOf('/stage/challenge'), 6)
+  assert.deepEqual(battleLosses(h), [{ battleType: 'stage', stageId: 's1', powerRatio: '' }])
+  assert.deepEqual(h.lastChallenge, { stageId: 's1', stars: 0 })
+  assert.equal(h.http.countOf('/battle/report'), 0)
+})
+
+test('关卡战败扫荡按实际逐场结果计数，一次请求允许少做且重复战报只计一次', async () => {
+  const h = harness()
+  await h.root.start('battle-sweep', '甲')
+  const results = [lostAttempt, { ...lostAttempt, reportId: 'draw', defeated: false },
+    { ...lostAttempt, reportId: 'win', defeated: false, stars: { cleared: true, total: 1 } },
+    { ...lostAttempt, reportId: 'old', defeated: undefined }, { ...lostAttempt, reportId: 'lost-2' }]
+  const batch = { ...ROUTES['/stage/sweep'] as object, results, executed: results.length,
+    stopReason: 'INSUFFICIENT_STAMINA' }
+  h.http.queueResponses('/stage/sweep', batch, batch, { ...batch, results: [], executed: 0 })
+  await h.root.sweep('s1', 10)
+  assert.equal(h.http.countOf('/stage/sweep'), 1)
+  assert.deepEqual(h.lastSweep, { executed: 5, requested: 10, stopReason: 'INSUFFICIENT_STAMINA' })
+  const loss = { battleType: 'sweep', stageId: 's1', powerRatio: '' }
+  assert.deepEqual(battleLosses(h), [loss, loss])
+  await h.root.sweep('s1', 10)
+  await h.root.sweep('s1', 10)
+  assert.deepEqual(battleLosses(h), [loss, loss])
+  assert.equal(h.http.countOf('/battle/report'), 0)
+})
+
+test('关卡战败两条回执跨登录到达时都不能写进新会话', async () => {
+  const h = battleTrackingHarness()
+  await h.root.start('before', '甲')
+  h.http.queueResponses('/stage/challenge', { ...ROUTES['/stage/challenge'] as object, ...lostAttempt })
+  h.http.queueResponses('/stage/sweep', { ...ROUTES['/stage/sweep'] as object,
+    results: [{ ...lostAttempt, reportId: 'late' }], executed: 1 })
+  const releaseChallenge = h.http.hold('/stage/challenge')
+  const releaseSweep = h.http.hold('/stage/sweep')
+  h.root.challenge('s1')
+  h.pickLineup(0)
+  const sweeping = h.root.sweep('s1', 1)
+  await settle()
+  assert.equal(h.http.countOf('/stage/challenge'), 1)
+  assert.equal(h.http.countOf('/stage/sweep'), 1)
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'OTHER' })
+  await h.root.start('after', '乙')
+  releaseChallenge()
+  releaseSweep()
+  await sweeping
+  await settle()
+  assert.deepEqual(battleLosses(h), [])
+  assert.equal(h.attached.includes('challengeResult'), false)
+  assert.equal(h.attached.includes('sweepResult'), false)
+})
+
 test('×10 扫荡只发一个 count=10 的请求（拆成十个请求，弱网下会只成一半而红点剩一格）', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
 
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 203 }], serverNow: SERVER_NOW })
+  h.http.overrides.set('/stamina', { current: 78, cap: 120, recoverPerHour: 5, nextPointAt: SERVER_NOW + 192_000,
+    boughtToday: 2, buyCostGold: 20, serverNow: SERVER_NOW })
   await h.root.sweep('s1', 10)
+  assert.deepEqual(h.lastStamina, { current: 78, cap: 120, gold: 203 })
+  assert.equal(h.http.countOf('/stage/list'), 2)
 
   const sweeps = h.http.calls.filter(c => c.path === '/stage/sweep')
   assert.equal(sweeps.length, 1)
@@ -2650,14 +3270,143 @@ test('×10 扫荡只发一个 count=10 的请求（拆成十个请求，弱网�
   // 结算必须送到面板，而且要把「客户端请求了几次」一起带过去：
   // 响应里只有 executed=3，不带 requested 就解释不了「我要 10 次为什么只扫了 3 次」
   // —— 视图里那个 `attachSweep` 一直存在，缺的就是这一投递
-  assert.deepEqual(h.lastSweep, { executed: 3, requested: 10 })
+  assert.deepEqual(h.lastSweep, { executed: 3, requested: 10, stopReason: 'NO_ELIGIBLE_TROOPS' })
+})
+
+test('同一登录内资源回读乱序，旧余额不能重新放行体力购买', async () => {
+  const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  await h.root.start('dev-1', '君')
+  const old = holdMigrationRead(h.http, '/resource/detail')
+  const first = h.root.refresh('resources')
+  await old.waiting
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 0 }] })
+  await h.root.refresh('resources')
+  old.release()
+  await first
+  await h.root.buyStamina()
+  assert.equal(h.http.countOf('/stamina/buy'), 0)
+  await h.root.refresh('stamina')
+  assert.equal(h.lastStamina?.gold, 0)
+})
+
+test('扫荡结算先失效旧体力与金币，晚到的旧读不覆盖本次余额', async () => {
+  const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  await h.root.start('dev-1', '君')
+  const oldWallet = holdMigrationRead(h.http, '/resource/detail')
+  const resources = h.root.refresh('resources')
+  await oldWallet.waiting
+  const old = holdMigrationRead(h.http, '/stamina')
+  const before = h.root.refresh('stamina')
+  await old.waiting
+  const updates: string[] = []
+  h.targets.staminaStatus = status => updates.push(status)
+  h.targets.sweepResult = () => updates.push('summary')
+  h.http.overrides.set('/stamina', { current: 78, cap: 120, recoverPerHour: 5, nextPointAt: SERVER_NOW + 192_000,
+    boughtToday: 2, buyCostGold: 20, serverNow: SERVER_NOW })
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 203 }] })
+  const wallet = holdMigrationRead(h.http, '/resource/detail')
+  const sweep = h.root.sweep('s1', 3)
+  await wallet.waiting
+  const during = updates.slice()
+  wallet.release()
+  await sweep
+  old.release()
+  oldWallet.release()
+  await Promise.all([before, resources])
+  assert.deepEqual(during, ['refreshing', 'summary'])
+  assert.deepEqual(h.lastStamina, { current: 78, cap: 120, gold: 203 })
+  await h.root.refresh('stamina')
+  assert.deepEqual(h.lastStamina, { current: 78, cap: 120, gold: 203 })
+})
+
+test('结算后读金币失败不复用旧余额，读体力失败不允许用旧体力买入，恢复后可重试', async () => {
+  const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  await h.root.start('dev-1', '君')
+  const updates: string[] = []
+  h.targets.staminaStatus = status => updates.push(status)
+  h.http.failPaths.add('/resource/detail')
+  await h.root.sweep('s1', 3)
+  assert.equal(h.lastStamina?.gold, null)
+  h.http.failPaths.delete('/resource/detail')
+  h.http.failPaths.add('/stamina')
+  await h.root.sweep('s1', 3)
+  assert.deepEqual(updates, ['refreshing', 'refreshing', 'failed'])
+  await h.root.buyStamina()
+  assert.equal(h.http.countOf('/stamina/buy'), 0)
+  h.http.failPaths.delete('/stamina')
+  await h.root.refresh('stamina')
+  await h.root.buyStamina()
+  assert.equal(h.http.countOf('/stamina/buy'), 1)
+})
+
+test('主城详情按最新体力购买，连按只扣一次，回执只更新仍可见的详情', async () => {
+  const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  h.http.queueResponses('/stamina', { current: 120, cap: 120, nextPointAt: null, boughtToday: 1,
+    recoverPerHour: 5, buyCostGold: 20, serverNow: SERVER_NOW })
+  await h.root.start('dev-1', '君')
+  const views: string[] = []
+  const receipts: string[] = []
+  h.targets.staminaDetail = (view, receipt) => {
+    if (receipt) receipts.push(receipt)
+    views.push([view.titleText, view.buyEnabled, !!receipt].join('/'))
+  }
+  await h.root.openStaminaDetail()
+  assert.equal(views[0], '体力 84/120/true/false')
+  h.http.overrides.set('/stamina', { current: 104, cap: 120, nextPointAt: SERVER_NOW + 192_000,
+    boughtToday: 3, recoverPerHour: 5, buyCostGold: 40, serverNow: SERVER_NOW })
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 30 }] })
+  await Promise.all([h.root.buyStamina('city'), h.root.buyStamina('city')])
+  assert.equal(h.http.countOf('/stamina/buy'), 1)
+  assert.equal(h.lastStaminaBought, null)
+  assert.equal(views[views.length - 1], '体力 104/120/false/true')
+  assert.equal(receipts[0], '到账 20 体力 · 扣 20 金币')
+  await h.root.openStaminaDetail()
+  assert.equal(views[views.length - 1], '体力 104/120/false/false')
+})
+
+test('B09 日限额：主城买体力 1004 的公开消息送入当前体力详情，保留原余额', async () => {
+  const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  await h.root.start('dev-1', '君')
+  const views: Array<[string, string | undefined]> = []
+  h.targets.staminaDetail = (view, receipt) => views.push([view.titleText, receipt])
+  await h.root.openStaminaDetail()
+  const msg = '今日体力购买次数已用完（10 次），今日北京时间 04:00 重置'
+  h.http.bizFailNext = { code: 1004, msg, detail: null }
+  await h.root.buyStamina('city')
+  assert.equal(h.http.countOf('/stamina/buy'), 1)
+  assert.deepEqual(h.errors.slice(-1), [['city', msg]])
+  assert.equal(h.lastStaminaBought, null)
+  assert.deepEqual(views, [['体力 84/120', undefined], ['体力 84/120', msg]])
+})
+
+test('B09 日限额：关卡买体力与城建广告加速的 1004 各投到发起面板', async () => {
+  const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  await h.root.start('dev-1', '君')
+  h.targets.staminaDetail = () => assert.fail('这两个入口没有打开体力详情')
+  const purchase = '今日体力购买次数已用完（10 次），明日北京时间 04:00 重置'
+  const speed = '广告加速今日已达上限 5 次，今日北京时间 04:00 重置'
+  h.http.bizFailNext = { code: 1004, msg: purchase, detail: null }
+  await h.root.buyStamina()
+  h.http.bizFailNext = { code: 1004, msg: speed, detail: null }
+  await h.root.speedUpBuilding('building-1', 'AD')
+  assert.equal(h.http.countOf('/stamina/buy'), 1)
+  assert.equal(h.http.countOf('/city/speedUp'), 1)
+  assert.deepEqual(h.errors.slice(-2), [['stage', purchase], ['city', speed]])
 })
 
 test('买体力：一次请求、回执照服务端说的念、买完重拉那三份账', async () => {
   const h = harness()
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }], serverNow: SERVER_NOW })
   await h.root.start('dev-1', '君')
-
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 180 }], serverNow: SERVER_NOW })
   await h.root.buyStamina()
+  assert.equal(h.lastStamina?.gold, 180, '体力条要显示扣款后读回的金币')
 
   const buys = h.http.calls.filter(c => c.path === '/stamina/buy')
   assert.equal(buys.length, 1)
@@ -2752,7 +3501,391 @@ test('加速道具先展示真实队列，选中建筑后才带 targetId 发请�
   await new Promise(resolve => setTimeout(resolve, 0))
   const call = h.http.calls.find(c => c.path === '/item/use')
   assert.equal(call?.body.targetId, 'b1')
-  assert.deepEqual(h.attached.slice(-4), ['bag', 'city', 'army', 'reddot'])
+  assert.deepEqual(h.attached.slice(-5), ['bag', 'city', 'army', 'resources', 'reddot'])
+})
+
+async function stageAccountHarness(delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  h.http.overrides.set('/hero/list', {
+    heroes: [{ heroId: 'h1', name: '卫无咎' }],
+    lineups: [{ presetIndex: 0, main: 'h1', sub1: null, sub2: null,
+      bonus: { commandValue: 120 }, activeBonds: [] }],
+  })
+  h.http.overrides.set('/army/list', ARMY_FOR_MARCH)
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 200 }] })
+  assert.equal(await h.root.start('stage-a', '甲'), true)
+  h.http.overrides.set('/player/init', { ...(ROUTES['/player/init'] as object), playerId: 'stage-b' })
+  return h
+}
+
+for (const count of [1, 10]) {
+  test('B09 扫荡连点：×' + count + ' 在途只提交和埋点一次，结算后允许再扫', async () => {
+    const h = await stageAccountHarness()
+    const release = h.http.hold('/stage/sweep')
+    const first = h.root.sweep('s1', count)
+    const repeat = h.root.sweep('s1', count)
+    release()
+    await Promise.all([first, repeat])
+    assert.equal(h.http.countOf('/stage/sweep'), 1)
+    assert.equal(h.events.filter(e => e.name === 'battle_start' && e.params.battleType === 'sweep').length, 1)
+    assert.equal(h.attached.filter(key => key === 'sweepResult').length, 1)
+    await h.root.sweep('s1', count)
+    const calls = h.http.calls.filter(call => call.path === '/stage/sweep')
+    assert.equal(calls.length, 2)
+    assert.equal(new Set(calls.map(call => call.body.requestId)).size, 2)
+  })
+}
+
+test('B09 扫荡连点：不同关卡、不同次数和挑战仍可并行', async () => {
+  const h = await stageAccountHarness()
+  const release = h.http.hold('/stage/sweep')
+  const first = h.root.sweep('s1', 10)
+  const once = h.root.sweep('s1', 1)
+  const other = h.root.sweep('s2', 10)
+  h.root.challenge('s1')
+  h.pickLineup(0)
+  const requests = h.http.calls.filter(call => call.path === '/stage/sweep')
+  const challenges = h.http.countOf('/stage/challenge')
+  release()
+  await Promise.all([first, once, other])
+  await settle()
+  assert.deepEqual(requests.map(({ body }) => [body.stageId, body.count]), [['s1', 10], ['s1', 1], ['s2', 10]])
+  assert.equal(challenges, 1)
+  assert.equal(h.attached.filter(key => key === 'sweepResult').length, 3)
+  assert.ok(h.attached.includes('challengeResult'))
+})
+
+test('B09 扫荡连点：旧号迟到不解开新号的同关同次数请求', async () => {
+  const h = await stageAccountHarness()
+  const releaseOld = h.http.hold('/stage/sweep')
+  const old = h.root.sweep('s1', 10)
+  assert.equal(await h.root.start('stage-b', '乙'), true)
+  const releaseNew = h.http.hold('/stage/sweep')
+  const current = h.root.sweep('s1', 10)
+  releaseOld()
+  await old
+  assert.equal(h.http.countOf('/stage/sweep'), 2)
+  assert.ok(!h.attached.includes('sweepResult'))
+  const repeat = h.root.sweep('s1', 10)
+  releaseNew()
+  await Promise.all([current, repeat])
+  assert.equal(h.http.countOf('/stage/sweep'), 2)
+  assert.equal(h.attached.filter(key => key === 'sweepResult').length, 1)
+})
+
+test('B09 扫荡连点：业务失败后可手动重试，使用新请求号', async () => {
+  const h = await stageAccountHarness()
+  h.http.bizFailNext = { code: 1004, msg: '次数已用完', detail: null }
+  await Promise.all([h.root.sweep('s1', 10), h.root.sweep('s1', 10)])
+  assert.equal(h.http.countOf('/stage/sweep'), 1)
+  assert.equal(h.errors.length, 1)
+  assert.equal(h.lastSweep, null)
+  await h.root.sweep('s1', 10)
+  const calls = h.http.calls.filter(call => call.path === '/stage/sweep')
+  assert.equal(calls.length, 2)
+  assert.equal(new Set(calls.map(call => call.body.requestId)).size, 2)
+  assert.ok(h.attached.includes('sweepResult'))
+})
+
+test('B09 扫荡连点：断网退避内的重复点击不另开请求，原请求仍按同键重投', async () => {
+  let repeat: Promise<void> | undefined
+  const h = await stageAccountHarness(async () => { repeat ??= h.root.sweep('s1', 10) })
+  const post = h.http.post.bind(h.http)
+  h.http.post = async (url, body, headers) => {
+    const response = await post(url, body, headers)
+    if (new URL(url).pathname === '/stage/sweep' && h.http.countOf('/stage/sweep') === 1) {
+      throw new Error('首次请求失联')
+    }
+    return response
+  }
+  await h.root.sweep('s1', 10)
+  assert.ok(repeat)
+  await repeat
+  const calls = h.http.calls.filter(call => call.path === '/stage/sweep')
+  assert.equal(calls.length, 2)
+  assert.equal(new Set(calls.map(call => call.body.requestId)).size, 1)
+  assert.equal(h.attached.filter(key => key === 'sweepResult').length, 1)
+})
+
+const sweepDuplicate = { code: 1002, msg: '请求重复提交', detail: 'requestId=req-previous' }
+
+for (const duplicate of [true, false]) {
+  test('B09 扫荡查回：' + (duplicate ? '同键重投收到 1002' : '网络退避耗尽') + ' 只读核对，不推断战果', async () => {
+    const h = await stageAccountHarness()
+    h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 244 }] })
+    h.http.overrides.set('/stamina', { ...ROUTES['/stamina'] as object, current: 89, cap: 120 })
+    const post = h.http.post.bind(h.http)
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname !== '/stage/sweep') return post(url, body, headers)
+      if (duplicate && h.http.countOf('/stage/sweep') > 0) {
+        h.http.bizFailNext = sweepDuplicate
+        return post(url, body, headers)
+      }
+      await post(url, body, headers)
+      throw new Error('丢失回执 req-previous')
+    }
+    const start = h.http.calls.length
+    await h.root.sweep('s1', 10)
+    const calls = h.http.calls.slice(start)
+    const writes = calls.filter(call => call.method === 'POST')
+    assert.ok(writes.length >= 2)
+    assert.equal(new Set(writes.map(call => call.body.requestId)).size, 1)
+    assert.deepEqual(calls.filter(call => call.method === 'GET').map(call => call.path),
+      ['/resource/detail', '/stamina', '/stage/list', '/army/list'])
+    assert.deepEqual(h.lastStamina, { current: 89, cap: 120, gold: 244 })
+    assert.equal(h.lastSweep, null)
+    assert.deepEqual(battleLosses(h), [])
+    const message = h.errors.find(([panel]) => panel === 'stage')?.[1] ?? ''
+    assert.match(message, /扫荡结果.*确认/)
+    assert.doesNotMatch(message, /requestId|req-|重复提交|扫荡全胜|实际扫荡/)
+    assert.equal(h.events.find(event => event.name === 'panel_load_failed')?.params.reason, message)
+  })
+}
+
+test('B09 扫荡查回：读取失败不复用旧体力、兵力和阵容，恢复后可以刷新', async () => {
+  const h = await stageAccountHarness()
+  const statuses: string[] = []
+  h.targets.staminaStatus = value => statuses.push(value)
+  h.http.failPaths.add('/stamina')
+  h.http.failPaths.add('/army/list')
+  h.http.bizFailNext = sweepDuplicate
+  await h.root.sweep('s1', 10)
+  assert.deepEqual(statuses, ['refreshing', 'failed'])
+  assert.equal(h.http.countOf('/stage/list'), 2)
+  assert.equal(h.http.countOf('/army/list'), 2)
+  assert.doesNotMatch(h.errors.map(([, text]) => text).join(' '), /已刷新|requestId|req-/)
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 0)
+  await h.root.buyStamina()
+  assert.equal(h.http.countOf('/stamina/buy'), 0)
+  h.http.failPaths.clear()
+  await h.root.refresh('stamina', 'army')
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 1)
+})
+
+test('B09 扫荡查回：读余额时换号，不向新账号交付旧读、旧错误或继续查回', async () => {
+  const h = await stageAccountHarness()
+  const release = h.http.hold('/resource/detail')
+  const before = h.http.countOf('/resource/detail')
+  h.http.bizFailNext = sweepDuplicate
+  const pending = h.root.sweep('s1', 10)
+  await settle()
+  try {
+    assert.equal(h.http.countOf('/resource/detail'), before + 1)
+    assert.equal(await h.root.start('stage-b', '乙'), true)
+    const current = [h.http.calls.length, h.errors.length, h.attached.length]
+    release()
+    await pending
+    assert.deepEqual([h.http.calls.length, h.errors.length, h.attached.length], current)
+  } finally { release() }
+})
+
+test('B09 扫荡查回：战前发出的兵力晚到不覆盖战后快照', async () => {
+  const h = await stageAccountHarness()
+  const troops: number[] = []
+  h.targets.army = army => troops.push(army.units[0]!.count)
+  const held = holdMigrationRead(h.http, '/army/list')
+  const old = h.root.refresh('army')
+  await held.waiting
+  h.http.overrides.set('/army/list', returnedInfantry(42))
+  h.http.bizFailNext = sweepDuplicate
+  await h.root.sweep('s1', 10)
+  held.release()
+  await old
+  assert.deepEqual(troops, [42])
+})
+
+test('B09 扫荡查回：明确的业务拒绝只显示原原因', async () => {
+  const h = await stageAccountHarness()
+  h.http.bizFailNext = { code: 1004, msg: '次数已用完', detail: null }
+  const before = h.http.calls.length
+  await h.root.sweep('s1', 10)
+  assert.deepEqual(h.http.calls.slice(before).map(call => call.path), ['/stage/sweep'])
+  assert.deepEqual(h.errors, [['stage', '次数已用完']])
+})
+
+test('B09 扫荡查回：金币未返回时四种战前慢读均作废，不能用旧阵容、旧体力或连点再扣', async () => {
+  const h = await stageAccountHarness()
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 1)
+  const holds = ['/resource/detail', '/stamina', '/stage/list', '/army/list']
+    .map(path => holdMigrationRead(h.http, path))
+  const old = (['resources', 'stamina', 'stage', 'army'] as const).map(key => h.root.refresh(key))
+  await Promise.all(holds.map(gate => gate.waiting))
+
+  const updates: string[] = []
+  h.targets.resources = r => updates.push('金币' + r.resources[0]?.current)
+  h.targets.stamina = s => updates.push('体力' + s.current)
+  h.targets.stage = s => updates.push('关卡' + s.stages[0]?.stageId)
+  h.targets.army = a => updates.push('兵力' + a.units[0]?.count)
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 244 }] })
+  h.http.overrides.set('/stamina', { ...ROUTES['/stamina'] as object, current: 89 })
+  h.http.overrides.set('/stage/list', { stages: [{ stageId: 's2', unitRestriction: 'NONE' }] })
+  h.http.overrides.set('/army/list', returnedInfantry(42))
+  const reads = h.http.countOf('/resource/detail')
+  const wallet = holdMigrationRead(h.http, '/resource/detail')
+  h.http.bizFailNext = sweepDuplicate
+  const pending = h.root.sweep('s1', 10)
+  try {
+    await Promise.race([wallet.waiting, pending])
+    assert.equal(h.http.countOf('/resource/detail'), reads + 1)
+    holds.forEach(gate => gate.release())
+    await Promise.all(old)
+    assert.deepEqual(updates, [])
+    h.pickLineup(0)
+    h.root.challenge('s1')
+    await h.root.buyStamina()
+    await h.root.sweep('s1', 10)
+    await settle()
+    assert.equal(h.http.countOf('/stage/sweep'), 1)
+    assert.equal(h.http.countOf('/stage/challenge'), 0)
+    assert.equal(h.http.countOf('/stamina/buy'), 0)
+  } finally {
+    holds.forEach(gate => gate.release())
+    wallet.release()
+    await pending
+  }
+  assert.deepEqual(updates, ['金币244', '体力89', '关卡s2', '兵力42'])
+  assert.equal(h.lastSweep, null)
+})
+
+async function stageAccountAction(h: Harness, path: string): Promise<void> {
+  if (path === '/stage/sweep') return h.root.sweep('s1', 10)
+  if (path === '/stamina/buy') return h.root.buyStamina('city')
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 1)
+  h.pickLineup(0)
+  // 阵容选择回调不返回 Promise。等当前轮的仿传输及其微任务全部排空。
+  await new Promise<void>(resolve => setImmediate(resolve))
+}
+
+for (const path of ['/stage/challenge', '/stage/sweep', '/stamina/buy']) {
+  test('B09 账户：' + path + ' 旧响应不向新号报错、结算或重读', async () => {
+    const h = await stageAccountHarness()
+    const release = h.http.hold(path)
+    const old = stageAccountAction(h, path)
+    assert.equal(h.http.countOf(path), 1)
+    await h.root.start('stage-b', '乙')
+    assert.equal(h.root.playerId, 'stage-b')
+    const calls = h.http.calls.length
+    const attached = h.attached.slice()
+    const errors = h.errors.slice()
+    release()
+    await old
+    assert.deepEqual(h.errors, errors)
+    assert.deepEqual(h.attached, attached)
+    assert.equal(h.http.calls.length, calls)
+  })
+
+  test('B09 账户：' + path + ' 退避期间重登，登录响应未到即停止重投', async () => {
+    let login: Promise<boolean> | undefined
+    const h = await stageAccountHarness(async () => { login ??= h.root.start('stage-b', '乙') })
+    const release = h.http.hold('/player/init')
+    const post = h.http.post.bind(h.http)
+    let attempts = 0
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname === path && ++attempts === 1) throw new Error('首次请求失联')
+      return post(url, body, headers)
+    }
+    try {
+      await stageAccountAction(h, path)
+      assert.ok(login)
+      assert.notEqual(h.root.playerId, 'stage-b')
+      assert.equal(attempts, 1)
+      assert.deepEqual(h.errors, [])
+    } finally { release(); await login }
+  })
+}
+
+test('B09 账户：换号前打开的阵容选择不能替新号出战', async () => {
+  const h = await stageAccountHarness()
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 1)
+  await h.root.start('stage-b', '乙')
+  h.pickLineup(0)
+  assert.equal(h.http.countOf('/stage/challenge'), 0)
+  await stageAccountAction(h, '/stage/challenge')
+  assert.equal(h.http.countOf('/stage/challenge'), 1)
+  assert.equal(h.lastChallenge?.stageId, 's1')
+})
+
+test('B09 账户：换号后兵力读取失败，旧兵力不能搭配新号英雄', async () => {
+  const h = await stageAccountHarness()
+  h.http.failPaths.add('/army/list')
+  await h.root.start('stage-b', '乙')
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 0)
+})
+
+for (const state of ['等待', '失败']) {
+  test('B09 账户：换号登录' + state + '时禁用旧界面的挑战、扫荡、体力购买和重试', async () => {
+    const h = await stageAccountHarness()
+    const release = h.http.hold('/player/init')
+    if (state === '失败') h.http.failPaths.add('/player/init')
+    const login = h.root.start('stage-b', '乙')
+    if (state === '失败') { release(); assert.equal(await login, false) }
+    const count = h.http.calls.length
+    const errors = h.errors.slice()
+    const events = h.events.slice()
+    try {
+      h.root.challenge('s1')
+      await h.root.sweep('s1', 1)
+      await h.root.refresh('resources', 'stamina')
+      await h.root.openStaminaDetail()
+      await h.root.buyStamina('city')
+      await h.root.buyStamina()
+      assert.deepEqual(h.http.calls.slice(count).map(call => call.path), [])
+      assert.deepEqual(h.errors, errors)
+      assert.deepEqual(h.events, events)
+    } finally { release(); await login }
+  })
+}
+
+for (const path of ['/resource/detail', '/stage/list']) {
+  test('B09 账户：扫荡后 ' + path + ' 回读期间换号，不继续旧刷新链', async () => {
+    const h = await stageAccountHarness()
+    const gate = holdMigrationRead(h.http, path)
+    const sweep = h.root.sweep('s1', 3)
+    await gate.waiting
+    await h.root.start('stage-b', '乙')
+    const count = h.http.calls.length
+    const errors = h.errors.slice()
+    gate.release()
+    await sweep
+    assert.deepEqual(h.http.calls.slice(count).map(call => call.path), [])
+    assert.deepEqual(h.errors, errors)
+  })
+}
+
+test('B09 账户：体力重试在金币读取时换号，不再发旧体力请求', async () => {
+  const h = await stageAccountHarness()
+  const gate = holdMigrationRead(h.http, '/resource/detail')
+  const retry = h.root.refresh('resources', 'stamina')
+  await gate.waiting
+  await h.root.start('stage-b', '乙')
+  const count = h.http.countOf('/stamina')
+  gate.release()
+  await retry
+  assert.equal(h.http.countOf('/stamina'), count)
+})
+
+test('B09 账户：关卡读取退避期间换号，旧 GET 停止重试', async () => {
+  let login: Promise<boolean> | undefined
+  const h = await stageAccountHarness(async () => { login ??= h.root.start('stage-b', '乙') })
+  const release = h.http.hold('/player/init')
+  const get = h.http.get.bind(h.http)
+  let attempts = 0
+  h.http.get = async (url, headers) => {
+    if (new URL(url).pathname === '/stage/list' && ++attempts === 1) throw new Error('关卡读取失联')
+    return get(url, headers)
+  }
+  try {
+    await h.root.refresh('stage')
+    assert.ok(login)
+    assert.equal(attempts, 1)
+    assert.deepEqual(h.errors, [])
+  } finally { release(); await login }
 })
 
 test('挑战先展示已编成阵容，选中后才把英雄与全部可用兵力送进请求', async () => {
@@ -2767,8 +3900,8 @@ test('挑战先展示已编成阵容，选中后才把英雄与全部可用兵�
   })
   h.http.overrides.set('/army/list', {
     units: [
-      { unitId: 'unit_infantry_t1', name: '步兵', count: 100 },
-      { unitId: 'unit_archer_t1', name: '弓兵', count: 25 },
+      { unitId: 'unit_infantry_t1', name: '步兵', type: 'INFANTRY', count: 100 },
+      { unitId: 'unit_archer_t1', name: '弓兵', type: 'ARCHER', count: 25 },
     ],
     troopCap: 360, troopsInUse: 125, trainingInUse: 0, queueSlots: 0, queueSlotsMax: 2,
     hospital: {}, serverNow: SERVER_NOW,
@@ -2779,6 +3912,9 @@ test('挑战先展示已编成阵容，选中后才把英雄与全部可用兵�
   assert.equal(h.http.countOf('/stage/challenge'), 0, '选阵容之前不能消耗体力与兵力')
   assert.equal(h.lineupOptions.length, 1)
 
+  h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 203 }], serverNow: SERVER_NOW })
+  h.http.overrides.set('/stamina', { current: 78, cap: 120, recoverPerHour: 5, nextPointAt: SERVER_NOW + 192_000,
+    boughtToday: 2, buyCostGold: 20, serverNow: SERVER_NOW })
   h.pickLineup(0)
   await new Promise(resolve => setTimeout(resolve, 0))
   const call = h.http.calls.find(c => c.path === '/stage/challenge')
@@ -2787,11 +3923,293 @@ test('挑战先展示已编成阵容，选中后才把英雄与全部可用兵�
     { unitId: 'unit_infantry_t1', count: 100 },
     { unitId: 'unit_archer_t1', count: 25 },
   ])
-  assert.deepEqual(h.attached.slice(-3), ['stage', 'army', 'hero'])
-  // 挑战的结算同样要送到面板（星级、掉落、体力都在那份响应里），而且**排在三次重拉之前**：
-  // `write` 的口径是「回执先落地再刷新」，这条顺序另有四条用例钉着，这里把它连回执一起钉住
+  assert.deepEqual(h.lastStamina, { current: 78, cap: 120, gold: 203 })
+  // 挑战回执先到，体力条需要刷新后的钱包余额。
   assert.deepEqual(h.lastChallenge, { stageId: 's1', stars: 3 })
-  assert.deepEqual(h.attached.slice(-4), ['challengeResult', 'stage', 'army', 'hero'])
+  assert.deepEqual(h.attached.slice(-6), ['challengeResult', 'resources', 'stamina', 'stage', 'army', 'hero'])
+})
+
+function stageChallengeFixture() {
+  const h = harness()
+  h.http.overrides.set('/hero/list', {
+    heroes: [{ heroId: 'h1', name: '卫无咎' }],
+    lineups: [{ presetIndex: 0, main: 'h1', sub1: null, sub2: null,
+      bonus: { commandValue: 120 }, activeBonds: [] }],
+    fragments: [], troopCap: 360, troopsInUse: 331, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/army/list', {
+    units: [
+      { unitId: 'horse1', type: 'CAVALRY', count: 61, wounded: 5, training: 8 },
+      { unitId: 'horse2', type: 'CAVALRY', count: 31, unlocked: false },
+      { unitId: 'foot', type: 'INFANTRY', count: 239 },
+    ],
+    troopCap: 360, troopsInUse: 331, trainingInUse: 8, queueSlots: 0, queueSlotsMax: 2,
+    hospital: {}, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/stage/list', {
+    stages: [{ stageId: 's0', unitRestriction: 'NONE' }, { stageId: 's1', unitRestriction: 'CAVALRY_ONLY' }],
+    stamina: 99, serverNow: SERVER_NOW,
+  })
+  return h
+}
+
+test('关卡副一空位不能把副二移到第一副将位，确认框和请求保留原站位', async () => {
+  const h = stageChallengeFixture()
+  h.http.overrides.set('/hero/list', {
+    heroes: [{ heroId: 'h1', name: '卫无咎' }, { heroId: 'h3', name: '周平' }],
+    lineups: [{ presetIndex: 0, main: 'h1', sub1: null, sub2: 'h3',
+      bonus: { commandValue: 120 }, activeBonds: [] }],
+    serverNow: SERVER_NOW,
+  })
+  await h.root.start('dev-1', '测试')
+  h.root.challenge('s1')
+  assert.match(h.lineupOptions[0]?.detail ?? '', /^卫无咎 \/ 空位 \/ 周平 /)
+  assert.equal(h.http.countOf('/stage/challenge'), 0)
+  h.pickLineup(0)
+  await new Promise(resolve => setImmediate(resolve))
+  const post = h.http.calls.find(call => call.path === '/stage/challenge')
+  assert.deepEqual(post?.body.heroes, ['h1', '', 'h3'])
+  assert.deepEqual(h.lineupOptions[0]?.heroes, post?.body.heroes)
+})
+
+test('限兵关卡按关卡 ID 筛选各阶现役兵力，展示和确认请求一致且只能确认一次', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  h.root.challenge('s1')
+  const expected = [{ unitId: 'horse1', count: 61 }, { unitId: 'horse2', count: 31 }]
+  assert.equal(h.http.countOf('/stage/challenge'), 0)
+  assert.equal(h.lineupOptions[0]?.detail, '卫无咎 / 空位 / 空位 · 兵力 92 · 统帅 120')
+  assert.deepEqual(h.lineupOptions[0]?.units, expected)
+  h.pickLineup(0)
+  h.pickLineup(0)
+  await new Promise(resolve => setImmediate(resolve))
+  const posts = h.http.calls.filter(c => c.path === '/stage/challenge')
+  assert.equal(posts.length, 1)
+  assert.equal(posts[0]?.body.stageId, 's1')
+  assert.deepEqual(posts[0]?.body.units, expected)
+})
+
+test('限兵关卡没有可出战骑兵时提示限制，伤兵和在训兵不能填数', async () => {
+  const h = stageChallengeFixture()
+  h.http.overrides.set('/army/list', { units: [
+    { unitId: 'horse', type: 'CAVALRY', count: 0, wounded: 9, training: 17 },
+    { unitId: 'unit_cavalry_t1', type: 'INFANTRY', count: 40 },
+  ] })
+  await h.root.start('dev-1', '测试')
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 0)
+  assert.equal(h.http.countOf('/stage/challenge'), 0)
+  assert.match(h.errors.at(-1)?.[1] ?? '', /仅限骑兵/)
+})
+
+test('限兵关卡缺列表、缺目标或限制未知时说明原因，不能退回全军出战', async () => {
+  for (const list of [{}, { stages: [] }, { stages: [{ stageId: 's1', unitRestriction: 'FUTURE' }] }]) {
+    const h = stageChallengeFixture()
+    h.http.overrides.set('/stage/list', list)
+    await h.root.start('dev-1', '测试')
+    h.root.challenge('s1')
+    assert.equal(h.lineupOptions.length, 0)
+    assert.equal(h.http.countOf('/stage/challenge'), 0)
+    assert.match(h.errors.at(-1)?.[1] ?? '', /关卡|未知出战限制/)
+    assert.doesNotMatch(h.errors.at(-1)?.[1] ?? '', /FUTURE/)
+  }
+})
+
+test('限兵关卡刷新关卡、兵力、阵容或重新登录后，旧选择均不能提交', async () => {
+  for (const key of ['stage', 'army', 'hero', 'login'] as const) {
+    const h = stageChallengeFixture()
+    await h.root.start('dev-1', '测试')
+    h.root.challenge('s1')
+    assert.equal(h.lineupOptions.length, 1)
+    if (key === 'login') await h.root.start('dev-2', '换号')
+    else await h.root.refresh(key)
+    h.pickLineup(0)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/stage/challenge'), 0, key)
+  }
+})
+
+test('关卡列表拒绝时只展示玩家不存在，不显示存档诊断里的玩家标识，也不重试', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  const count = h.http.countOf('/stage/list')
+  h.http.bizFailNext = { code: 2000, msg: '玩家不存在', detail: '存档不存在：synthetic-stage-id' }
+  await h.root.refresh('stage')
+  assert.equal(h.http.countOf('/stage/list'), count + 1)
+  assert.deepEqual(h.errors.at(-1), ['stage', '玩家不存在'])
+})
+
+test('限兵关卡列表旧响应迟到时沿用新限制，最新刷新失败后阻止出战', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  h.http.queueResponses('/stage/list',
+    { stages: [{ stageId: 's1', unitRestriction: 'NONE' }] },
+    { stages: [{ stageId: 's1', unitRestriction: 'CAVALRY_ONLY' }] })
+  const release = h.http.hold('/stage/list')
+  const earlier = h.root.refresh('stage')
+  await h.root.refresh('stage')
+  release()
+  await earlier
+  h.root.challenge('s1')
+  assert.match(h.lineupOptions[0]?.detail ?? '', /兵力 92 /)
+  h.http.failPaths.add('/stage/list')
+  await h.root.refresh('stage')
+  h.pickLineup(0)
+  h.root.challenge('s1')
+  assert.match(h.errors.at(-1)?.[1] ?? '', /关卡/)
+  assert.equal(h.http.countOf('/stage/challenge'), 0)
+})
+
+test('战前读兵晚于扫荡刷新返回，选择器和挑战请求只用战后兵力', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  const old = holdMigrationRead(h.http, '/army/list')
+  const stale = h.root.refresh('army')
+  await old.waiting
+  h.http.overrides.set('/army/list', {
+    units: [{ unitId: 'horse1', type: 'CAVALRY', count: 7 }], serverNow: SERVER_NOW,
+  })
+  await h.root.sweep('s1', 1)
+  old.release()
+  await stale
+  h.root.challenge('s1')
+  const expected = [{ unitId: 'horse1', count: 7 }]
+  assert.deepEqual(h.lineupOptions[0]?.units, expected)
+  h.pickLineup(0)
+  await new Promise(resolve => setImmediate(resolve))
+  const posts = h.http.calls.filter(call => call.path === '/stage/challenge')
+  assert.equal(posts.length, 1)
+  assert.deepEqual(posts[0]?.body.units, expected)
+})
+
+test('扫荡结算已到但资源还在回读，旧选择和新挑战都不得用战前兵力', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  h.root.challenge('s1')
+  const funds = holdMigrationRead(h.http, '/resource/detail')
+  const sweep = h.root.sweep('s1', 1)
+  await funds.waiting
+  try {
+    h.pickLineup(0)
+    h.root.challenge('s1')
+    h.pickLineup(0)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/stage/challenge'), 0)
+  } finally {
+    funds.release()
+    await sweep
+  }
+})
+
+test('挑战后兵力回读失败，战前成功响应晚到也不能恢复旧编成', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  const old = holdMigrationRead(h.http, '/army/list')
+  const stale = h.root.refresh('army')
+  await old.waiting
+  h.http.failPaths.add('/army/list')
+  h.root.challenge('s1')
+  h.pickLineup(0)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(h.http.countOf('/army/list'), 3)
+  old.release()
+  await stale
+  h.root.challenge('s1')
+  assert.match(h.errors.at(-1)?.[1] ?? '', /军队信息尚未就绪/)
+  h.pickLineup(0)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(h.http.countOf('/stage/challenge'), 1)
+  h.http.failPaths.delete('/army/list')
+  h.http.overrides.set('/army/list', {
+    units: [{ unitId: 'horse1', type: 'CAVALRY', count: 8 }], serverNow: SERVER_NOW,
+  })
+  await h.root.refresh('army')
+  h.root.challenge('s1')
+  assert.deepEqual(h.lineupOptions[0]?.units, [{ unitId: 'horse1', count: 8 }])
+})
+
+test('同账号阵容更新后，较早的英雄回包不能把主将切回旧人', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '测试')
+  const old = holdMigrationRead(h.http, '/hero/list')
+  const stale = h.root.refresh('hero')
+  await old.waiting
+  h.http.overrides.set('/hero/list', {
+    heroes: [{ heroId: 'h2', name: '山岚' }],
+    lineups: [{ presetIndex: 0, main: 'h2', sub1: null, sub2: null,
+      bonus: { commandValue: 120 }, activeBonds: [] }],
+    serverNow: SERVER_NOW,
+  })
+  await h.root.refresh('hero')
+  old.release()
+  await stale
+  h.root.challenge('s1')
+  assert.deepEqual(h.lineupOptions[0]?.heroes, ['h2'])
+})
+
+test('集结补读返回较晚，入队编成使用随后刷新的可用人数', async () => {
+  const h = await manualFlowDraftHarness()
+  await h.root.refresh('rallies')
+  Object.assign(h.root, { armyResp: null })
+  const old = holdMigrationRead(h.http, '/army/list')
+  const pending = h.root.beginRallyCompose('r-1')
+  await old.waiting
+  h.http.overrides.set('/army/list', returnedInfantry(7))
+  await h.root.refresh('army')
+  old.release()
+  await pending
+  assert.equal(h.lastCompose?.targetName, '集结目标')
+  assert.equal(h.lastCompose?.compose.options.find(row => row.unitId === 'unit_infantry_t1')?.available, 7)
+})
+
+test('出征查回的旧兵力不能覆盖新读数，行军列表仍要核实', async () => {
+  const h = await repeatDraftHarness()
+  await h.root.repeatLastMarch()
+  const before = h.http.countOf('/world/marches')
+  const originalPost = h.http.post.bind(h.http)
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname !== '/world/march') return originalPost(url, body, headers)
+    return { status: 200, bodyText: JSON.stringify({ code: 1002, msg: '请求重复提交',
+      data: null, serverNow: SERVER_NOW }) }
+  }
+  const old = holdMigrationRead(h.http, '/army/list')
+  const pending = repeatDraftControls(h.root).confirmRepeatMarch()
+  await old.waiting
+  h.http.overrides.set('/army/list', returnedInfantry(8))
+  await h.root.refresh('army')
+  old.release()
+  await pending
+  assert.ok(h.http.countOf('/world/marches') > before)
+  h.root.beginMarchCompose('P9')
+  assert.equal(h.lastCompose?.compose.options.find(row => row.unitId === 'unit_infantry_t1')?.available, 8)
+})
+
+test('兵力与英雄刷新成功后，旧失败回包不重复报错', async () => {
+  for (const key of ['army', 'hero'] as const) {
+    const h = stageChallengeFixture()
+    await h.root.start('dev-1', '测试')
+    const path = '/' + key + '/list'
+    h.http.failPaths.add(path)
+    const old = holdMigrationRead(h.http, path)
+    const pending = h.root.refresh(key)
+    await old.waiting
+    h.http.failPaths.delete(path)
+    await h.root.refresh(key)
+    const before = h.errors.length
+    old.release()
+    await pending
+    assert.equal(h.errors.length, before, key)
+  }
+})
+
+test('限兵关卡重新登录拉兵失败，不得带出上个账号的兵力', async () => {
+  const h = stageChallengeFixture()
+  await h.root.start('dev-1', '甲')
+  h.http.failPaths.add('/army/list')
+  await h.root.start('dev-2', '乙')
+  h.root.challenge('s1')
+  assert.equal(h.lineupOptions.length, 0)
+  assert.equal(h.http.countOf('/stage/challenge'), 0)
 })
 
 test('踢人按页签分流到不同端点：View 的回调不带组织，根必须带上', async () => {
@@ -2856,6 +4274,34 @@ test('每个面板动作都要留下一个事件（B16 验收 3 的客户端半�
   assert.deepEqual(first?.params, { buildingId: 'barracks' })
   assert.deepEqual(second?.params, { unitId: 'unit_infantry_t1', count: '10' },
     '参数统一是字符串：埋点字段类型化会让每加一种类型都要改双端契约')
+})
+
+test('礼包展示只记录服务端允许弹出的那一次，拉取失败和频控拦截都不计数', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  const path = '/gift/popup'
+  const before = h.http.countOf(path)
+  h.events.length = 0
+
+  h.http.failPaths.add(path)
+  await h.root.showGiftPopup()
+  h.http.failPaths.delete(path)
+  h.http.overrides.set(path, {
+    popup: false, giftId: null, productId: null, productName: null,
+    offerExpireAt: null, cooldownSec: 30, serverNow: SERVER_NOW,
+  })
+  await h.root.showGiftPopup()
+  assert.equal(h.events.filter(e => e.name === 'pay_popup_show').length, 0)
+
+  h.http.overrides.set(path, {
+    popup: true, giftId: 'gift1', productId: 'p1', productName: '落成贺礼',
+    offerExpireAt: SERVER_NOW + 60_000, cooldownSec: 0, serverNow: SERVER_NOW,
+  })
+  await h.root.showGiftPopup()
+  assert.equal(h.http.countOf(path) - before, 3)
+  assert.deepEqual(h.events.filter(e => e.name === 'pay_popup_show'), [
+    { name: 'pay_popup_show', params: { giftId: 'gift1', productId: 'p1' } },
+  ])
 })
 
 test('被挡下的点击同样要留事件，并带上"被什么挡下"：这是产品该不该补选择器的依据', async () => {
@@ -3010,6 +4456,52 @@ test('成员 diff 的合并：变更覆盖、移除摘掉，面板拿到的永�
   assert.deepEqual(members, ['M2', 'M3'], '先删后加，顺序按合并结果断言')
 })
 
+test('重入与换职同批返回时只移动变更行，名单顺序与全量一致', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  const changed = [
+    { id: 'M3', name: '丙', power: 30, role: 'OFFICER', contribution: 2, lastActiveAt: 3, squadId: null, squadName: null },
+    { id: 'M1', name: '甲', power: 10, role: 'MEMBER', contribution: 0, lastActiveAt: 1, squadId: null, squadName: null },
+  ]
+  h.http.overrides.set('/alliance/sync', syncResponse({
+    version: 10, memberCount: 3, changedMembers: changed, changedMemberPositions: [0, 2],
+  }))
+  await h.root.refresh('social')
+  assert.deepEqual(h.lastSocialMembers, ['M3', 'M2', 'M1'])
+})
+
+test('成员同步全量回退要清除退盟者，随后空增量保留当前成员', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.http.overrides.set('/alliance/sync', syncResponse({
+    version: 9, memberCount: 1,
+    changedMembers: [{ id: 'M2', name: '乙', power: 20, role: 'LEADER', contribution: 3, lastActiveAt: 2, squadId: null, squadName: null }],
+  }))
+  await h.root.refresh('social')
+  assert.deepEqual(h.lastSocialMembers, ['M2'])
+  h.http.overrides.set('/alliance/sync', syncResponse({ version: 9, unchanged: true, memberCount: 1, changedMembers: [] }))
+  await h.root.refresh('social')
+  assert.deepEqual(h.lastSocialMembers, ['M2'])
+})
+
+test('换盟或再次登录必须从零同步，新盟首读失败时不显示旧成员', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.http.calls.length = 0
+  h.http.overrides.set('/social/summary', Object.assign({}, ROUTES['/social/summary'], {
+    alliance: { id: 'A2', name: '新盟', tag: '新', memberCount: 1 },
+  }))
+  h.http.failPaths.add('/alliance/sync')
+  await h.root.refresh('social')
+  assert.equal(h.http.calls.find(c => c.path === '/alliance/sync')?.body.version, 0)
+  assert.deepEqual(h.lastSocialMembers, [])
+  h.http.failPaths.clear()
+  await h.root.refresh('social')
+  h.http.calls.length = 0
+  await h.root.start('dev-2', '新君')
+  assert.equal(h.http.calls.find(c => c.path === '/alliance/sync')?.body.version, 0)
+})
+
 test('某一小块拉不到不连带废掉整个社交面板，且两块都坏时原因一起说清', async () => {
   const h = harness()
   h.http.failPaths.add('/alliance/sync')
@@ -3072,10 +4564,172 @@ test('引导：登录后拉一次脚本、上报之后位置跟着回执走、�
   assert.equal(progressCall?.body.action, 'COMPLETE')
   assert.equal(String(progressCall?.body.requestId ?? '').length > 0, true, 'mutate 必须补上幂等键')
 
+  assert.equal(h.events.filter(e => e.name === 'guide_step').length, 0, '进度回执由 onReport 处理，埋点由 onTrack 单独触发')
   h.root.trackGuideStep('skip', 'g2', '7')
   const last = h.events.filter(e => e.name === 'guide_step').pop()
   assert.deepEqual(last?.params, { action: 'skip', stepId: 'g2', guideVersion: '7' },
     '没有 guideVersion，一次热更在看板上会长得像一次流失')
+})
+
+for (const nextPlayer of ['A', 'B']) {
+  test('B22 分享选频道时已重登，旧选择失效，新选择仍能发送 ' + nextPlayer, async () => {
+    const h = harness()
+    await offlineLogin(h, 'A', null, [])
+    h.root.requestShare('old')
+    assert.equal(await offlineLogin(h, nextPlayer, null, []), true)
+    h.pickShareChannel('SQUAD')
+    h.root.requestShare('current')
+    h.pickShareChannel('ALLIANCE')
+    await settle()
+    const calls = h.http.calls.filter(c => c.path === '/battle/share')
+    assert.deepEqual(calls.map(c => [c.headers['X-Player-Id'], c.body.reportId]), [[nextPlayer, 'current']])
+    assert.equal(h.events.filter(e => e.name === 'report_share').length, 1)
+    assert.deepEqual(h.lastShareOutcome, ['已分享到联盟频道', false])
+  })
+
+  test('B22 分享响应迟到，重登后不弹旧提示 ' + nextPlayer, async () => {
+    const h = harness()
+    await offlineLogin(h, 'A', null, [])
+    const release = h.http.hold('/battle/share')
+    const old = h.root.shareReport('old', 'ALLIANCE')
+    assert.equal(h.http.countOf('/battle/share'), 1)
+    assert.equal(await offlineLogin(h, nextPlayer, null, []), true)
+    release()
+    await old
+    assert.deepEqual(h.lastShareOutcome, ['', false])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('B22 分享在返回列表或改看另一场后不能再用旧选择', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.root.requestShare('old')
+  h.root.dismissReport()
+  h.pickShareChannel('ALLIANCE')
+  h.root.requestShare('second')
+  await h.root.openReport('r-1')
+  h.pickShareChannel('SQUAD')
+  assert.equal(h.http.countOf('/battle/share'), 0)
+  assert.equal(h.events.some(e => e.name === 'report_share'), false)
+})
+
+test('B22 分享在登录等待期间既不弹选择也不提交', async () => {
+  const h = harness()
+  await offlineLogin(h, 'A', null, [])
+  const release = h.http.hold('/player/init')
+  const login = offlineLogin(h, 'B', null, [])
+  h.root.requestShare('old')
+  await h.root.shareReport('old', 'ALLIANCE')
+  release()
+  assert.equal(await login, true)
+  h.pickShareChannel('ALLIANCE')
+  assert.equal(h.shareChannelOptions.length, 0)
+  assert.equal(h.http.countOf('/battle/share'), 0)
+  assert.equal(h.events.some(e => e.name === 'report_share'), false)
+})
+
+test('B22 分享同一场连续选择频道，慢回执不覆盖后一次失败', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  const release = h.http.hold('/battle/share')
+  const first = h.root.shareReport('r-1', 'ALLIANCE')
+  h.http.bizFailNext = { code: 10046, msg: '你没有在该频道发言的资格', detail: null }
+  await h.root.shareReport('r-1', 'SQUAD')
+  release()
+  await first
+  assert.equal(h.http.countOf('/battle/share'), 2)
+  assert.deepEqual(h.lastShareOutcome, ['你没有在该频道发言的资格', true])
+})
+
+for (const nextPlayer of ['A', 'B', null]) {
+  test('B22 分享丢响应，只有原会话可以沿用原键重试 ' + (nextPlayer ?? '不重登'), async () => {
+    let lost = false
+    let resumed = false
+    const h = harness({ delay: async () => {
+      if (!lost || resumed || nextPlayer === null) return
+      resumed = true
+      assert.equal(await offlineLogin(h, nextPlayer, null, []), true)
+    } })
+    await offlineLogin(h, 'A', null, [])
+    const post = h.http.post.bind(h.http)
+    h.http.post = async (url, body, headers) => {
+      const result = await post(url, body, headers)
+      if (!lost && new URL(url).pathname === '/battle/share') {
+        lost = true
+        throw new Error('分享回执丢失')
+      }
+      return result
+    }
+    await h.root.shareReport('r-1', 'ALLIANCE')
+    const sends = h.http.calls.filter(c => c.path === '/battle/share')
+    assert.equal(lost, true)
+    assert.equal(resumed, nextPlayer !== null)
+    assert.deepEqual(sends.map(c => c.headers['X-Player-Id']), nextPlayer ? ['A'] : ['A', 'A'])
+    assert.ok(sends[0]?.body.requestId)
+    if (!nextPlayer) assert.deepEqual(sends[1]?.body, sends[0].body)
+    assert.deepEqual(h.lastShareOutcome, [nextPlayer ? '' : '已分享到联盟频道', false])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('B22 分享重登失败后关闭入口，再次登录成功才恢复', async () => {
+  const h = harness()
+  await offlineLogin(h, 'A', null, [])
+  h.http.bizFailNext = { code: 2002, msg: '设备标识非法', detail: null }
+  assert.equal(await h.root.start('bad-device', '君'), false)
+  h.root.requestShare('old')
+  await h.root.shareReport('old', 'ALLIANCE')
+  assert.equal(h.shareChannelOptions.length, 0)
+  assert.equal(h.http.countOf('/battle/share'), 0)
+  assert.equal(h.events.some(e => e.name === 'report_share'), false)
+  assert.equal(await offlineLogin(h, 'B', null, []), true)
+  h.root.requestShare('current')
+  h.pickShareChannel('SQUAD')
+  await settle()
+  assert.deepEqual(h.lastShareOutcome, ['已分享到小队频道', false])
+})
+
+for (const detail of [null, 'requestId=req-internal']) {
+  test('B22 分享丢回执后同键被拒，提示核对频道且不暴露请求号 ' + (detail ? '测试' : '生产'), async () => {
+    const h = harness()
+    await offlineLogin(h, 'A', null, [])
+    const post = h.http.post.bind(h.http)
+    let attempts = 0
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname !== '/battle/share') return post(url, body, headers)
+      if (++attempts === 1) {
+        await post(url, body, headers)
+        throw new Error('回执丢失')
+      }
+      h.http.bizFailNext = { code: 1002, msg: '请求重复提交', detail }
+      return post(url, body, headers)
+    }
+    await h.root.shareReport('r-1', 'SQUAD')
+    const calls = h.http.calls.filter(c => c.path === '/battle/share')
+    assert.equal(calls.length, 2)
+    assert.ok(calls[0]?.body.requestId)
+    assert.deepEqual(calls[0].body, calls[1]?.body)
+    assert.equal(h.events.filter(e => e.name === 'report_share').length, 1)
+    assert.deepEqual(h.lastShareOutcome, ['分享结果待确认，请查看小队频道', true])
+    assert.deepEqual(h.errors, [['reports', '分享结果待确认，请查看小队频道']])
+    assert.doesNotMatch(JSON.stringify(h.events), /req-internal/)
+  })
+}
+
+test('B22 分享重试耗尽，保留结果未知提示且省略底层异常', async () => {
+  const h = harness()
+  await offlineLogin(h, 'A', null, [])
+  const post = h.http.post.bind(h.http)
+  h.http.post = async (url, body, headers) => {
+    const result = await post(url, body, headers)
+    if (new URL(url).pathname === '/battle/share') throw new Error('requestId=req-internal')
+    return result
+  }
+  await h.root.shareReport('r-1', 'ALLIANCE')
+  assert.ok(h.http.countOf('/battle/share') > 1)
+  assert.deepEqual(h.lastShareOutcome, ['分享结果待确认，请查看联盟频道', true])
+  assert.doesNotMatch(JSON.stringify([h.errors, h.events]), /req-internal/)
 })
 
 test('分享战报：先问目标频道再发请求；失败也走面板那行提示，而不是只进 console', async () => {
@@ -3143,6 +4797,51 @@ test('举报与拉黑：一层选择器里给出原因与拉黑；拉黑后本�
   assert.equal(h.lastChat?.hintText, '已取消拉黑')
 })
 
+test('消息菜单私聊他直接打开作者的会话，不写黑名单或关注列表', async () => {
+  const h = harness()
+  assert.equal(await h.root.start('dev-1', '君'), true)
+  await h.root.openChat()
+  await h.root.openChatActions('P2', 'm1')
+  h.http.overrides.set('/chat/list', { messages: [], hasMore: false, serverNow: SERVER_NOW })
+
+  const start = h.http.calls.length
+  h.pickChatAction('PRIVATE')
+  await settle()
+  const calls = h.http.calls.slice(start)
+  assert.deepEqual(calls.filter(c => c.path.startsWith('/social/')).map(c => c.path), [])
+  assert.deepEqual(calls.filter(c => c.path === '/chat/list').map(c => [c.body.channel, c.body.toPlayerId]),
+    [['PRIVATE', 'P2']])
+  assert.equal(h.lastChat?.channel, 'PRIVATE')
+  assert.equal(h.lastChat?.peerId, 'P2')
+})
+
+test('切换频道后旧消息菜单的私聊选项失效', async () => {
+  const h = harness()
+  assert.equal(await h.root.start('dev-1', '君'), true)
+  await h.root.openChat()
+  await h.root.openChatActions('P2', 'm1')
+  await h.root.selectChatChannel('PRIVATE')
+  const start = h.http.calls.length
+  h.pickChatAction('PRIVATE')
+  await settle()
+  assert.equal(h.http.calls.length, start)
+  assert.equal(h.lastChat?.peerId, null)
+})
+
+test('旧服关注对象缺档时私聊沿用操作编号，标题使用未知玩家', async () => {
+  const h = harness()
+  assert.equal(await h.root.start('dev-1', '君'), true)
+  h.http.overrides.set('/social/follow', {
+    friends: [{ playerId: 'P_MISSING', name: 'P_MISSING', online: false, lastSeenAt: 0 }],
+  })
+  await h.root.followPlayer('P_MISSING')
+  h.http.overrides.set('/chat/list', { messages: [], hasMore: false, serverNow: SERVER_NOW })
+  await h.root.openConversation('P_MISSING')
+  assert.equal(h.lastChat?.peerId, 'P_MISSING')
+  assert.equal(h.lastChat?.peerLabel, '未知玩家')
+  assert.equal(h.http.calls.find(c => c.path === '/chat/list')?.body.toPlayerId, 'P_MISSING')
+})
+
 test('关注与私聊发起：菜单里关注他 → 私聊页出现他 → 点开就是一段空会话（名字来自关注列表）', async () => {
   const h = harness()
   assert.equal(await h.root.start('dev-1', '君'), true)
@@ -3181,6 +4880,124 @@ test('浏览器路径：没有 wxCode 时不带该值，登录链路与旧行为
 
 // ---------- 聊天（B22 §一 1） ----------
 
+function memberAttack(eventId: string) {
+  return {
+    eventId, type: 'MEMBER_ATTACKED', title: '盟友正在被攻击', body: '点击跳转支援',
+    coord: { x: 15, y: 17 }, relatedId: 'P2', occurredAt: SERVER_NOW, expired: false,
+  }
+}
+
+test('B10 在线受击经真实推送入口只提醒一次，刷新事件与红点，退订和无效载荷不弹', async () => {
+  const h = harness()
+  const notices: string[] = []
+  h.targets.memberAttack = event => {
+    if (event) notices.push(event.eventId)
+  }
+  assert.equal(await h.root.start('dev-1', '君'), true)
+  const socket = h.sockets[0]
+  assert.ok(socket)
+  socket.simulateOpen()
+  const summary = h.http.countOf('/social/summary')
+  const reddots = h.http.countOf('/social/reddot')
+  const off = h.root.bindPush()
+  const push = (data: unknown) => socket.simulateMessage({ type: 'MEMBER_ATTACKED', serverNow: SERVER_NOW, data })
+  const event = memberAttack('atk1')
+  h.http.overrides.set('/social/summary', summaryWithEvents([event]))
+  try {
+    push({})
+    push({ ...event, eventId: 'bad', coord: { x: 4 } })
+    push({ ...event, eventId: 'late', expired: true })
+    push({ ...event, eventId: 'wrong', type: 'PRIVATE_MESSAGE' })
+    push(event)
+    push(event)
+    assert.deepEqual(notices, ['atk1'])
+    await settle()
+    push(event)
+    await settle()
+    assert.equal(h.http.countOf('/social/summary'), summary + 1)
+    assert.equal(h.http.countOf('/social/reddot'), reddots + 1)
+    assert.equal(h.http.countOf('/social/ackEvents'), 0)
+  } finally {
+    off()
+  }
+  push(memberAttack('after-off'))
+  assert.deepEqual(notices, ['atk1'])
+})
+
+async function attackHarness() {
+  const h = harness()
+  const steps: string[] = []
+  const event = memberAttack('atk1')
+  h.http.overrides.set('/social/summary', summaryWithEvents([event, privateEvent('chat', 'P2', SERVER_NOW)]))
+  assert.equal(await h.root.start('dev-1', '君'), true)
+  h.targets.showAttackMap = () => { steps.push('world'); return true }
+  h.targets.home = (x, y) => steps.push('home ' + x + ',' + y)
+  h.targets.focusAttack = (x, y) => { steps.push('attack ' + x + ',' + y); return true }
+  return { ...h, steps, event }
+}
+
+test('B10 事件页点击取最新坐标，进场后保留家坐标并定位到零轴，成功才消账', async () => {
+  const h = await attackHarness()
+  h.http.overrides.set('/social/summary', summaryWithEvents([{ ...h.event, coord: { x: 0, y: 26 } }]))
+  const before = h.http.countOf('/world/marches')
+  const release = h.http.hold('/world/marches')
+  const visit = h.root.openSocialEvent('atk1')
+  await h.root.openSocialEvent('atk1')
+  await settle()
+  assert.deepEqual(h.steps, ['world'])
+  assert.equal(h.http.countOf('/social/ackEvents'), 0)
+  release()
+  await visit
+  assert.equal(h.http.countOf('/world/marches'), before + 1)
+  assert.deepEqual(h.steps, ['world', 'home 48,48', 'attack 0,26'])
+  assert.deepEqual(h.events.filter(e => e.name === 'social_attack_visit').map(e => e.params), [{ kind: 'open' }])
+  const writes = h.http.calls.filter(c => c.path === '/social/ackEvents')
+  assert.equal(writes.length, 1)
+  assert.deepEqual((writes[0]?.body as { eventIds: string[] }).eventIds, ['atk1'])
+})
+
+test('B10 已过期、已移除、坐标缺失或查询失败均不跳转，不误消账', async () => {
+  for (const state of ['expired', 'removed', 'missing', 'network']) {
+    const h = await attackHarness()
+    const event = { ...h.event, expired: state === 'expired', coord: state === 'missing' ? null : h.event.coord }
+    h.http.overrides.set('/social/summary', summaryWithEvents(state === 'removed' ? [] : [event]))
+    if (state === 'network') h.http.failPaths.add('/social/summary')
+    await h.root.openSocialEvent('atk1')
+    assert.deepEqual(h.steps, [], state)
+    assert.equal(h.http.countOf('/social/ackEvents'), 0, state)
+  }
+})
+
+test('B10 点击后换页、离开地图、重登、地图请求失败或未能定位，保留未读', async () => {
+  for (const state of ['switch', 'leave', 'login', 'failed', 'no-map']) {
+    const h = await attackHarness()
+    const release = h.http.hold(state === 'switch' ? '/social/summary' : '/world/marches')
+    if (state === 'failed') h.http.failPaths.add('/world/marches')
+    if (state === 'no-map') h.targets.focusAttack = () => false
+    const visit = h.root.openSocialEvent('atk1')
+    await settle()
+    if (state === 'switch') h.root.cancelSocialVisit()
+    if (state === 'leave') h.root.leaveWorld()
+    const login = state === 'login' ? h.root.start('dev-2', '新君') : undefined
+    release()
+    await Promise.all([visit, login])
+    if (state === 'switch') {
+      assert.deepEqual(h.steps, [])
+      assert.deepEqual(h.events.filter(e => e.name === 'social_attack_visit').map(e => e.params.kind),
+        ['open', 'cancel'])
+    }
+    assert.equal(h.steps.some(s => s.startsWith('attack')), false, state)
+    assert.equal(h.http.countOf('/social/ackEvents'), 0, state)
+  }
+})
+
+test('B10 其他社交事件沿用已读路径', async () => {
+  const h = await attackHarness()
+  await h.root.openSocialEvent('chat')
+  assert.deepEqual(h.steps, [])
+  assert.equal(h.http.countOf('/social/ackEvents'), 1)
+})
+
 /** 私信事件。字段与 `/social/summary` 和推送两路一致（形状由 SocialPushShapeTest 钉住）。 */
 function privateEvent(eventId: string, peerId: string, occurredAt: number): Record<string, unknown> {
   return {
@@ -3199,6 +5016,76 @@ async function settle(): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 1))
   }
 }
+
+function chatBatch(first: number, count: number, hasMore: boolean, sameTime = false) {
+  return {
+    messages: Array.from({ length: count }, (_, i) => ({
+      messageId: 'row-' + (100 - first - i), channel: 'WORLD', senderId: 'P3', senderName: '丙',
+      content: String(first + i), sentAt: SERVER_NOW - 100 + (sameTime ? 0 : first + i),
+    })),
+    hasMore, historyCap: 200, serverNow: SERVER_NOW,
+  }
+}
+
+test('聊天分页：9 条首包的残页与数个短包连续衔接，更新和再次向旧都只读缓存', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.http.queueResponses('/chat/list', chatBatch(5, 9, true), chatBatch(4, 1, true),
+    chatBatch(3, 1, true), chatBatch(0, 3, false))
+  await h.root.openChat()
+  const page = () => h.lastChat!.messages.map(m => Number(m.content))
+  const pages = [page()]
+  while (h.lastChat?.canOlder) {
+    assert.ok(pages.length < 14)
+    await h.root.turnChatPage(1)
+    pages.push(page())
+  }
+  assert.deepEqual(pages.slice().reverse().flat(), Array.from({ length: 14 }, (_, n) => n))
+  for (let i = pages.length - 2; i >= 0; --i) {
+    await h.root.turnChatPage(-1)
+    assert.deepEqual(page(), pages[i])
+  }
+  for (let i = 1; i < pages.length; ++i) {
+    await h.root.turnChatPage(1)
+    assert.deepEqual(page(), pages[i])
+  }
+  assert.equal(h.http.countOf('/chat/list'), 4)
+})
+
+test('聊天分页：同毫秒沿用服务端顺序，整页翻完才从首条游标续读', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.http.queueResponses('/chat/list', chatBatch(5, 8, true, true), chatBatch(0, 5, false, true))
+  await h.root.openChat()
+  await h.root.turnChatPage(1)
+  assert.equal(h.http.countOf('/chat/list'), 1)
+  await h.root.turnChatPage(1)
+  const request = h.http.calls.filter(c => c.path === '/chat/list')[1]!.body
+  assert.equal(request.beforeMessageId, 'row-95')
+  assert.equal(request.limit, 20)
+  assert.deepEqual(h.lastChat?.messages.map(m => m.content), ['1', '2', '3', '4'])
+  assert.equal(h.lastChat?.pages, 4)
+})
+
+test('聊天分页：换号清空历史，迟到的续页不能改写新号的首屏和游标', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.http.queueResponses('/chat/list', chatBatch(5, 8, true), chatBatch(0, 5, false), chatBatch(20, 1, false))
+  await h.root.openChat()
+  await h.root.turnChatPage(1)
+  const release = h.http.hold('/chat/list')
+  const pending = h.root.turnChatPage(1)
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'P2' })
+  await h.root.start('dev-2', '乙')
+  const afterLogin = h.lastChat?.totalMessages
+  await h.root.openChat()
+  release()
+  await pending
+  assert.equal(afterLogin, 0)
+  assert.equal(h.lastChat?.totalMessages, 1)
+  assert.deepEqual(h.lastChat?.messages.map(m => m.content), ['20'])
+  assert.equal(h.lastChat?.canOlder, false)
+})
 
 test('聊天：进页签拉当前频道历史，画成消息行；切到私聊未选会话时改画会话列表且不发请求', async () => {
   const h = harness()
@@ -3376,6 +5263,249 @@ test('聊天：断线重连补拉未读（推送在断线期间全丢了，B01 �
   assert.equal(h.http.countOf('/social/reddot'), reddotsBefore + 1, '顺带把红点树问一次')
 })
 
+function powerSessionLogin(h: Harness, playerId = String(randomUUID())) {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId })
+  return h.root.start(playerId, '合成领主')
+}
+
+function powerBoard(h: Harness, type: 'POWER' | 'KILL', page: number, rank: number) {
+  const dayKey = '20261229'
+  h.http.overrides.set('/rank/list', {
+    type, page, dayKey, pageSize: 4, hasMore: page < 3, myRank: rank, myValue: 25,
+    entries: [{ rank, id: randomUUID(), name: '合成榜员', value: 25, tag: null }],
+  })
+  h.http.overrides.set('/rank/snapshot', { type, dayKey, snapshotAt: SERVER_NOW, myRank: rank, myValue: 25 })
+}
+
+test('战力会话：切榜后迟到的列表不能借新页签补快照，也不能覆盖新榜', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 2)
+  const held = holdMigrationRead(h.http, '/rank/list')
+  const stale = h.root.openRankTab('POWER')
+  await held.waiting
+  powerBoard(h, 'KILL', 1, 5)
+  await h.root.openRankTab('KILL')
+  held.release()
+  await stale
+  assert.deepEqual([h.http.countOf('/rank/snapshot'), h.lastRank?.activeKey, h.lastRank?.mine?.rankText],
+    [1, 'KILL', '第 5 名'])
+})
+
+test('战力会话：快照待回时整页保留，翻页与旧快照乱序也不拼错', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 3)
+  await h.root.openRankTab('POWER')
+  powerBoard(h, 'POWER', 2, 8)
+  const held = holdMigrationRead(h.http, '/rank/snapshot')
+  const stale = h.root.rankNextPage()
+  await held.waiting
+  powerBoard(h, 'POWER', 2, 9)
+  await h.root.rankNextPage()
+  held.release()
+  await stale
+  const latest = h.http.calls.filter(c => c.path === '/rank/list').at(-1)
+  assert.deepEqual([latest?.query.get('page'), h.lastRank?.pageText, h.lastRank?.snapshot?.rankText],
+    ['2', '第 2 页', '那天你排第 9 名'])
+})
+
+test('战力会话：迟到拒绝不能污染当前榜或报错', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 3)
+  h.http.failPaths.add('/rank/list')
+  const held = holdMigrationRead(h.http, '/rank/list')
+  const stale = h.root.openRankTab('POWER')
+  await held.waiting
+  h.http.failPaths.delete('/rank/list')
+  await h.root.reloadRankTab()
+  held.release()
+  await stale
+  assert.deepEqual([h.lastRank?.noticeText, h.errors.filter(([k]) => k === 'rank')], [null, []])
+})
+
+test('战力会话：重叠赛季刷新只交付最后一份', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const held = holdMigrationRead(h.http, '/season/status')
+  const stale = h.root.openRankTab('SEASON')
+  await held.waiting
+  h.http.overrides.set('/season/status', { ...ROUTES['/season/status'] as object, phaseName: '新阶段' })
+  await h.root.reloadRankTab()
+  held.release()
+  await stale
+  assert.match(h.lastSeason?.phaseText ?? '', /^新阶段/)
+})
+
+test('战力会话：战力响应逆序不回写横幅、面板或触发新页签重读', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const values: number[] = []
+  h.targets.power = resp => values.push(resp.power.displayPower)
+  const held = holdMigrationRead(h.http, '/player/power')
+  const stale = h.root.refresh('power')
+  await held.waiting
+  h.http.overrides.set('/player/power', { ...ROUTES['/player/power'] as object,
+    power: { displayPower: 28, matchPower: 25, peakPower: 29 } })
+  await h.root.refresh('power')
+  await h.root.openRankTab('SEASON')
+  held.release()
+  await stale
+  assert.deepEqual([values, h.store.getState().power?.displayPower, h.http.countOf('/season/status')], [[28], 28, 1])
+})
+
+test('战力会话：明细等候时切签，不因明细返回重拉新页', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const held = holdMigrationRead(h.http, '/player/power')
+  const pending = h.root.refresh('power')
+  await held.waiting
+  await h.root.openRankTab('SEASON')
+  held.release()
+  await pending
+  assert.equal(h.http.countOf('/season/status'), 1)
+})
+
+test('战力会话：重登立即撤销战力，未决与失败期间不能带旧身份查看', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 7)
+  await h.root.openRankTab('POWER')
+  const release = h.http.hold('/player/init')
+  const login = powerSessionLogin(h)
+  const power = h.store.getState().power
+  const before = [h.http.calls.length, h.events.length]
+  await h.root.rankNextPage()
+  await h.root.openRankTab('SEASON')
+  await h.root.refresh('power')
+  h.http.failPaths.add('/player/init')
+  release()
+  assert.equal(await login, false)
+  await h.root.reloadRankTab()
+  await h.root.openRankTab('POWER')
+  await h.root.refresh('power')
+  assert.deepEqual([power, h.http.calls.length], [null, before[0]])
+  // 登录拒绝本身应上报一次，不能另报看榜或切赛季。
+  assert.deepEqual(h.events.slice(before[1]).map(e => [e.name, e.params.panel]),
+    [['panel_load_failed', 'session']])
+})
+
+test('战力会话：换号后新榜读取失败不展示旧名次、快照和页码', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 7)
+  await h.root.openRankTab('POWER')
+  powerBoard(h, 'POWER', 2, 8)
+  await h.root.rankNextPage()
+  h.http.failPaths.add('/rank/list')
+  await powerSessionLogin(h)
+  await h.root.openRankTab('POWER')
+  assert.deepEqual([h.lastRank?.mine, h.lastRank?.snapshot, h.lastRank?.pageText, h.lastRank?.noticeText],
+    [null, null, '第 1 页', '服务繁忙'])
+})
+
+test('战力会话：同号重登也撤销旧赛季，旧失败不报告给新会话', async () => {
+  const h = harness(), player = randomUUID()
+  await powerSessionLogin(h, player)
+  await h.root.openRankTab('SEASON')
+  const held = holdMigrationRead(h.http, '/season/status')
+  const stale = h.root.reloadRankTab()
+  await held.waiting
+  h.http.failPaths.add('/season/status')
+  await powerSessionLogin(h, player)
+  await h.root.openRankTab('SEASON')
+  const before = h.errors.length
+  held.release()
+  await stale
+  assert.deepEqual([h.lastSeason?.visible, h.errors.length - before], [false, 0])
+})
+
+test('战力会话：四种读取在退避中切号均不重试、报错或再次交付', async () => {
+  const counts: Array<[string, number, number, number]> = []
+  for (const path of ['/player/power', '/rank/list', '/rank/snapshot', '/season/status']) {
+    let resume!: () => void, entered!: () => void
+    const gate = new Promise<void>(resolve => { resume = resolve })
+    const waiting = new Promise<void>(resolve => { entered = resolve })
+    const h = harness({ delay: async () => { entered(); await gate } })
+    await powerSessionLogin(h)
+    powerBoard(h, 'POWER', 1, 7)
+    let attempts = 0
+    const get = h.http.get.bind(h.http)
+    h.http.get = async (url, headers) => {
+      if (new URL(url).pathname === path && ++attempts === 1) throw new Error('合成断连')
+      return get(url, headers)
+    }
+    const pending = path === '/player/power' ? h.root.refresh('power')
+      : h.root.openRankTab(path === '/season/status' ? 'SEASON' : 'POWER')
+    await waiting
+    await powerSessionLogin(h)
+    const before = [attempts, h.errors.length, h.attached.length] as const
+    resume()
+    await pending
+    counts.push([path, attempts - before[0], h.errors.length - before[1], h.attached.length - before[2]])
+  }
+  assert.deepEqual(counts, counts.map(([path]) => [path, 0, 0, 0]))
+})
+
+test('战力会话：首登前不读个人面板，公开赛季仍可匿名读取', async () => {
+  const h = harness()
+  await h.root.refresh('power')
+  await h.root.openRankTab('POWER')
+  await h.root.openRankTab('SEASON')
+  assert.deepEqual([h.http.calls.length, h.events.length], [0, 0])
+  const outcome = await h.root['api'].seasonStatus()
+  assert.deepEqual([h.net.currentPlayerId, outcome.kind, h.http.countOf('/season/status')], [null, 'ok', 1])
+})
+
+test('战力会话：服务端夹页后重开沿用实际页，失败保留同榜，切榜失败绝不借快照', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 13)
+  await h.root.openRankTab('POWER')
+  await h.root.rankNextPage()
+  h.http.failPaths.add('/rank/list')
+  await h.root.reloadRankTab()
+  const call = h.http.calls.filter(c => c.path === '/rank/list').at(-1)
+  assert.deepEqual([call?.query.get('page'), h.lastRank?.snapshot?.rankText, h.lastRank?.noticeText],
+    ['1', '那天你排第 13 名', '服务繁忙'])
+  await h.root.openRankTab('KILL')
+  await h.root.rankNextPage()
+  assert.deepEqual([h.lastRank?.snapshot, h.lastRank?.mine, h.http.countOf('/rank/list')], [null, null, 4])
+})
+
+test('战力会话：错日与错榜快照都不展示，翻页成功后上一页仍然可用', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  powerBoard(h, 'POWER', 1, 1)
+  await h.root.openRankTab('POWER')
+  powerBoard(h, 'POWER', 2, 9)
+  h.http.overrides.set('/rank/snapshot', { type: 'POWER', dayKey: '20261228', myRank: 6, myValue: 7, snapshotAt: SERVER_NOW })
+  await h.root.rankNextPage()
+  assert.deepEqual([h.lastRank?.snapshot, h.lastRank?.pageText], [null, '第 2 页'])
+  powerBoard(h, 'POWER', 1, 8)
+  h.http.overrides.set('/rank/snapshot', { type: 'KILL', dayKey: '20261229', myRank: 5, myValue: 7, snapshotAt: SERVER_NOW })
+  await h.root.rankPrevPage()
+  assert.deepEqual([h.lastRank?.snapshot, h.lastRank?.pageText, h.lastRank?.mine?.rankText],
+    [null, '第 1 页', '第 8 名'])
+})
+
+test('战力会话：同一会话赛季拒绝保留阶段，换号后明细和赛季可重新读取', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  await h.root.openRankTab('SEASON')
+  const phase = h.lastSeason?.phaseText
+  assert.ok(phase)
+  h.http.failPaths.add('/season/status')
+  await h.root.reloadRankTab()
+  assert.deepEqual([h.lastSeason?.phaseText, h.lastSeason?.noticeText], [phase, '服务繁忙'])
+  h.http.failPaths.delete('/season/status')
+  await powerSessionLogin(h)
+  assert.equal(h.lastRank?.activeKey, 'DETAIL')
+  await h.root.openRankTab('SEASON')
+  assert.deepEqual([h.lastSeason?.phaseText, h.lastSeason?.noticeText], [phase, null])
+})
+
 test('榜单面板：明细页签不发请求，切到榜才拉，且页码回到第 1 页', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
@@ -3497,6 +5627,7 @@ test('研究页：打开才拉 /tech/list、上报 tech_view，判定字段原�
   h.events.length = 0
   await h.root.openTech()
   assert.equal(h.http.countOf('/tech/list'), 1)
+  assert.deepEqual(h.techReveals, [true], '学院入口明确打开研究面板')
   assert.deepEqual(h.events.map(e => e.name), ['tech_view'], '打开研究页要上报')
   assert.equal(h.lastTech?.rows.length, 2, '行数与服务端给的条数一致（未解锁的也画）')
   assert.equal(h.lastTech?.academyText, '学院 2 级')
@@ -3504,6 +5635,370 @@ test('研究页：打开才拉 /tech/list、上报 tech_view，判定字段原�
   assert.equal(h.lastTech?.rows[1]?.reasonText, '学院等级不足', '拒绝原因来自服务端的 blockedReason')
   assert.equal(h.lastTech?.rows[1]?.costText, '铁矿 900', '被拒的行也把成本摊开')
 })
+
+test('研究页关闭后才完成的打开读取不能重新下发可见页面', async () => {
+  const h = harness()
+  const release = h.http.hold('/tech/list')
+  const opening = h.root.openTech()
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/tech/list'), 1)
+
+    h.root.closeTech()
+    release()
+    await opening
+
+    assert.equal(h.lastTech, null)
+    assert.deepEqual(h.techReveals, [], '关闭后的迟到响应不能再次显示科技页')
+  } finally {
+    release()
+    await opening
+  }
+})
+
+for (const opened of [false, true]) {
+  test(`科技场景销毁时丢弃${opened ? '已打开' : '隐藏'}页面的通用刷新`, async () => {
+    const h = harness()
+    await h.root.refresh('tech')
+    if (opened) await h.root.openTech()
+    const caches = h.root as unknown as { techResp: unknown, techNotice: unknown }
+    const techBefore = caches.techResp
+    const noticeBefore = caches.techNotice
+    const viewBefore = h.lastTech
+    const revealsBefore = [...h.techReveals]
+    h.http.overrides.set('/tech/list', {
+      ...(ROUTES['/tech/list'] as Record<string, unknown>),
+      techs: [],
+      academyLevel: 9,
+    })
+    const release = h.http.hold('/tech/list')
+    const refreshing = h.root.refresh('tech')
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      h.root.destroyTechScene()
+      release()
+      await refreshing
+
+      assert.strictEqual(caches.techResp, techBefore, '已销毁场景的通用刷新不能改写科技缓存')
+      assert.strictEqual(caches.techNotice, noticeBefore)
+      assert.strictEqual(h.lastTech, viewBefore, '已销毁场景不能接收新的面板')
+      assert.deepEqual(h.techReveals, revealsBefore)
+    } finally {
+      release()
+      await refreshing
+    }
+  })
+}
+
+test('科技场景销毁后，通用串行刷新不能再进入科技子项', async () => {
+  const h = harness()
+  await h.root.openTech()
+  const techReadsBefore = h.http.countOf('/tech/list')
+  const release = h.http.hold('/resource/detail')
+  const refreshing = h.root.refresh('resources', 'tech')
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    h.root.destroyTechScene()
+    release()
+    await refreshing
+
+    assert.equal(h.http.countOf('/tech/list'), techReadsBefore, '销毁后才轮到的科技子项不得发送请求')
+    await h.root.refresh('tech')
+    assert.equal(h.http.countOf('/tech/list'), techReadsBefore, '销毁后新触发的后台刷新也不得发送请求')
+  } finally {
+    release()
+    await refreshing
+  }
+})
+
+test('切换登录会话时立即清空科技缓存并关闭旧面板', async () => {
+  const h = harness()
+  assert.equal(await h.root.start('dev-tech-session-a', '甲'), true)
+  await h.root.openTech()
+  assert.ok((h.lastTech?.rows.length ?? 0) > 0)
+
+  const resetsBeforeSwitch = h.techResetCalls
+  const switching = h.root.start('dev-tech-session-b', '乙')
+  assert.equal(h.lastTech, null, '登录开始时就应关闭并清除旧账号的实际面板')
+  assert.equal(h.techResetCalls, resetsBeforeSwitch + 1)
+  assert.equal(await switching, true)
+
+  h.http.bizFailNext = { code: 4003, msg: '科技列表读取失败', detail: '新账号暂时无法读取科技' }
+  await h.root.openTech()
+  const failedReadView = h.lastTech as TechPanelView | null
+  assert.deepEqual(failedReadView?.rows, [], '新账号列表失败时不能沿用旧账号的科技行')
+  assert.equal(failedReadView?.noticeText, '新账号暂时无法读取科技')
+})
+
+for (const action of ['研究', '取消研究', '加速研究'] as const) {
+  test(`科技场景销毁时丢弃${action}后的迟到科技回读并停止后续请求`, async () => {
+    const h = harness()
+    if (action !== '研究') {
+      h.http.overrides.set('/tech/list', {
+        ...(ROUTES['/tech/list'] as Record<string, unknown>),
+        queue: {
+          techId: 'tech_agri_wood', finishAt: SERVER_NOW + 300_000, startedAt: SERVER_NOW,
+          totalSeconds: 300, remainingSeconds: 300,
+        },
+      })
+    }
+    if (action === '加速研究') {
+      h.http.overrides.set('/bag/list', {
+        items: [{ itemId: 'research-speedup-test', name: '研究令', type: 'SPEEDUP', rarity: 'R',
+          count: 1, stackMax: 99, sortKey: 1, effectKind: 'REDUCE_RESEARCH_SECONDS', effectTarget: null }],
+        capacityUsed: 1, capacityMax: 100,
+      })
+    }
+    await h.root.openTech()
+    if (action === '加速研究') await h.root.refresh('bag')
+    const caches = h.root as unknown as { techResp: unknown, bagResp: unknown, resourceResp: unknown }
+    const techBefore = caches.techResp
+    const bagBefore = caches.bagResp
+    const resourcesBefore = caches.resourceResp
+    const bagReadsBefore = h.http.countOf('/bag/list')
+    const resourceReadsBefore = h.http.countOf('/resource/detail')
+    const release = h.http.hold('/tech/list')
+    let operation: Promise<void>
+    if (action === '研究') {
+      operation = h.root.researchTech('tech_agri_wood')
+    } else if (action === '取消研究') {
+      operation = h.root.cancelResearch()
+    } else {
+      operation = h.root.speedUpResearch('research-speedup-test', 1)
+    }
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      assert.equal(h.http.countOf('/tech/list'), 2, '成功写入后应已开始科技回读')
+
+      h.root.destroyTechScene()
+      release()
+      await operation
+
+      assert.strictEqual(caches.techResp, techBefore, '销毁场景后的迟到响应不能改写科技缓存')
+      assert.strictEqual(caches.bagResp, bagBefore, '科技回读被销毁后不能开始背包请求')
+      assert.strictEqual(caches.resourceResp, resourcesBefore, '科技回读被销毁后不能开始资源请求')
+      assert.equal(h.http.countOf('/bag/list'), bagReadsBefore)
+      assert.equal(h.http.countOf('/resource/detail'), resourceReadsBefore)
+    } finally {
+      release()
+      await operation
+    }
+  })
+}
+
+test('科技场景销毁时丢弃迟到的背包回读并停止资源请求', async () => {
+  const h = harness()
+  h.http.overrides.set('/tech/list', {
+    ...(ROUTES['/tech/list'] as Record<string, unknown>),
+    queue: {
+      techId: 'tech_agri_wood', finishAt: SERVER_NOW + 300_000, startedAt: SERVER_NOW,
+      totalSeconds: 300, remainingSeconds: 300,
+    },
+  })
+  h.http.overrides.set('/bag/list', { items: [], capacityUsed: 0, capacityMax: 100 })
+  await h.root.openTech()
+  await h.root.refresh('bag')
+  const caches = h.root as unknown as { bagResp: unknown }
+  const bagBefore = caches.bagResp
+  h.http.overrides.set('/bag/list', {
+    items: [{ itemId: 'research-speedup-test', name: '研究令', type: 'SPEEDUP', rarity: 'R',
+      count: 1, stackMax: 99, sortKey: 1, effectKind: 'REDUCE_RESEARCH_SECONDS', effectTarget: null }],
+    capacityUsed: 1, capacityMax: 100,
+  })
+  const bagReadsBefore = h.http.countOf('/bag/list')
+  const resourceReadsBefore = h.http.countOf('/resource/detail')
+  const release = h.http.hold('/bag/list')
+  const speeding = h.root.speedUpResearch('research-speedup-test', 1)
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/bag/list'), bagReadsBefore + 1, '科技刷新后应已开始背包回读')
+
+    h.root.destroyTechScene()
+    release()
+    await speeding
+
+    assert.strictEqual(caches.bagResp, bagBefore, '销毁场景后的迟到响应不能改写背包缓存')
+    assert.equal(h.http.countOf('/resource/detail'), resourceReadsBefore, '销毁场景后不得继续请求资源')
+  } finally {
+    release()
+    await speeding
+  }
+})
+
+test('科技场景销毁时丢弃迟到的资源回读', async () => {
+  const h = harness()
+  await h.root.openTech()
+  await h.root.refresh('resources')
+  const caches = h.root as unknown as { resourceResp: unknown }
+  const resourcesBefore = caches.resourceResp
+  const resourceReadsBefore = h.http.countOf('/resource/detail')
+  const release = h.http.hold('/resource/detail')
+  const researching = h.root.researchTech('tech_agri_wood')
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/resource/detail'), resourceReadsBefore + 1, '科技刷新后应已开始资源回读')
+
+    h.root.destroyTechScene()
+    release()
+    await researching
+
+    assert.strictEqual(caches.resourceResp, resourcesBefore, '销毁场景后的迟到响应不能改写资源缓存')
+  } finally {
+    release()
+    await researching
+  }
+})
+
+test('研究页并发读取逆序返回时，较早读取不能覆盖较新打开的状态', async () => {
+  const h = harness()
+  const route = ROUTES['/tech/list'] as Record<string, unknown>
+  h.http.queueResponses('/tech/list',
+    { ...route, academyLevel: 5 },
+    { ...route, academyLevel: 9 })
+  const releaseOld = h.http.hold('/tech/list')
+  const oldOpen = h.root.openTech()
+  let releaseNew = () => {}
+  let newOpen: Promise<void> = Promise.resolve()
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    releaseNew = h.http.hold('/tech/list')
+    newOpen = h.root.openTech()
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/tech/list'), 2)
+
+    releaseNew()
+    await newOpen
+    assert.equal(h.lastTech?.academyText, '学院 9 级')
+
+    releaseOld()
+    await oldOpen
+    assert.equal(h.lastTech?.academyText, '学院 9 级', '较早的学院等级不能覆盖新状态')
+  } finally {
+    releaseOld()
+    releaseNew()
+    await Promise.all([oldOpen, newOpen])
+  }
+})
+
+test('旧登录会话的研究读取迟到时不能重新显示旧账号面板', async () => {
+  const h = harness()
+  await h.root.start('dev-tech-session-a', '甲')
+  await h.root.openTech()
+  const releaseOld = h.http.hold('/tech/list')
+  const oldOpen = h.root.openTech()
+  let releaseLogin = () => {}
+  let newLogin: Promise<boolean> = Promise.resolve(false)
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    releaseLogin = h.http.hold('/player/init')
+    newLogin = h.root.start('dev-tech-session-b', '乙')
+    await new Promise<void>(resolve => setImmediate(resolve))
+    releaseLogin()
+    assert.equal(await newLogin, true)
+
+    releaseOld()
+    await oldOpen
+    assert.equal(h.lastTech, null, '已切换账号后，旧会话的迟到响应不能重新显示面板')
+    assert.deepEqual(h.techReveals, [true], '旧会话的迟到响应不能再次下发科技页')
+  } finally {
+    releaseOld()
+    releaseLogin()
+    await Promise.all([oldOpen, newLogin])
+  }
+})
+
+test('研究请求在科技页重开后成功时重读当前页状态', async () => {
+  const h = harness()
+  const route = ROUTES['/tech/list'] as Record<string, unknown>
+  const afterResearch = {
+    ...route,
+    queue: {
+      techId: 'tech_agri_wood', finishAt: SERVER_NOW + 300_000, startedAt: SERVER_NOW,
+      totalSeconds: 300, remainingSeconds: 300,
+    },
+  }
+  h.http.queueResponses('/tech/list', route, route, afterResearch)
+  const release = h.http.hold('/tech/research')
+  const opening = h.root.openTech()
+  await opening
+  const researching = h.root.researchTech('tech_agri_wood')
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    h.root.closeTech()
+    await h.root.openTech()
+
+    release()
+    await researching
+    assert.equal(h.lastTech?.queueText, '正在研究 屯田令 · 5 分', '成功写入后的重读应更新当前打开的页面')
+  } finally {
+    release()
+    await researching
+  }
+})
+
+test('重开的科技列表读取尚未完成时研究成功，最新读取仍负责显示页面', async () => {
+  const h = harness()
+  await h.root.openTech()
+  const releaseResearch = h.http.hold('/tech/research')
+  const researching = h.root.researchTech('tech_agri_wood')
+  let releaseOpenRead = () => {}
+  let opening: Promise<void> = Promise.resolve()
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    h.root.closeTech()
+    releaseOpenRead = h.http.hold('/tech/list')
+    opening = h.root.openTech()
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/tech/list'), 2)
+
+    releaseResearch()
+    await researching
+    assert.deepEqual(h.techReveals, [true, true], '刷新取代尚未完成的打开读取时仍须保留显示意图')
+
+    releaseOpenRead()
+    await opening
+  } finally {
+    releaseResearch()
+    releaseOpenRead()
+    await Promise.all([researching, opening])
+  }
+})
+
+for (const action of ['研究', '取消研究', '加速研究'] as const) {
+  test(`科技${action}写入失败时在科技面板显示服务端说明`, async () => {
+    const h = harness()
+    h.http.overrides.set('/tech/list', {
+      ...(ROUTES['/tech/list'] as Record<string, unknown>),
+      queue: {
+        techId: 'tech_agri_wood', finishAt: SERVER_NOW + 300_000, startedAt: SERVER_NOW,
+        totalSeconds: 300, remainingSeconds: 300,
+      },
+    })
+    if (action === '加速研究') {
+      h.http.overrides.set('/bag/list', {
+        items: [{ itemId: 'research-speedup-test', name: '研究令', type: 'SPEEDUP', rarity: 'R',
+          count: 1, stackMax: 99, sortKey: 1, effectKind: 'REDUCE_RESEARCH_SECONDS', effectTarget: null }],
+        capacityUsed: 1, capacityMax: 100,
+      })
+    }
+    await h.root.openTech()
+    if (action === '加速研究') await h.root.refresh('bag')
+
+    h.http.bizFailNext = { code: 4003, msg: '科技操作被拒绝', detail: '服务端给出的研究失败原因' }
+    if (action === '研究') {
+      await h.root.researchTech('tech_agri_wood')
+    } else if (action === '取消研究') {
+      await h.root.cancelResearch()
+    } else {
+      h.root.requestResearchSpeedUp()
+      h.pickResearchSpeedup('research-speedup-test', 1)
+      await new Promise<void>(resolve => setTimeout(resolve, 0))
+    }
+
+    assert.equal(h.lastTech?.noticeText, '服务端给出的研究失败原因')
+    assert.ok(h.errors.some(([panel]) => panel === 'tech'))
+  })
+}
 
 test('点「研究」：一次 POST、带幂等键，成功后重拉列表与资源两份账', async () => {
   const h = harness()
@@ -3556,6 +6051,160 @@ test('研究页：拉不到时理由原样进说明行，且不把上一次那�
   assert.equal(h.lastTech?.noticeText, '服务繁忙', '服务端给的理由原样进说明行')
   assert.equal(h.lastTech?.rows.length, 2, '拉不到不等于科技树没了：上一次那份留着')
   assert.equal(h.errors.some(e => e[0] === 'tech'), true, '面板读取失败也要进统一的上报口')
+})
+
+const equipPath = '/equip/instances'
+const equipRows = (ROUTES[equipPath] as { instances: Record<string, unknown>[] }).instances
+const equipSnapshot = 'ab'.repeat(32)
+function equipPage(offset: number, change: Record<string, unknown> = {}) {
+  return { instances: [equipRows[offset]], offset, totalCount: 2, snapshot: equipSnapshot,
+    serverNow: SERVER_NOW + offset, ...change }
+}
+
+function holdEquipTail(h: Harness) {
+  h.http.queueResponses(equipPath, equipPage(0), equipPage(1))
+  const get = h.http.get.bind(h.http)
+  let release!: () => void, started!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  const waiting = new Promise<void>(resolve => { started = resolve })
+  h.http.get = async (url, headers) => {
+    const response = await get(url, headers)
+    const parsed = new URL(url)
+    if (parsed.pathname === equipPath && parsed.searchParams.has('offset')) {
+      started()
+      await gate
+    }
+    return response
+  }
+  return { waiting, release }
+}
+
+test('装备分页：同号、同快照收齐才显示，按已收件数续读，末页穿戴和强化字段进入面板', async () => {
+  const h = harness()
+  const player = randomUUID()
+  await powerSessionLogin(h, player)
+  const held = holdEquipTail(h)
+  const reading = h.root.openEquip('hero_guanyu')
+  await held.waiting
+  assert.equal(h.attached.includes('equip'), false)
+  const calls = h.http.calls.filter(c => c.path === equipPath)
+  assert.deepEqual(calls.map(c => Object.fromEntries(c.query)), [
+    { paged: 'true' }, { paged: 'true', offset: '1', snapshot: equipSnapshot },
+  ])
+  assert.deepEqual(calls.map(c => c.headers['X-Player-Id']), [player, player])
+  held.release()
+  await reading
+  const view = h.lastEquip
+  assert.deepEqual(view?.rows.map(r => [r.uid, r.actionText, r.canForge]),
+    [['eq-1', '装备', true], ['eq-2', '卸下', false]])
+  assert.equal(h.attached.filter(v => v === 'equip').length, 1)
+  h.http.queueResponses(equipPath, equipPage(0, { totalCount: 0, instances: [] }))
+  await h.root.openEquip()
+  assert.equal(h.lastEquip?.noticeText, '还没有装备')
+})
+
+test('装备分页：坏续页、缺字段、重复实例与中途回退旧协议均保留同会话上次完整清单', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  await h.root.openEquip()
+  const original = h.lastEquip?.rows
+  assert.equal(original?.length, 2)
+  const badTails = [
+    equipPage(1, { instances: [] }), equipPage(1, { instances: [equipRows[0]] }),
+    equipPage(1, { instances: equipRows }), equipPage(1, { offset: 0 }), equipPage(1, { offset: 2 }),
+    equipPage(1, { totalCount: 3 }), equipPage(1, { snapshot: '0'.repeat(64) }),
+    equipPage(1, { serverNow: SERVER_NOW - 1 }), ROUTES[equipPath],
+    ...[{ name: undefined }, { slot: '?' }, { equipId: '' }, { rarity: '?' }, { uid: 'e'.repeat(33) },
+      { forgeMax: 0 }, { forgeLevel: -1 }, { commandFixed: 0.5 }, { wisdomFixed: -1 }, { mightFixed: undefined },
+      { nextCostIron: Number.MAX_SAFE_INTEGER + 1 }, { blockReason: '?' }, { canForge: 0 }, { wornByHeroId: 0 }]
+      .map(fields => equipPage(1, { instances: [{ ...equipRows[1], ...fields }] })),
+  ]
+  for (const tail of badTails) {
+    const before = h.errors.length
+    h.http.queueResponses(equipPath, equipPage(0), tail)
+    await h.root.openEquip()
+    assert.equal(h.errors.length, before + 1, JSON.stringify(tail))
+    assert.deepEqual(h.lastEquip?.rows, original)
+    assert.ok(h.lastEquip?.noticeText)
+  }
+  for (const change of [{ snapshot: undefined }, { totalCount: null }, { snapshot: 'x' }, { offset: -1 }]) {
+    const before = h.http.countOf(equipPath)
+    h.http.queueResponses(equipPath, equipPage(0, change))
+    await h.root.openEquip()
+    assert.equal(h.http.countOf(equipPath), before + 1)
+    assert.deepEqual(h.lastEquip?.rows, original)
+    assert.ok(h.lastEquip?.noticeText)
+  }
+})
+
+test('装备分页：切号后首读失败不显示前任装备，登录等待及失败后不借用旧身份', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  await h.root.openEquip('hero_guanyu')
+  assert.equal(h.lastEquip?.rows.length, 2)
+  await powerSessionLogin(h)
+  h.http.failPaths.add(equipPath)
+  await h.root.openEquip()
+  assert.deepEqual(h.lastEquip?.rows, [])
+  const release = h.http.hold('/player/init')
+  const login = powerSessionLogin(h)
+  const before = h.http.countOf(equipPath)
+  await h.root.openEquip()
+  h.http.failPaths.add('/player/init')
+  release()
+  assert.equal(await login, false)
+  await h.root.refresh('equip')
+  assert.equal(h.http.countOf(equipPath), before)
+  assert.equal(h.lastEquip, null)
+})
+
+test('装备分页：同号重登或换号时撤销旧末页，不重画也不向新会话报错', async () => {
+  for (const same of [true, false]) {
+    const h = harness(), player = randomUUID()
+    await powerSessionLogin(h, player)
+    const held = holdEquipTail(h)
+    const pending = h.root.openEquip()
+    await held.waiting
+    await powerSessionLogin(h, same ? player : randomUUID())
+    const before = [h.errors.length, h.attached.length]
+    held.release()
+    await pending
+    assert.deepEqual([h.errors.length, h.attached.length], before)
+    assert.equal(h.lastEquip, null)
+  }
+})
+
+test('装备分页：旧穿戴、卸下、强化回执不能触发新会话的错误提示或补拉', async () => {
+  for (const action of ['wear', 'takeOff', 'forge']) {
+    const h = harness()
+    await powerSessionLogin(h)
+    await h.root.openEquip('hero_guanyu')
+    const path = action === 'forge' ? '/equip/forge' : '/hero/equip'
+    const release = h.http.hold(path)
+    const pending = action === 'forge' ? h.root.forgeEquip('eq-1')
+      : action === 'wear' ? h.root.equipWear('eq-1', 'WEAPON') : h.root.equipTakeOff('ARMOR')
+    assert.equal(h.http.countOf(path), 1)
+    await powerSessionLogin(h)
+    const before = [h.errors.length, h.http.calls.length]
+    release()
+    await pending
+    assert.deepEqual([h.errors.length, h.http.calls.length], before)
+    assert.equal(h.lastEquip, null)
+  }
+})
+
+test('装备分页：同会话先发请求的末页迟到，不覆盖后发的完整清单', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const held = holdEquipTail(h)
+  const pending = h.root.openEquip()
+  await held.waiting
+  h.http.queueResponses(equipPath, equipPage(0, { instances: [], totalCount: 0 }))
+  await h.root.openEquip()
+  held.release()
+  await pending
+  assert.deepEqual(h.lastEquip?.rows, [])
+  assert.equal(h.attached.filter(v => v === 'equip').length, 1)
 })
 
 test('装备页：打开才拉 /equip/instances、上报 equip_view，穿没穿不印 heroId', async () => {
@@ -3848,6 +6497,74 @@ test('合成弹层：一档都没凑够时确认是空操作（不发注定被�
     '碎片为 0 还发请求，等于把玩家送去挨一条拒绝')
 })
 
+const historyPath = '/gacha/history'
+const historyFixture = (count: number) => ({
+  records: Array.from({ length: count }, (_, i) => ({
+    time: SERVER_NOW - i, poolId: 'gacha_pool_standard', heroId: 'hero_1', isPity: false,
+  })),
+  retentionDays: 90, serverNow: SERVER_NOW,
+})
+
+for (const failed of [false, true]) {
+  test('抽取记录：较早的请求迟到' + (failed ? '失败不报错' : '成功不覆盖第二页'), async () => {
+    const h = harness()
+    await h.root.start('dev-1', '君')
+    h.http.queueResponses(historyPath, historyFixture(1), historyFixture(12))
+    const release = h.http.hold(historyPath)
+    const old = h.root.openGachaHistory()
+    await h.root.openGachaHistory()
+    h.root.turnGachaHistoryPage(1)
+    if (failed) h.http.failPaths.add(historyPath)
+    release()
+    await old
+    assert.deepEqual(h.historyViews.map(v => [v.total, v.page]), [[12, 0], [12, 1]])
+    assert.deepEqual(h.errors.filter(([key]) => key === 'gacha'), [])
+    assert.equal(h.http.countOf(historyPath), 2)
+  })
+}
+
+for (const failed of [false, true]) {
+  test('抽取记录：关闭后迟到' + (failed ? '失败不打扰当前页面' : '成功不再弹出'), async () => {
+    const h = harness()
+    await h.root.start('dev-1', '君')
+    h.http.overrides.set(historyPath, historyFixture(12))
+    await h.root.openGachaHistory()
+    const release = h.http.hold(historyPath)
+    const pending = h.root.openGachaHistory()
+    const eventsBeforeClose = h.events.length
+    const drawsBeforeClose = h.http.countOf('/gacha/draw')
+    h.root.closeGachaHistory()
+    h.root.turnGachaHistoryPage(1)
+    if (failed) h.http.failPaths.add(historyPath)
+    release()
+    await pending
+    assert.equal(h.events.length, eventsBeforeClose, '关闭记录与迟到响应都不产生埋点')
+    assert.equal(h.http.countOf('/gacha/draw'), drawsBeforeClose, '关闭记录不能触发抽卡')
+    assert.deepEqual(h.historyViews.map(v => v.page), [0])
+    assert.deepEqual(h.errors.filter(([key]) => key === 'gacha'), [])
+    h.http.failPaths.delete(historyPath)
+    h.http.overrides.set(historyPath, historyFixture(1))
+    await h.root.openGachaHistory()
+    assert.deepEqual(h.historyViews.map(v => [v.total, v.page]), [[12, 0], [1, 0]])
+    assert.equal(h.http.countOf(historyPath), 3)
+  })
+}
+
+test('抽取记录：切换账号后旧记录不会重现，当前读取失败仍有反馈', async () => {
+  const h = harness()
+  await h.root.start('dev-1', '君')
+  h.http.overrides.set(historyPath, historyFixture(1))
+  const release = h.http.hold(historyPath)
+  const pending = h.root.openGachaHistory()
+  await h.root.start('dev-2', '新君')
+  release()
+  await pending
+  assert.deepEqual(h.historyViews, [])
+  h.http.failPaths.add(historyPath)
+  await h.root.openGachaHistory()
+  assert.equal(h.errors.at(-1)?.[0], 'gacha')
+})
+
 /** 两个池：新手池已抽满（限 1），标准池单抽够、十抽不够。余额 5000 金币。 */
 function gachaPoolsFixture(): Record<string, unknown> {
   return {
@@ -4030,6 +6747,98 @@ test('编队编辑：名册没读到时保存是空操作，并把理由说给�
   await h.root.saveLineup()
   assert.equal(h.http.countOf('/hero/lineup'), 0)
   assert.deepEqual(h.errors.at(-1), ['hero', '武将列表还没读到'])
+})
+
+test('联盟解散保护：沿用服务端到期时间倒数，到点仅重读一次，仍按新政策决定是否放行', async t => {
+  let now = 1_000
+  t.mock.method(Date, 'now', () => now)
+  const h = harness()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/rally/policy', rallyPolicyBody())
+  const locked = { canCreate: false, costResource: 'GOLD', costGold: 500, reason: '还需等待 2 秒' }
+  h.http.overrides.set('/social/createPolicy', {
+    ...createPolicyBody(), alliance: locked, disbandProtectedUntil: SERVER_NOW + 1_001,
+  })
+  await h.root.start('dev-1', '君')
+  await h.root.loadSocialGates()
+  assert.equal(h.lastCreateEntries?.alliance.enabled, false)
+  assert.equal(h.lastCreateEntries?.alliance.detailText, '解散保护还剩 00分02秒')
+  assert.equal(h.lastCreateEntries?.squad.enabled, true)
+  now += 1_000
+  await h.root.tickDisbandProtection()
+  assert.equal(h.lastCreateEntries?.alliance.detailText, '解散保护还剩 00分01秒')
+  assert.equal(h.http.countOf('/social/createPolicy'), 1)
+  h.http.overrides.set('/social/createPolicy', {
+    ...createPolicyBody(), alliance: { ...locked, reason: '需要金币 500，当前 200' },
+  })
+  now++
+  const refreshing = h.root.tickDisbandProtection()
+  assert.equal(h.lastCreateEntries?.alliance.enabled, false)
+  await Promise.all([refreshing, h.root.tickDisbandProtection()])
+  assert.equal(h.lastCreateEntries?.alliance.enabled, false)
+  assert.equal(h.lastCreateEntries?.alliance.detailText, '需要金币 500，当前 200')
+  await h.root.tickDisbandProtection()
+  assert.equal(h.http.countOf('/social/createPolicy'), 2)
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  await h.root.loadSocialGates()
+  assert.equal(h.lastCreateEntries?.alliance.enabled, true)
+})
+
+test('联盟解散保护：旧服原句保留，到期读失败仍关闭按钮，重新进页恢复，切号丢弃旧倒计时', async t => {
+  let now = 1_000
+  t.mock.method(Date, 'now', () => now)
+  const h = harness()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/rally/policy', rallyPolicyBody())
+  const legacy = { ...createPolicyBody(), alliance: {
+    canCreate: false, costResource: 'GOLD', costGold: 500, reason: '还需等待 2 秒',
+  } }
+  h.http.overrides.set('/social/createPolicy', legacy)
+  await h.root.start('dev-1', '君')
+  await h.root.loadSocialGates()
+  await h.root.tickDisbandProtection()
+  assert.equal(h.lastCreateEntries?.alliance.detailText, '还需等待 2 秒')
+  assert.equal(h.http.countOf('/social/createPolicy'), 1)
+  h.http.overrides.set('/social/createPolicy', { ...legacy, disbandProtectedUntil: SERVER_NOW + 2_000 })
+  await h.root.loadSocialGates()
+  h.http.failPaths.add('/social/createPolicy')
+  now += 5_000
+  await h.root.tickDisbandProtection()
+  assert.equal(h.lastCreateEntries?.alliance.enabled, false)
+  assert.match(h.lastCreateEntries?.alliance.detailText ?? '', /重新打开社交页/)
+  const afterFailure = h.http.countOf('/social/createPolicy')
+  await h.root.tickDisbandProtection()
+  assert.equal(h.http.countOf('/social/createPolicy'), afterFailure)
+  h.http.failPaths.delete('/social/createPolicy')
+  h.http.overrides.set('/social/createPolicy', { ...legacy, disbandProtectedUntil: SERVER_NOW + 10_000 })
+  await h.root.loadSocialGates()
+  assert.equal(h.lastCreateEntries?.alliance.detailText, '解散保护还剩 00分05秒')
+  await h.root.start('dev-2', '新君')
+  now += 8_000
+  const afterLogin = h.http.countOf('/social/createPolicy')
+  await h.root.tickDisbandProtection()
+  assert.equal(h.http.countOf('/social/createPolicy'), afterLogin)
+  assert.doesNotMatch(h.lastCreateEntries?.alliance.detailText ?? '', /解散保护/)
+})
+
+test('联盟解散保护：时钟提前但服务端仍拒绝，不重复轮询也不放行', async t => {
+  let now = 1_000
+  t.mock.method(Date, 'now', () => now)
+  const h = harness()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/rally/policy', rallyPolicyBody())
+  h.http.overrides.set('/social/createPolicy', {
+    ...createPolicyBody(), disbandProtectedUntil: SERVER_NOW + 1_000,
+    alliance: { canCreate: false, costResource: 'GOLD', costGold: 500, reason: '还需等待 1 秒' },
+  })
+  await h.root.start('dev-1', '君')
+  await h.root.loadSocialGates()
+  now += 2_000
+  await h.root.tickDisbandProtection()
+  await h.root.tickDisbandProtection()
+  assert.equal(h.lastCreateEntries?.alliance.enabled, false)
+  assert.equal(h.lastCreateEntries?.alliance.detailText, '还需等待 1 秒')
+  assert.equal(h.http.countOf('/social/createPolicy'), 2)
 })
 
 test('社交四道门：两个 scope 各拉一次 + 创建政策 + 集结政策，两份权限都到齐才放开按钮，且首屏不占这几条请求', async () => {
@@ -4395,6 +7204,7 @@ test('没有审核权的人一次都不拉申请名单：读口比写口松就�
 })
 test('任命职位发一条 /alliance/setRole，带目标与新任（能不能任命由服务端说）', async () => {
   const h = harness()
+  assert.equal(await powerSessionLogin(h), true)
   h.http.overrides.set('/alliance/setRole', summaryBody())
   await h.root.setAllianceRole('p_member_b', 'OFFICER')
   const sent = h.http.calls.filter(c => c.path === '/alliance/setRole')
@@ -4406,6 +7216,7 @@ test('任命职位发一条 /alliance/setRole，带目标与新任（能不能�
 
 test('任命要留痕：事件名与两个参数都得进埋点', async () => {
   const h = harness()
+  assert.equal(await powerSessionLogin(h), true)
   h.http.overrides.set('/alliance/setRole', summaryBody())
   h.events.length = 0
   await h.root.setAllianceRole('p_member_c', 'MEMBER')
@@ -5000,7 +7811,7 @@ test('V02-S1：给集结编队后确认 → POST /rally/join 带 rallyId 与承�
   assert.equal(sent?.body.rallyId, 'r-1', '带的是那一支集结的 id')
   assert.deepEqual(sent?.body.troops, [{ unitId: 'unit_infantry_t1', count: 30 }],
     '承诺的兵力来自编队勾选（形状与出征一致）')
-  assert.equal(sent?.body.heroes, null, '武将位留给服务端按加入顺序抢，客户端不预占')
+  assert.deepEqual(sent?.body.heroes, [], '空选择提交空候选名单，由服务端决定集结站位')
   assert.equal(h.lastRallies?.notice, '已加入集结：承诺的兵力已锁定')
   assert.equal(h.http.countOf('/rally/list') > 1, true, '成功之后重拉列表（人数变了）')
 })
@@ -5071,7 +7882,7 @@ test('服务端拒绝时：提示原文、编成不收起（玩家能改完再�
   assert.equal(h.http.countOf('/world/march'), 1, '一次确认只发一枪')
 })
 
-test('再次出征：把上一次成功的队伍原样重发，且兵力不足时明确拒绝而不是改小', async () => {
+test('B25 repeat RED 再次出征：明确确认后原样重发，兵种缺失或不足时明确拒绝', async () => {
   const h = harness()
   await h.root.start('dev-1', '君')
   h.http.overrides.set('/world/searchTargets', {
@@ -5084,50 +7895,59 @@ test('再次出征：把上一次成功的队伍原样重发，且兵力不足�
   await h.root.refresh('army')
   await h.root.searchTargets(64)
 
-  // 还没出征过：再次出征给的是"没有可以重复的队伍"，且一个请求都不发
   const before = h.http.countOf('/world/march')
   await h.root.repeatLastMarch()
   assert.equal(h.http.countOf('/world/march'), before, '没有上一次就不该发请求')
-  assert.ok(h.hintReceipts.some(text => text.includes('还没有成功出征过')), '无历史原因必须走玩家可见回执口，空编成会被视图隐藏')
+  assert.ok(h.hintReceipts.some(text => text.includes('还没有成功出征过')),
+    '无历史原因必须走玩家可见回执口，空编成会被视图隐藏')
 
-  // 先成功出征一次，再重复
   h.root.beginMarchCompose('P9')
   h.root.pickMarchUnit('unit_infantry_t1', 30)
   await h.root.confirmMarch()
   await h.root.repeatLastMarch()
+  assert.equal(h.http.countOf('/world/march'), before + 1, '打开重复确认不派兵')
+  await repeatDraftControls(h.root).confirmRepeatMarch()
 
   const repeats = h.http.calls.filter(c => c.path === '/world/march')
-  assert.equal(repeats.length, 2, '确认一次 + 重复一次 = 两枪')
+  assert.equal(repeats.length, 2, '普通确认一次与重复确认一次共发两支')
   const first = repeats[0]!.body
   const second = repeats[1]!.body
   assert.deepEqual(second.units, first.units, '重复的是同一支队伍（业务字段照搬）')
+  assert.deepEqual(second.heroes, first.heroes)
   assert.equal(second.toX, first.toX)
   assert.equal(second.toY, first.toY)
   assert.equal(second.action, first.action)
-  assert.notEqual(second.requestId, first.requestId, '每次点都是新键：复用旧键会被 REQUEST_DUPLICATED 拒')
-  assert.ok(h.hintReceipts.some(text => text.includes('已再次出征')), '成功回执必须在收起编成后仍可见')
+  assert.notEqual(second.requestId, first.requestId, '新的明确确认产生新键')
+  assert.ok(h.hintReceipts.some(text => text.includes('已再次出征')),
+    '成功回执必须在收起编成后仍可见')
 
-  h.http.bizFailNext = { code: 6004, msg: '战力圈层校验未通过', detail: '对方实力远弱于你' }
   await h.root.repeatLastMarch()
+  assert.equal(h.http.countOf('/world/march'), 2, '打开下一次重复确认仍不派兵')
+  h.http.bizFailNext = { code: 6004, msg: '战力圈层校验未通过', detail: '对方实力远弱于你' }
+  await repeatDraftControls(h.root).confirmRepeatMarch()
   assert.equal(h.hintReceipts.at(-1), '对方实力远弱于你', '重复请求被服务端拒绝时理由也必须可见')
   assert.equal(h.http.countOf('/world/march'), 3, '一次拒绝只发一枪')
+  repeatDraftControls(h.root).cancelRepeatMarch()
 
   h.http.overrides.set('/army/list', { ...ARMY_FOR_MARCH, units: [] })
   await h.root.refresh('army')
   await h.root.repeatLastMarch()
+  await repeatDraftControls(h.root).confirmRepeatMarch()
   assert.equal(h.http.countOf('/world/march'), 3, '缓存兵种缺失时不派遣')
   assert.match(h.hintReceipts.at(-1) ?? '', /兵种/)
-  assert.equal((h.hintReceipts.at(-1) ?? '').includes('unit_infantry_t1'), false, '缺失兵种回退不能暴露裸ID')
+  assert.equal((h.hintReceipts.at(-1) ?? '').includes('unit_infantry_t1'), false,
+    '缺失兵种回退不能暴露裸ID')
 
-  // 兵力不够了：说清差多少，且不发第三枪
   const shrunk = { ...ARMY_FOR_MARCH, units: [{ ...ARMY_FOR_MARCH.units[0]!, count: 5 },
     ARMY_FOR_MARCH.units[1]!] }
   h.http.overrides.set('/army/list', shrunk)
   await h.root.refresh('army')
   const beforeShrunk = h.http.countOf('/world/march')
   await h.root.repeatLastMarch()
+  await repeatDraftControls(h.root).confirmRepeatMarch()
   assert.equal(h.http.countOf('/world/march'), beforeShrunk, '凑不齐就不发')
-  assert.ok(h.hintReceipts.some(text => text.includes('30') && text.includes('现在只剩 5')), '兵力不足说明也必须走玩家可见回执口')
+  assert.ok(h.hintReceipts.some(text => text.includes('30') && text.includes('现在只剩 5')),
+    '兵力不足说明也必须走玩家可见回执口')
 })
 
 async function refillHarness() {
@@ -5372,18 +8192,409 @@ test('自动续训：被拒时把服务端的理由原样说出去，不静默',
   assert.deepEqual(h.errors.at(-1), ['army', '一次最多自动排 5 批，请求了 6 批'])
 })
 
+function offlineLogin(h: Harness, playerId: string, previousLoginAt: number | null,
+                      reportIds: readonly string[], woodPerHour = 0): Promise<boolean> {
+  h.http.overrides.set('/player/init', {
+    ...ROUTES['/player/init'] as Record<string, unknown>, playerId, isNewPlayer: previousLoginAt === null,
+    offlineReport: { previousLoginAt, minIdleMinutes: 10, minItems: 1 },
+  })
+  h.http.overrides.set('/city/list', {
+    ...ROUTES['/city/list'] as Record<string, unknown>,
+    resources: { WOOD: { current: 5000, cap: 20000, protectedAmount: 0, perHour: woodPerHour,
+      lastSettle: SERVER_NOW } },
+  })
+  h.http.overrides.set('/social/summary', { ...ROUTES['/social/summary'] as Record<string, unknown>, events: [] })
+  const reports = ROUTES['/battle/reports'] as { reports: Record<string, unknown>[] }
+  h.http.overrides.set('/battle/reports', {
+    reports: reportIds.map(reportId => ({ ...reports.reports[0], reportId })), serverNow: SERVER_NOW,
+  })
+  return h.root.start('dev-' + playerId, playerId)
+}
+
+function completedBuilding(id: string, level: number, lastFinishedAt: number | null) {
+  return { id, configId: 'lumber_camp', name: '伐木场', level, gridX: 1, gridY: 2,
+    status: 'IDLE', finishAt: null, lastFinishedAt, remainingSeconds: null, progress: 0,
+    startedAt: 0, totalSeconds: 0, helpCount: 0 }
+}
+
+function buildingEvents(h: Harness) {
+  return h.events.filter(e => e.name === 'building_upgrade_finish').map(e => e.params)
+}
+
+function cityWith(...buildings: unknown[]) {
+  return { ...ROUTES['/city/list'] as Record<string, unknown>, buildings, serverNow: SERVER_NOW + 1000 }
+}
+
+test('B16 建筑完成只认服务端窗口内实际完成的等级，复读、再升和暂停不重报', async t => {
+  t.mock.method(Date, 'now', () => 1_000)
+  const h = harness()
+  const from = SERVER_NOW - 60_000
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>,
+    isNewPlayer: false, offlineReport: { previousLoginAt: from, minIdleMinutes: 10, minItems: 1 } })
+  const wood = completedBuilding('bld_player_lumber_camp', 2, from + 1)
+  const pending = { ...completedBuilding('pending', 1, null), status: 'UPGRADING', finishAt: from + 5 }
+  const legacy = { id: 'legacy', configId: 'lumber_camp', level: 3 }
+  h.http.overrides.set('/city/list', cityWith(wood, legacy, pending,
+    completedBuilding('old', 2, from), completedBuilding('future', 2, SERVER_NOW + 1001),
+    completedBuilding('empty', 0, from + 5)))
+  assert.equal(await h.root.start('A', '甲'), true)
+  assert.deepEqual(buildingEvents(h), [{ buildingId: 'lumber_camp', level: '2', offlineSec: '' }])
+  assert.equal(h.timeSync.serverNow(), SERVER_NOW)
+  assert.equal(h.attached.includes('offlineReport'), false)
+  h.http.overrides.set('/city/list', cityWith({ ...wood, status: 'PAUSED', finishAt: SERVER_NOW - 1 }))
+  await h.root.refresh('city')
+  await h.root.start('A', '甲')
+  assert.equal(buildingEvents(h).length, 1)
+})
+
+test('B16 建筑完成时收割回执与刷新共用一次，以实际收割清单兼容旧响应', async () => {
+  const h = harness()
+  await h.root.start('A', '甲')
+  const first = completedBuilding('wood', 1, SERVER_NOW + 1)
+  const second = completedBuilding('wood', 2, SERVER_NOW + 800)
+  h.http.overrides.set('/city/collect', { collected: [first], output: [], serverNow: SERVER_NOW + 1 })
+  h.http.failPaths.add('/city/list')
+  await h.root.collect('wood')
+  assert.equal(buildingEvents(h).length, 1)
+  h.http.failPaths.delete('/city/list')
+  h.http.overrides.set('/city/list', cityWith(first))
+  await h.root.refresh('city')
+  const legacy = { id: 'wood', configId: 'lumber_camp', level: 2 }
+  h.http.overrides.set('/city/collect', { collected: [legacy], output: [], serverNow: SERVER_NOW + 900 })
+  h.http.overrides.set('/city/list', cityWith(second))
+  await h.root.collect(null)
+  await h.root.collect(null)
+  assert.deepEqual(buildingEvents(h), [
+    { buildingId: 'lumber_camp', level: '1', offlineSec: '' },
+    { buildingId: 'lumber_camp', level: '2', offlineSec: '' },
+  ])
+})
+
+test('B16 建筑完成按玩家隔离，新号的历史快照和迟到的旧收割都不能记到新号', async () => {
+  const h = harness()
+  const before = completedBuilding('wood', 1, SERVER_NOW - 5)
+  const current = completedBuilding('wood', 2, SERVER_NOW + 5)
+  h.http.overrides.set('/city/list', cityWith(before))
+  await h.root.start('A', '甲')
+  assert.deepEqual(buildingEvents(h), [])
+  h.http.overrides.set('/city/list', cityWith(current))
+  await h.root.refresh('city')
+  const release = h.http.hold('/city/collect')
+  h.http.overrides.set('/city/collect', { collected: [completedBuilding('wood', 3, SERVER_NOW + 9)],
+    output: [], serverNow: SERVER_NOW + 9 })
+  const old = h.root.collect('wood')
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>, playerId: 'P2' })
+  await h.root.start('B', '乙')
+  const calls = h.http.calls.length
+  release()
+  await old
+  assert.equal(h.http.calls.length, calls)
+  assert.deepEqual(h.errors, [])
+  assert.deepEqual(buildingEvents(h).map(event => event.level), ['2', '2'])
+})
+
+test('B16 建筑完成在加速后等到列表真实收割，剩余为零和预计到点都不算完成', async () => {
+  const h = harness()
+  await h.root.start('A', '甲')
+  const wood = completedBuilding('wood', 2, SERVER_NOW + 1000)
+  h.http.overrides.set('/city/speedUp', { buildingId: 'wood', finished: true, remainingSeconds: 0, reducedSeconds: 7 })
+  h.http.overrides.set('/city/list', cityWith({ ...wood, level: 1, lastFinishedAt: null,
+    status: 'UPGRADING', finishAt: SERVER_NOW }))
+  await h.root.speedUpBuilding('wood', 'GOLD')
+  assert.deepEqual(buildingEvents(h), [])
+  h.http.overrides.set('/city/list', cityWith(wood))
+  await h.root.refresh('city')
+  await h.root.refresh('city')
+  assert.deepEqual(buildingEvents(h), [{ buildingId: 'lumber_camp', level: '2', offlineSec: '' }])
+})
+
+test('B16 建筑完成换号登录未返回时，旧内城不能按新会话发起拉取和收割', async () => {
+  const h = harness()
+  await h.root.start('A', '甲')
+  const release = h.http.hold('/player/init')
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>, playerId: 'P2' })
+  const switching = h.root.start('B', '乙')
+  const calls = h.http.calls.length
+  try {
+    await h.root.refresh('city')
+    await h.root.collect(null)
+    assert.deepEqual(h.http.calls.slice(calls).map(call => call.path), [])
+  } finally {
+    release()
+    await switching
+  }
+  assert.deepEqual(buildingEvents(h), [])
+})
+
+test('B16 建筑完成重试、失败和乱序回包按实例等级去重，切回本人不重报', async () => {
+  const h = harness()
+  await h.root.start('A', '甲')
+  const collect = (level: number) => ({ collected: [completedBuilding('wood', level, SERVER_NOW + level)],
+    output: [], serverNow: SERVER_NOW + 10 })
+  h.http.failPaths.add('/city/collect')
+  await h.root.collect('wood')
+  assert.equal(buildingEvents(h).length, 0)
+  h.http.failPaths.delete('/city/collect')
+  h.http.queueResponses('/city/collect', collect(2), collect(3), collect(3))
+  const release = h.http.hold('/city/collect')
+  const older = h.root.collect('wood')
+  await h.root.collect('wood')
+  release()
+  await older
+  await h.root.collect('wood')
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>, playerId: 'P2' })
+  await h.root.start('B', '乙')
+  h.http.overrides.delete('/player/init')
+  h.http.overrides.set('/city/list', cityWith(completedBuilding('wood', 3, SERVER_NOW + 3)))
+  await h.root.start('A', '甲')
+  assert.deepEqual(buildingEvents(h).map(event => event.level), ['3', '2'])
+})
+
+function buildingStore(initial: string | null = null) {
+  const records = new Map<string, string>()
+  return {
+    getItem(key: string) { return records.get(key) ?? initial },
+    setItem(key: string, value: string) { records.set(key, value) },
+  }
+}
+
+function returningCity(h: Harness, playerId: string, previousLoginAt: number) {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>,
+    playerId, isNewPlayer: false, serverNow: SERVER_NOW + 600,
+    offlineReport: { previousLoginAt, minIdleMinutes: 10, minItems: 1 } })
+  h.http.overrides.set('/city/list', cityWith(completedBuilding('wood', 2, SERVER_NOW + 20)))
+}
+
+test('B16 建筑完成冷启跳过已报的在线升级，其他账号不共享相同的实例', async () => {
+  const history = buildingStore()
+  const first = harness({ history })
+  await first.root.start('A', '甲')
+  first.http.overrides.set('/city/list', cityWith(completedBuilding('wood', 2, SERVER_NOW + 20)))
+  await first.root.refresh('city')
+  assert.equal(buildingEvents(first).length, 1)
+  const next = harness({ history })
+  returningCity(next, 'P1', SERVER_NOW)
+  await next.root.start('A', '甲')
+  assert.deepEqual(buildingEvents(next), [])
+  returningCity(next, 'P2', SERVER_NOW)
+  await next.root.start('B', '乙')
+  assert.equal(buildingEvents(next).length, 1)
+})
+
+test('B16 建筑完成首屏读失败，下次冷启补报先前窗口的实际收割', async () => {
+  const history = buildingStore()
+  const first = harness({ history })
+  returningCity(first, 'P1', SERVER_NOW)
+  first.http.failPaths.add('/city/list')
+  await first.root.start('A', '甲')
+  assert.deepEqual(buildingEvents(first), [])
+  const next = harness({ history })
+  returningCity(next, 'P1', SERVER_NOW + 600)
+  await next.root.start('A', '甲')
+  assert.deepEqual(buildingEvents(next), [{ buildingId: 'lumber_camp', level: '2', offlineSec: '' }])
+})
+
+test('B16 建筑完成存储损坏或访问失败，继续登录并在内存去重', async () => {
+  for (const history of [buildingStore('{'), buildingStore('{"since":-1,"reported":1}'), {
+    getItem() { throw new Error('storage disabled') }, setItem() { throw new Error('storage disabled') },
+  }]) {
+    const h = harness({ history })
+    returningCity(h, 'P1', SERVER_NOW)
+    assert.equal(await h.root.start('A', '甲'), true)
+    await h.root.refresh('city')
+    assert.equal(buildingEvents(h).length, 1)
+  }
+})
+
+for (const path of ['/city/list', '/city/harvest-learning', '/city/collect']) {
+  test('B16 建筑完成在弱网重试前换号，旧请求不能借用新身份 ' + path, async () => {
+    let switchAccount = false
+    const h = harness({ resourceTeaching: true, delay: async () => {
+      if (!switchAccount) return
+      switchAccount = false
+      h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>, playerId: 'P2' })
+      await h.root.start('B', '乙')
+    } })
+    h.http.overrides.set('/city/harvest-learning', { unlocked: false })
+    await h.root.start('A', '甲')
+    const oldCount = h.http.countOf(path)
+    const get = h.http.get.bind(h.http)
+    const post = h.http.post.bind(h.http)
+    switchAccount = true
+    h.http.get = async (url, headers) => {
+      const response = await get(url, headers)
+      if (switchAccount && new URL(url).pathname === path) throw new Error('response lost')
+      return response
+    }
+    h.http.post = async (url, body, headers) => {
+      const response = await post(url, body, headers)
+      if (switchAccount && new URL(url).pathname === path) throw new Error('response lost')
+      return response
+    }
+    if (path === '/city/collect') await h.root.collect(null)
+    else await h.root.refresh('city')
+    assert.equal(h.root.playerId, 'P2')
+    assert.equal(h.http.countOf(path) - oldCount, path === '/city/collect' ? 1 : 2)
+    assert.deepEqual(buildingEvents(h), [])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('B25 建筑跨到期重登显示一次，旧列表和下一次登录不重报', async t => {
+  // 与 harness 的请求时钟对齐，TimeSync 会叠加服务端偏移。
+  t.mock.method(Date, 'now', () => 1_000)
+  const h = harness()
+  const finish = SERVER_NOW - 1_800_000
+  const old = { id: 'wood', configId: 'lumber_camp', name: '伐木场', level: 1, gridX: 1, gridY: 1,
+    status: 'IDLE', finishAt: null, remainingSeconds: null, progress: 0, startedAt: 0, totalSeconds: 0, helpCount: 0 }
+  const settled = { ...old, lastFinishedAt: finish }
+  const login = async (building: typeof old, previousLoginAt = SERVER_NOW - 3_600_000) => {
+    h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>,
+      offlineReport: { previousLoginAt, minIdleMinutes: 10, minItems: 1 } })
+    h.http.overrides.set('/city/list', { ...ROUTES['/city/list'] as Record<string, unknown>,
+      resources: {}, buildings: [building] })
+    h.http.overrides.set('/battle/reports', { reports: [], serverNow: SERVER_NOW })
+    h.http.overrides.set('/social/summary', { ...ROUTES['/social/summary'] as Record<string, unknown>, events: [] })
+    assert.equal(await h.root.start('device-b25', '君'), true)
+    assert.equal(h.timeSync.serverNow(), SERVER_NOW)
+  }
+  await login(old)
+  assert.equal(h.attached.includes('offlineReport'), false)
+  await login(settled)
+  assert.deepEqual(h.lastOfflineReport?.items.map(i => i.key), ['buildings'])
+  await login(settled)
+  await login(settled, finish)
+  assert.equal(h.attached.filter(key => key === 'offlineReport').length, 1)
+  assert.equal(h.events.filter(e => e.name === 'offline_report').length, 1)
+})
+
+test('B25 相邻登录只计各自窗口的明细，换设备也不重报预拉期间到点的建筑', async t => {
+  // /player/init 之后 600ms 才拿到城市，第二次登录换一台设备，没有上一批的内存指纹。
+  let clock = 1_000
+  t.mock.method(Date, 'now', () => clock)
+  const building = { configId: 'lumber_camp', name: '伐木场', level: 2, gridX: 1, gridY: 1,
+    status: 'IDLE', finishAt: null, remainingSeconds: 0, progress: 10000, startedAt: 0, totalSeconds: 0, helpCount: 0 }
+  const reports = ROUTES['/battle/reports'] as { reports: Record<string, unknown>[] }
+  const hour = 3_600_000
+  const times = [SERVER_NOW - hour, SERVER_NOW, SERVER_NOW + 1]
+  const login = async (device: string, now: number) => {
+    clock = 1_000
+    const h = harness()
+    h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>, serverNow: now,
+      offlineReport: { previousLoginAt: now - hour, minIdleMinutes: 10, minItems: 1 } })
+    h.http.overrides.set('/city/list', { ...ROUTES['/city/list'] as Record<string, unknown>, serverNow: now + 600,
+      resources: { WOOD: { current: 1, cap: 20000, protectedAmount: 0, perHour: 7200, lastSettle: now + 600 } },
+      buildings: times.map((lastFinishedAt, i) => ({ ...building, id: 'b' + i, lastFinishedAt })) })
+    h.http.overrides.set('/battle/reports', { serverNow: now + 600,
+      reports: times.map((createdAt, i) => ({ ...reports.reports[0], reportId: 'r' + i, createdAt })) })
+    h.http.overrides.set('/social/summary', { ...ROUTES['/social/summary'] as Record<string, unknown>,
+      events: times.map((occurredAt, i) => ({ ...memberAttack('e' + i), occurredAt })) })
+    const release = h.http.hold('/city/list')
+    const started = h.root.start(device, '君')
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/city/list'), 1)
+    clock += 600
+    release()
+    assert.equal(await started, true)
+    assert.equal(h.http.countOf('/battle/reports'), 1)
+    assert.equal(h.events.filter(e => e.name === 'offline_report').length, 1)
+    const items = h.lastOfflineReport?.items ?? []
+    assert.equal(items[0]?.detail, '木材 约+7200')
+    return items.map(i => i.sourceIds)
+  }
+  assert.deepEqual(await login('dev-1', SERVER_NOW), [
+    [String(SERVER_NOW - hour)], ['b1:' + SERVER_NOW], ['r1'], ['e1'],
+  ])
+  assert.deepEqual(await login('dev-2', SERVER_NOW + hour), [
+    [String(SERVER_NOW)], ['b2:' + (SERVER_NOW + 1)], ['r2'], ['e2'],
+  ])
+})
+
+test('B25 离门槛还差 1ms 时，首屏预拉耗时不能触发战报请求', async t => {
+  let clock = 1_000
+  t.mock.method(Date, 'now', () => clock)
+  const h = harness()
+  const release = h.http.hold('/city/list')
+  const started = offlineLogin(h, 'A', SERVER_NOW - 599_999, ['r1'], 3600)
+  await new Promise<void>(resolve => setImmediate(resolve))
+  assert.equal(h.http.countOf('/city/list'), 1)
+  clock += 600
+  release()
+  assert.equal(await started, true)
+  assert.equal(h.http.countOf('/battle/reports'), 0)
+  assert.equal(h.lastOfflineReport, null)
+  assert.equal(h.events.filter(e => e.name === 'offline_report').length, 0)
+})
+
+test('B25 汇总按玩家隔离，同一玩家重看同一批仍只弹一次', async t => {
+  t.mock.method(Date, 'now', () => 1_000)
+  const h = harness()
+  const previous = SERVER_NOW - 3_600_000
+  for (const [owner, expected] of [['A', 1], ['A', 1], ['B', 2], ['A', 2]] as const) {
+    assert.equal(await offlineLogin(h, owner, previous, ['shared-report']), true)
+    assert.equal(h.root.playerId, owner)
+    assert.equal(h.attached.filter(key => key === 'offlineReport').length, expected)
+  }
+  assert.equal(h.events.filter(e => e.name === 'offline_report').length, 2)
+})
+
+test('B25 汇总按战报身份去重，乱序不重弹，胜负数相同的新战报也展示', async t => {
+  t.mock.method(Date, 'now', () => 1_000)
+  const h = harness()
+  const previous = SERVER_NOW - 3_600_000
+  await offlineLogin(h, 'A', previous, ['r1', 'r2'])
+  await offlineLogin(h, 'A', previous, ['r2', 'r1'])
+  assert.equal(h.attached.filter(key => key === 'offlineReport').length, 1)
+  await offlineLogin(h, 'A', previous, ['r2', 'r3'])
+  assert.equal(h.attached.filter(key => key === 'offlineReport').length, 2)
+  assert.equal(h.events.filter(e => e.name === 'offline_report').length, 2)
+})
+
+test('B25 换号读城失败时只报本号战斗，不能混入上个玩家的资源', async t => {
+  t.mock.method(Date, 'now', () => 1_000)
+  const h = harness()
+  assert.equal(await offlineLogin(h, 'A', null, [], 731), true)
+  assert.ok(h.attached.includes('city'))
+  h.http.failPaths.add('/city/list')
+  assert.equal(await offlineLogin(h, 'B', SERVER_NOW - 3_600_000, ['r-b']), true)
+  assert.deepEqual(h.errors, [['city', '服务繁忙']])
+  assert.deepEqual(h.lastOfflineReport?.items.map(item => item.key), ['battles:1:1'])
+  assert.deepEqual(h.events.filter(e => e.name === 'offline_report').map(e => e.params), [{ items: '1' }])
+})
+
+for (const path of ['/battle/reports', '/city/list', '/city/harvest-learning']) {
+  test('B25 旧登录晚到不再组装汇总、提示失败或触发新请求 ' + path, async t => {
+    t.mock.method(Date, 'now', () => 1_000)
+    const h = harness({ resourceTeaching: true })
+    h.http.overrides.set('/city/harvest-learning', { unlocked: false })
+    const release = h.http.hold(path)
+    const previous = SERVER_NOW - 3_600_000
+    const obsolete = offlineLogin(h, 'A', previous, ['r-a'], 731)
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf(path), 1)
+    const newPlayer = path === '/battle/reports'
+    assert.equal(await offlineLogin(h, 'B', newPlayer ? null : previous, [], 432), true)
+    const before = h.http.calls.length
+    release()
+    const result = await obsolete
+    assert.equal(h.root.playerId, 'B')
+    assert.equal(h.attached.filter(key => key === 'offlineReport').length, newPlayer ? 0 : 1)
+    assert.equal(h.events.filter(e => e.name === 'offline_report').length, newPlayer ? 0 : 1)
+    assert.equal(h.http.calls.length, before)
+    assert.deepEqual(h.errors, [])
+    assert.equal(result, false)
+  })
+}
+
 test('「自上次登录以来」：过了门槛且真有明细 ⇒ 弹一屏，条目与来源对得上', async () => {
   const h = harness()
   const hour = 3_600_000
-  // 边界与明细都用**本地此刻**推出来的时刻：harness 的 time/sync offset 是 0，
-  // 所以客户端算出的"服务端时刻"就是 Date.now() —— 用固定常量 SERVER_NOW 当边界，
-  // 窗口会与"现在"差上几年，条目会被窗口过滤光（第一版就是这么写错的）
-  const now = Date.now()
+  const now = SERVER_NOW
   h.http.overrides.set('/player/init', {
     ...(ROUTES['/player/init'] as Record<string, unknown>),
     offlineReport: { previousLoginAt: now - hour, minIdleMinutes: 10, minItems: 1 },
   })
-  // 一处"到点待收割"的建筑 + 一封窗口内的战报 + 一条窗口内的社交动态
+  // 一处旧响应中已到点的建筑 + 一封窗口内的战报 + 一条窗口内的社交动态
   h.http.overrides.set('/city/list', {
     ...(ROUTES['/city/list'] as Record<string, unknown>),
     buildings: [{ id: 'b1', configId: 'lumber_camp', level: 8, gridX: 1, gridY: 1,
@@ -5409,24 +8620,33 @@ test('「自上次登录以来」：过了门槛且真有明细 ⇒ 弹一屏，
   assert.notEqual(h.lastOfflineReport, null, '过门槛且有明细 ⇒ 该弹')
   const items = h.lastOfflineReport?.items ?? []
   const keys = items.map(i => i.key)
-  assert.ok(keys.includes('buildings'), '到点待收割的建筑要列')
+  assert.ok(keys.includes('buildings'), '旧响应中已到点的建筑要列')
   assert.ok(keys.some(k => k.startsWith('battles:')), '窗口内的战报要列')
   assert.ok(keys.some(k => k.startsWith('social:')), '窗口内的社交动态要列')
   assert.ok(keys.includes('resources'), '资源那一行也要有（文案里带"约"）')
-  assert.equal(items.find(i => i.key === 'buildings')?.jump, 'city')
+  const building = items.find(i => i.key === 'buildings')
+  assert.ok(building)
+  assert.equal(building.jump, 'city')
   assert.equal(items.find(i => i.key.startsWith('battles:'))?.jump, 'reports')
   assert.deepEqual(h.events.at(-1)?.params, { items: String(items.length) })
+  const jumps: unknown[][] = []
+  h.targets.offlineJump = (...args) => { jumps.push(args) }
+  h.root.offlineReportJump(building)
+  assert.deepEqual(jumps[0], ['city', 'b1:' + (now - 60_000)])
+  assert.deepEqual(h.events.at(-1), { name: 'offline_report_jump', params: { target: 'city' } })
+  for (const other of [{ ...building, key: 'resources' }, { ...building, sourceIds: [] },
+    { ...building, sourceIds: ['a:1', 'b:2'] }]) {
+    h.root.offlineReportJump(other)
+    assert.equal(jumps.at(-1)?.[0], 'city')
+    assert.equal(jumps.at(-1)?.[1], undefined)
+  }
 })
 
 test('「自上次登录以来」：没到时长门槛 ⇒ 不弹，而且连战报都不拉（不白打一次接口）', async () => {
   const h = harness()
-  // 阈值取一个**不可能被任何时钟凑到**的数（十亿分钟 ≈ 1900 年）：夹具里 TimeSync 的偏移是从
-  // 固定常量 syncAt 推的，客户端算出的"服务端时刻"会落在很远的未来（实测 idle 约 2800 万分钟），
-  // 拿 10 分钟这类具体值表达"过不了门槛"只会把这个用例变脆。
-  // 门槛的语义本身由纯逻辑用例（OfflineReport.test.ts）按确定数字逐条覆盖
   h.http.overrides.set('/player/init', {
     ...(ROUTES['/player/init'] as Record<string, unknown>),
-    offlineReport: { previousLoginAt: Date.now() - 60_000, minIdleMinutes: 1_000_000_000, minItems: 1 },
+    offlineReport: { previousLoginAt: SERVER_NOW - 60_000, minIdleMinutes: 10, minItems: 1 },
   })
 
   await h.root.start('dev-1', '君')
@@ -5447,6 +8667,432 @@ test('点汇总里的一条：跳转意图转给场景层，并记一次"点了�
 
   assert.deepEqual(h.events.at(-1), { name: 'offline_report_jump', params: { target: 'reports' } })
   assert.deepEqual(h.offlineJumps, ['reports'], '跳转交给场景层执行（导航条在那边）')
+})
+
+test('普通货架同签重读：后发列表先到，旧余额和限购不能再次上屏', async () => {
+  const h = harness()
+  await h.root.start('shop-overlap-gold', '货架重读')
+  const path = '/shop/list'
+  const shelf = (balance: number, used: number) => ({
+    currency: 'GOLD', open: true, notice: null, balance, serverNow: SERVER_NOW,
+    rows: [{ rowId: 'gold_daily', itemId: 'item_speedup_build_1h', name: '建造加速',
+      currency: 'GOLD', price: 100, refreshType: 'DAILY', limitCount: 3, used,
+      remaining: 3 - used, requireMainLevel: 0, purchasable: true, lockReason: null }],
+  })
+  h.http.queueResponses(path, shelf(860, 1), shelf(760, 2))
+  const held = holdMigrationRead(h.http, path)
+  const first = h.root.refresh('shop')
+  await held.waiting
+  try {
+    await h.root.refresh('shop')
+    assert.equal(h.lastShop?.balanceText, '760 金币')
+    assert.equal(h.lastShop?.rows[0]?.limitText, '今日限 3，已买 2')
+  } finally {
+    held.release()
+    await first
+  }
+  const reads = h.http.calls.filter(c => c.path === path)
+  assert.deepEqual(reads.map(c => [c.method, c.query.get('currency')]), [['GET', 'GOLD'], ['GET', 'GOLD']])
+  assert.deepEqual([h.lastShop?.balanceText, h.lastShop?.rows[0]?.limitText,
+    h.attached.filter(key => key === 'shop').length], ['760 金币', '今日限 3，已买 2', 1])
+})
+
+/** 让一次读取返回业务错误。闸门扣住的是已生成的响应，切换 failPaths 只影响第二次读取。 */
+async function overlapShopFailure(failed: 'first' | 'second'): Promise<Harness> {
+  const h = harness()
+  await h.root.start('shop-overlap-' + failed, '货架重读')
+  const path = '/shop/list'
+  if (failed === 'first') h.http.failPaths.add(path)
+  const held = holdMigrationRead(h.http, path)
+  const first = h.root.refresh('shop')
+  await held.waiting
+  if (failed === 'first') h.http.failPaths.delete(path)
+  else h.http.failPaths.add(path)
+  try {
+    await h.root.refresh('shop')
+  } finally {
+    held.release()
+    await first
+  }
+  assert.equal(h.http.calls.filter(c => c.path === path).length, 2)
+  return h
+}
+
+test('普通货架同签重读：新货架已显示时忽略旧请求的错误', async () => {
+  const h = await overlapShopFailure('first')
+  assert.equal(h.lastShop?.balanceText, '1200 金币')
+  assert.deepEqual(h.errors.filter(([panel]) => panel === 'shop'), [])
+  assert.equal(h.events.some(e => e.name === 'panel_load_failed' && e.params.panel === 'shop'), false)
+})
+
+test('普通货架同签重读：最新请求失败只提示一次，旧成功不能回填', async () => {
+  const h = await overlapShopFailure('second')
+  assert.deepEqual(h.errors.filter(([panel]) => panel === 'shop'), [['shop', '服务繁忙']])
+  assert.equal(h.events.filter(e => e.name === 'panel_load_failed' && e.params.panel === 'shop').length, 1)
+  assert.equal(h.attached.includes('shop'), false)
+  assert.equal(h.lastShop, null)
+})
+
+/** 仅走内存路由。响应在放行前已生成，余额、资格和实际花费都由各次回执给出。 */
+async function shopExchangeHarness(options: Parameters<typeof harness>[0] = {}) {
+  const h = harness(options)
+  assert.equal(await powerSessionLogin(h), true)
+  await h.root.refresh('shop')
+  assert.equal(h.lastShop?.currency, 'GOLD')
+  h.http.calls.length = 0
+  h.attached.length = 0
+  return h
+}
+
+function exchangedShelf(balance: number) {
+  return {
+    currency: 'GOLD', balance, open: true, notice: null, serverNow: SERVER_NOW,
+    rows: [{ rowId: 'shop_speedup_build_1h', itemId: 'item_speedup_build_1h', name: '建造加速 1 小时',
+      currency: 'GOLD', price: 300, refreshType: 'DAILY', limitCount: 2, used: 2,
+      remaining: 0, requireMainLevel: 0, purchasable: false, lockReason: '今日已售罄' }],
+  }
+}
+
+function checkExchangeRefresh(h: Harness, balance: number): void {
+  assert.deepEqual(h.http.calls.map(c => c.path).filter(path => path !== '/shop/list'),
+    ['/shop/buy', '/bag/list', '/resource/detail', '/social/reddot'])
+  assert.equal(h.http.countOf('/shop/list'), 2)
+  assert.deepEqual(h.attached.filter(k => k === 'shop' || k === 'bag' || k === 'resources' || k === 'reddot'),
+    ['shop', 'bag', 'resources', 'reddot'])
+  assert.deepEqual([h.lastShop?.balanceText, h.lastShop?.rows[0]?.limitText, h.lastShop?.rows[0]?.purchasable,
+    h.lastShop?.notice], [balance + ' 金币', '今日限 2，已买 2', false, '已兑换 建造加速 1 小时，花费 300'])
+  assert.deepEqual(h.errors.filter(([panel]) => panel === 'shop'), [])
+  assert.equal(h.events.some(e => e.name === 'panel_load_failed' && e.params.panel === 'shop'), false)
+}
+
+test('兑换补读：兑换前打开的旧货架晚于补读，不能恢复已售罄行', async () => {
+  const h = await shopExchangeHarness()
+  const held = holdMigrationRead(h.http, '/shop/list')
+  const old = h.root.refresh('shop')
+  await held.waiting
+  h.http.overrides.set('/shop/list', exchangedShelf(900))
+  try {
+    await h.root.buyShopRow('shop_speedup_build_1h')
+  } finally {
+    held.release()
+    await old
+  }
+  checkExchangeRefresh(h, 900)
+})
+
+async function supersedeExchangeRead(fail: boolean) {
+  const h = await shopExchangeHarness()
+  const path = '/shop/list'
+  if (fail) h.http.failPaths.add(path)
+  h.http.overrides.set(path, exchangedShelf(900))
+  const held = holdMigrationRead(h.http, path)
+  const buy = h.root.buyShopRow('shop_speedup_build_1h')
+  await held.waiting
+  h.http.failPaths.delete(path)
+  h.http.overrides.set(path, exchangedShelf(945))
+  try {
+    await h.root.refresh('shop')
+  } finally {
+    held.release()
+    await buy
+  }
+  checkExchangeRefresh(h, 945)
+}
+
+test('兑换补读：新列表先到，旧补读成功不覆盖余额且关联面板仍刷新', () => supersedeExchangeRead(false))
+test('兑换补读：新列表先到，旧补读失败不误报且关联面板仍刷新', () => supersedeExchangeRead(true))
+
+function holdShopReceipt(h: Harness) {
+  const release = h.http.hold('/shop/buy')
+  const buy = h.root.buyShopRow('shop_speedup_build_1h')
+  assert.equal(h.http.countOf('/shop/buy'), 1)
+  return async () => { release(); await buy }
+}
+
+async function switchBeforeShopReceipt(fail: boolean) {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  if (fail) h.http.failPaths.add('/shop/buy')
+  h.http.overrides.set('/shop/list', { ...exchangedShelf(55), currency: 'SEASON_COIN', rows: [] })
+  await h.root.openShopTab('SEASON_COIN')
+  const selected = h.lastShop
+  await settle()
+  assert.deepEqual([h.lastShop?.balanceText, h.lastShop?.notice, h.http.calls.map(c => c.path),
+    h.errors.filter(([panel]) => panel === 'shop'), h.events.filter(e => e.name === 'panel_load_failed')],
+  ['55 赛季币', null, ['/shop/buy', '/shop/list', ...(fail ? [] : ['/bag/list', '/resource/detail', '/social/reddot'])], [], []])
+  assert.equal(h.lastShop, selected)
+}
+
+test('兑换补读：切到赛季币再收到金币成功，只补同号背包资源红点', () => switchBeforeShopReceipt(false))
+test('兑换补读：切到赛季币再收到金币拒绝，不污染当前页错误和埋点', () => switchBeforeShopReceipt(true))
+
+test('兑换补读：切号后收到旧兑换成功，不给新号补读或显示旧提示', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  assert.equal(await powerSessionLogin(h), true)
+  await h.root.refresh('shop')
+  const before = h.http.calls.length
+  await settle()
+  assert.deepEqual([h.lastShop?.notice, h.http.calls.slice(before).map(c => c.path)], [null, []])
+})
+
+test('兑换补读：同页刷新发生在回执前，仍需以回执后的列表为准', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  await h.root.refresh('shop')
+  assert.equal(h.lastShop?.balanceText, '1200 金币')
+  h.attached.length = 0
+  h.http.overrides.set('/shop/list', exchangedShelf(910))
+  await settle()
+  checkExchangeRefresh(h, 910)
+})
+
+test('兑换补读：重登导致旧回执失效时不向新会话报网络错误', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  assert.equal(await powerSessionLogin(h), true)
+  const before = [h.errors.length, h.events.length, h.http.calls.length]
+  await settle()
+  assert.deepEqual([h.errors.length, h.events.length, h.http.calls.length], before)
+})
+
+test('兑换补读：离开再回金币页需更新余额，但不恢复上次页签的提示', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  h.http.overrides.set('/shop/list', { ...exchangedShelf(55), currency: 'SEASON_COIN', rows: [] })
+  await h.root.openShopTab('SEASON_COIN')
+  h.http.overrides.delete('/shop/list')
+  await h.root.openShopTab('GOLD')
+  h.http.overrides.set('/shop/list', exchangedShelf(970))
+  await settle()
+  assert.deepEqual([h.lastShop?.balanceText, h.lastShop?.notice, h.http.countOf('/shop/list')], ['970 金币', null, 3])
+})
+
+test('兑换补读：同页等待期间重新读过，当前兑换失败仍只报告一次且不补读', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  await h.root.refresh('shop')
+  h.http.failPaths.add('/shop/buy')
+  await settle()
+  assert.deepEqual(h.errors.filter(([p]) => p === 'shop'), [['shop', '服务繁忙']])
+  assert.equal(h.events.filter(e => e.name === 'panel_load_failed' && e.params.panel === 'shop').length, 1)
+  assert.deepEqual(h.http.calls.map(c => c.path), ['/shop/buy', '/shop/list'])
+})
+
+test('兑换补读：新页仍在读取时旧成功不抢占列表，保留同号到账刷新', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  const held = holdMigrationRead(h.http, '/shop/list')
+  h.http.overrides.set('/shop/list', { ...exchangedShelf(87), currency: 'SQUAD_COIN', rows: [] })
+  const current = h.root.openShopTab('SQUAD_COIN')
+  await held.waiting
+  try {
+    await settle()
+    assert.deepEqual(h.attached, ['bag', 'resources', 'reddot'])
+  } finally {
+    held.release()
+    await current
+  }
+  assert.deepEqual([h.http.countOf('/shop/list'), h.lastShop?.balanceText, h.lastShop?.notice], [1, '87 小队币', null])
+})
+
+test('兑换补读：同签重读不撤销当前花费，回执后补读与更新的列表竞争', async () => {
+  const h = await shopExchangeHarness()
+  const settle = holdShopReceipt(h)
+  await h.root.refresh('shop')
+  h.attached.length = 0
+  const held = holdMigrationRead(h.http, '/shop/list')
+  h.http.overrides.set('/shop/list', exchangedShelf(900))
+  const receipt = settle()
+  await held.waiting
+  h.http.overrides.set('/shop/list', exchangedShelf(955))
+  try {
+    await h.root.refresh('shop')
+  } finally {
+    held.release()
+    await receipt
+  }
+  assert.deepEqual([h.lastShop?.balanceText, h.lastShop?.notice, h.attached, h.http.countOf('/shop/list')],
+    ['955 金币', '已兑换 建造加速 1 小时，花费 300', ['shop', 'bag', 'resources', 'reddot'], 3])
+})
+
+async function exerciseUnavailableShop(h: Harness) {
+  const before = h.http.calls.length
+  const events = h.events.length
+  const errors = h.errors.length
+  const attached = h.attached.length
+  await h.root.refresh('shop')
+  await h.root.openShopTab('GOLD')
+  await h.root.buyShopRow('shop_speedup_build_1h')
+  return [h.http.calls.slice(before).map(c => c.path), h.events.slice(events).map(e => e.name),
+    h.errors.slice(errors), h.attached.slice(attached)]
+}
+
+test('货架会话：首登前不读货架、不兑换、不记录商店事件', async () => {
+  assert.deepEqual(await exerciseUnavailableShop(harness()), [[], [], [], []])
+})
+
+test('货架会话：重登等待及拒绝期间，即便保留旧身份也不能读写', async () => {
+  const h = await shopExchangeHarness()
+  const release = h.http.hold('/player/init')
+  h.http.failPaths.add('/player/init')
+  const pending = powerSessionLogin(h)
+  let during
+  try {
+    during = await exerciseUnavailableShop(h)
+  } finally {
+    release()
+  }
+  assert.equal(await pending, false)
+  const after = await exerciseUnavailableShop(h)
+  assert.deepEqual([during, after], [[[], [], [], []], [[], [], [], []]])
+  assert.deepEqual(h.errors.map(([panel]) => panel), ['session'])
+})
+
+test('货架会话：切签等待和新签失败期间都不能兑换旧行', async () => {
+  const h = await shopExchangeHarness()
+  const path = '/shop/list'
+  h.http.failPaths.add(path)
+  const held = holdMigrationRead(h.http, path)
+  const switching = h.root.openShopTab('SEASON_COIN')
+  await held.waiting
+  try {
+    await h.root.buyShopRow('shop_speedup_build_1h')
+  } finally {
+    held.release()
+    await switching
+  }
+  await h.root.buyShopRow('shop_speedup_build_1h')
+  assert.deepEqual([h.http.calls.map(c => c.path), h.events.filter(e => e.name === 'shop_buy').length,
+    h.errors, h.attached], [[path], 0, [['shop', '服务繁忙']], []])
+})
+
+test('货架会话：兑换成功至补读结束及补读失败后，旧资格均不能再次发出兑换', async () => {
+  const h = await shopExchangeHarness()
+  const path = '/shop/list'
+  h.http.failPaths.add(path)
+  const held = holdMigrationRead(h.http, path)
+  const buy = h.root.buyShopRow('shop_speedup_build_1h')
+  await held.waiting
+  try {
+    await h.root.buyShopRow('shop_speedup_build_1h')
+  } finally {
+    held.release()
+    await buy
+  }
+  await h.root.buyShopRow('shop_speedup_build_1h')
+  assert.deepEqual([h.http.countOf('/shop/buy'), h.http.countOf(path),
+    h.events.filter(e => e.name === 'shop_buy').length, h.errors], [1, 1, 1, [['shop', '服务繁忙']]])
+})
+
+test('货架会话：同号重登和切换币种同步撤销已画的货架', async () => {
+  const h = await shopExchangeHarness()
+  const player = h.root.playerId
+  assert.ok(player)
+  let resets = 0
+  Object.assign(h.targets, { shopReset: () => { resets++ } })
+  const release = h.http.hold('/player/init')
+  const again = powerSessionLogin(h, player)
+  const atLogin = resets
+  release()
+  assert.equal(await again, true)
+  await h.root.refresh('shop')
+  const held = holdMigrationRead(h.http, '/shop/list')
+  h.http.overrides.set('/shop/list', { ...exchangedShelf(63), currency: 'SEASON_COIN', rows: [] })
+  const next = h.root.openShopTab('SEASON_COIN')
+  await held.waiting
+  const atSwitch = resets
+  held.release()
+  await next
+  assert.deepEqual([atLogin, atSwitch, resets, h.lastShop?.balanceText], [1, 2, 2, '63 赛季币'])
+})
+
+async function shopRetry(change: 'other' | 'same' | 'none', path: '/shop/list' | '/shop/buy') {
+  let resume!: () => void, entered!: () => void
+  const sleeping = new Promise<void>(resolve => { entered = resolve })
+  const gate = new Promise<void>(resolve => { resume = resolve })
+  const h = await shopExchangeHarness({ delay: async () => { entered(); await gate } })
+  const player = h.root.playerId
+  assert.ok(player)
+  const get = h.http.get.bind(h.http), post = h.http.post.bind(h.http)
+  let attempts = 0
+  const keys: unknown[] = []
+  h.http.get = async (url, headers) => {
+    if (path === '/shop/list' && new URL(url).pathname === path && ++attempts === 1) throw new Error('合成断连')
+    return get(url, headers)
+  }
+  h.http.post = async (url, body, headers) => {
+    if (path === '/shop/buy' && new URL(url).pathname === path) {
+      keys.push((JSON.parse(body) as { requestId: unknown }).requestId)
+      if (++attempts === 1) return { status: 503, bodyText: '' }
+    }
+    return post(url, body, headers)
+  }
+  const request = path === '/shop/list' ? h.root.refresh('shop') : h.root.buyShopRow('shop_speedup_build_1h')
+  await sleeping
+  if (change !== 'none') assert.equal(await powerSessionLogin(h, change === 'same' ? player : randomUUID()), true)
+  const before = [h.errors.length, h.events.length, h.attached.length, h.http.calls.length]
+  resume()
+  await request
+  if (change === 'none') {
+    assert.equal(attempts, 2)
+    if (path === '/shop/buy') {
+      assert.ok(typeof keys[0] === 'string' && keys[0].length > 0 && keys[0] === keys[1])
+      assert.equal(h.http.countOf('/shop/buy'), 1)
+    }
+    assert.equal(h.http.countOf('/shop/list'), 1)
+    assert.equal(h.errors.length, 0)
+  } else {
+    assert.deepEqual([attempts, h.errors.length, h.events.length, h.attached.length, h.http.calls.length],
+      [1, ...before])
+  }
+}
+
+test('货架会话：列表退避时切号不再发送旧读取', () => shopRetry('other', '/shop/list'))
+test('货架会话：兑换退避时切号不再发送旧兑换', () => shopRetry('other', '/shop/buy'))
+test('货架会话：同号重登也中止上一轮兑换重试', () => shopRetry('same', '/shop/buy'))
+
+test('货架会话：同会话断连时列表仍然重试一次', () => shopRetry('none', '/shop/list'))
+test('货架会话：同会话断连时兑换保持幂等键且只补读一次', () => shopRetry('none', '/shop/buy'))
+
+test('货架会话：登录失败后恢复，新货架锁定提示和有效点击均可用', async () => {
+  const h = await shopExchangeHarness()
+  h.http.failPaths.add('/player/init')
+  assert.equal(await powerSessionLogin(h), false)
+  h.http.failPaths.delete('/player/init')
+  assert.equal(await powerSessionLogin(h), true)
+  await h.root.openShopTab('GOLD')
+  await h.root.buyShopRow('shop_res_wood_10k')
+  assert.equal(h.lastShop?.notice, '主城 5 级解锁')
+  assert.equal(h.http.countOf('/shop/buy'), 0)
+  const resets: boolean[] = []
+  Object.assign(h.targets, { shopReset: (keepPage: boolean) => resets.push(keepPage) })
+  h.http.overrides.set('/shop/list', exchangedShelf(905))
+  await h.root.buyShopRow('shop_speedup_build_1h')
+  assert.deepEqual([h.http.countOf('/shop/buy'), resets, h.lastShop?.balanceText, h.lastShop?.rows[0]?.purchasable],
+    [1, [true], '905 金币', false])
+})
+
+test('货架会话：补读失败给出重试入口，重试成功后迟到的失败不能再触发', async () => {
+  const h = await shopExchangeHarness()
+  let failed = 0
+  h.targets.shopReadFailed = () => { failed++ }
+  const path = '/shop/list'
+  h.http.failPaths.add(path)
+  await h.root.buyShopRow('shop_speedup_build_1h')
+  assert.equal(failed, 1)
+  const held = holdMigrationRead(h.http, path)
+  const stale = h.root.refresh('shop')
+  await held.waiting
+  h.http.failPaths.delete(path)
+  h.http.overrides.set(path, exchangedShelf(917))
+  try {
+    await h.root.openShopTab('GOLD')
+  } finally {
+    held.release()
+    await stale
+  }
+  assert.deepEqual([failed, h.lastShop?.balanceText, h.lastShop?.notice, h.http.countOf('/shop/buy')], [1, '917 金币', null, 1])
 })
 
 test('商店：按页签拉货架，切页签重拉；余额与限购都来自服务端，客户端不算', async () => {
@@ -5722,6 +9368,67 @@ test('取消研究：请求不带 techId（一次一队列），返还照服务�
   assert.equal(h.http.countOf('/tech/list'), 2, '取消完要重拉列表（队列那一行清空是服务端算的）')
 })
 
+test('取消研究请求完成于关闭并重开之后时不附带旧回执', async () => {
+  const h = harness()
+  h.http.overrides.set('/tech/list', {
+    ...(ROUTES['/tech/list'] as Record<string, unknown>),
+    queue: {
+      techId: 'tech_agri_wood', finishAt: SERVER_NOW + 300_000, startedAt: SERVER_NOW,
+      totalSeconds: 300, remainingSeconds: 300,
+    },
+  })
+  await h.root.openTech()
+  const release = h.http.hold('/tech/cancel')
+  const cancelling = h.root.cancelResearch()
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    h.root.closeTech()
+    await h.root.openTech()
+
+    release()
+    await cancelling
+    assert.equal(h.lastTechCancel, null, '旧页面的回执不能挂到重新打开的科技页')
+  } finally {
+    release()
+    await cancelling
+  }
+})
+
+test('加速研究请求完成于关闭并重开之后时不附带旧回执', async () => {
+  const h = harness()
+  h.http.overrides.set('/tech/list', {
+    ...(ROUTES['/tech/list'] as Record<string, unknown>),
+    queue: {
+      techId: 'tech_agri_wood', finishAt: SERVER_NOW + 300_000, startedAt: SERVER_NOW,
+      totalSeconds: 300, remainingSeconds: 300,
+    },
+  })
+  h.http.overrides.set('/bag/list', {
+    items: [{ itemId: 'research-speedup-test', name: '研究令', type: 'SPEEDUP', rarity: 'R',
+      count: 1, stackMax: 99, sortKey: 1, effectKind: 'REDUCE_RESEARCH_SECONDS', effectTarget: null }],
+    capacityUsed: 1, capacityMax: 100,
+  })
+  await h.root.openTech()
+  await h.root.refresh('bag')
+
+  const release = h.http.hold('/tech/speedUp')
+  const speeding = h.root.speedUpResearch('research-speedup-test', 1)
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(h.http.countOf('/tech/speedUp'), 1)
+
+    h.root.closeTech()
+    await h.root.openTech()
+
+    release()
+    await speeding
+    assert.equal(h.lastTechSpeedUp, null, '旧页面的回执不能挂到重新打开的科技页')
+  } finally {
+    release()
+    await speeding
+  }
+})
+
 test('没在研究时点取消：一个请求都不发，说的是"不用取消"而不是报错', async () => {
   const h = harness()
   await h.root.openTech()
@@ -5956,6 +9663,36 @@ test('取消建造：一次 POST 带幂等键，返还量照服务端念', async
   assert.equal(h.http.countOf('/city/list') >= 2, true, '取消完要重拉城市列表（队列槽位空出来了）')
 })
 
+test('暂停建造可取消：发送幂等请求、转发实际退款并刷新城市资源与红点', async () => {
+  const h = harness()
+  h.http.overrides.set('/city/list', {
+    ...upgradingCity,
+    buildings: upgradingCity.buildings.map(row => row.id === 'b1'
+      ? { ...row, status: 'PAUSED', remainingSeconds: 0 }
+      : row),
+  })
+  h.http.overrides.set('/city/cancel', {
+    buildingId: 'b1', refund: [{ type: 'WOOD', amount: 187 }],
+  })
+  await h.root.start('dev-paused-cancel', '君')
+  const refreshPaths = ['/city/list', '/resource/detail', '/social/reddot']
+  const readsBefore = refreshPaths.map(path => h.http.countOf(path))
+  const errorsBefore = h.errors.length
+
+  await h.root.cancelBuild('b1')
+
+  const calls = h.http.calls.filter(c => c.path === '/city/cancel')
+  assert.equal(calls.length, 1, '已暂停的建造必须走到真实取消请求')
+  assert.equal(calls[0]?.body.buildingId, 'b1')
+  assert.ok(typeof calls[0]?.body.requestId === 'string' && calls[0].body.requestId.length > 0,
+    '暂停态取消同样需要幂等键')
+  assert.equal(h.lastCityCancel, 187, '退款照服务端回执转发')
+  assert.equal(h.attached.includes('cityCancelled'), true)
+  assert.deepEqual(refreshPaths.map(path => h.http.countOf(path)), readsBefore.map(count => count + 1),
+    '取消成功后城市、资源与红点各刷新一次')
+  assert.equal(h.errors.length, errorsBefore, '已暂停的建造取消成功后不再出现没有在建的提示')
+})
+
 test('没在建的那一格点取消：一个请求都不发，说的是"不用取消"', async () => {
   const h = harness()
   h.http.overrides.set('/city/list', upgradingCity)
@@ -6118,6 +9855,75 @@ for (const lostResponse of [false, true]) {
   })
 }
 
+for (const kind of ['gift', 'monthly'] as const) {
+  test('B16 支付桥回执晚于换号时终止原单查单、上报与提示 ' + kind, async () => {
+    const h = harness()
+    const views = monthlyTarget(h)
+    const results: string[] = []
+    h.targets.payResult = view => results.push(view.phase)
+    await h.root.start('original', '甲')
+    if (kind === 'monthly') await h.root.openMonthlyCardTab()
+    const outTradeNo = '1'.repeat(32)
+    h.http.queueResponses('/pay/order', {
+      orderId: 'original-order', minorNotice: null,
+      payParams: { outTradeNo, signData: JSON.stringify({ mode: 'goods', outTradeNo }),
+        paySig: 'a'.repeat(64), signature: 'b'.repeat(64) },
+    }, { status: 'SUCCESS', rewards: [{ type: 'RESOURCE', id: 'GOLD', count: 1 }],
+      retryQueued: false, deliveredCents: 1200 })
+    let finish!: () => void
+    let ready!: () => void
+    const waiting = new Promise<void>(resolve => { ready = resolve })
+    const previous = Object.getOwnPropertyDescriptor(globalThis, 'wx')
+    Object.defineProperty(globalThis, 'wx', { configurable: true, value: {
+      requestMidasPaymentGameItem(opts: { success(): void }) {
+        finish = opts.success
+        ready()
+      },
+    } })
+    try {
+      const pending = kind === 'gift' ? h.root.buyGift('gift_stuck_supply') : h.root.buyMonthlyCard('root-gold-sku')
+      await waiting
+      h.http.overrides.set('/player/init', { ...(ROUTES['/player/init'] as Record<string, unknown>), playerId: 'second' })
+      await h.root.start('second', '乙')
+      const before = h.http.calls.length
+      finish()
+      await pending
+      assert.equal(h.http.calls.length, before)
+      assert.equal(h.http.countOf('/pay/order'), 1)
+      assert.deepEqual(results, [])
+      assert.equal(views.some(view => view.notice?.includes('已到账')), false)
+      assert.equal(h.events.filter(e => e.name === 'pay_success').length, 0)
+    } finally {
+      if (previous) Object.defineProperty(globalThis, 'wx', previous)
+      else Reflect.deleteProperty(globalThis, 'wx')
+    }
+  })
+}
+
+test('B16 旧月卡请求结束不能释放新号在途购买或显示旧提示', async () => {
+  const h = harness()
+  const views = monthlyTarget(h)
+  await h.root.start('first', '甲')
+  await h.root.openMonthlyCardTab()
+  const releaseOld = h.http.hold('/pay/card/claim')
+  const old = h.root.claimMonthlyCard('root-gold-sku')
+  h.http.overrides.set('/player/init', { ...(ROUTES['/player/init'] as Record<string, unknown>), playerId: 'second' })
+  await h.root.start('second', '乙')
+  await h.root.openMonthlyCardTab()
+  const releaseCurrent = h.http.hold('/pay/order')
+  const current = h.root.buyMonthlyCard('root-gold-sku')
+  assert.equal(h.http.countOf('/pay/order'), 1)
+  const count = h.http.calls.length
+  releaseOld()
+  await old
+  await h.root.buyMonthlyCard('root-gold-sku')
+  assert.equal(h.http.calls.length, count)
+  assert.equal(views.at(-1)?.notice, null)
+  assert.equal(h.errors.length, 0)
+  releaseCurrent()
+  await current
+})
+
 test('monthly payment feedback remains visible when subsequent status refresh fails', async () => {
   const h = harness()
   const views = monthlyTarget(h)
@@ -6176,3 +9982,5045 @@ test('公告每次点击都取权威列表，同内容仍交付打开意图但�
   await h.root.openNotice()
   assert.deepEqual(deliveries[2], { version: 'content-b', changed: true })
 })
+
+interface RepeatDraftControls {
+  confirmRepeatMarch(): Promise<void>
+  cancelRepeatMarch(): void
+}
+
+function repeatDraftControls(root: AppRoot): RepeatDraftControls {
+  return root as unknown as RepeatDraftControls
+}
+
+async function repeatDraftHarness() {
+  const h = harness()
+  await h.root.start('repeat-owned-unit', '君')
+  h.http.overrides.set('/world/searchTargets', {
+    targets: [{ id: 'P9', name: '邻居', coord: { x: 60, y: 60 }, matchPower: 12,
+      powerRatio: 12000, distanceBand: 'NEAR', resourceHint: 'NORMAL', isShielded: false,
+      tyrannyLevel: null }],
+    selfMatchPower: 10, lowerBound: 5, upperBound: 20, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/army/list', ARMY_FOR_MARCH)
+  await h.root.refresh('army')
+  await h.root.searchTargets(64)
+  h.root.beginMarchCompose('P9')
+  h.root.pickMarchUnit('unit_infantry_t1', 30)
+  await h.root.confirmMarch()
+  return h
+}
+
+test('B25 repeat RED opens confirmation and cancel sends zero marches', async () => {
+  const h = await repeatDraftHarness()
+  const sendsBefore = h.events.filter(event => event.name === 'march_send').length
+  const views: unknown[] = []
+  Object.assign(h.targets, { repeatMarch: (view: unknown) => views.push(view) })
+  const before = h.http.countOf('/world/march')
+  await h.root.repeatLastMarch()
+  assert.equal(h.http.countOf('/world/march'), before, 'opening requires no new march intent')
+  assert.ok(views.at(-1), 'confirmation must become visible')
+  repeatDraftControls(h.root).cancelRepeatMarch()
+  assert.equal(h.http.countOf('/world/march'), before, 'cancel must not send')
+  assert.equal(views.at(-1), null)
+  assert.equal(h.events.filter(event => event.name === 'march_send').length, sendsBefore,
+    'opening and cancelling cannot record dispatch intent')
+})
+
+test('B25 repeat RED one explicit confirmation and rapid double click create one new key', async () => {
+  const h = await repeatDraftHarness()
+  const sendsBefore = h.events.filter(event => event.name === 'march_send').length
+  const first = h.http.calls.find(call => call.path === '/world/march')!.body
+  await h.root.repeatLastMarch()
+  const before = h.http.countOf('/world/march')
+  const release = h.http.hold('/world/march')
+  let pending = Promise.resolve()
+  try {
+    pending = repeatDraftControls(h.root).confirmRepeatMarch()
+    await new Promise<void>(resolve => setImmediate(resolve))
+    await repeatDraftControls(h.root).confirmRepeatMarch()
+    await h.root.repeatLastMarch()
+    assert.equal(h.http.countOf('/world/march'), before + 1)
+  } finally { release(); await pending }
+  const sent = h.http.calls.filter(call => call.path === '/world/march').at(-1)!.body
+  assert.deepEqual(sent.units, first.units)
+  assert.deepEqual(sent.heroes, first.heroes)
+  assert.equal(sent.toX, first.toX)
+  assert.equal(sent.toY, first.toY)
+  assert.equal(sent.action, first.action)
+  assert.notEqual(sent.requestId, first.requestId)
+  assert.equal(h.events.filter(event => event.name === 'march_send').length, sendsBefore + 1,
+    'explicit confirmation records one dispatch intent even with rapid clicks')
+})
+
+test('B25 repeat RED confirmation rechecks all original troops without clamping', async () => {
+  const h = await repeatDraftHarness()
+  await h.root.repeatLastMarch()
+  h.http.overrides.set('/army/list', { ...ARMY_FOR_MARCH,
+    units: [{ ...ARMY_FOR_MARCH.units[0]!, count: 5 }, ARMY_FOR_MARCH.units[1]!] })
+  await h.root.refresh('army')
+  const before = h.http.countOf('/world/march')
+  await repeatDraftControls(h.root).confirmRepeatMarch()
+  assert.equal(h.http.countOf('/world/march'), before)
+  assert.ok(h.hintReceipts.some(text => text.includes('30') && text.includes('5')))
+})
+
+test('B25 repeat RED successful history belongs only to its account', async () => {
+  const h = await repeatDraftHarness()
+  h.http.overrides.set('/player/init', { ...(ROUTES['/player/init'] as Record<string, unknown>),
+    playerId: 'REPEAT_OTHER_ACCOUNT' })
+  await h.root.start('repeat-other-owned', '乙')
+  const before = h.http.countOf('/world/march')
+  await h.root.repeatLastMarch()
+  assert.equal(h.http.countOf('/world/march'), before)
+})
+
+for (const firstEntry of ['ordinary', 'repeat'] as const) {
+  test(`B25 repeat RED ${firstEntry} owner lock blocks both entries after A to B to A relogin`, async () => {
+    const h = await repeatDraftHarness()
+    const initial = ROUTES['/player/init'] as Record<string, unknown>
+    const before = h.http.countOf('/world/march')
+    const release = h.http.hold('/world/march')
+    let pending = Promise.resolve()
+    try {
+      if (firstEntry === 'ordinary') {
+        h.root.beginMarchCompose('P9')
+        h.root.pickMarchUnit('unit_infantry_t1', 30)
+        pending = h.root.confirmMarch()
+      } else {
+        pending = h.root.repeatLastMarch()
+        await new Promise<void>(resolve => setImmediate(resolve))
+        assert.equal(h.http.countOf('/world/march'), before, 'opening remains read only')
+        await pending
+        pending = repeatDraftControls(h.root).confirmRepeatMarch()
+      }
+      await new Promise<void>(resolve => setImmediate(resolve))
+      assert.equal(h.http.countOf('/world/march'), before + 1,
+        'the owned request must be in flight before the relogin sequence')
+      h.http.overrides.set('/player/init', { ...initial, playerId: 'REPEAT_OTHER_ACCOUNT' })
+      await h.root.start('repeat-other-owned', '乙')
+      h.http.overrides.set('/player/init', { ...initial })
+      await h.root.start('repeat-original-owned', '甲')
+      await h.root.searchTargets(64)
+      h.root.beginMarchCompose('P9')
+      h.root.pickMarchUnit('unit_infantry_t1', 10)
+      await h.root.confirmMarch()
+      await h.root.repeatLastMarch()
+      await repeatDraftControls(h.root).confirmRepeatMarch()
+      assert.equal(h.http.countOf('/world/march'), before + 1,
+        'either in-flight entry blocks ordinary and repeat confirmation under the same owner')
+    } finally { release(); await pending }
+  })
+}
+
+for (const newIntent of ['ordinary', 'repeat'] as const) {
+  test(`B25 repeat RED late old repeat cannot close the new account ${newIntent} intent`, async () => {
+    const h = await repeatDraftHarness()
+    const views: unknown[] = []
+    Object.assign(h.targets, { repeatMarch: (view: unknown) => views.push(view) })
+    await h.root.repeatLastMarch()
+    const before = h.http.countOf('/world/march')
+    const release = h.http.hold('/world/march')
+    const pending = repeatDraftControls(h.root).confirmRepeatMarch()
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      assert.equal(h.http.countOf('/world/march'), before + 1)
+      h.http.overrides.set('/player/init', {
+        ...(ROUTES['/player/init'] as Record<string, unknown>), playerId: 'REPEAT_NEW_INTENT_OWNER',
+      })
+      await h.root.start('repeat-new-intent-owned', '乙')
+      await h.root.refresh('army')
+      await h.root.searchTargets(64)
+
+      // The first hold is consumed by A. B must be able to complete its own ordinary march.
+      h.root.beginMarchCompose('P9')
+      h.root.pickMarchUnit('unit_infantry_t1', 10)
+      await h.root.confirmMarch()
+      assert.equal(h.http.countOf('/world/march'), before + 2,
+        'an in-flight order for A cannot block independent owner B')
+      if (newIntent === 'ordinary') {
+        h.root.beginMarchCompose('P9')
+        h.root.pickMarchUnit('unit_infantry_t1', 15)
+      } else {
+        await h.root.repeatLastMarch()
+        assert.ok(views.at(-1), 'B must have its own visible repeat confirmation')
+      }
+      const compose = h.lastCompose
+      const repeat = views.at(-1)
+      const reads = h.http.countOf('/world/marches')
+      h.resetHints()
+
+      release()
+      await pending
+
+      assert.equal(h.lastCompose, compose, 'a stale repeat cannot publish a close over the new compose')
+      assert.equal(views.at(-1), repeat, 'a stale repeat cannot close or replace B repeat confirmation')
+      assert.equal(h.hintReceipts.length, 0, 'A completion cannot announce success or failure to B')
+      assert.equal(h.http.countOf('/world/marches'), reads, 'a stale completion cannot start a new-owner refresh')
+      assert.equal(h.http.countOf('/world/march'), before + 2)
+    } finally { release(); await pending }
+  })
+}
+
+for (const outcome of ['unknown', 'duplicated'] as const) {
+  test(`B25 repeat RED ${outcome} result only reads back and never creates another key`, async () => {
+    const h = await repeatDraftHarness()
+    await h.root.repeatLastMarch()
+    const before = h.http.countOf('/world/march')
+    const armyBefore = h.http.countOf('/army/list')
+    const marchesBefore = h.http.countOf('/world/marches')
+    const originalPost = h.http.post.bind(h.http)
+    h.http.post = async (url, body, headers) => {
+      const response = await originalPost(url, body, headers)
+      if (new URL(url).pathname !== '/world/march') return response
+      if (outcome === 'unknown') throw new Error('owned fixture lost acknowledgement')
+      return { status: 200, bodyText: JSON.stringify({ code: 1002, msg: '请求重复提交',
+        detail: 'requestId=repeat-private-intent', data: null, serverNow: SERVER_NOW }) }
+    }
+    await repeatDraftControls(h.root).confirmRepeatMarch()
+    const after = h.http.countOf('/world/march')
+    assert.ok(after > before)
+    const attempts = h.http.calls.filter(call => call.path === '/world/march').slice(before)
+    assert.equal(new Set(attempts.map(call => call.body.requestId)).size, 1,
+      'NetModule retries retain the same intent key')
+    assert.ok(h.http.countOf('/army/list') > armyBefore)
+    assert.ok(h.http.countOf('/world/marches') > marchesBefore)
+    await repeatDraftControls(h.root).confirmRepeatMarch()
+    assert.equal(h.http.countOf('/world/march'), after, 'the unresolved dialog cannot send another intent')
+    assert.ok(h.hintReceipts.some(text => /结果|确认|行军/.test(text)))
+    assert.equal(h.hintReceipts.some(text => text.includes('repeat-private-intent')), false)
+  })
+}
+
+
+async function manualFlowDraftHarness(options: Parameters<typeof harness>[0] = {}) {
+  const h = harness(options)
+  await h.root.start('manual-owned-unit', '君')
+  h.http.overrides.set('/world/searchTargets', {
+    targets: [{ id: 'P9', name: '邻居', coord: { x: 60, y: 60 }, matchPower: 12,
+      powerRatio: 12000, distanceBand: 'NEAR', resourceHint: 'NORMAL', isShielded: false,
+      tyrannyLevel: null }],
+    selfMatchPower: 10, lowerBound: 5, upperBound: 20, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/army/list', ARMY_FOR_MARCH)
+  await h.root.refresh('army')
+  await h.root.searchTargets(64)
+  return h
+}
+
+test('加入编成取消后打开玩家城，确认必须走当前世界出征路径', async () => {
+  const h = await manualFlowDraftHarness()
+  await h.root.refresh('rallies')
+  await h.root.beginRallyCompose('r-1')
+  h.root.cancelMarchCompose()
+  h.root.beginMarchCompose('P9')
+  h.root.pickMarchUnit('unit_infantry_t1', 30)
+  await h.root.confirmMarch()
+  assert.equal(h.http.countOf('/world/march'), 1)
+  assert.equal(h.http.countOf('/rally/join'), 0, '取消后的旧集结路由必须失效')
+})
+
+test('加入编成遭业务拒绝后再次明确确认，仍提交当前集结加入意图', async () => {
+  const h = await manualFlowDraftHarness()
+  await h.root.refresh('rallies')
+  await h.root.beginRallyCompose('r-1')
+  h.root.pickMarchUnit('unit_infantry_t1', 30)
+  h.http.bizFailNext = { code: 6004, msg: '暂时不能加入', detail: '请调整承诺兵力' }
+  await h.root.confirmMarch()
+  assert.equal(h.lastCompose?.targetId, 'r-1')
+  await h.root.confirmMarch()
+  assert.equal(h.http.countOf('/rally/join'), 2)
+  assert.equal(h.http.countOf('/world/march'), 0, '业务拒绝仍保留加入语义')
+})
+
+
+const MANUAL_ROOT_HEROES = {
+  heroes: [
+    { heroId: 'manual-one', name: '第一武将' },
+    { heroId: 'manual-two', name: '第二武将' },
+    { heroId: 'manual-three', name: '第三武将' },
+  ], lineups: [], marchHeroLimit: 2, serverNow: SERVER_NOW,
+}
+
+async function selectedManualFlowHarness(options: Parameters<typeof harness>[0] = {}) {
+  const h = await manualFlowDraftHarness(options)
+  h.http.overrides.set('/hero/list', MANUAL_ROOT_HEROES)
+  await h.root.refresh('hero')
+  h.root.beginMarchCompose('P9')
+  h.root.pickMarchUnit('unit_infantry_t1', 30)
+  h.root.toggleMarchHero('manual-two')
+  h.root.toggleMarchHero('manual-one')
+  return h
+}
+
+type ManualCommand = 'MARCH' | 'SCOUT' | 'SQUAD' | 'ALLIANCE' | 'NATION' | 'JOIN'
+
+function manualCommandPath(command: ManualCommand): string {
+  if (command === 'MARCH') return '/world/march'
+  if (command === 'SCOUT') return '/world/scout'
+  if (command === 'JOIN') return '/rally/join'
+  return `/rally/${command.toLowerCase()}`
+}
+
+async function prepareManualCommand(h: Awaited<ReturnType<typeof selectedManualFlowHarness>>,
+                                    command: ManualCommand): Promise<void> {
+  if (command === 'JOIN') {
+    await h.root.refresh('rallies')
+    await h.root.beginRallyCompose('r-1')
+    h.root.pickMarchUnit('unit_infantry_t1', 30)
+    h.root.toggleMarchHero('manual-two')
+    h.root.toggleMarchHero('manual-one')
+  } else if (command === 'SCOUT') {
+    h.http.overrides.set('/world/scout', ROUTES['/world/march'])
+    h.root.toggleComposeScout()
+  } else if (command !== 'MARCH') {
+    h.http.overrides.set('/social/permissions', {
+      scope: 'ALLIANCE', role: 'LEADER', permissions: ['START_RALLY'], serverNow: SERVER_NOW,
+    })
+    h.http.overrides.set(manualCommandPath(command), { rally: rallyShape(), serverNow: SERVER_NOW })
+    await h.root.loadSocialGates()
+    await h.root.toggleComposeRally()
+    h.root.setComposeRallyScope(command)
+  }
+}
+
+for (const command of ['MARCH', 'SQUAD', 'ALLIANCE', 'NATION', 'JOIN'] as const) {
+  test(`手动选将 ${command} 确认沿真实写口提交有序英雄并清理当前草稿`, async () => {
+    const h = await selectedManualFlowHarness()
+    await prepareManualCommand(h, command)
+    assert.deepEqual(h.lastCompose?.heroes?.selectedIds, ['manual-two', 'manual-one'])
+    await h.root.confirmMarch()
+    const sent = h.http.calls.filter(call => call.path === manualCommandPath(command))
+    assert.equal(sent.length, 1)
+    assert.deepEqual(sent[0]?.body.heroes, ['manual-two', 'manual-one'])
+    assert.equal(h.lastCompose?.targetId, '')
+    assert.deepEqual(h.lastCompose?.heroes?.selectedIds, [])
+    assert.equal(h.http.countOf('/hero/lineup'), 0, '本次编成不写持久阵容预设')
+  })
+}
+
+test('手动名单在侦察切换中保留，侦察请求保持既有协议字段', async () => {
+  const h = await selectedManualFlowHarness()
+  h.root.toggleComposeScout()
+  assert.equal(h.lastCompose?.heroes?.applicable, false)
+  h.root.toggleMarchHero('manual-two')
+  h.root.setMarchPrimaryHero('manual-one')
+  assert.deepEqual(h.lastCompose?.heroes?.selectedIds, ['manual-two', 'manual-one'])
+  h.root.toggleComposeScout()
+  assert.equal(h.lastCompose?.heroes?.applicable, true)
+  assert.deepEqual(h.lastCompose?.heroes?.selectedIds, ['manual-two', 'manual-one'])
+  h.http.overrides.set('/world/scout', ROUTES['/world/march'])
+  h.root.toggleComposeScout()
+  await h.root.confirmMarch()
+  const sent = h.http.calls.find(call => call.path === '/world/scout')
+  assert.ok(sent)
+  assert.equal(Object.prototype.hasOwnProperty.call(sent.body, 'heroes'), false)
+  assert.deepEqual(h.lastCompose?.heroes?.selectedIds, [])
+})
+
+test('名册刷新移除已选者和上限下降时不裁名单，非空草稿禁止提交且仍能移除', async () => {
+  const h = await selectedManualFlowHarness()
+  h.http.overrides.set('/hero/list', { ...MANUAL_ROOT_HEROES,
+    heroes: [MANUAL_ROOT_HEROES.heroes[0]!], marchHeroLimit: 1 })
+  await h.root.refresh('hero')
+  assert.deepEqual(h.lastCompose?.heroes?.selectedIds, ['manual-two', 'manual-one'])
+  assert.equal(h.lastCompose?.compose.canSubmit, false)
+  await h.root.confirmMarch()
+  assert.equal(h.http.countOf('/world/march'), 0)
+  h.root.toggleMarchHero('manual-two')
+  assert.equal(h.lastCompose?.compose.canSubmit, true)
+  await h.root.confirmMarch()
+  assert.deepEqual(h.http.calls.find(call => call.path === '/world/march')?.body.heroes, ['manual-one'])
+})
+
+test('旧响应无上限时禁止增选，空名单保持出征兼容', async () => {
+  const h = await manualFlowDraftHarness()
+  h.root.beginMarchCompose('P9')
+  h.root.pickMarchUnit('unit_infantry_t1', 30)
+  h.root.toggleMarchHero('manual-one')
+  assert.deepEqual(h.lastCompose?.heroes?.selectedIds, [])
+  assert.equal(h.lastCompose?.heroes?.limit, null)
+  await h.root.confirmMarch()
+  assert.deepEqual(h.http.calls.find(call => call.path === '/world/march')?.body.heroes, [])
+})
+
+test('成功出征快照独立于后续本次草稿，重复确认保留原英雄顺序及新请求键', async () => {
+  const h = await selectedManualFlowHarness()
+  await h.root.confirmMarch()
+  const first = h.http.calls.find(call => call.path === '/world/march')!.body
+  h.root.beginMarchCompose('P9')
+  h.root.toggleMarchHero('manual-three')
+  h.root.setMarchPrimaryHero('manual-three')
+  await h.root.repeatLastMarch()
+  await h.root.confirmRepeatMarch()
+  const second = h.http.calls.filter(call => call.path === '/world/march').at(-1)!.body
+  assert.deepEqual(second.heroes, ['manual-two', 'manual-one'])
+  assert.deepEqual(second.units, first.units)
+  assert.notEqual(second.requestId, first.requestId)
+})
+
+for (const command of ['MARCH', 'SCOUT', 'SQUAD', 'ALLIANCE', 'NATION', 'JOIN'] as const) {
+  test(`${command} 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送`, async () => {
+    const h = await selectedManualFlowHarness()
+    await prepareManualCommand(h, command)
+    const path = manualCommandPath(command)
+    const release = h.http.hold(path)
+    const pending = h.root.confirmMarch()
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      const before = h.lastCompose
+      h.root.pickMarchUnit('unit_infantry_t1', 1)
+      h.root.toggleMarchHero('manual-one')
+      h.root.setMarchPrimaryHero('manual-one')
+      h.root.toggleComposeScout()
+      await h.root.toggleComposeRally()
+      h.root.setComposeRallyScope('NATION')
+      h.root.adjustComposeRallyNumber('maxMembers', -1)
+      assert.equal(h.lastCompose, before, '提交中本次意图保持冻结')
+      h.root.cancelMarchCompose()
+      h.root.beginMarchCompose('P9')
+      h.root.pickMarchUnit('unit_infantry_t1', 15)
+      h.root.toggleMarchHero('manual-three')
+      const newDraft = h.lastCompose
+      const beforeMarch = h.http.countOf('/world/march')
+      await h.root.confirmMarch()
+      await h.root.repeatLastMarch()
+      assert.equal(h.http.countOf('/world/march'), beforeMarch)
+      assert.equal(h.http.countOf(path), 1)
+      h.resetHints()
+      const reads = h.http.calls.length
+      release()
+      await pending
+      assert.equal(h.lastCompose, newDraft, '旧回执不能清理同账号的新草稿')
+      assert.equal(h.hintReceipts.length, 0, '旧回执不能发布新草稿的提示')
+      assert.equal(h.http.calls.length, reads, '迟到回执不能刷新新意图')
+    } finally { release(); await pending }
+  })
+}
+
+for (const result of ['biz', 'network', 'duplicated'] as const) {
+  test(`加入集结 ${result} 迟到回执不改写同账号新目标及英雄`, async () => {
+    const h = await selectedManualFlowHarness()
+    await prepareManualCommand(h, 'JOIN')
+    const release = h.http.hold('/rally/join')
+    const post = h.http.post.bind(h.http)
+    h.http.post = async (url, body, headers) => {
+      const response = await post(url, body, headers)
+      if (new URL(url).pathname !== '/rally/join') return response
+      if (result === 'network') throw new Error('owned fixture lost response')
+      return { status: 200, bodyText: JSON.stringify({ code: result === 'duplicated' ? 1002 : 6004,
+        msg: '暂时不能加入', detail: null, data: null, serverNow: SERVER_NOW }) }
+    }
+    const pending = h.root.confirmMarch()
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      h.root.cancelMarchCompose()
+      h.root.beginMarchCompose('P9')
+      h.root.toggleMarchHero('manual-three')
+      const before = h.lastCompose
+      h.resetHints()
+      release()
+      await pending
+      assert.equal(h.lastCompose, before)
+      assert.equal(h.hintReceipts.length, 0)
+    } finally { release(); await pending }
+  })
+}
+
+for (const cancel of ['cancel', 'new-target', 'relogin', 'ended'] as const) {
+  test(`慢加入入口遇到 ${cancel} 后不重新打开旧目标`, async () => {
+    const h = await manualFlowDraftHarness()
+    await h.root.refresh('rallies')
+    // 仅制造未就绪读前提，实际入口和传输均走生产代码。
+    Object.assign(h.root, { armyResp: null })
+    const release = h.http.hold('/army/list')
+    const pending = h.root.beginRallyCompose('r-1')
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      if (cancel === 'cancel') h.root.cancelMarchCompose()
+      else if (cancel === 'new-target') {
+        await h.root.refresh('army')
+        h.root.beginMarchCompose('P9')
+      } else if (cancel === 'relogin') {
+        h.http.overrides.set('/player/init', { ...(ROUTES['/player/init'] as Record<string, unknown>),
+          playerId: 'MANUAL_NEW_OWNER' })
+        await h.root.start('manual-new-owner', '乙')
+      } else {
+        h.http.overrides.set('/rally/list', { rallies: [], serverNow: SERVER_NOW })
+        await h.root.refresh('rallies')
+      }
+      const before = h.lastCompose
+      release()
+      await pending
+      assert.equal(h.lastCompose, before)
+      assert.notEqual(h.lastCompose?.targetId, 'r-1')
+    } finally { release(); await pending }
+  })
+}
+
+test('登录开始立即清英雄名册和本次名单，旧英雄响应不能填入新登录', async () => {
+  const h = await selectedManualFlowHarness()
+  const releaseHero = h.http.hold('/hero/list')
+  const oldHero = h.root.refresh('hero')
+  await new Promise<void>(resolve => setImmediate(resolve))
+  const releaseLogin = h.http.hold('/player/init')
+  const login = h.root.start('manual-new-login', '乙')
+  try {
+    assert.deepEqual(h.lastCompose?.heroes?.selectedIds, [])
+    assert.equal(h.lastCompose?.heroes?.limit, null)
+    releaseHero()
+    await oldHero
+    assert.equal(h.lastCompose?.heroes?.limit, null)
+  } finally { releaseLogin(); releaseHero(); await login; await oldHero }
+})
+
+
+test('资源采集首次及重复均携带实际本次有序名单', async () => {
+  const h = await selectedManualFlowHarness()
+  initializeWorld({ worldSize: 512, chunkSize: 32, maxChunks: 9 }, 0, { x: 16, y: 16 })
+  feedViewport({ serverNow: SERVER_NOW, staleChunks: [], exploredChunks: ['0:0'], fogChunks: [],
+    chunks: [{ key: '0:0', version: 1, truncated: false, entities: [{
+      id: 'manual-resource', type: 'RESOURCE', x: 17, y: 16, level: null,
+      ownerName: null, allianceTag: null, marchStatus: null, resourceType: 'STONE', load: null,
+      displayName: null, terrainName: null,
+    }] }] })
+  try {
+    h.root.beginResourceMarchCompose('RESOURCE:manual-resource')
+    assert.deepEqual(h.lastCompose?.heroes?.selectedIds, [], '新目标从空名单开始')
+    h.root.toggleMarchHero('manual-two')
+    h.root.toggleMarchHero('manual-one')
+    h.root.pickMarchUnit('unit_infantry_t1', 30)
+    await h.root.confirmMarch()
+    await h.root.repeatLastMarch()
+    await h.root.confirmRepeatMarch()
+    const sent = h.http.calls.filter(call => call.path === '/world/march')
+    assert.equal(sent.length, 2)
+    for (const call of sent) {
+      assert.equal(call.body.action, 'GATHER')
+      assert.deepEqual(call.body.heroes, ['manual-two', 'manual-one'])
+    }
+  } finally { resetWorld() }
+})
+
+for (const command of ['SCOUT', 'SQUAD', 'ALLIANCE', 'NATION', 'JOIN'] as const) {
+  test(`${command} owner 锁跨 A-B-A 重登保留，B 可独立出征且迟到 A 不发布`, async () => {
+    const h = await selectedManualFlowHarness()
+    await prepareManualCommand(h, command)
+    const path = manualCommandPath(command)
+    const release = h.http.hold(path)
+    const pending = h.root.confirmMarch()
+    try {
+      await new Promise<void>(resolve => setImmediate(resolve))
+      const original = ROUTES['/player/init'] as Record<string, unknown>
+      h.http.overrides.set('/player/init', { ...original, playerId: 'MANUAL_B_OWNER' })
+      await h.root.start('manual-b-owner', '乙')
+      await h.root.searchTargets(64)
+      h.root.beginMarchCompose('P9')
+      h.root.pickMarchUnit('unit_infantry_t1', 10)
+      await h.root.confirmMarch()
+      assert.equal(h.http.countOf('/world/march'), 1, 'B 使用独立 owner 锁')
+      h.http.overrides.set('/player/init', { ...original })
+      await h.root.start('manual-a-owner', '甲')
+      await h.root.searchTargets(64)
+      h.root.beginMarchCompose('P9')
+      h.root.pickMarchUnit('unit_infantry_t1', 15)
+      h.root.toggleMarchHero('manual-three')
+      const draft = h.lastCompose
+      await h.root.confirmMarch()
+      assert.equal(h.http.countOf('/world/march'), 1, 'A 在途锁不能由重登释放')
+      h.resetHints()
+      const reads = h.http.calls.length
+      release()
+      await pending
+      assert.equal(h.lastCompose, draft)
+      assert.equal(h.hintReceipts.length, 0)
+      assert.equal(h.http.calls.length, reads)
+      await h.root.confirmMarch()
+      assert.equal(h.http.countOf('/world/march'), 2, '原请求 finally 正常释放 A 锁')
+    } finally { release(); await pending }
+  })
+}
+
+for (const command of ['MARCH', 'SCOUT', 'SQUAD', 'ALLIANCE', 'NATION', 'JOIN'] as const) {
+  for (const result of ['network', 'duplicated', 'retry-duplicated'] as const) {
+    test(`${command} ${result} 结果未知保留名单并只读查回，重复明确确认不换键重发`, async () => {
+      const h = await selectedManualFlowHarness()
+      await prepareManualCommand(h, command)
+      const path = manualCommandPath(command)
+      const post = h.http.post.bind(h.http)
+      let attempt = 0
+      h.http.post = async (url, body, headers) => {
+        const response = await post(url, body, headers)
+        if (new URL(url).pathname !== path) return response
+        attempt++
+        if (result === 'network' || (result === 'retry-duplicated' && attempt === 1)) {
+          throw new Error('owned fixture lost response')
+        }
+        return { status: 200, bodyText: JSON.stringify({ code: 1002, msg: '请求重复提交',
+          detail: 'manual-private-request-key', data: null, serverNow: SERVER_NOW }) }
+      }
+      const armyReads = h.http.countOf('/army/list')
+      const marchReads = h.http.countOf('/world/marches')
+      const rallyReads = h.http.countOf('/rally/list')
+      await h.root.confirmMarch()
+      const sent = h.http.countOf(path)
+      assert.equal(sent, result === 'network' ? 3 : result === 'retry-duplicated' ? 2 : 1)
+      const attempts = h.http.calls.filter(call => call.path === path)
+      assert.equal(new Set(attempts.map(call => call.body.requestId)).size, 1,
+        '真实 NetModule 退避始终重投同一次已冻结请求')
+      for (const call of attempts) {
+        if (command === 'SCOUT') assert.equal(Object.prototype.hasOwnProperty.call(call.body, 'heroes'), false)
+        else assert.deepEqual(call.body.heroes, ['manual-two', 'manual-one'])
+      }
+      assert.deepEqual(h.lastCompose?.heroes?.selectedIds, ['manual-two', 'manual-one'])
+      assert.equal(h.lastCompose?.compose.canSubmit, false)
+      assert.ok(h.http.countOf('/army/list') > armyReads)
+      assert.ok(h.http.countOf('/world/marches') > marchReads)
+      if (command !== 'MARCH' && command !== 'SCOUT') assert.ok(h.http.countOf('/rally/list') > rallyReads)
+      h.root.toggleMarchHero('manual-one')
+      h.root.pickMarchUnit('unit_infantry_t1', 1)
+      h.root.toggleComposeScout()
+      await h.root.toggleComposeRally()
+      await h.root.confirmMarch()
+      assert.equal(h.http.countOf(path), sent)
+      assert.deepEqual(h.lastCompose?.heroes?.selectedIds, ['manual-two', 'manual-one'])
+      assert.equal(h.hintReceipts.some(text => text.includes('manual-private-request-key')), false)
+    })
+  }
+}
+
+test('repeat 在途时打开新草稿使旧视图失效，完成后不覆盖同账号新草稿', async () => {
+  const h = await selectedManualFlowHarness()
+  await h.root.confirmMarch()
+  await h.root.repeatLastMarch()
+  const release = h.http.hold('/world/march')
+  const pending = h.root.confirmRepeatMarch()
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    h.root.beginMarchCompose('P9')
+    h.root.toggleMarchHero('manual-three')
+    const draft = h.lastCompose
+    h.resetHints()
+    const reads = h.http.calls.length
+    release()
+    await pending
+    assert.equal(h.lastCompose, draft)
+    assert.equal(h.hintReceipts.length, 0)
+    assert.equal(h.http.calls.length, reads)
+  } finally { release(); await pending }
+})
+
+test('已失效编成的政策读取不占用新意图，旧 finally 不清新 flight', async () => {
+  const h = await selectedManualFlowHarness()
+  h.http.overrides.set('/social/permissions', {
+    scope: 'ALLIANCE', role: 'LEADER', permissions: ['START_RALLY'], serverNow: SERVER_NOW,
+  })
+  const releaseOld = h.http.hold('/rally/policy')
+  const old = h.root.toggleComposeRally()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  h.root.cancelMarchCompose()
+  h.root.beginMarchCompose('P9')
+  const releaseNew = h.http.hold('/rally/policy')
+  const pending = h.root.toggleComposeRally()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  const draft = h.lastCompose
+  let shared: Promise<void> = Promise.resolve()
+  try {
+    assert.equal(h.http.countOf('/rally/policy'), 2, '新意图独立读取政策，不能借用失效 guard 的 flight')
+    releaseOld()
+    await old
+    assert.equal(h.lastCompose, draft, '旧政策不能重画当前编成')
+    shared = h.root.loadSocialGates()
+    assert.equal(h.http.countOf('/rally/policy'), 2, '旧 finally 不能清掉新 flight，活跃调用继续合并')
+    releaseNew()
+    await pending
+    await shared
+    h.root.setComposeRallyScope('ALLIANCE')
+    assert.deepEqual(h.lastCompose?.rallyNumbers?.map(row => row.value), [12, 30])
+  } finally { releaseOld(); releaseNew(); await old; await pending; await shared }
+})
+
+
+for (const exit of ['cancel', 'new-target'] as const) {
+  test(`政策共享后首个编成 ${exit} 失效，公共调用仍接收权限与政策`, async () => {
+    const h = await selectedManualFlowHarness()
+    h.http.overrides.set('/social/permissions', {
+      scope: 'ALLIANCE', role: 'LEADER', permissions: ['START_RALLY'], serverNow: SERVER_NOW,
+    })
+    h.http.overrides.set('/social/createPolicy', createPolicyBody())
+    const release = h.http.hold('/rally/policy')
+    const compose = h.root.toggleComposeRally()
+    await new Promise<void>(resolve => setImmediate(resolve))
+    const shared = h.root.loadSocialGates()
+    h.root.cancelMarchCompose()
+    if (exit === 'new-target') h.root.beginMarchCompose('P9')
+    try {
+      assert.equal(h.http.countOf('/rally/policy'), 1, '仍有效时加入的公共调用共享同一次读取')
+      release()
+      await compose
+      await shared
+      assert.equal(h.lastPermissions?.loaded, true, '存活的公共调用必须收到完整权限')
+      assert.equal(h.lastCompose?.targetId, exit === 'cancel' ? '' : 'P9')
+      assert.deepEqual(h.lastCompose?.heroes?.selectedIds, [], '迟到政策不恢复旧英雄草稿')
+      assert.equal(h.lastCompose?.mode, 'MARCH', '迟到政策不恢复已取消的集结模式')
+      if (exit === 'cancel') h.root.beginMarchCompose('P9')
+      await h.root.toggleComposeRally()
+      h.root.setComposeRallyScope('ALLIANCE')
+      assert.deepEqual(h.lastCompose?.rallyNumbers?.map(row => row.value), [12, 30])
+      assert.equal(h.http.countOf('/rally/policy'), 1, '公共调用应当已经接收政策，无需重新读取')
+    } finally { release(); await compose; await shared }
+  })
+}
+
+test('共享政策的全部调用者均失效时不发布权限或迟到重画', async () => {
+  const h = await selectedManualFlowHarness()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  let firstCurrent = true
+  let secondCurrent = true
+  const release = h.http.hold('/rally/policy')
+  const first = h.root.loadSocialGates(() => firstCurrent)
+  const second = h.root.loadSocialGates(() => secondCurrent)
+  const permissions = h.lastPermissions
+  const compose = h.lastCompose
+  firstCurrent = false
+  secondCurrent = false
+  try {
+    release()
+    await first
+    await second
+    assert.equal(h.http.countOf('/rally/policy'), 1)
+    assert.equal(h.lastPermissions, permissions)
+    assert.equal(h.lastCompose, compose)
+  } finally { release(); await first; await second }
+})
+
+test('旧登录的公共政策 flight 迟到不发布，也不清除新登录的在途 flight', async () => {
+  const h = await selectedManualFlowHarness()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  const releaseOld = h.http.hold('/rally/policy')
+  const old = h.root.loadSocialGates()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  const releaseLogin = h.http.hold('/player/init')
+  const login = h.root.start('manual-policy-new-login', '乙')
+  let pending: Promise<void> = Promise.resolve()
+  let shared: Promise<void> = Promise.resolve()
+  let releaseNew = () => {}
+  try {
+    releaseLogin()
+    await login
+    releaseNew = h.http.hold('/rally/policy')
+    pending = h.root.loadSocialGates()
+    await new Promise<void>(resolve => setImmediate(resolve))
+    const permissions = h.lastPermissions
+    const compose = h.lastCompose
+    releaseOld()
+    await old
+    assert.equal(h.lastPermissions, permissions, '旧会话的公共 guard 也不能发布')
+    assert.equal(h.lastCompose, compose)
+    const calls = h.http.countOf('/rally/policy')
+    shared = h.root.loadSocialGates()
+    assert.equal(h.http.countOf('/rally/policy'), calls, '旧 finally 不清新会话的 flight')
+    releaseNew()
+    await pending
+    await shared
+    assert.equal(h.lastPermissions?.loaded, true)
+  } finally {
+    releaseOld(); releaseLogin(); releaseNew()
+    await old; await login; await pending; await shared
+  }
+})
+
+for (const command of ['MARCH', 'SCOUT', 'SQUAD', 'ALLIANCE', 'NATION', 'JOIN'] as const) {
+  test(`${command} 真实退避中开始登录，登录未返回时立即停止旧编成重投`, async () => {
+    let beginLogin = false
+    let login: Promise<boolean> | null = null
+    const h = await selectedManualFlowHarness({ delay: async () => {
+      if (beginLogin && login === null) login = h.root.start('manual-retry-login', '乙')
+    } })
+    await prepareManualCommand(h, command)
+    const originalPlayer = h.store.getState().playerId
+    const path = manualCommandPath(command)
+    const post = h.http.post.bind(h.http)
+    let attempts = 0
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname === path && ++attempts === 1) {
+        throw new Error('manual retry before pending login')
+      }
+      return post(url, body, headers)
+    }
+    const releaseLogin = h.http.hold('/player/init')
+    beginLogin = true
+    const pending = h.root.confirmMarch()
+    try {
+      await pending
+      assert.notEqual(login, null, '必须真实进入 AppRoot.start 并挂起登录响应')
+      assert.equal(h.store.getState().playerId, originalPlayer, '登录尚未返回，Store 保留原身份')
+      assert.equal(attempts, 1, '登录开始即失效旧绑定请求，无须等待新身份成功写入')
+      assert.equal(h.lastCompose?.targetId, '')
+    } finally { releaseLogin(); await pending; await login }
+  })
+}
+
+
+/** 每份登录按 deviceId 持有自己的响应，释放后也不重新读取共享 overrides。 */
+function holdConcurrentLogin(h: Harness, deviceId: string, response: HttpResponse | Error) {
+  const post = h.http.post.bind(h.http)
+  let release!: () => void
+  let started!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  const waiting = new Promise<void>(resolve => { started = resolve })
+  h.http.post = async (url, bodyText, headers = {}) => {
+    const parsed = new URL(url)
+    const body = JSON.parse(bodyText) as Record<string, unknown>
+    if (parsed.pathname !== '/player/init' || body.deviceId !== deviceId) {
+      return post(url, bodyText, headers)
+    }
+    h.http.calls.push({ method: 'POST', path: parsed.pathname, query: parsed.searchParams, body, headers })
+    started()
+    await gate
+    if (response instanceof Error) throw response
+    return response
+  }
+  return { waiting, release }
+}
+
+function concurrentLoginReply(kind: 'ok' | 'biz' | 'network', playerId: string,
+                              quantity: number): HttpResponse | Error {
+  if (kind === 'network') return new Error('concurrent-login-fixture-disconnect')
+  const serverNow = SERVER_NOW + quantity
+  const data = {
+    ...(ROUTES['/player/init'] as Record<string, unknown>),
+    playerId, profile: { nickName: playerId }, authToken: `concurrent-ticket-${playerId}`,
+    cityLevel: quantity, serverNow,
+    resources: { WOOD: { current: quantity, cap: 10000, protectedAmount: 0,
+      perHour: 0, lastSettle: serverNow } },
+  }
+  return { status: 200, bodyText: JSON.stringify({
+    code: kind === 'biz' ? 15013 : 0,
+    msg: kind === 'biz' ? '并发登录夹具的当前业务拒绝' : '成功',
+    detail: null, data: kind === 'biz' ? null : data, serverNow,
+  }) }
+}
+
+for (const currentKind of ['ok', 'biz', 'network'] as const) {
+  for (const obsoleteKind of ['ok', 'biz', 'network'] as const) {
+    test(`独立并发登录：B ${currentKind} 先完成，A ${obsoleteKind} 迟到不覆盖身份、在线与首屏`, async () => {
+      const signals: string[] = []
+      const h = harness({ notifyNetwork: signal => signals.push(signal.kind) })
+      const { gameBus } = await import('../assets/scripts/core/EventBus')
+      const players: string[] = []
+      const offReady = gameBus.on('playerReady', event => players.push(event.playerId))
+      const offNetwork = h.session.bindNetworkEvents()
+      const previous = holdConcurrentLogin(h, 'concurrent-device-A',
+        concurrentLoginReply(obsoleteKind, 'CONCURRENT_A', 101))
+      const current = holdConcurrentLogin(h, 'concurrent-device-B',
+        concurrentLoginReply(currentKind, 'CONCURRENT_B', 202))
+      const bResources = { WOOD: { current: 202, cap: 10000, protectedAmount: 0,
+        perHour: 0, lastSettle: SERVER_NOW + 202 } }
+      h.http.overrides.set('/city/list', {
+        ...(ROUTES['/city/list'] as Record<string, unknown>), resources: bResources,
+      })
+      const a = h.root.start('concurrent-device-A', '甲')
+      await previous.waiting
+      const b = h.root.start('concurrent-device-B', '乙')
+      await current.waiting
+      try {
+        assert.deepEqual(h.http.calls.map(call => call.body.deviceId),
+          ['concurrent-device-A', 'concurrent-device-B'], '两份 init 必须独立进入真实网络层')
+        assert.notEqual(h.http.calls[0]?.body.requestId, h.http.calls[1]?.body.requestId)
+        assert.equal(h.store.getState().playerId, null, 'A/B 均挂起时不提前换身份')
+        current.release()
+        assert.equal(await b, currentKind === 'ok', '仅当前 B 决定本次登录返回值')
+        assert.equal(h.store.getState().playerId, currentKind === 'ok' ? 'CONCURRENT_B' : null)
+        assert.equal(h.store.getState().online, currentKind !== 'biz', '保留当前登录既有在线语义')
+        assert.equal(h.net.isOnline(), currentKind !== 'network')
+        assert.deepEqual(players, currentKind === 'ok' ? ['CONCURRENT_B'] : [])
+        assert.equal(h.http.countOf('/city/list'), currentKind === 'ok' ? 1 : 0)
+        if (currentKind === 'ok') assert.deepEqual(h.store.getState().resources, bResources)
+        const state = h.store.getState()
+        const online = h.net.isOnline()
+        const samples = h.timeSync.acceptedSamples()
+        const offset = h.timeSync.offsetMs()
+        const calls = h.http.calls.length
+        const sockets = [...h.sockets]
+        const notices = [...signals]
+        const errors = [...h.errors]
+        const blocked = [...h.blockedLoginMessages]
+        previous.release()
+        assert.equal(await a, false, '旧 A 不返回成功，也不进入预取')
+        assert.equal(h.store.getState(), state, '迟到结果不能改写 Store 身份、资源、时钟或 online')
+        assert.equal(h.net.isOnline(), online, '迟到网错不能把 B 的网络状态设离线')
+        assert.equal(h.timeSync.acceptedSamples(), samples, '旧登录不采纳时钟样本')
+        assert.equal(h.timeSync.offsetMs(), offset)
+        assert.equal(h.http.calls.length, calls, '旧网错不得用 B 的身份重投 init，也不得预取')
+        assert.deepEqual(signals, notices, '过期回执不发 recovered/givenUp，不再退避')
+        assert.deepEqual(h.sockets, sockets, '旧登录不能创建第二条 socket')
+        assert.deepEqual(players, currentKind === 'ok' ? ['CONCURRENT_B'] : [])
+        assert.deepEqual(h.errors, errors, '旧拒绝或网错不盖掉当前登录提示')
+        assert.deepEqual(h.blockedLoginMessages, blocked)
+        for (const socket of h.sockets) {
+          const query = new URL(socket.url).searchParams
+          assert.equal(query.get('playerId'), 'CONCURRENT_B')
+          assert.equal(query.get('token'), 'concurrent-ticket-CONCURRENT_B')
+          socket.simulateOpen()
+          assert.equal((JSON.parse(socket.sent[0] ?? '{}') as Record<string, unknown>).playerId,
+            'CONCURRENT_B', '握手完成后的真实 bind 同样保持 B 身份')
+        }
+        const requestStart = h.http.calls.length
+        await h.root.refresh('army')
+        const reads = h.http.calls.slice(requestStart)
+        assert.ok(reads.length > 0, '通过生产 refresh 入口读回后续身份头')
+        for (const call of reads) {
+          assert.equal(call.headers['X-Player-Id'], currentKind === 'ok' ? 'CONCURRENT_B' : undefined)
+          assert.equal(call.headers.Authorization,
+            currentKind === 'ok' ? 'Bearer concurrent-ticket-CONCURRENT_B' : undefined)
+        }
+      } finally {
+        previous.release()
+        current.release()
+        await a
+        await b
+        offNetwork()
+        offReady()
+      }
+    })
+  }
+}
+
+for (const sameAccount of [false, true]) {
+  test(`直接 GameSession ${sameAccount ? '同 UID 同票据' : '不同 UID'} 登录只接收 B，旧 A 返回失效结果`, async () => {
+    const h = harness()
+    const latestPlayer = sameAccount ? 'SESSION_SHARED' : 'SESSION_B'
+    if (sameAccount) {
+      const seed = concurrentLoginReply('ok', latestPlayer, 10)
+      assert.ok(!(seed instanceof Error))
+      h.http.overrides.set('/player/init', (JSON.parse(seed.bodyText) as { data: unknown }).data)
+      assert.equal((await h.session.login('session-device-seed', '原账号')).kind, 'ok')
+      h.sockets[0]!.simulateOpen()
+    }
+    const { gameBus } = await import('../assets/scripts/core/EventBus')
+    const players: string[] = []
+    const offReady = gameBus.on('playerReady', event => players.push(event.playerId))
+    const offNetwork = h.session.bindNetworkEvents()
+    const previous = holdConcurrentLogin(h, 'session-device-A',
+      concurrentLoginReply('ok', sameAccount ? latestPlayer : 'SESSION_A', 101))
+    const current = holdConcurrentLogin(h, 'session-device-B', concurrentLoginReply('ok', latestPlayer, 202))
+    const a = h.session.login('session-device-A', '甲')
+    await previous.waiting
+    const b = h.session.login('session-device-B', '乙')
+    await current.waiting
+    try {
+      current.release()
+      assert.equal((await b).kind, 'ok')
+      const state = h.store.getState()
+      const samples = h.timeSync.acceptedSamples()
+      previous.release()
+      const obsolete = await a
+      assert.equal(obsolete.kind, 'network', '直接调用方也不能把过期成功当作当前登录')
+      if (obsolete.kind === 'network') assert.equal(obsolete.queued, false)
+      assert.equal(h.store.getState(), state)
+      assert.equal(h.timeSync.acceptedSamples(), samples)
+      assert.equal(h.net.isOnline(), true)
+      assert.deepEqual(players, [latestPlayer])
+      assert.equal(h.sockets.length, 1)
+      assert.equal(new URL(h.sockets[0]!.url).searchParams.get('playerId'), latestPlayer)
+      await h.root.refresh('army')
+      const read = h.http.calls.at(-1)
+      assert.equal(read?.headers['X-Player-Id'], latestPlayer)
+      assert.equal(read?.headers.Authorization, `Bearer concurrent-ticket-${latestPlayer}`)
+    } finally {
+      previous.release()
+      current.release()
+      await a
+      await b
+      offNetwork()
+      offReady()
+    }
+  })
+}
+
+test('AppRoot 双层登录失效后当前同 UID init 仍按原幂等键重试并正常完成', async () => {
+  const h = harness()
+  assert.equal(await h.root.start('same-account-seed', '君'), true)
+  const post = h.http.post.bind(h.http)
+  let attempts = 0
+  h.http.post = async (url, bodyText, headers = {}) => {
+    const parsed = new URL(url)
+    const body = JSON.parse(bodyText) as Record<string, unknown>
+    if (parsed.pathname === '/player/init' && body.deviceId === 'same-account-current' && ++attempts === 1) {
+      h.http.calls.push({ method: 'POST', path: parsed.pathname, query: parsed.searchParams, body, headers })
+      throw new Error('current-login-first-attempt-disconnect')
+    }
+    return post(url, bodyText, headers)
+  }
+  assert.equal(await h.root.start('same-account-current', '君'), true)
+  const calls = h.http.calls.filter(call => call.path === '/player/init'
+    && call.body.deviceId === 'same-account-current')
+  assert.equal(calls.length, 2, 'beginSession 与 GameSession 同步失效不取消当前 init 重试')
+  assert.equal(calls[0]?.body.requestId, calls[1]?.body.requestId)
+  assert.notEqual(calls[0]?.body.requestId, undefined)
+  for (const call of calls) {
+    assert.equal(call.headers['X-Player-Id'], 'P1')
+    assert.equal(call.headers.Authorization, 'Bearer session-token-1')
+  }
+  assert.equal(h.store.getState().playerId, 'P1')
+  assert.equal(h.net.isOnline(), true)
+})
+
+test('完整 AppRoot 登录开始仍保留未绑定原始 init 的重试与原幂等键', async () => {
+  let currentLogin: Promise<boolean> | null = null
+  const h = harness({ delay: async () => {
+    if (currentLogin === null) currentLogin = h.root.start('unbound-current-login', '乙')
+    await currentLogin
+  } })
+  const post = h.http.post.bind(h.http)
+  let attempts = 0
+  h.http.post = async (url, bodyText, headers = {}) => {
+    const parsed = new URL(url)
+    const body = JSON.parse(bodyText) as Record<string, unknown>
+    if (parsed.pathname === '/player/init' && body.deviceId === 'unbound-raw-init' && ++attempts === 1) {
+      h.http.calls.push({ method: 'POST', path: parsed.pathname, query: parsed.searchParams, body, headers })
+      throw new Error('unbound-init-first-attempt-disconnect')
+    }
+    return post(url, bodyText, headers)
+  }
+  const outcome = await h.net.post('/player/init', { deviceId: 'unbound-raw-init' }, { idempotent: true })
+  assert.equal(outcome.kind, 'ok', '原始未绑定请求保留既有重试语义')
+  assert.equal(await currentLogin, true)
+  const calls = h.http.calls.filter(call => call.path === '/player/init'
+    && call.body.deviceId === 'unbound-raw-init')
+  assert.equal(calls.length, 2)
+  assert.equal(calls[0]?.body.requestId, calls[1]?.body.requestId)
+  assert.notEqual(calls[0]?.body.requestId, undefined)
+  assert.equal(h.store.getState().playerId, 'P1')
+})
+
+
+for (const [resourceType, expectedName] of [
+  [null, '资源点'], [undefined, '资源点'], ['', '资源点'], ['FUTURE_INTERNAL_RESOURCE', '未知资源'],
+] as const) {
+  test(`资源名称兼容：采集编成类型${String(resourceType)}使用安全标题并保留派兵请求`, async () => {
+    const h = harness()
+    await h.root.start('dev-resource-display-fallback', '君')
+    h.http.overrides.set('/army/list', ARMY_FOR_MARCH)
+    await h.root.refresh('army')
+    initializeWorld({ worldSize: 512, chunkSize: 32, maxChunks: 9 }, 0, { x: 16, y: 16 })
+    feedViewport({ serverNow: SERVER_NOW, staleChunks: [], exploredChunks: ['0:0'], fogChunks: [],
+      chunks: [{ key: '0:0', version: 1, truncated: false, entities: [{
+        id: 'resource-internal-fallback', type: 'RESOURCE', x: 17, y: 16, level: null,
+        ownerName: null, allianceTag: null, marchStatus: null,
+        resourceType: resourceType as string | null, load: null, displayName: null, terrainName: null,
+      }] }] })
+    try {
+      h.root.beginResourceMarchCompose('RESOURCE:resource-internal-fallback')
+      assert.equal(h.lastCompose?.targetName, expectedName)
+      assert.equal(h.lastCompose?.targetId, 'resource-internal-fallback')
+      assert.equal(h.lastCompose?.targetKind, 'RESOURCE')
+      assert.doesNotMatch(h.lastCompose?.targetName ?? '', /resource-internal|FUTURE_INTERNAL/)
+      assert.equal(h.http.countOf('/world/march'), 0)
+      h.root.pickMarchUnit('unit_infantry_t1', 100)
+      await h.root.confirmMarch()
+      const sent = h.http.calls.filter((call) => call.path === '/world/march')
+      assert.equal(sent.length, 1)
+      assert.deepEqual([sent[0]?.body.toX, sent[0]?.body.toY, sent[0]?.body.action], [17, 16, 'GATHER'])
+      assert.deepEqual(sent[0]?.body.units, [{ unitId: 'unit_infantry_t1', count: 100 }])
+    } finally {
+      resetWorld()
+    }
+  })
+}
+
+// 背包研究令按服务端 effectKind 处理。研究队列单例，请求始终不带目标。
+for (const needsTarget of [false, true]) {
+  for (const targetId of [null, 'stale-building-target']) {
+    test(`背包研究令：needsTarget=${needsTarget}、targetId=${targetId} 均直接发送空目标并刷新研究产出`, async () => {
+      const h = harness()
+      h.http.overrides.set('/bag/list', BAG_FOR_TRAIN_SPEEDUP)
+      await h.root.start('dev-bag-research', '君')
+      const paths = ['/bag/list', '/city/list', '/army/list', '/tech/list', '/resource/detail', '/social/reddot']
+      const reads = paths.map(route => h.http.countOf(route))
+      assert.equal(h.http.countOf('/tech/list'), 0, '没有打开研究页也能从背包使用研究令')
+
+      await h.root.useItem('item_speedup_research_1h', needsTarget, targetId)
+
+      const calls = h.http.calls.filter(call => call.path === '/item/use')
+      assert.equal(calls.length, 1, '旧 needsTarget 也不能把研究令送入建造训练选择器')
+      assert.equal(calls[0]?.body.itemId, 'item_speedup_research_1h')
+      assert.equal(calls[0]?.body.count, 1)
+      assert.equal(calls[0]?.body.targetId, null, '服务端研究加速契约要求空目标')
+      assert.ok(typeof calls[0]?.body.requestId === 'string' && calls[0].body.requestId.length > 0)
+      assert.deepEqual(h.speedupOptions, [])
+      assert.deepEqual(paths.map(route => h.http.countOf(route)), reads.map(count => count + 1))
+      assert.deepEqual(h.techReveals, [false], '背包后台回读科技不能打开研究面板')
+    })
+  }
+}
+
+test('背包研究令：服务端拒绝空研究队列时显示原因且不按成功刷新', async () => {
+  const h = harness()
+  h.http.overrides.set('/bag/list', BAG_FOR_TRAIN_SPEEDUP)
+  await h.root.start('dev-bag-research-empty', '君')
+  const before = h.http.calls.length
+  h.http.bizFailNext = { code: 9999, msg: '当前没有正在研究的项目', detail: '当前没有正在研究的项目' }
+
+  await h.root.useItem('item_speedup_research_1h', true, 'stale-building-target')
+
+  assert.equal(h.http.calls.length, before + 1, '业务失败只保留本次写请求')
+  assert.equal(h.http.calls.at(-1)?.path, '/item/use')
+  assert.equal(h.http.calls.at(-1)?.body.targetId, null)
+  assert.deepEqual(h.speedupOptions, [])
+  assert.ok(h.errors.some(error => /当前没有正在研究的项目/.test(error[1])))
+})
+
+test('背包资源道具：使用成功后回读资源明细', async () => {
+  const h = harness()
+  h.http.overrides.set('/bag/list', { items: [{
+    itemId: 'item_wood_test', name: '木材箱', type: 'RESOURCE', rarity: 'R',
+    count: 2, stackMax: 99, sortKey: 1, effectKind: 'GRANT_RESOURCE', effectTarget: 'WOOD',
+  }], capacityUsed: 1, capacityMax: 100 })
+  await h.root.start('dev-bag-resource', '君')
+  const reads = h.http.countOf('/resource/detail')
+
+  await h.root.useItem('item_wood_test', false)
+
+  const calls = h.http.calls.filter(call => call.path === '/item/use')
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0]?.body.targetId, null)
+  assert.equal(h.http.countOf('/resource/detail'), reads + 1, '到账必须更新资源面板')
+})
+
+for (const entry of [
+  { itemId: 'item_speedup_build_1h', targetId: 'b1', route: '/city/list', response: upgradingCity },
+  { itemId: 'item_speedup_train_1h', targetId: 'unit_infantry_t1', route: '/army/list', response: TRAINING_FOR_SPEEDUP },
+]) {
+  test(`背包建造训练令：${entry.itemId} 保留真实目标选择后再发送`, async () => {
+    const h = harness()
+    h.http.overrides.set('/bag/list', BAG_FOR_TRAIN_SPEEDUP)
+    h.http.overrides.set(entry.route, entry.response)
+    await h.root.start('dev-bag-targeted', '君')
+
+    await h.root.useItem(entry.itemId, true)
+
+    assert.equal(h.http.countOf('/item/use'), 0)
+    assert.deepEqual(h.speedupOptions.map(option => option.targetId), [entry.targetId])
+    h.pickSpeedup(entry.targetId)
+    await new Promise(resolve => setTimeout(resolve, 0))
+    const calls = h.http.calls.filter(call => call.path === '/item/use')
+    assert.equal(calls.length, 1)
+    assert.equal(calls[0]?.body.itemId, entry.itemId)
+    assert.equal(calls[0]?.body.targetId, entry.targetId)
+  })
+}
+
+for (const nextPlayer of ['B', 'A']) {
+  test('B25 战报退避重登后原请求不得再次发出 ' + nextPlayer, async t => {
+    t.mock.method(Date, 'now', () => 1_000)
+    let responseLost = false
+    let resumed = false
+    const h = harness({ delay: async () => {
+      if (!responseLost || resumed) return
+      resumed = true
+      assert.equal(await offlineLogin(h, nextPlayer, nextPlayer === 'A' ? SERVER_NOW - 1 : null, []), true)
+    } })
+    const get = h.http.get.bind(h.http)
+    h.http.get = async (url, headers) => {
+      const response = await get(url, headers)
+      if (!responseLost && new URL(url).pathname === '/battle/reports') {
+        responseLost = true
+        throw new Error('战报响应丢失')
+      }
+      return response
+    }
+    const obsolete = await offlineLogin(h, 'A', SERVER_NOW - 3_600_000, ['old'], 731)
+    assert.equal(resumed, true)
+    assert.equal(obsolete, false)
+    assert.equal(h.root.playerId, nextPlayer)
+    assert.equal(h.store.getState().playerId, nextPlayer)
+    assert.equal(h.events.some(e => e.name === 'offline_report'), false)
+    assert.equal(h.lastOfflineReport, null)
+    assert.deepEqual(h.errors, [])
+    const reads = h.http.calls.filter(c => c.path === '/battle/reports')
+    assert.deepEqual(reads.map(c => c.headers['X-Player-Id']), ['A'])
+  })
+}
+
+test('B25 原会话战报首次丢响应，仍能退避重试并交付一次', async t => {
+  t.mock.method(Date, 'now', () => 1_000)
+  const h = harness()
+  const get = h.http.get.bind(h.http)
+  h.http.get = async (url, headers) => {
+    const response = await get(url, headers)
+    if (new URL(url).pathname === '/battle/reports' && h.http.countOf('/battle/reports') === 1) {
+      throw new Error('战报响应丢失')
+    }
+    return response
+  }
+  assert.equal(await offlineLogin(h, 'A', SERVER_NOW - 3_600_000, ['mine'], 731), true)
+  const reads = h.http.calls.filter(c => c.path === '/battle/reports')
+  assert.deepEqual(reads.map(c => c.headers['X-Player-Id']), ['A', 'A'])
+  assert.equal(h.events.filter(e => e.name === 'offline_report').length, 1)
+  assert.deepEqual(h.errors, [])
+})
+
+for (const delta of [-1, 0, 1, 599, 600]) {
+  test('B25/B16 城市预拉和两次冷启 ' + delta, async t => {
+    let clock = 1_000
+    t.mock.method(Date, 'now', () => clock)
+    const history = buildingStore()
+    const finished = SERVER_NOW + delta
+    const building = completedBuilding('wood', 2, finished)
+    const amounts: number[] = []
+    const seen: Array<Array<string | undefined>> = []
+    for (let index = 0; index < 3; index++) {
+      const h = harness({ history })
+      const now = SERVER_NOW + index * 3_600_000
+      h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as Record<string, unknown>,
+        serverNow: now, playerId: 'A', isNewPlayer: false,
+        offlineReport: { previousLoginAt: now - 3_600_000, minIdleMinutes: 10, minItems: 1 } })
+      h.http.overrides.set('/city/list', { ...cityWith(building), resources: {}, serverNow: now + 600 })
+      h.http.overrides.set('/battle/reports', { reports: [], serverNow: now + 600 })
+      h.http.overrides.set('/social/summary', { ...ROUTES['/social/summary'] as Record<string, unknown>, events: [] })
+      const release = h.http.hold('/city/list')
+      const start = h.root.start('A', '甲')
+      await new Promise<void>(resolve => setImmediate(resolve))
+      assert.equal(h.http.countOf('/city/list'), 1)
+      clock += 600
+      release()
+      assert.equal(await start, true)
+      await h.root.refresh('city')
+      amounts.push(buildingEvents(h).length)
+      seen.push(h.lastOfflineReport?.items.flatMap(item => item.sourceIds) ?? [])
+      assert.deepEqual(h.errors, [])
+    }
+    assert.deepEqual(amounts, [1, 0, 0])
+    const ids = ['wood:' + finished]
+    assert.deepEqual(seen, delta > 0 ? [[], ids, []] : [ids, [], []])
+  })
+}
+
+function levelSnapshot(claimed: boolean) {
+  return {
+    mainLevel: 3, claimableCount: claimed ? 0 : 1, serverNow: SERVER_NOW + (claimed ? 1 : 0),
+    rows: [{ level: 3, name: '主城三级', locked: false, claimed, claimable: !claimed,
+      rewards: [{ type: 'RESOURCE', id: 'GOLD', count: 7, name: '金币' }] }],
+  }
+}
+
+async function levelSetup(h: ReturnType<typeof harness>) {
+  const snapshots: [boolean, string | null][] = []
+  h.targets.levelReward = data => snapshots.push([data.source.rows[0]!.claimed, data.notice ?? null])
+  h.http.overrides.set('/level-reward/list', levelSnapshot(false))
+  h.http.overrides.set('/level-reward/claim', {
+    level: 3, rewards: levelSnapshot(false).rows[0]!.rewards, claimableCount: 0, serverNow: SERVER_NOW,
+  })
+  assert.equal(await h.root.start('lvl-first', '甲'), true)
+  await h.root.refresh('levelReward')
+  assert.deepEqual(snapshots, [[false, null]])
+  snapshots.length = 0
+  return snapshots
+}
+
+async function levelSwitch(h: ReturnType<typeof harness>) {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'lvl-second' })
+  assert.equal(await h.root.start('lvl-second', '乙'), true)
+}
+
+test('等级奖励并发：领取成功后旧列表不能恢复领取资格', async () => {
+  const h = harness()
+  const snapshots = await levelSetup(h)
+  h.http.queueResponses('/level-reward/list', levelSnapshot(false), levelSnapshot(true))
+  const release = h.http.hold('/level-reward/list')
+  const pending = h.root.refresh('levelReward')
+  await h.root.claimLevelReward(3)
+  release()
+  await pending
+  assert.equal(snapshots.length, 1)
+  assert.equal(snapshots[0]![0], true)
+  assert.match(snapshots[0]![1]!, /已领取.*金币.*7/)
+  await h.root.claimLevelReward(3)
+  assert.equal(h.http.calls.filter(c => c.path === '/level-reward/claim').length, 1)
+})
+
+test('等级奖励换号：未拉乙的列表不能沿用甲的领取资格', async () => {
+  const h = harness()
+  const snapshots = await levelSetup(h)
+  await levelSwitch(h)
+  await h.root.claimLevelReward(3)
+  assert.equal(h.http.calls.some(c => c.path === '/level-reward/claim'), false)
+  assert.deepEqual(snapshots, [])
+  await h.root.refresh('levelReward')
+  await h.root.claimLevelReward(3)
+  assert.equal(h.http.calls.filter(c => c.path === '/level-reward/claim').length, 1)
+})
+
+test('等级奖励换号：新账号拉回列表不展示上个账号的到账提示', async () => {
+  const h = harness()
+  const snapshots = await levelSetup(h)
+  h.http.overrides.set('/level-reward/list', levelSnapshot(true))
+  await h.root.claimLevelReward(3)
+  assert.match(snapshots[0]![1]!, /已领取/)
+  await levelSwitch(h)
+  h.http.overrides.set('/level-reward/list', levelSnapshot(false))
+  await h.root.refresh('levelReward')
+  assert.deepEqual(snapshots[1], [false, null])
+})
+
+for (const path of ['/level-reward/list', '/level-reward/claim'] as const) {
+  test('等级奖励换号：晚到应答不报错不补拉 ' + path, async () => {
+    const h = harness()
+    const snapshots = await levelSetup(h)
+    const release = h.http.hold(path)
+    const pending = path.endsWith('/claim') ? h.root.claimLevelReward(3) : h.root.refresh('levelReward')
+    await levelSwitch(h)
+    const count = h.http.calls.length
+    release()
+    await pending
+    assert.deepEqual(h.http.calls.slice(count).map(c => c.path), [])
+    assert.deepEqual(snapshots, [])
+    assert.deepEqual(h.errors, [])
+  })
+
+  test('等级奖励换号：503 退避期间登录不以新身份重投 ' + path, async () => {
+    let release!: () => void
+    let entered!: () => void
+    const paused = new Promise<void>(resolve => { entered = resolve })
+    const gate = new Promise<void>(resolve => { release = resolve })
+    const h = harness({ delay: async () => { entered(); await gate } })
+    const snapshots = await levelSetup(h)
+    const get = h.http.get.bind(h.http)
+    const post = h.http.post.bind(h.http)
+    let attempts = 0
+    const interrupt = (url: string) => new URL(url).pathname === path && ++attempts === 1
+    h.http.get = async (url, headers) => interrupt(url) ? { status: 503, bodyText: '' } : get(url, headers)
+    h.http.post = async (url, body, headers) => interrupt(url) ? { status: 503, bodyText: '' } : post(url, body, headers)
+    const pending = path.endsWith('/claim') ? h.root.claimLevelReward(3) : h.root.refresh('levelReward')
+    await paused
+    await levelSwitch(h)
+    release()
+    await pending
+    assert.equal(attempts, 1)
+    assert.deepEqual(h.errors, [])
+    assert.deepEqual(snapshots, [])
+  })
+}
+
+test('等级奖励弱网：丢包后同键遇重复请求，按服务端状态核对四处且不编造成功回执', async () => {
+  const h = harness()
+  const snapshots = await levelSetup(h)
+  h.attached.length = 0
+  const post = h.http.post.bind(h.http)
+  const bodies: string[] = []
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname === '/level-reward/claim') {
+      bodies.push(body)
+      if (bodies.length === 1) throw new Error('连接中断')
+    }
+    return post(url, body, headers)
+  }
+  h.http.bizFailNext = { code: 1002, msg: '重复请求', detail: null }
+  h.http.overrides.set('/level-reward/list', levelSnapshot(true))
+  await h.root.claimLevelReward(3)
+  assert.equal(bodies.length, 2)
+  assert.ok(JSON.parse(bodies[0]!).requestId)
+  assert.equal(bodies[0], bodies[1])
+  assert.deepEqual(h.errors.map(([key]) => key), ['levelReward'])
+  assert.deepEqual(snapshots, [[true, null]])
+  assert.deepEqual(h.attached, ['bag', 'resources', 'reddot'])
+})
+
+function inventoryForPick(itemId: string) {
+  return { items: [{ itemId, name: '合成经验书', type: 'MATERIAL', rarity: 'R', obtainFrom: '测试',
+    count: 4, stackMax: 99, sortKey: 7, effectKind: 'GRANT_HERO_EXP' }] }
+}
+
+async function bagRelogin(h: ReturnType<typeof harness>): Promise<void> {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: 'pack-next' })
+  assert.equal(await h.root.start('pack-next', '乙'), true)
+}
+
+test('背包并发：旧成功不得覆盖新库存或升级弹层候选', async () => {
+  const h = harness()
+  await h.root.start('pack-first', '甲')
+  const attached: string[] = []
+  h.targets.bag = r => attached.push(r.items[0]!.itemId)
+  h.http.queueResponses('/bag/list', inventoryForPick('former'), inventoryForPick('recent'))
+  const release = h.http.hold('/bag/list')
+  const early = h.root.refresh('bag')
+  await h.root.refresh('bag')
+  release()
+  await early
+  const before = h.http.countOf('/bag/list')
+  await h.root.openExpPick('synthetic')
+  assert.equal(h.http.countOf('/bag/list'), before)
+  assert.deepEqual(h.lastExpPick?.view.rows.map(r => r.itemId), ['recent'])
+  assert.deepEqual(attached, ['recent'])
+})
+
+test('背包并发：旧拒绝不报告，当前拒绝仍报告', async () => {
+  const h = harness()
+  await h.root.start('pack-first', '甲')
+  const release = h.http.hold('/bag/list')
+  const early = h.root.refresh('bag')
+  await h.root.refresh('bag')
+  h.http.failPaths.add('/bag/list')
+  release()
+  await early
+  assert.equal(h.errors.length, 0)
+  await h.root.refresh('bag')
+  assert.deepEqual(h.errors.map(([key]) => key), ['bag'])
+})
+
+test('背包换号：首屏背包失败后打开升级弹层必须重新读取乙的库存', async () => {
+  const h = harness()
+  h.http.overrides.set('/bag/list', inventoryForPick('old-book'))
+  await h.root.start('pack-first', '甲')
+  h.http.failPaths.add('/bag/list')
+  await bagRelogin(h)
+  assert.deepEqual(h.errors.map(([key]) => key), ['bag'])
+  h.http.failPaths.delete('/bag/list')
+  h.http.overrides.set('/bag/list', inventoryForPick('new-book'))
+  const before = h.http.countOf('/bag/list')
+  await h.root.openExpPick('synthetic')
+  assert.deepEqual(h.lastExpPick?.view.rows.map(r => r.itemId), ['new-book'])
+  assert.equal(h.http.countOf('/bag/list'), before + 1)
+})
+
+test('背包换号：同款书不能沿用前一账号已选数量发升级', async () => {
+  const h = harness()
+  h.http.overrides.set('/bag/list', inventoryForPick('shared-book'))
+  await h.root.start('pack-first', '甲')
+  await h.root.openExpPick('synthetic')
+  h.root.bumpExpPick('shared-book', 2)
+  assert.equal(h.lastExpPick?.view.totalPicked, 2)
+  await bagRelogin(h)
+  await h.root.confirmExpPick()
+  assert.equal(h.http.countOf('/hero/levelUp'), 0)
+  await h.root.openExpPick('synthetic')
+  h.root.bumpExpPick('shared-book', 1)
+  await h.root.confirmExpPick()
+  assert.equal(h.http.countOf('/hero/levelUp'), 1)
+})
+
+test('背包换号：补读期间切号不再代前任打开升级弹层或提示失效', async () => {
+  const h = harness()
+  h.http.failPaths.add('/bag/list')
+  await h.root.start('pack-first', '甲')
+  h.http.failPaths.delete('/bag/list')
+  const before = h.errors.length
+  const release = h.http.hold('/bag/list')
+  const pending = h.root.openExpPick('previous-hero')
+  await bagRelogin(h)
+  release()
+  await pending
+  assert.equal(h.lastExpPick, null)
+  assert.equal(h.errors.length, before)
+})
+
+for (const fault of ['disconnect', '503']) {
+  test('背包换号：退避时切号只允许新号首屏读取 ' + fault, async () => {
+    let release!: () => void
+    let entered!: () => void
+    const paused = new Promise<void>(resolve => { entered = resolve })
+    const gate = new Promise<void>(resolve => { release = resolve })
+    const h = harness({ delay: async () => { entered(); await gate } })
+    await h.root.start('pack-first', '甲')
+    const get = h.http.get.bind(h.http)
+    let reads = 0
+    h.http.get = async (url, headers) => {
+      if (new URL(url).pathname === '/bag/list' && ++reads === 1) {
+        if (fault === 'disconnect') throw new Error('连接中断')
+        return { status: 503, bodyText: '' }
+      }
+      return get(url, headers)
+    }
+    const pending = h.root.refresh('bag')
+    await paused
+    await bagRelogin(h)
+    release()
+    await pending
+    assert.equal(reads, 2)
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('背包弱网：同号 503 后重试成功，升级弹层使用新候选且不另读', async () => {
+  const signalKinds: string[] = []
+  const h = harness({ notifyNetwork: s => {
+    if (s.path === '/bag/list') signalKinds.push(s.kind)
+  } })
+  await h.root.start('pack-first', '甲')
+  signalKinds.length = 0
+  h.http.overrides.set('/bag/list', inventoryForPick('after-retry'))
+  const get = h.http.get.bind(h.http)
+  let reads = 0
+  h.http.get = async (url, headers) => new URL(url).pathname === '/bag/list' && ++reads === 1
+    ? { status: 503, bodyText: '' } : get(url, headers)
+  await h.root.refresh('bag')
+  await h.root.openExpPick('synthetic')
+  assert.equal(reads, 2)
+  assert.deepEqual(signalKinds, ['retry', 'recovered'])
+  assert.deepEqual(h.lastExpPick?.view.rows.map(r => r.itemId), ['after-retry'])
+  assert.deepEqual(h.errors, [])
+})
+
+// 同款道具和武将在登录前后均存在，验证选择归属，避免依靠缺行碰巧拦下请求。
+test('背包联动：同号逐件增减保留其他行，确认只带仍持有的数量', async () => {
+  const h = harness()
+  const items = ['volume-left', 'volume-right'].flatMap(id => inventoryForPick(id).items)
+  h.http.overrides.set('/bag/list', { items })
+  await h.root.start('pack-first', '甲')
+  await h.root.openExpPick('reader')
+  h.root.bumpExpPick('volume-left', 1)
+  h.root.bumpExpPick('volume-left', 1)
+  h.root.bumpExpPick('volume-right', 3)
+  h.root.bumpExpPick('volume-right', -1)
+  assert.deepEqual(h.lastExpPick?.view.rows.map(row => row.picked), [2, 2])
+  h.http.overrides.set('/bag/list', { items: [{ ...items[0], count: 1 }] })
+  await h.root.refresh('bag')
+  assert.deepEqual(h.lastExpPick?.view.rows.map(row => row.picked), [1])
+  await h.root.confirmExpPick()
+  assert.deepEqual(h.http.calls.find(c => c.path === '/hero/levelUp')?.body.expItems,
+    [{ itemId: 'volume-left', count: 1 }])
+})
+
+test('背包联动：换号清掉觉醒和技能选择，不能确认前一账号的道具', async () => {
+  const h = harness()
+  h.http.overrides.set('/hero/list', { heroes: [{ heroId: 'learner', name: '习武者',
+    awaken: 0, maxAwaken: 3, mainSkillLevel: 1, subSkillLevel: 1, maxSkillLevel: 8 }], lineups: [] })
+  h.http.overrides.set('/bag/list', { items: [
+    ...(awakenBag().items as object[]), ...(skillBag().items as object[]),
+  ] })
+  await h.root.start('pack-first', '甲')
+  await h.root.openAwakenPick('learner')
+  h.root.pickAwakenItem('item_hero_awaken_1')
+  await h.root.openSkillPick('learner')
+  h.root.pickSkillItem('item_hero_skillbook_main')
+  assert.ok(h.lastAwakenPick?.view.canSend && h.lastSkillPick?.view.canSend)
+  await bagRelogin(h)
+  await h.root.confirmAwakenPick()
+  await h.root.confirmSkillPick()
+  assert.deepEqual(['/hero/awaken', '/hero/skillUp'].map(path => h.http.countOf(path)), [0, 0])
+})
+
+test('背包联动：旧开箱回调在同物品换号后失效', async () => {
+  const h = harness()
+  h.http.overrides.set('/bag/list', { items: [{ ...inventoryForPick('sealed').items[0],
+    type: 'CHEST', batchCap: 3 }] })
+  await h.root.start('pack-first', '甲')
+  await h.root.useItem('sealed', false)
+  assert.ok(h.chestOptions.length > 0)
+  await bagRelogin(h)
+  h.pickChest('all')
+  assert.equal(h.http.countOf('/item/openBatch'), 0)
+})
+
+for (const refused of [false, true]) {
+  test('背包联动：旧升级回执不刷新新号或提示错误 ' + (refused ? '拒绝' : '成功'), async () => {
+    const h = harness()
+    h.http.overrides.set('/bag/list', inventoryForPick('volume'))
+    await h.root.start('pack-first', '甲')
+    await h.root.openExpPick('reader')
+    h.root.bumpExpPick('volume', 1)
+    const release = h.http.hold('/hero/levelUp')
+    const pending = h.root.confirmExpPick()
+    assert.equal(h.http.countOf('/hero/levelUp'), 1)
+    await bagRelogin(h)
+    const before = h.http.calls.length
+    if (refused) h.http.failPaths.add('/hero/levelUp')
+    release()
+    await pending
+    assert.deepEqual(h.http.calls.slice(before).map(c => c.path), [])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+for (const switchPlayer of [true, false]) {
+  test('背包联动：升级写入遇 503 ' + (switchPlayer ? '换号停止退避' : '同号同键重试回读'), async () => {
+    let resume!: () => void
+    let entered!: () => void
+    const paused = new Promise<void>(resolve => { entered = resolve })
+    const gate = new Promise<void>(resolve => { resume = resolve })
+    const h = harness({ delay: async () => { entered(); await gate } })
+    h.http.overrides.set('/bag/list', inventoryForPick('volume'))
+    await h.root.start('pack-first', '甲')
+    await h.root.openExpPick('reader')
+    h.root.bumpExpPick('volume', 1)
+    const post = h.http.post.bind(h.http)
+    const bodies: string[] = []
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname === '/hero/levelUp' && bodies.push(body) === 1) {
+        return { status: 503, bodyText: '' }
+      }
+      return post(url, body, headers)
+    }
+    const pending = h.root.confirmExpPick()
+    await paused
+    if (switchPlayer) await bagRelogin(h)
+    const before = h.http.calls.length
+    resume()
+    await pending
+    assert.ok(JSON.parse(bodies[0]!).requestId)
+    assert.deepEqual(bodies, switchPlayer ? [bodies[0]] : [bodies[0], bodies[0]])
+    assert.deepEqual(h.http.calls.slice(before).map(c => c.path),
+      switchPlayer ? [] : ['/hero/levelUp', '/hero/list', '/bag/list'])
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+
+for (const treatment of [true, false]) {
+  test('背包联动：换号后旧训练令回调失效 ' + (treatment ? '治疗' : '练兵'), async () => {
+    const h = harness()
+    h.http.overrides.set('/army/list', { ...TRAINING_FOR_SPEEDUP, hospital: { treating: true } })
+    h.http.overrides.set('/bag/list', BAG_FOR_TRAIN_SPEEDUP)
+    await h.root.start('pack-first', '甲')
+    const choose = async () => {
+      if (treatment) h.root.requestTreatSpeedUp()
+      else await h.root.speedUpTraining('unit_infantry_t1')
+    }
+    await choose()
+    const id = h.armySpeedupOptions[0]?.itemId
+    assert.ok(id)
+    await bagRelogin(h)
+    const path = treatment ? '/army/treatSpeedUp' : '/army/speedUp'
+    h.pickArmySpeedup(id)
+    assert.equal(h.http.countOf(path), 0)
+    await choose()
+    h.pickArmySpeedup(id)
+    assert.equal(h.http.countOf(path), 1)
+  })
+}
+
+test('背包联动：登录起点清屏，登录未完成期间拒绝旧选择和读库存', async () => {
+  const h = harness()
+  h.http.overrides.set('/bag/list', inventoryForPick('held'))
+  await h.root.start('pack-first', '甲')
+  await h.root.openExpPick('reader')
+  h.root.bumpExpPick('held', 2)
+  let resets = 0
+  h.targets.bagReset = () => { resets++ }
+  const release = h.http.hold('/player/init')
+  const pending = bagRelogin(h)
+  assert.equal(resets, 1)
+  const count = h.http.calls.length
+  await h.root.confirmExpPick()
+  await h.root.refresh('bag')
+  await h.root.openExpPick('reader')
+  assert.equal(h.http.calls.length, count)
+  release()
+  await pending
+  assert.equal(resets, 1)
+})
+
+test('背包联动：取消补读后不再打开弹层，下次主动打开沿用当前库存', async () => {
+  const h = harness()
+  h.http.failPaths.add('/bag/list')
+  await h.root.start('pack-first', '甲')
+  h.http.failPaths.delete('/bag/list')
+  h.http.overrides.set('/bag/list', inventoryForPick('arrived'))
+  const release = h.http.hold('/bag/list')
+  const opening = h.root.openExpPick('reader')
+  h.root.cancelExpPick()
+  release()
+  await opening
+  assert.equal(h.lastExpPick, null)
+  const count = h.http.countOf('/bag/list')
+  await h.root.openExpPick('reader')
+  const view = (h as ReturnType<typeof harness>).lastExpPick?.view
+  assert.deepEqual(view?.rows.map(row => row.itemId), ['arrived'])
+  assert.equal(h.http.countOf('/bag/list'), count)
+})
+
+// 抽取走真实 GameApi、退避和会话切换，只有传输是合成的。每个场景独立生成玩家和卡池。
+function recruitPools(id: string, name = '新池') {
+  const row = { name, poolType: 'STANDARD', costCount: 7, lifetimeLimit: 0, lifetimeDraws: 0 }
+  return { serverNow: SERVER_NOW, pools: [
+    { ...row, poolId: id, costItemId: null, costItemName: null, costResource: 'GOLD' },
+    { ...row, poolId: id + '-ticket', name: '招募券池', costItemId: id, costItemName: '招募券', costResource: null },
+  ] }
+}
+
+function recruitGold(current: number) {
+  return { resources: [{ type: 'GOLD', current, protectedAmount: 0, cap: 999,
+    perHour: 0, full: false, breakdown: [], lastSettle: 0 }], serverNow: SERVER_NOW }
+}
+
+async function recruitSession(h: Harness, id: string) {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: id })
+  h.http.overrides.set('/gacha/pools', recruitPools(id))
+  h.http.overrides.set('/resource/detail', recruitGold(11))
+  h.http.overrides.set('/bag/list', { items: [{ ...inventoryForPick(id).items[0], count: 9 }] })
+  h.http.overrides.set('/gacha/draw', {
+    results: [{ heroId: id, name: '合成武将', rarity: 'R', isNew: true, isPity: false, fragments: 0 }],
+    ssrPityCounter: 1, srPityCounter: 1, fragmentsAwarded: 0, costItemId: null, costCount: 7,
+    seed: 13, serverNow: SERVER_NOW, costResource: 'GOLD',
+  })
+  assert.equal(await h.root.start(id, '合成测试'), true)
+  await h.root.openGacha()
+}
+
+const recruitReads = ['/hero/list', '/bag/list', '/resource/detail', '/social/reddot', '/gacha/pools']
+
+for (const fail of [false, true]) {
+  test('招募会话：乱序卡池只交付最新读取，旧失败 ' + fail, async () => {
+    const h = harness()
+    const id = randomUUID()
+    await recruitSession(h, id)
+    h.http.queueResponses('/gacha/pools', recruitPools(id, '旧池'), recruitPools(id, '当前池'))
+    const release = h.http.hold('/gacha/pools')
+    const old = h.root.refresh('gacha')
+    await h.root.refresh('gacha')
+    if (fail) h.http.failPaths.add('/gacha/pools')
+    release()
+    await old
+    assert.equal(h.lastGacha?.selected?.name, '当前池')
+    assert.deepEqual(h.errors, [])
+  })
+
+  for (const path of ['/gacha/pools', '/gacha/draw']) {
+    test('招募会话：切号后丢弃迟到回执 ' + path + ' 失败 ' + fail, async () => {
+      const h = harness()
+      const id = randomUUID()
+      await recruitSession(h, id)
+      h.http.queueResponses('/gacha/pools', recruitPools(id))
+      const release = h.http.hold(path)
+      const pending = path === '/gacha/draw' ? h.root.drawGacha(1) : h.root.refresh('gacha')
+      const next = randomUUID()
+      h.http.queueResponses('/gacha/pools', recruitPools(next))
+      await recruitSession(h, next)
+      await h.root.refresh('gacha')
+      const before = h.http.calls.length
+      if (fail) h.http.failPaths.add(path)
+      release()
+      await pending
+      assert.deepEqual(h.http.calls.slice(before), [])
+      assert.deepEqual(h.errors, [])
+      assert.equal(h.lastGacha?.selectedPoolId, next)
+      assert.equal(h.lastGacha?.resultTexts, null)
+      assert.equal(h.lastGacha?.notice, null)
+    })
+  }
+}
+
+test('招募会话：同键池换号重读并撤销选择、结果和拒绝提示', async () => {
+  const h = harness()
+  const id = randomUUID()
+  await recruitSession(h, id)
+  h.root.selectGachaPool(id + '-ticket')
+  await h.root.drawGacha(1)
+  await h.root.drawGacha(10)
+  assert.ok(h.lastGacha?.resultTexts)
+  assert.ok(h.lastGacha?.notice)
+  const before = h.http.countOf('/gacha/pools')
+  const next = randomUUID()
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: next })
+  await h.root.start(next, '合成乙')
+  await h.root.openGacha()
+  assert.equal(h.http.countOf('/gacha/pools'), before + 1)
+  assert.equal(h.lastGacha?.selectedPoolId, id)
+  assert.equal(h.lastGacha?.notice, null)
+  assert.equal(h.lastGacha?.resultTexts, null)
+})
+
+for (const change of [false, true]) {
+  for (const path of ['/gacha/pools', '/gacha/draw']) {
+    test('招募会话：503 退避 ' + path + ' 切号 ' + change, async () => {
+      let entered!: () => void
+      let released!: () => void
+      const wait = new Promise<void>(r => { entered = r })
+      const gate = new Promise<void>(r => { released = r })
+      const h = harness({ delay: async () => { entered(); await gate } })
+      await recruitSession(h, randomUUID())
+      const post = h.http.post.bind(h.http)
+      const get = h.http.get.bind(h.http)
+      const attempts: string[] = []
+      h.http.post = async (url, body, headers) => {
+        if (new URL(url).pathname === path && attempts.push(body) === 1) return { status: 503, bodyText: '' }
+        return post(url, body, headers)
+      }
+      h.http.get = async (url, headers) => {
+        if (new URL(url).pathname === path && attempts.push(url) === 1) return { status: 503, bodyText: '' }
+        return get(url, headers)
+      }
+      const pending = path === '/gacha/draw' ? h.root.drawGacha(1) : h.root.refresh('gacha')
+      await wait
+      if (change) {
+        const next = randomUUID()
+        h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: next })
+        await h.root.start(next, '合成乙')
+      }
+      released()
+      await pending
+      if (path === '/gacha/draw') assert.ok(JSON.parse(attempts[0]!).requestId)
+      assert.deepEqual(attempts, change ? [attempts[0]] : [attempts[0], attempts[0]])
+      assert.deepEqual(h.errors, [])
+      assert.equal(h.http.countOf('/gacha/draw'), !change && path === '/gacha/draw' ? 1 : 0)
+    })
+  }
+}
+
+for (const kind of ['断连', '重复']) {
+  test('招募会话：' + kind + ' 不换键重投，清旧结果并核对余额与卡池', async () => {
+    const h = harness()
+    await recruitSession(h, randomUUID())
+    await h.root.drawGacha(1)
+    assert.ok(h.lastGacha?.resultTexts)
+    const post = h.http.post.bind(h.http)
+    const keys: string[] = []
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname === '/gacha/draw') {
+        keys.push(JSON.parse(body).requestId)
+        if (kind === '断连') throw new Error('synthetic disconnect')
+        h.http.bizFailNext = { code: 1002, msg: '请求重复', detail: 'requestId=' + keys[0] }
+      }
+      return post(url, body, headers)
+    }
+    h.http.overrides.set('/resource/detail', recruitGold(4))
+    const start = h.http.calls.length
+    await h.root.drawGacha(1)
+    assert.ok(keys[0])
+    assert.equal(new Set(keys).size, 1)
+    assert.equal(keys.length, kind === '断连' ? 3 : 1)
+    assert.deepEqual(h.http.calls.slice(start).filter(c => c.path !== '/gacha/draw').map(c => c.path), recruitReads)
+    assert.equal(h.lastGacha?.balanceText, '4 金币')
+    assert.equal(h.lastGacha?.resultTexts, null)
+    assert.match(h.lastGacha?.notice ?? '', /未确认/)
+    assert.ok(!JSON.stringify([h.lastGacha, h.errors]).includes(keys[0]))
+  })
+}
+
+for (const path of ['/resource/detail', '/bag/list', '/gacha/pools']) {
+  test('招募会话：抽后补读失败不得沿用旧额度 ' + path, async () => {
+    const h = harness()
+    const id = randomUUID()
+    await recruitSession(h, id)
+    if (path === '/bag/list') h.root.selectGachaPool(id + '-ticket')
+    h.http.failPaths.add(path)
+    await h.root.drawGacha(1)
+    await h.root.drawGacha(1)
+    assert.equal(h.http.countOf('/gacha/draw'), 1)
+    assert.ok(h.lastGacha?.resultTexts)
+    assert.ok(!h.lastGacha?.selected?.canDrawOnce)
+    h.http.failPaths.delete(path)
+    await h.root.openGacha()
+    assert.equal(h.lastGacha?.selected?.canDrawOnce, true)
+  })
+}
+
+test('招募会话：抽取期间连按只提交一次，余额刷新后才恢复按钮', async () => {
+  const h = harness()
+  await recruitSession(h, randomUUID())
+  const release = h.http.hold('/gacha/draw')
+  const pending = h.root.drawGacha(1)
+  const again = h.root.drawGacha(1)
+  h.http.overrides.set('/resource/detail', recruitGold(4))
+  release()
+  await Promise.all([pending, again])
+  assert.equal(h.http.countOf('/gacha/draw'), 1)
+  assert.equal(h.events.filter(e => e.name === 'gacha_draw').length, 1)
+  assert.equal(h.lastGacha?.balanceText, '4 金币')
+  assert.equal(h.lastGacha?.selected?.canDrawOnce, false)
+})
+
+const probabilityPath = '/gacha/probability'
+
+function probabilityReply(poolId: string, disclosureText = '本次公示\n原文  ') {
+  return {
+    ...recruitPools(poolId).pools[0], disclosureText, items: [], serverNow: SERVER_NOW,
+    tierRates: ['SSR', 'SR', 'R', 'N'].map(rarity => ({ rarity, rateFixed: 2500 })),
+    pityRule: { ssrPity: 31, srPity: 9 },
+  }
+}
+
+for (const action of ['同池重开', '换池', '换回原池', '刷新替换默认池', '换号同池']) {
+  for (const failure of [false, true]) {
+    test('招募公示：' + action + ' 丢弃旧' + (failure ? '错误' : '成功'), async () => {
+      const h = harness()
+      const id = randomUUID()
+      await recruitSession(h, id)
+      const other = id + '-ticket'
+      h.http.queueResponses(probabilityPath, probabilityReply(id, '旧文'))
+      const release = h.http.hold(probabilityPath)
+      const old = h.root.openGachaProbability()
+      let selected: string = id
+      if (action === '换号同池') {
+        const next = randomUUID()
+        h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId: next })
+        assert.equal(await h.root.start(next, '新账号'), true)
+        await h.root.openGacha()
+      } else if (action === '刷新替换默认池') {
+        selected = randomUUID()
+        h.http.overrides.set('/gacha/pools', recruitPools(selected))
+        await h.root.refresh('gacha')
+      } else if (action === '换池' || action === '换回原池') {
+        h.root.selectGachaPool(other)
+        if (action === '换回原池') h.root.selectGachaPool(id)
+        else selected = other
+      }
+      assert.equal(h.lastGacha?.selectedPoolId, selected)
+      const reopen = action === '同池重开' || action === '换号同池'
+      if (reopen) {
+        h.http.overrides.set(probabilityPath, probabilityReply(selected))
+        await h.root.openGachaProbability()
+      }
+      if (failure) h.http.failPaths.add(probabilityPath)
+      release()
+      await old
+      assert.deepEqual(h.disclosures.map(d => [d.poolId, d.disclosureText]),
+        reopen ? [[selected, '本次公示\n原文  ']] : [])
+      assert.deepEqual(h.errors, [])
+      assert.equal(h.http.countOf(probabilityPath), reopen ? 2 : 1)
+    })
+  }
+}
+
+for (const change of [false, true]) {
+  for (const path of [probabilityPath, historyPath]) {
+    test('招募公示：503 退避 ' + path + (change ? ' 换号停止' : ' 同号恢复'), async () => {
+      let pause!: () => void
+      let resume!: () => void
+      const paused = new Promise<void>(r => { pause = r })
+      const gate = new Promise<void>(r => { resume = r })
+      const h = harness({ delay: async () => { pause(); await gate } })
+      const id = randomUUID()
+      await recruitSession(h, id)
+      h.http.overrides.set(probabilityPath, probabilityReply(id))
+      h.http.overrides.set(historyPath, { ...historyFixture(0), records: [
+        { time: SERVER_NOW, poolId: id, heroId: randomUUID(), isPity: false },
+      ] })
+      const attempts: string[] = []
+      const get = h.http.get.bind(h.http)
+      h.http.get = async (url, headers) => {
+        if (new URL(url).pathname === path && attempts.push(url) === 1) return { status: 503, bodyText: '' }
+        return get(url, headers)
+      }
+      const pending = path === probabilityPath ? h.root.openGachaProbability() : h.root.openGachaHistory()
+      await paused
+      if (change) await recruitSession(h, randomUUID())
+      resume()
+      await pending
+      assert.equal(attempts.length, change ? 1 : 2)
+      if (!change) assert.equal(attempts[1], attempts[0])
+      if (path === probabilityPath) assert.equal(new URL(attempts[0]!).searchParams.get('poolId'), id)
+      assert.deepEqual(h.disclosures.map(d => d.poolId), !change && path === probabilityPath ? [id] : [])
+      assert.deepEqual(h.historyViews.map(v => v.total), !change && path === historyPath ? [1] : [])
+      assert.deepEqual(h.errors, [])
+    })
+  }
+}
+
+for (const invalid of ['池不符', '公示损坏']) {
+  test('招募公示：' + invalid + ' 不能展示或向玩家暴露标识，允许重新查', async () => {
+    const h = harness()
+    const id = randomUUID()
+    await recruitSession(h, id)
+    const wrong = randomUUID()
+    h.http.queueResponses(probabilityPath, invalid === '池不符' ? probabilityReply(wrong)
+      : probabilityReply(id, '   '), probabilityReply(id))
+    await h.root.openGachaProbability()
+    assert.equal(h.disclosures.length, 0)
+    assert.equal(h.errors.length, 1)
+    const [panel, text] = h.errors[0]!
+    assert.equal(panel, 'gacha')
+    assert.match(text, /公示/)
+    assert.ok(!text.includes(id) && !text.includes(wrong))
+    await h.root.openGachaProbability()
+    assert.deepEqual(h.disclosures.map(d => d.disclosureText), ['本次公示\n原文  '])
+  })
+}
+
+for (const action of ['手动关闭', '切池', '切号', '刷新换池']) {
+  test('招募公示：' + action + ' 收起已显示的公示并撤销在途读取', async () => {
+    const h = harness()
+    const id = randomUUID()
+    await recruitSession(h, id)
+    let closed = 0
+    h.targets.gachaDisclosureClosed = () => { closed++ }
+    h.http.overrides.set(probabilityPath, probabilityReply(id))
+    await h.root.openGachaProbability()
+    assert.deepEqual(h.disclosures.map(v => v.poolId), [id])
+    const release = h.http.hold(probabilityPath)
+    const pending = h.root.openGachaProbability()
+    if (action === '手动关闭') h.root.closeGachaProbability()
+    if (action === '切池') h.root.selectGachaPool(id + '-ticket')
+    if (action === '刷新换池') {
+      h.http.overrides.set('/gacha/pools', recruitPools(randomUUID()))
+      await h.root.refresh('gacha')
+    }
+    if (action === '切号') {
+      const ready = h.http.hold('/player/init')
+      const login = h.root.start(randomUUID(), '登录中')
+      assert.equal(closed, 1)
+      await h.root.openGachaProbability()
+      await h.root.openGachaHistory()
+      assert.equal(h.http.countOf(historyPath), 0)
+      ready()
+      await login
+    }
+    assert.equal(closed, 1)
+    release()
+    await pending
+    assert.deepEqual(h.disclosures.map(v => v.poolId), [id])
+    assert.equal(h.http.countOf(probabilityPath), 2)
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+test('招募公示：同池刷新保留请求，当前失败仍反馈并可重新查', async () => {
+  const h = harness()
+  const id = randomUUID()
+  await recruitSession(h, id)
+  const release = h.http.hold(probabilityPath)
+  const pending = h.root.openGachaProbability()
+  await h.root.refresh('gacha')
+  h.root.selectGachaPool(id)
+  h.http.failPaths.add(probabilityPath)
+  release()
+  await pending
+  assert.deepEqual(h.errors, [['gacha', '服务繁忙']])
+  h.http.failPaths.delete(probabilityPath)
+  h.http.overrides.set(probabilityPath, probabilityReply(id))
+  await h.root.openGachaProbability()
+  assert.deepEqual(h.disclosures.map(v => v.poolId), [id])
+})
+
+const passStatusPath = '/battlePass/status'
+const passClaimPath = '/battlePass/claim'
+
+function passState(seasonId: string, freeClaimed = false, paidClaimed = false) {
+  const reward = { rewardType: 'RESOURCE' as const, rewardId: 'GOLD', name: '金币', count: 13 }
+  return {
+    seasonId, name: '合成赛季', points: 102, paidUnlocked: true, seasonEndAt: SERVER_NOW + 50000,
+    serverNow: SERVER_NOW, tiers: [{
+      tier: 1, requiredPoints: 100, reached: true, freeClaimed, paidClaimed,
+      freeReward: reward, paidReward: { ...reward, count: 29 },
+    }],
+  }
+}
+
+function passLogin(h: Harness, playerId: string) {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId })
+  return h.root.start(playerId, '合成玩家')
+}
+
+async function passSetup(h: Harness) {
+  const owner = randomUUID()
+  const season = randomUUID()
+  const frames: [boolean, boolean, string | null][] = []
+  h.targets.battlePass = ({ source, notice }) => {
+    const tier = source.tiers[0]!
+    frames.push([tier.freeClaimed, tier.paidClaimed, notice])
+  }
+  const status = passState(season)
+  const free = { tier: 1, track: 'FREE', reward: status.tiers[0]!.freeReward, status: passState(season, true) }
+  h.http.overrides.set(passStatusPath, status)
+  h.http.overrides.set(passClaimPath, free)
+  assert.equal(await passLogin(h, owner), true)
+  await h.root.refresh('battlePass')
+  assert.deepEqual(frames, [[false, false, null]])
+  frames.length = 0
+  h.attached.length = 0
+  return { owner, season, free, frames }
+}
+
+for (const failure of [false, true]) {
+  test('战令乱序：领取后忽略在途列表的' + (failure ? '失败' : '成功'), async () => {
+    const h = harness()
+    const { frames } = await passSetup(h)
+    const release = h.http.hold(passStatusPath)
+    const pending = h.root.refresh('battlePass')
+    await h.root.claimBattlePassTier(1, 'FREE')
+    if (failure) h.http.failPaths.add(passStatusPath)
+    release()
+    await pending
+    assert.deepEqual(h.errors, [])
+    assert.deepEqual(frames, [[true, false, '已领取 金币 ×13']])
+    assert.equal(h.http.countOf(passStatusPath), 2)
+    assert.deepEqual(h.attached, ['bag', 'resources'])
+    await h.root.claimBattlePassTier(1, 'FREE')
+    assert.equal(h.http.countOf(passClaimPath), 1)
+  })
+}
+
+test('战令乱序：两条线同时领取，后到的旧回执不能撤销已领状态', async () => {
+  const h = harness()
+  const { season, free, frames } = await passSetup(h)
+  const both = passState(season, true, true)
+  const paid = { tier: 1, track: 'PAID', reward: both.tiers[0]!.paidReward, status: both }
+  h.http.queueResponses(passClaimPath, free, paid)
+  const release = h.http.hold(passClaimPath)
+  const pending = h.root.claimBattlePassTier(1, 'FREE')
+  h.http.overrides.set(passStatusPath, both)
+  await h.root.claimBattlePassTier(1, 'PAID')
+  assert.deepEqual(frames, [[true, true, '已领取 金币 ×29']])
+  release()
+  await pending
+  assert.ok(frames.every(([a, b]) => a && b))
+  assert.equal(frames.at(-1)![2], '已领取 金币 ×29')
+  await h.root.claimBattlePassTier(1, 'PAID')
+  assert.equal(h.http.countOf(passClaimPath), 2)
+})
+
+for (const path of [passStatusPath, passClaimPath]) {
+  for (const failure of [false, true]) {
+    test('战令会话：换号后丢弃' + path + (failure ? '旧失败' : '旧成功'), async () => {
+      const h = harness()
+      const { frames } = await passSetup(h)
+      const release = h.http.hold(path)
+      const pending = path === passStatusPath ? h.root.refresh('battlePass') : h.root.claimBattlePassTier(1, 'FREE')
+      assert.equal(await passLogin(h, randomUUID()), true)
+      const count = h.http.calls.length
+      if (failure) h.http.failPaths.add(path)
+      release()
+      await pending
+      assert.equal(h.http.calls.length, count)
+      assert.deepEqual(h.errors, [])
+      assert.deepEqual(frames, [])
+    })
+  }
+}
+
+test('战令会话：登录开始就撤回资格，新列表不带原账号提示', async () => {
+  const h = harness()
+  const { frames } = await passSetup(h)
+  await h.root.claimBattlePassTier(1, 'FREE')
+  let resets = 0
+  h.targets.battlePassReset = () => { resets++ }
+  const release = h.http.hold('/player/init')
+  const login = passLogin(h, randomUUID())
+  assert.equal(resets, 1)
+  await h.root.refresh('battlePass')
+  await h.root.claimBattlePassTier(1, 'PAID')
+  assert.equal(h.http.countOf(passStatusPath), 1)
+  assert.equal(h.http.countOf(passClaimPath), 1)
+  release()
+  assert.equal(await login, true)
+  await h.root.refresh('battlePass')
+  assert.deepEqual(frames, [[true, false, '已领取 金币 ×13'], [false, false, null]])
+})
+
+test('战令会话：后发查询先回，旧查询不能恢复付费线', async () => {
+  const h = harness()
+  const { season, frames } = await passSetup(h)
+  h.http.queueResponses(passStatusPath, passState(season), passState(season, false, true))
+  const release = h.http.hold(passStatusPath)
+  const old = h.root.refresh('battlePass')
+  await h.root.refresh('battlePass')
+  release()
+  await old
+  assert.deepEqual(frames, [[false, true, null]])
+  await h.root.claimBattlePassTier(1, 'PAID')
+  assert.equal(h.http.countOf(passClaimPath), 0)
+})
+
+test('战令会话：先发的领取最后执行，保留包含两条线的回执', async () => {
+  const h = harness()
+  const { season, free, frames } = await passSetup(h)
+  const both = passState(season, true, true)
+  const paid = { tier: 1, track: 'PAID', reward: both.tiers[0]!.paidReward, status: both }
+  h.http.queueResponses(passClaimPath, paid, free)
+  const release = h.http.hold(passClaimPath)
+  const pending = h.root.claimBattlePassTier(1, 'PAID')
+  await h.root.claimBattlePassTier(1, 'FREE')
+  release()
+  await pending
+  assert.deepEqual(frames, [[true, false, '已领取 金币 ×13'], [true, true, '已领取 金币 ×29']])
+  assert.equal(h.http.countOf(passStatusPath), 1)
+})
+
+test('战令会话：新赛季已展示，旧赛季回执不覆盖新赛季', async () => {
+  const h = harness()
+  const { frames } = await passSetup(h)
+  const release = h.http.hold(passClaimPath)
+  const pending = h.root.claimBattlePassTier(1, 'FREE')
+  h.http.overrides.set(passStatusPath, passState(randomUUID()))
+  await h.root.refresh('battlePass')
+  release()
+  await pending
+  assert.deepEqual(frames, [[false, false, null]])
+  assert.deepEqual(h.attached, ['bag', 'resources'])
+})
+
+/** 只打断一次新合成请求，保留每次实际发送时的身份和请求体。 */
+function interruptRewardRequest(h: Harness, path: string, disconnect: boolean) {
+  const attempts: { body: string, owner: string | undefined }[] = []
+  const get = h.http.get.bind(h.http)
+  const post = h.http.post.bind(h.http)
+  const first = (url: string, body: string, headers: Readonly<Record<string, string>> = {}) => {
+    if (new URL(url).pathname !== path) return false
+    attempts.push({ body, owner: headers['X-Player-Id'] })
+    if (attempts.length > 1) return false
+    if (disconnect) throw new Error('合成断连')
+    return true
+  }
+  h.http.get = async (url, headers) => first(url, '', headers) ? { status: 503, bodyText: '' } : get(url, headers)
+  h.http.post = async (url, body, headers) => first(url, body, headers)
+    ? { status: 503, bodyText: '' } : post(url, body, headers)
+  return attempts
+}
+
+function pauseRewardRetry() {
+  let pause!: () => void
+  let resume!: () => void
+  const paused = new Promise<void>(r => { pause = r })
+  const gate = new Promise<void>(r => { resume = r })
+  const h = harness({ delay: async () => { pause(); await gate } })
+  return { h, paused, resume }
+}
+
+for (const path of [passStatusPath, passClaimPath]) {
+  for (const disconnect of [false, true]) {
+    for (const change of ['原会话', '换号', '同号重登']) {
+      test('战令退避：' + path + (disconnect ? ' 断连' : ' 503') + change, async () => {
+        const { h, paused, resume } = pauseRewardRetry()
+        const { owner, frames } = await passSetup(h)
+        const attempts = interruptRewardRequest(h, path, disconnect)
+        const claim = path === passClaimPath
+        const pending = claim ? h.root.claimBattlePassTier(1, 'FREE') : h.root.refresh('battlePass')
+        await paused
+        const unchanged = change === '原会话'
+        if (!unchanged) assert.equal(await passLogin(h, change === '换号' ? randomUUID() : owner), true)
+        const calls = h.http.calls.length
+        resume()
+        await pending
+        assert.deepEqual(attempts.map(a => a.owner), unchanged ? [owner, owner] : [owner])
+        if (claim) {
+          assert.ok(JSON.parse(attempts[0]!.body).requestId)
+          if (unchanged) assert.equal(attempts[0]!.body, attempts[1]!.body)
+        }
+        if (!unchanged) assert.equal(h.http.calls.length, calls)
+        assert.deepEqual(frames, unchanged ? [[claim, false, claim ? '已领取 金币 ×13' : null]] : [])
+        assert.deepEqual(h.errors, [])
+        assert.equal(h.net.pendingCount(), 0)
+      })
+    }
+  }
+}
+
+test('战令退避：断连耗尽不入离线队列，手动重新查询按服务端状态更新', async () => {
+  const h = harness()
+  const { season, frames } = await passSetup(h)
+  const bodies: string[] = []
+  const post = h.http.post.bind(h.http)
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname !== passClaimPath) return post(url, body, headers)
+    bodies.push(body)
+    throw new Error('合成断连')
+  }
+  await h.root.claimBattlePassTier(1, 'FREE')
+  assert.equal(bodies.length, 3)
+  assert.ok(JSON.parse(bodies[0]!).requestId)
+  assert.equal(new Set(bodies).size, 1)
+  assert.equal(h.net.isOnline(), false)
+  assert.equal(h.net.pendingCount(), 0)
+  assert.deepEqual(h.errors.map(([panel]) => panel), ['battlePass'])
+  assert.deepEqual(frames, [])
+  assert.deepEqual(h.attached, [])
+  h.http.overrides.set(passStatusPath, passState(season, true))
+  await h.root.refresh('battlePass')
+  assert.equal(h.net.isOnline(), true)
+  assert.deepEqual(frames, [[true, false, null]])
+  assert.equal(bodies.length, 3)
+})
+
+test('战令退避：当前业务拒绝仅报错一次，不重发、不编造到账', async () => {
+  const h = harness()
+  const { frames } = await passSetup(h)
+  h.http.failPaths.add(passClaimPath)
+  await h.root.claimBattlePassTier(1, 'FREE')
+  assert.equal(h.http.countOf(passClaimPath), 1)
+  assert.deepEqual(h.errors, [['battlePass', '服务繁忙']])
+  assert.deepEqual(frames, [])
+  assert.deepEqual(h.attached, [])
+})
+
+test('战令补验：登录未决期间不透传点击，登录失败也不复活已领提示', async () => {
+  const h = harness()
+  const { frames } = await passSetup(h)
+  await h.root.claimBattlePassTier(1, 'FREE')
+  const release = h.http.hold('/player/init')
+  h.http.failPaths.add('/player/init')
+  const login = passLogin(h, randomUUID())
+  await h.root.claimBattlePassTier(1, 'PAID')
+  assert.equal(h.errors.length, 0)
+  release()
+  assert.equal(await login, false)
+  await h.root.claimBattlePassTier(1, 'FREE')
+  assert.equal(h.http.countOf(passClaimPath), 1)
+  assert.equal(frames.length, 1)
+  assert.deepEqual(h.errors.map(([panel]) => panel), ['session', 'battlePass'])
+})
+
+test('战令补验：旧领取在新列表之后返回，不能撤销下一次有效查询', async () => {
+  const h = harness()
+  const { season, frames } = await passSetup(h)
+  const release = h.http.hold(passClaimPath)
+  const pending = h.root.claimBattlePassTier(1, 'FREE')
+  h.http.overrides.set(passStatusPath, passState(season, true))
+  await h.root.refresh('battlePass')
+  const resume = h.http.hold(passStatusPath)
+  h.http.overrides.set(passStatusPath, passState(season, true, true))
+  const next = h.root.refresh('battlePass')
+  release()
+  await pending
+  resume()
+  await next
+  assert.deepEqual(frames, [[true, false, null], [true, true, null]])
+  assert.deepEqual(h.attached, ['bag', 'resources'])
+  assert.deepEqual(h.errors, [])
+})
+
+const questRewardPath = '/quest/claim'
+
+function questLogin(h: Harness, playerId: string) {
+  h.http.overrides.set('/player/init', { ...ROUTES['/player/init'] as object, playerId })
+  return h.root.start(playerId, '合成任务')
+}
+
+function questRequest(h: Harness) {
+  const questId = randomUUID()
+  const heroChoice = randomUUID()
+  h.http.overrides.set(questRewardPath, {
+    questId, rewards: [{ type: 'HERO', id: heroChoice, count: 1, name: '合成武将' }],
+    claimableCount: 0, serverNow: SERVER_NOW,
+  })
+  return h.root.claimQuest(questId, heroChoice)
+}
+
+for (const failure of [false, true]) {
+  test('任务迟到：跨号后旧领奖' + (failure ? '拒绝' : '成功') + '均不再反馈或补拉', async () => {
+    const h = harness()
+    assert.equal(await questLogin(h, randomUUID()), true)
+    const release = h.http.hold(questRewardPath)
+    const pending = questRequest(h)
+    assert.equal(await questLogin(h, randomUUID()), true)
+    if (failure) h.http.failPaths.add(questRewardPath)
+    const calls = h.http.calls.length
+    h.attached.length = 0
+    release()
+    await pending
+    assert.deepEqual({
+      added: h.http.calls.slice(calls).map(c => c.path), delivered: h.attached, errors: h.errors,
+    }, { added: [], delivered: [], errors: [] })
+  })
+}
+
+for (const path of ['/quest/list', questRewardPath]) {
+  for (const disconnect of [false, true]) {
+    test('任务迟到：' + path + (disconnect ? ' 断连' : ' 503') + ' 退避换号不重投', async () => {
+      const { h, paused, resume } = pauseRewardRetry()
+      const owner = randomUUID()
+      assert.equal(await questLogin(h, owner), true)
+      const attempts = interruptRewardRequest(h, path, disconnect)
+      const pending = path === questRewardPath ? questRequest(h) : h.root.refreshQuestScope('ACHIEVEMENT')
+      await paused
+      const newOwner = randomUUID()
+      assert.equal(await questLogin(h, newOwner), true)
+      // 登录本来就拉一次 QUEST，而被扣住的是 ACHIEVEMENT。
+      const expected = path === questRewardPath ? [owner] : [owner, newOwner]
+      assert.deepEqual(attempts.map(a => a.owner), expected)
+      h.attached.length = 0
+      const calls = h.http.calls.length
+      resume()
+      await pending
+      assert.deepEqual(attempts.map(a => a.owner), expected)
+      assert.equal(h.http.calls.length, calls)
+      assert.deepEqual(h.attached, [])
+      assert.deepEqual(h.errors, [])
+      assert.equal(h.net.pendingCount(), 0)
+    })
+  }
+}
+
+test('任务迟到：登录中不接收旧选择，也不按前一玩家身份查首杀', async () => {
+  const h = harness()
+  assert.equal(await questLogin(h, randomUUID()), true)
+  const release = h.http.hold('/player/init')
+  const pending = questLogin(h, randomUUID())
+  const calls = h.http.calls.length
+  const tracks = h.events.length
+  await questRequest(h)
+  await h.root.refreshQuestScope('FIRST_KILL')
+  const extra = h.http.calls.slice(calls).map(c => c.path)
+  const emitted = h.events.slice(tracks).map(e => e.name)
+  release()
+  assert.equal(await pending, true)
+  assert.deepEqual(extra, [])
+  assert.deepEqual(emitted, [])
+})
+
+test('任务迟到：领奖回执已递出，补拉武将时重登不再发旧任务收尾请求', async () => {
+  const h = harness()
+  assert.equal(await questLogin(h, randomUUID()), true)
+  h.attached.length = 0
+  const release = h.http.hold('/hero/list')
+  const entered = new Promise<void>(resolve => { h.targets.questClaimed = () => resolve() })
+  const pending = questRequest(h)
+  await entered
+  assert.equal(h.http.calls.at(-1)?.path, '/hero/list')
+  assert.equal(await questLogin(h, randomUUID()), true)
+  const calls = h.http.calls.length
+  release()
+  await pending
+  assert.deepEqual(h.http.calls.slice(calls).map(c => c.path), [])
+})
+
+for (const path of ['/quest/list', questRewardPath]) {
+  for (const disconnect of [false, true]) {
+    for (const relogin of [false, true]) {
+      test('任务迟到：' + path + (disconnect ? ' 断连' : ' 503') + (relogin ? '同号重登取消' : '同会话成功'), async () => {
+        const { h, paused, resume } = pauseRewardRetry()
+        const owner = randomUUID()
+        assert.equal(await questLogin(h, owner), true)
+        const attempts = interruptRewardRequest(h, path, disconnect)
+        const claim = path === questRewardPath
+        const pending = claim ? questRequest(h) : h.root.refreshQuestScope('FIRST_KILL')
+        await paused
+        if (relogin) assert.equal(await questLogin(h, owner), true)
+        h.attached.length = 0
+        const calls = h.http.calls.length
+        resume()
+        await pending
+        assert.deepEqual(attempts.map(a => a.owner), relogin && claim ? [owner] : [owner, owner])
+        if (relogin) assert.equal(h.http.calls.length, calls)
+        if (claim) {
+          const body = JSON.parse(attempts[0]!.body)
+          assert.ok(body.requestId && body.questId && body.heroChoice)
+          if (!relogin) assert.equal(attempts[0]!.body, attempts[1]!.body)
+        }
+        assert.deepEqual(h.attached, relogin ? [] : claim
+          ? ['questClaimed', 'hero', 'quest', 'resources', 'reddot'] : ['quest'])
+        assert.deepEqual(h.errors, [])
+        assert.equal(h.net.pendingCount(), 0)
+      })
+    }
+  }
+}
+
+test('任务迟到：重登失败不沿用原登录身份，重新登录成功后允许请求', async () => {
+  const h = harness()
+  const owner = randomUUID()
+  assert.equal(await questLogin(h, owner), true)
+  h.http.failPaths.add('/player/init')
+  assert.equal(await questLogin(h, randomUUID()), false)
+  const before = h.http.calls.length
+  await questRequest(h)
+  await h.root.refreshQuestScope('FIRST_KILL')
+  assert.equal(h.http.calls.length, before)
+  h.http.failPaths.delete('/player/init')
+  assert.equal(await questLogin(h, owner), true)
+  await questRequest(h)
+  assert.equal(h.http.countOf(questRewardPath), 1)
+})
+
+test('任务迟到：当前领奖被拒只发一次，仍补拉权威三项', async () => {
+  const h = harness()
+  assert.equal(await questLogin(h, randomUUID()), true)
+  h.attached.length = 0
+  h.http.failPaths.add(questRewardPath)
+  await h.root.claimQuest(randomUUID(), null)
+  assert.equal(h.http.countOf(questRewardPath), 1)
+  assert.equal(h.http.calls.find(call => call.path === questRewardPath)?.body.heroChoice, null)
+  assert.deepEqual(h.attached, ['quest', 'resources', 'reddot'])
+  assert.deepEqual(h.errors, [['quest', '服务繁忙']])
+})
+
+test('任务迟到：断连耗尽后保留原请求键，不入离线队列，补拉不触发再次领取', async () => {
+  const h = harness()
+  assert.equal(await questLogin(h, randomUUID()), true)
+  const bodies: string[] = []
+  h.attached.length = 0
+  const post = h.http.post.bind(h.http)
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname !== questRewardPath) return post(url, body, headers)
+    bodies.push(body)
+    throw new Error('合成离线')
+  }
+  await questRequest(h)
+  assert.equal(bodies.length, 3)
+  assert.equal(new Set(bodies).size, 1)
+  assert.ok(JSON.parse(bodies[0]!).requestId)
+  assert.equal(h.net.pendingCount(), 0)
+  assert.deepEqual(h.attached, ['quest', 'resources', 'reddot'])
+  assert.deepEqual(h.errors.map(([panel]) => panel), ['quest'])
+})
+
+test('常驻任务重登在 init 前撤销界面，失败后禁止签到读写与埋点，成功后恢复按需领取', async () => {
+  const h = harness()
+  const changes: string[] = []
+  h.targets.questReset = () => changes.push('reset')
+  h.targets.questReady = () => changes.push('ready')
+  const playerId = randomUUID(), activityId = randomUUID()
+  const assertBlocked = async () => {
+    const calls = h.http.calls.length, events = h.events.length
+    await h.root.refresh('activity')
+    await h.root.claimActivity(activityId)
+    assert.equal(h.http.calls.length, calls)
+    assert.equal(h.events.length, events)
+  }
+  await assertBlocked()
+  assert.equal(await questLogin(h, playerId), true)
+  const release = h.http.hold('/player/init')
+  const pending = questLogin(h, randomUUID())
+  try {
+    assert.deepEqual(changes, ['reset', 'ready', 'reset'])
+    await assertBlocked()
+    h.http.failPaths.add('/player/init')
+  } finally {
+    release()
+  }
+  assert.equal(await pending, false)
+  await assertBlocked()
+  assert.deepEqual(changes, ['reset', 'ready', 'reset'])
+  h.http.failPaths.delete('/player/init')
+  assert.equal(await questLogin(h, playerId), true)
+  assert.deepEqual(changes, ['reset', 'ready', 'reset', 'reset', 'ready'])
+  assert.equal(h.http.countOf('/activity/list'), 0)
+  h.attached.length = 0
+  await h.root.claimActivity(activityId)
+  assert.equal(h.http.countOf('/activity/claim'), 1)
+  assert.deepEqual(h.attached, ['activityClaimed', 'activity', 'resources', 'reddot'])
+})
+
+test('常驻任务重登只通知成功的当前会话，迟到的同号登录不能再次恢复面板', async () => {
+  const h = harness()
+  const playerId = randomUUID()
+  const changes: string[] = []
+  h.targets.questReset = () => changes.push('reset')
+  h.targets.questReady = () => changes.push('ready')
+  const release = h.http.hold('/player/init')
+  const first = questLogin(h, playerId)
+  try {
+    assert.equal(await questLogin(h, playerId), true)
+  } finally {
+    release()
+  }
+  assert.equal(await first, false)
+  assert.deepEqual(changes, ['reset', 'reset', 'ready'])
+  assert.equal(h.http.countOf('/activity/list'), 0)
+})
+
+// 外观的列表与佩戴回执都含完整快照。扣住单个合成响应，默认时间相同，不能靠比较时间戳蒙混过关。
+function frameSnapshot(id: string, worn: boolean, name = '云纹框') {
+  return { frames: [{ frameId: id, name, rarity: 'N', placeholderColor: '#457181', owned: true, worn }],
+    serverNow: SERVER_NOW }
+}
+
+async function frameHarness(delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const id = String(randomUUID())
+  const views: AvatarFramesView[] = []
+  h.targets.avatarFrames = view => views.push(view)
+  assert.equal(await powerSessionLogin(h), true)
+  h.http.overrides.set('/player/frames', frameSnapshot(id, false))
+  h.http.overrides.set('/player/frame', frameSnapshot(id, true))
+  await h.root.refresh('avatarFrames')
+  assert.equal(views[views.length - 1]?.rows[0]?.frameId, id)
+  h.http.calls.length = 0
+  return { h, views, id }
+}
+
+test('外观时序：旧列表晚于佩戴成功返回时不能把预览与按钮回滚', async () => {
+  const { h, views, id } = await frameHarness()
+  const release = h.http.hold('/player/frames')
+  const read = h.root.refresh('avatarFrames')
+  await h.root.wearFrame(id)
+  const applied = views[views.length - 1]
+  release()
+  await read
+  assert.equal(applied?.wornFrameId, id)
+  assert.equal(views[views.length - 1], applied)
+  assert.equal(views[views.length - 1]?.rows[0]?.action, 'unwear')
+  assert.equal(h.http.countOf('/player/frames'), 1)
+})
+
+test('外观时序：两次进页先返回的新名单不会被旧名单覆盖', async () => {
+  const { h, views, id } = await frameHarness()
+  const path = '/player/frames'
+  h.http.queueResponses(path, frameSnapshot(id, false), frameSnapshot(id, true))
+  const release = h.http.hold(path)
+  const old = h.root.refresh('avatarFrames')
+  await h.root.refresh('avatarFrames')
+  release()
+  await old
+  assert.equal(views[views.length - 1]?.wornFrameId, id)
+})
+
+test('外观时序：迟到的失败不再给新列表报错或记失败事件', async () => {
+  const { h } = await frameHarness()
+  const release = h.http.hold('/player/frames')
+  const old = h.root.refresh('avatarFrames')
+  await h.root.refresh('avatarFrames')
+  h.http.failPaths.add('/player/frames')
+  const before = [h.errors.length, h.events.length]
+  release()
+  await old
+  assert.deepEqual([h.errors.length, h.events.length], before)
+})
+
+test('外观时序：佩戴未决时连点只发一次，重进页等待佩戴落定再取新名单', async () => {
+  const { h, id, views } = await frameHarness()
+  const release = h.http.hold('/player/frame')
+  const write = h.root.wearFrame(id)
+  const twice = h.root.wearFrame(id)
+  const reopen = h.root.refresh('avatarFrames')
+  const sent = h.http.calls.map(c => c.path)
+  h.http.overrides.set('/player/frames', frameSnapshot(id, true, '新云纹框'))
+  release()
+  await Promise.all([write, twice, reopen])
+  assert.deepEqual(sent, ['/player/frame'])
+  assert.deepEqual(h.http.calls.map(c => c.path), ['/player/frame', '/player/frames'])
+  assert.equal(views[views.length - 1]?.rows[0]?.name, '新云纹框')
+})
+
+test('外观时序：已戴上的旧佩戴意图不能转成卸下', async () => {
+  const { h, id } = await frameHarness()
+  await h.root.wearFrame(id)
+  await h.root.wearFrame(id)
+  assert.deepEqual(h.http.calls.map(c => c.body.frameId), [id])
+  assert.equal(h.events.filter(e => e.name === 'frame_wear').length, 1)
+})
+
+test('外观时序：重登立即清空旧行和佩戴提示，新号加载前不能再卸下旧框', async () => {
+  const { h, id, views } = await frameHarness()
+  await h.root.wearFrame(id)
+  const login = powerSessionLogin(h)
+  const reset = views[views.length - 1]
+  assert.equal(await login, true)
+  await h.root.wearFrame(null)
+  h.http.overrides.set('/player/frames', frameSnapshot(randomUUID(), false, '星纹框'))
+  await h.root.refresh('avatarFrames')
+  assert.deepEqual([reset?.rows.length, reset?.notice, h.http.countOf('/player/frame'),
+    views[views.length - 1]?.notice], [0, null, 1, null])
+})
+
+test('外观时序：重登未决或失败时不能沿用残留身份读写', async () => {
+  const { h, id } = await frameHarness()
+  const release = h.http.hold('/player/init')
+  h.http.failPaths.add('/player/init')
+  const login = powerSessionLogin(h)
+  await h.root.refresh('avatarFrames')
+  await h.root.wearFrame(id)
+  release()
+  assert.equal(await login, false)
+  await h.root.refresh('avatarFrames')
+  await h.root.wearFrame(id)
+  assert.deepEqual(h.http.calls.map(c => c.path).filter(path => path.startsWith('/player/frame')), [])
+})
+
+async function delayedFrameSession(path: '/player/frames' | '/player/frame', same: boolean) {
+  const { h, id, views } = await frameHarness()
+  const release = h.http.hold(path)
+  const pending = path === '/player/frames' ? h.root.refresh('avatarFrames') : h.root.wearFrame(id)
+  assert.equal(h.http.countOf(path), 1)
+  assert.equal(await powerSessionLogin(h, same ? h.root.playerId! : randomUUID()), true)
+  await h.root.refresh('avatarFrames')
+  const before = [views.length, h.errors.length, h.events.length]
+  release()
+  await pending
+  assert.deepEqual([views.length, h.errors.length, h.events.length], before)
+}
+
+test('外观时序：切号后旧佩戴回执静默失效', () => delayedFrameSession('/player/frame', false))
+test('外观时序：同号重登后旧列表回执静默失效', () => delayedFrameSession('/player/frames', true))
+
+async function frameBackoff(path: '/player/frames' | '/player/frame', change: 'other' | 'same' | 'none') {
+  let entered!: () => void, resume!: () => void
+  const waiting = new Promise<void>(resolve => { entered = resolve })
+  const gate = new Promise<void>(resolve => { resume = resolve })
+  const { h, id, views } = await frameHarness(async () => { entered(); await gate })
+  const get = h.http.get.bind(h.http), post = h.http.post.bind(h.http)
+  let attempts = 0
+  const keys: unknown[] = []
+  h.http.get = async (url, headers) => {
+    if (new URL(url).pathname === path && ++attempts === 1) throw new Error('外观列表合成断连')
+    return get(url, headers)
+  }
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname === path) {
+      keys.push((JSON.parse(body) as { requestId: unknown }).requestId)
+      if (++attempts === 1) return { status: 503, bodyText: '' }
+    }
+    return post(url, body, headers)
+  }
+  const pending = path === '/player/frame' ? h.root.wearFrame(id) : h.root.refresh('avatarFrames')
+  await waiting
+  if (change !== 'none') assert.equal(await powerSessionLogin(h, change === 'same' ? h.root.playerId! : randomUUID()), true)
+  const before = [views.length, h.errors.length, h.events.length]
+  resume()
+  await pending
+  if (change !== 'none') {
+    assert.deepEqual([attempts, views.length, h.errors.length, h.events.length], [1, ...before])
+  } else {
+    assert.equal(attempts, 2)
+    assert.equal(h.errors.length, 0)
+    if (path === '/player/frame') {
+      assert.ok(typeof keys[0] === 'string' && keys[0].length > 0 && keys[0] === keys[1])
+      assert.equal(views[views.length - 1]?.wornFrameId, id)
+    }
+  }
+}
+
+test('外观时序：列表断连退避中切号不再补发', () => frameBackoff('/player/frames', 'other'))
+test('外观时序：佩戴退避中切号不借新号补发', () => frameBackoff('/player/frame', 'other'))
+test('外观时序：同号重登也会中止上一轮佩戴重试', () => frameBackoff('/player/frame', 'same'))
+
+test('外观正控：同会话可重试列表', () => frameBackoff('/player/frames', 'none'))
+test('外观正控：同会话重试佩戴复用请求号', () => frameBackoff('/player/frame', 'none'))
+
+test('外观正控：正常佩戴和显式卸下只采信两份回执，不额外读列表', async () => {
+  const { h, views, id } = await frameHarness()
+  await h.root.wearFrame(id)
+  assert.equal(views[views.length - 1]?.notice, '已戴上「云纹框」')
+  h.http.overrides.set('/player/frame', frameSnapshot(id, false))
+  await h.root.wearFrame(null)
+  assert.deepEqual(h.http.calls.map(c => [c.path, c.body.frameId]), [
+    ['/player/frame', id], ['/player/frame', null],
+  ])
+  assert.equal(views[views.length - 1]?.notice, '已卸下头像框')
+  assert.equal(views[views.length - 1]?.rows[0]?.action, 'wear')
+})
+
+test('外观正控：当前佩戴失败保留原画面，等待的两次刷新合成一次，之后能再点', async () => {
+  const { h, id, views } = await frameHarness()
+  const release = h.http.hold('/player/frame')
+  h.http.failPaths.add('/player/frame')
+  const first = h.root.wearFrame(id)
+  const refresh = [h.root.refresh('avatarFrames'), h.root.refresh('avatarFrames')]
+  release()
+  await Promise.all([first, ...refresh])
+  assert.deepEqual(h.http.calls.map(c => c.path), ['/player/frame', '/player/frames'])
+  assert.deepEqual(h.errors.map(([panel]) => panel), ['avatarFrames'])
+  assert.equal(views[views.length - 1]?.wornFrameId, null)
+  h.http.failPaths.delete('/player/frame')
+  await h.root.wearFrame(id)
+  assert.equal(views[views.length - 1]?.wornFrameId, id)
+})
+
+test('外观正控：旧写结束不放开新写的门，也不补发旧会话等候中的读取', async () => {
+  const { h, views, id } = await frameHarness()
+  const path = '/player/frame'
+  const releaseOld = h.http.hold(path)
+  const old = h.root.wearFrame(id)
+  const waiting = h.root.refresh('avatarFrames')
+  assert.equal(await powerSessionLogin(h), true)
+  await h.root.refresh('avatarFrames')
+  const releaseNew = h.http.hold(path)
+  const current = h.root.wearFrame(id)
+  const before = views.length
+  releaseOld()
+  await Promise.all([old, waiting])
+  await h.root.wearFrame(id)
+  assert.equal(views.length, before)
+  releaseNew()
+  await current
+  assert.equal(h.http.countOf(path), 2)
+  assert.equal(h.http.countOf('/player/frames'), 1)
+  assert.equal(views[views.length - 1]?.wornFrameId, id)
+})
+
+test('外观正控：首登前不发请求，未拥有或已撤下的行不发佩戴', async () => {
+  const before = harness()
+  await before.root.refresh('avatarFrames')
+  await before.root.wearFrame(null)
+  assert.equal(before.http.calls.length, 0)
+  const { h, id } = await frameHarness()
+  const locked = frameSnapshot(id, false)
+  locked.frames[0]!.owned = false
+  h.http.overrides.set('/player/frames', locked)
+  await h.root.refresh('avatarFrames')
+  await h.root.wearFrame(id)
+  await h.root.wearFrame(randomUUID())
+  assert.equal(h.http.countOf('/player/frame'), 0)
+  assert.equal(h.errors.length, 2)
+})
+
+test('外观正控：刷新获得不同佩戴状态时清理已失效的提示', async () => {
+  const { h, id, views } = await frameHarness()
+  await h.root.wearFrame(id)
+  await h.root.refresh('avatarFrames')
+  assert.deepEqual([views[views.length - 1]?.wornFrameId, views[views.length - 1]?.notice], [null, null])
+})
+
+// 执行真实页签、重开回调和场景接线。只替换绘制，网络仍走 GameApi 和 NetModule。
+function rallyTab(root: AppRoot) {
+  const client = existsSync('client/assets') ? 'client' : '.'
+  const scene = (name: string) => readFileSync(path.join(client, 'assets/scripts/scene', name + '.ts'), 'utf8')
+  const output = ts.transpileModule(scene('SocialPanelView'), { compilerOptions: {
+    target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS, experimentalDecorators: true,
+  } }).outputText
+  const exported: { SocialPanelView?: { prototype: object } } = {}
+  runInNewContext(output, { exports: exported, require: (id: string) => id === 'cc'
+    ? { Component: class {}, Color: class {}, _decorator: { ccclass: () => (type: unknown) => type } } : {} })
+  assert.ok(exported.SocialPanelView)
+  const social = Object.assign(Object.create(exported.SocialPanelView.prototype), {
+    tab: 'squad', rowRevision: 0, render: () => undefined,
+  }) as { switchTab(tab: 'squad' | 'rally'): void, onDisable(): void, onEnable(): void }
+  const binding = /social\.onRallyEnter = [\s\S]*?(?=social\.onRallyJoin =)/.exec(scene('GameBootstrap'))?.[0]
+  assert.ok(binding)
+  runInNewContext(`(function () { ${binding} }).call(host)`, { social, host: { root } })
+  return social
+}
+
+for (const entry of ['重选', '重开']) {
+  test(`集结首读耗尽后${entry}只补一次，在途及已取得空名单时不重复`, async () => {
+    const h = harness(), route = '/rally/list', tab = rallyTab(h.root)
+    assert.equal(await powerSessionLogin(h), true)
+    const settle = () => new Promise<void>(resolve => setImmediate(resolve))
+    const retry = () => {
+      if (entry === '重选') tab.switchTab('rally')
+      else { tab.onDisable(); tab.onEnable() }
+    }
+    const get = h.http.get.bind(h.http)
+    let attempts = 0
+    h.http.get = async (url, headers) => {
+      if (new URL(url).pathname === route && ++attempts <= 3) throw new Error('connection reset')
+      return get(url, headers)
+    }
+    tab.switchTab('rally')
+    await settle()
+    assert.deepEqual([attempts, h.lastRallies], [3, null])
+    h.http.overrides.set(route, { rallies: [], serverNow: SERVER_NOW })
+    const release = h.http.hold(route)
+    retry()
+    assert.equal(attempts, 4)
+    tab.switchTab('rally')
+    tab.onDisable()
+    tab.onEnable()
+    tab.onDisable()
+    assert.equal(attempts, 4)
+    release()
+    await settle()
+    assert.equal(h.lastRallies?.source.rallies.length, 0)
+    tab.onEnable()
+    tab.switchTab('rally')
+    assert.equal(attempts, 4)
+    tab.switchTab('squad')
+    tab.switchTab('rally')
+    await settle()
+    assert.equal(attempts, 5)
+  })
+}
+
+// 进页、写回和编成补读共享一份名单。请求顺序与放行顺序分开控制。
+async function rosterFixture(role: 'guest' | 'member' | 'leader' = 'guest', delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const me = String(randomUUID()), id = String(randomUUID())
+  assert.equal(await powerSessionLogin(h, me), true)
+  const leader = role === 'leader' ? me : String(randomUUID())
+  const row = { ...(ROUTES['/rally/list'] as RallyPanelData['source']).rallies[0]!,
+    rallyId: id, initiatorId: leader, members: [leader] }
+  const joined = { ...row, members: [leader, me], joinedCount: 2, totalTroops: 30 }
+  const list = (...rallies: typeof row[]) => ({ rallies, serverNow: SERVER_NOW })
+  const path = '/rally/list'
+  h.http.overrides.set(path, list(role === 'member' ? joined : row))
+  h.http.overrides.set('/rally/join', { rally: joined, serverNow: SERVER_NOW })
+  h.http.overrides.set('/rally/quit', { rally: row, serverNow: SERVER_NOW })
+  h.http.overrides.set('/rally/cancel', { rally: { ...row, status: 'CANCELLED' }, serverNow: SERVER_NOW })
+  h.http.overrides.set('/army/list', ARMY_FOR_MARCH)
+  await h.root.refresh('army', 'rallies')
+  assert.equal(h.lastRallies?.source.rallies[0]?.rallyId, id)
+  h.http.calls.length = 0
+  const draft = async () => {
+    await h.root.beginRallyCompose(id)
+    h.root.pickMarchUnit('unit_infantry_t1', 30)
+    assert.equal(h.lastCompose?.targetId, id)
+  }
+  return { h, id, me, row, joined, path, list, draft }
+}
+
+test('集结时序：进页慢名单不能复活新空名单已移除的加入入口', async () => {
+  const { h, id, path, list, row } = await rosterFixture()
+  h.http.queueResponses(path, list(row), list())
+  const release = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  await h.root.refresh('rallies')
+  release()
+  await old
+  await h.root.beginRallyCompose(id)
+  assert.deepEqual([h.lastRallies?.source.rallies.length, h.lastCompose?.targetId === id], [0, false])
+})
+
+test('集结时序：旧进页错误晚于新名单时不提示也不记失败', async () => {
+  const { h, path } = await rosterFixture()
+  const release = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  await h.root.refresh('rallies')
+  const before = [h.errors.length, h.events.length]
+  h.http.failPaths.add(path)
+  release()
+  await old
+  assert.deepEqual([h.errors.length, h.events.length], before)
+})
+
+test('集结时序：加入锁兵后到军队查回前，旧进页名单不能恢复加入按钮', async () => {
+  const { h, path, list, row, joined, draft, me } = await rosterFixture()
+  await draft()
+  h.http.queueResponses(path, list(row), list(joined))
+  const oldList = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  const resume = h.http.hold('/army/list')
+  const joining = h.root.confirmMarch()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  const applied = h.lastRallies
+  oldList()
+  await old
+  const during = h.lastRallies
+  resume()
+  await joining
+  assert.equal(applied?.source.rallies[0]?.members.includes(me), true)
+  assert.equal(during, applied)
+  assert.equal(h.http.countOf(path), 2)
+})
+
+test('集结时序：加入后编成慢补读不能覆盖后来进页的新空名单', async () => {
+  const { h, path, list, joined, draft } = await rosterFixture()
+  await draft()
+  h.http.queueResponses(path, list(joined), list())
+  const resume = h.http.hold(path)
+  const joining = h.root.confirmMarch()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  assert.equal(h.http.countOf(path), 1)
+  await h.root.refresh('rallies')
+  resume()
+  await joining
+  assert.equal(h.lastRallies?.source.rallies.length, 0)
+})
+
+test('集结时序：进页慢名单不能覆盖加入后的编成补读及其他新队伍', async () => {
+  const { h, path, list, joined, row, draft } = await rosterFixture()
+  await draft()
+  const next = list(joined, { ...row, rallyId: randomUUID() })
+  h.http.queueResponses(path, list(row), next)
+  const resume = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  await h.root.confirmMarch()
+  resume()
+  await old
+  assert.deepEqual(h.lastRallies?.source, next)
+})
+
+test('集结时序：同号重登立刻撤旧行和提示，旧名单不能重绘', async () => {
+  const { h, path, me, id } = await rosterFixture('leader')
+  await h.root.beginRallyCompose(randomUUID())
+  const resume = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  const login = powerSessionLogin(h, me)
+  const reset = h.lastRallies
+  assert.equal(await login, true)
+  resume()
+  await old
+  await h.root.cancelRally(id)
+  assert.deepEqual([reset?.source.rallies.length, reset?.notice, h.lastRallies === reset,
+    h.http.countOf('/rally/cancel')], [0, null, true, 0])
+})
+
+test('集结时序：登录未决及失败不得用旧身份读名单或退出', async () => {
+  const { h, id } = await rosterFixture('member')
+  const release = h.http.hold('/player/init')
+  h.http.failPaths.add('/player/init')
+  const login = powerSessionLogin(h)
+  await h.root.refresh('rallies')
+  await h.root.quitRally(id)
+  release()
+  assert.equal(await login, false)
+  await h.root.refresh('rallies')
+  await h.root.quitRally(id)
+  assert.deepEqual(h.http.calls.filter(c => c.path.startsWith('/rally/')).map(c => c.path), [])
+})
+
+test('集结时序：旧号退出成功不应刷新新号或覆盖其名单', async () => {
+  const { h, id, path, list } = await rosterFixture('member')
+  const resume = h.http.hold('/rally/quit')
+  const pending = h.root.quitRally(id)
+  assert.equal(await powerSessionLogin(h), true)
+  h.http.overrides.set(path, list())
+  await h.root.refresh('rallies')
+  const before = h.lastRallies
+  resume()
+  await pending
+  assert.equal(h.http.countOf(path), 1)
+  assert.equal(h.lastRallies, before)
+})
+
+test('集结时序：同号新会话不接收旧取消的失败', async () => {
+  const { h, id, me } = await rosterFixture('leader')
+  const release = h.http.hold('/rally/cancel')
+  const pending = h.root.cancelRally(id)
+  assert.equal(await powerSessionLogin(h, me), true)
+  const before = [h.errors.length, h.events.length]
+  h.http.failPaths.add('/rally/cancel')
+  release()
+  await pending
+  assert.deepEqual([h.errors.length, h.events.length], before)
+})
+
+test('集结时序：取消成功后即使补读失败也要撤行，保留其他队伍', async () => {
+  const { h, id, row, list, path } = await rosterFixture('leader')
+  const other = { ...row, rallyId: randomUUID() }
+  h.http.overrides.set(path, list(row, other))
+  await h.root.refresh('rallies')
+  h.http.failPaths.add(path)
+  await h.root.cancelRally(id)
+  assert.deepEqual(h.lastRallies?.source.rallies, [other])
+  assert.match(h.lastRallies?.notice ?? '', /已取消/)
+})
+
+test('集结时序：退出成功后补读失败，不能再显示自己仍在队中', async () => {
+  const { h, id, path, row } = await rosterFixture('member')
+  h.http.failPaths.add(path)
+  await h.root.quitRally(id)
+  assert.deepEqual(h.lastRallies?.source.rallies, [row])
+  assert.equal(h.lastRallies?.notice, '已退出集结')
+})
+
+test('集结时序：惰性结算返回的终态行不保留任何操作', async () => {
+  const { h, row, path, list } = await rosterFixture()
+  h.http.overrides.set(path, list(row, ...(['CANCELLED', 'DEPARTED', 'ARRIVED'] as const)
+    .map(status => ({ ...row, status, rallyId: randomUUID() }))))
+  await h.root.refresh('rallies')
+  assert.deepEqual(h.lastRallies?.source.rallies, [row])
+})
+
+test('集结时序：编成之后新名单已无该队，确认不得发加入或普通出征', async () => {
+  const { h, path, list, draft } = await rosterFixture()
+  await draft()
+  h.http.overrides.set(path, list())
+  await h.root.refresh('rallies')
+  await h.root.confirmMarch()
+  assert.deepEqual(h.http.calls.filter(c => c.method === 'POST').map(c => c.path), [])
+})
+
+test('集结时序：加入回执已标明自己在队时，旧加入点击不能重新开编成', async () => {
+  const { h, id } = await rosterFixture('member')
+  await h.root.beginRallyCompose(id)
+  assert.notEqual(h.lastCompose?.targetId, id)
+})
+
+async function rosterRetry(action: 'list' | 'quit' | 'cancel', relogin: 'same' | 'other' | 'none') {
+  let enter!: () => void, resume!: () => void
+  const entered = new Promise<void>(resolve => { enter = resolve })
+  const gate = new Promise<void>(resolve => { resume = resolve })
+  const { h, id, me, path, list, row } = await rosterFixture(action === 'cancel' ? 'leader' : 'member',
+    async () => { enter(); await gate })
+  h.http.overrides.set(path, action === 'cancel' ? list() : list(row))
+  const get = h.http.get.bind(h.http), post = h.http.post.bind(h.http)
+  const keys: unknown[] = []
+  h.http.get = async (url, headers) => {
+    if (action === 'list' && new URL(url).pathname === path && keys.push('read') === 1) throw new Error('合成断连')
+    return get(url, headers)
+  }
+  h.http.post = async (url, body, headers) => {
+    if (new URL(url).pathname === '/rally/' + action) {
+      keys.push((JSON.parse(body) as { requestId: unknown }).requestId)
+      if (keys.length === 1) return { status: 503, bodyText: '' }
+    }
+    return post(url, body, headers)
+  }
+  const pending = action === 'list' ? h.root.refresh('rallies')
+    : action === 'quit' ? h.root.quitRally(id) : h.root.cancelRally(id)
+  await entered
+  if (relogin !== 'none') assert.equal(await powerSessionLogin(h, relogin === 'same' ? me : randomUUID()), true)
+  const before = [h.errors.length, h.events.length]
+  resume()
+  await pending
+  if (relogin === 'none') {
+    assert.equal(keys.length, 2)
+    assert.ok(keys[0])
+    assert.equal(keys[0], keys[1])
+    assert.equal(h.http.countOf(path), 1)
+    assert.deepEqual(h.lastRallies?.source.rallies, action === 'cancel' ? [] : [row])
+  } else {
+    assert.deepEqual([keys.length, h.errors.length, h.events.length], [1, ...before])
+  }
+}
+
+test('集结时序：名单退避中同号重登停止重发', () => rosterRetry('list', 'same'))
+test('集结时序：退出退避中换号停止重发', () => rosterRetry('quit', 'other'))
+test('集结时序：取消退避中同号重登停止重发', () => rosterRetry('cancel', 'same'))
+
+
+test('集结复核：同会话名单退避允许重读', () => rosterRetry('list', 'none'))
+test('集结复核：同会话退出重发沿用幂等键，返回可加入行', () => rosterRetry('quit', 'none'))
+test('集结复核：同会话取消重发沿用幂等键，名单为空', () => rosterRetry('cancel', 'none'))
+
+test('集结复核：较新的名单读取失败时只报这一次，旧成功不能覆盖当前行', async () => {
+  const { h, path, list } = await rosterFixture()
+  const before = h.lastRallies
+  const errors = h.errors.length
+  h.http.queueResponses(path, list())
+  const release = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  h.http.failPaths.add(path)
+  await h.root.refresh('rallies')
+  h.http.failPaths.delete(path)
+  release()
+  await old
+  assert.equal(h.errors.length, errors + 1)
+  assert.equal(h.lastRallies, before)
+})
+
+test('集结复核：退出单队保留原位且先于补读生效，更早的名单迟回也不能覆盖', async () => {
+  const { h, path, list, row, joined, id } = await rosterFixture('member')
+  const other = { ...row, rallyId: randomUUID() }
+  h.http.queueResponses(path, list(joined, other), list(joined), list(row, other))
+  await h.root.refresh('rallies')
+  const resumeOld = h.http.hold(path)
+  const old = h.root.refresh('rallies')
+  const resumeNew = h.http.hold(path)
+  const pending = h.root.quitRally(id)
+  await new Promise<void>(resolve => setImmediate(resolve))
+  resumeOld()
+  await old
+  const during = h.lastRallies
+  resumeNew()
+  await pending
+  assert.deepEqual(during?.source, list(row, other))
+  assert.deepEqual(h.lastRallies?.source, list(row, other))
+})
+
+test('集结复核：最新名单满员禁止旧确认，退回一名后可重新编成并加入', async () => {
+  const { h, path, list, row, joined, draft } = await rosterFixture()
+  await draft()
+  h.http.queueResponses(path, list({ ...row, joinedCount: row.maxMembers }), list(row), list(joined))
+  await h.root.refresh('rallies')
+  await h.root.confirmMarch()
+  assert.equal(h.http.countOf('/rally/join'), 0)
+  h.root.cancelMarchCompose()
+  await h.root.refresh('rallies')
+  await draft()
+  await h.root.confirmMarch()
+  assert.equal(h.http.countOf('/rally/join'), 1)
+  assert.deepEqual(h.lastRallies?.source, list(joined))
+})
+
+async function rosterDoubleTap(action: 'quit' | 'cancel') {
+  const { h, id, path, list, row } = await rosterFixture(action === 'quit' ? 'member' : 'leader')
+  const route = '/rally/' + action
+  h.http.overrides.set(path, action === 'quit' ? list(row) : list())
+  const resume = h.http.hold(route)
+  const tap = () => action === 'quit' ? h.root.quitRally(id) : h.root.cancelRally(id)
+  const first = tap()
+  const second = tap()
+  const sent = h.http.calls.filter(c => c.path === route)
+  resume()
+  await Promise.all([first, second])
+  assert.equal(sent.length, 1)
+  assert.equal(h.http.countOf(path), 1)
+  assert.equal(h.lastRallies?.source.rallies.length, action === 'quit' ? 1 : 0)
+}
+
+test('集结边界：同一队退出未决时第二次点击不再发新请求', () => rosterDoubleTap('quit'))
+test('集结边界：同一队取消未决时第二次点击不再发新请求', () => rosterDoubleTap('cancel'))
+
+test('集结边界：退出被拒后允许重新点击并发起新的操作', async () => {
+  const { h, id, path, row, list } = await rosterFixture('member')
+  h.http.failPaths.add('/rally/quit')
+  const before = h.errors.length
+  await h.root.quitRally(id)
+  assert.equal(h.errors.length, before + 1)
+  assert.equal(h.http.countOf(path), 0)
+  h.http.failPaths.delete('/rally/quit')
+  h.http.overrides.set(path, list(row))
+  await h.root.quitRally(id)
+  const keys = h.http.calls.filter(c => c.path === '/rally/quit').map(c => c.body.requestId)
+  assert.equal(keys.length, 2)
+  assert.ok(keys[0] && keys[1] && keys[0] !== keys[1])
+  assert.deepEqual(h.lastRallies?.source, list(row))
+})
+
+test('集结边界：同队取消未决不影响另一队退出', async () => {
+  const { h, id, me, row, path, list } = await rosterFixture('leader')
+  const other = { ...row, initiatorId: String(randomUUID()), rallyId: String(randomUUID()) }
+  const member = { ...other, members: [other.initiatorId, me], joinedCount: 2 }
+  h.http.queueResponses(path, list(row, member), list(row, other), list(other))
+  h.http.overrides.set('/rally/quit', { rally: other, serverNow: SERVER_NOW })
+  await h.root.refresh('rallies')
+  const resume = h.http.hold('/rally/cancel')
+  const first = h.root.cancelRally(id)
+  await h.root.quitRally(other.rallyId)
+  const during = h.lastRallies
+  resume()
+  await first
+  assert.deepEqual(during?.source, list(row, other))
+  assert.deepEqual(h.lastRallies?.source, list(other))
+  assert.equal(h.http.countOf('/rally/quit'), 1)
+  assert.equal(h.http.countOf('/rally/cancel'), 1)
+})
+
+test('集结边界：同号重登可操作原队，旧操作结束不得放开新会话的重入限制', async () => {
+  const { h, id, me, path, list } = await rosterFixture('leader')
+  const route = '/rally/cancel'
+  const resumeOld = h.http.hold(route)
+  const old = h.root.cancelRally(id)
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.refresh('rallies')
+  const resumeNew = h.http.hold(route)
+  const current = h.root.cancelRally(id)
+  assert.equal(h.http.countOf(route), 2)
+  resumeOld()
+  await old
+  const repeat = h.root.cancelRally(id)
+  const count = h.http.countOf(route)
+  h.http.overrides.set(path, list())
+  resumeNew()
+  await Promise.all([current, repeat])
+  assert.equal(count, 2)
+  assert.equal(h.http.countOf(path), 2)
+  assert.equal(h.lastRallies?.source.rallies.length, 0)
+})
+
+// 小队发现的入口和社交刷新可以同时等待同一份名单。用传输闸门决定回包次序。
+async function squadDiscoveryFixture(delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const id = String(randomUUID()), me = String(randomUUID())
+  const path = '/squad/list', join = '/squad/join'
+  const summary = { ...summaryBody(), squad: { id, name: '青松队', memberCount: 3 } }
+  const list = (full: boolean) => ({
+    squads: [{ id, name: '青松队', level: 1, memberCount: full ? 4 : 2, memberCap: 4, full }],
+    total: 1, limit: 20, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set('/social/summary', summaryBody())
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  h.http.overrides.set(path, list(false))
+  h.http.overrides.set(join, summary)
+  assert.equal(await powerSessionLogin(h, me), true)
+  assert.equal(h.http.countOf(path), 0)
+  await h.root.loadSocialDiscovery()
+  assert.deepEqual(h.errors, [])
+  assert.equal(h.lastSquadDiscovery?.rows[0]?.id, id)
+  h.http.calls.length = 0
+  const buttons = () => h.lastSquadDiscovery?.rows.map(r => r.actionText)
+  return { h, me, id, path, join, summary, list, buttons }
+}
+
+test('小队发现：进页慢回不能把社交刷新后的满员队改回可加入', async () => {
+  const { h, path, list, id, join, buttons } = await squadDiscoveryFixture()
+  const hold = holdMigrationRead(h.http, path)
+  const old = h.root.loadSocialDiscovery()
+  await hold.waiting
+  h.http.overrides.set(path, list(true))
+  await h.root.refresh('social')
+  assert.deepEqual(buttons(), ['已满'])
+  hold.release()
+  await old
+  const visible = buttons()
+  await h.root.joinSquad(id)
+  assert.deepEqual([visible, h.http.countOf(join)], [['已满'], 0])
+})
+
+test('小队发现：社交刷新先读到的旧行不能覆盖再次进页的满员行', async () => {
+  const { h, path, list, buttons } = await squadDiscoveryFixture()
+  const hold = holdMigrationRead(h.http, path)
+  const old = h.root.refresh('social')
+  await hold.waiting
+  h.http.overrides.set(path, list(true))
+  await h.root.loadSocialDiscovery()
+  hold.release()
+  await old
+  assert.deepEqual(buttons(), ['已满'])
+})
+
+test('小队发现：旧进页名单晚于已入队摘要时不能重绘或再发加入', async () => {
+  const { h, path, summary, id, join, buttons } = await squadDiscoveryFixture()
+  const hold = holdMigrationRead(h.http, path)
+  const old = h.root.loadSocialDiscovery()
+  await hold.waiting
+  h.http.overrides.set('/social/summary', summary)
+  await h.root.refresh('social')
+  assert.deepEqual(buttons(), [])
+  hold.release()
+  await old
+  const visible = buttons()
+  await h.root.joinSquad(id)
+  assert.deepEqual([visible, h.http.countOf(join), h.http.countOf(path)], [[], 0, 1])
+})
+
+test('小队发现：联盟发现仍在等待时已入队，旧流程不得继续发小队查询', async () => {
+  const { h, path, summary, buttons } = await squadDiscoveryFixture()
+  const hold = holdMigrationRead(h.http, '/alliance/list')
+  const old = h.root.loadSocialDiscovery()
+  await hold.waiting
+  h.http.overrides.set('/social/summary', summary)
+  await h.root.refresh('social')
+  hold.release()
+  await old
+  assert.deepEqual([buttons(), h.http.countOf(path)], [[], 0])
+})
+
+test('小队发现：进页失败晚到不能清除新名单或上报过时错误', async () => {
+  const { h, path, list, buttons } = await squadDiscoveryFixture()
+  h.http.failPaths.add(path)
+  const hold = holdMigrationRead(h.http, path)
+  const old = h.root.loadSocialDiscovery()
+  await hold.waiting
+  h.http.failPaths.delete(path)
+  h.http.overrides.set(path, list(true))
+  await h.root.refresh('social')
+  const before = [h.errors.length, h.events.length]
+  hold.release()
+  await old
+  assert.deepEqual([buttons(), h.errors.length, h.events.length], [['已满'], ...before])
+})
+
+test('小队发现：同号重登后新名单不受旧进页失效回执干扰', async () => {
+  const { h, path, me, list, buttons } = await squadDiscoveryFixture()
+  const hold = holdMigrationRead(h.http, path)
+  const old = h.root.loadSocialDiscovery()
+  await hold.waiting
+  h.http.overrides.set(path, list(true))
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialDiscovery()
+  const before = [h.errors.length, h.events.length]
+  hold.release()
+  await old
+  assert.deepEqual([buttons(), h.errors.length, h.events.length], [['已满'], ...before])
+})
+
+test('小队发现：登录未决和被拒都应撤销旧行及其点击资格', async () => {
+  const { h, id, join, buttons } = await squadDiscoveryFixture()
+  const next = String(randomUUID())
+  const hold = holdConcurrentLogin(h, next, concurrentLoginReply('biz', next, 3))
+  const login = powerSessionLogin(h, next)
+  await hold.waiting
+  const pending = buttons()
+  await h.root.joinSquad(id)
+  hold.release()
+  assert.equal(await login, false)
+  await h.root.joinSquad(id)
+  assert.deepEqual([pending, buttons(), h.http.countOf(join)], [[], [], 0])
+})
+
+test('小队发现：旧账号加入成功迟回不向新账号报错或触发补读', async () => {
+  const { h, id, join } = await squadDiscoveryFixture()
+  const release = h.http.hold(join)
+  const pending = h.root.joinSquad(id)
+  assert.equal(h.http.countOf(join), 1)
+  assert.equal(await powerSessionLogin(h), true)
+  const status = () => [h.http.countOf('/social/summary'), h.errors.length, h.events.length]
+  const before = status()
+  release()
+  await pending
+  assert.deepEqual(status(), before)
+})
+
+test('小队发现：加入成功后补读摘要失败也不能继续用旧行入队', async () => {
+  const { h, id, join, buttons } = await squadDiscoveryFixture()
+  h.http.failPaths.add('/social/summary')
+  await h.root.joinSquad(id)
+  const after = buttons()
+  await h.root.loadSocialDiscovery()
+  await h.root.joinSquad(id)
+  assert.deepEqual([after, buttons(), h.http.countOf(join)], [[], [], 1])
+})
+
+test('小队发现：加入未决时连点不能发出两个独立请求', async () => {
+  const { h, id, join, summary } = await squadDiscoveryFixture()
+  const release = h.http.hold(join)
+  const first = h.root.joinSquad(id)
+  const second = h.root.joinSquad(id)
+  h.http.overrides.set('/social/summary', summary)
+  release()
+  await Promise.all([first, second])
+  assert.equal(h.http.countOf(join), 1)
+})
+
+async function squadDiscoveryRetry(action: 'list' | 'join', change: 'same' | 'other' | 'none') {
+  let start!: () => void, resume!: () => void
+  const paused = new Promise<void>(resolve => { start = resolve })
+  const gate = new Promise<void>(resolve => { resume = resolve })
+  const { h, id, me, path, join, summary } = await squadDiscoveryFixture(async () => { start(); await gate })
+  const get = h.http.get.bind(h.http), post = h.http.post.bind(h.http)
+  const owners: Array<string | undefined> = [], keys: string[] = []
+  h.http.get = async (url, headers = {}) => {
+    if (action === 'list' && new URL(url).pathname === path) {
+      owners.push(headers['X-Player-Id'])
+      if (owners.length === 1) throw new Error('小队名单合成断连')
+    }
+    return get(url, headers)
+  }
+  h.http.post = async (url, body, headers = {}) => {
+    if (new URL(url).pathname === join) {
+      owners.push(headers['X-Player-Id'])
+      keys.push((JSON.parse(body) as { requestId: string }).requestId)
+      if (owners.length === 1) return { status: 503, bodyText: '' }
+    }
+    return post(url, body, headers)
+  }
+  const pending = action === 'list' ? h.root.loadSocialDiscovery() : h.root.joinSquad(id)
+  await paused
+  // 新会话已有队，预取不发名单。观测到的第二次请求只能是旧操作重试。
+  h.http.overrides.set('/social/summary', summary)
+  if (change !== 'none') assert.equal(await powerSessionLogin(h, change === 'same' ? me : randomUUID()), true)
+  const before = h.errors.length
+  resume()
+  await pending
+  assert.deepEqual(owners, change === 'none' ? [me, me] : [me])
+  assert.equal(h.errors.length, before)
+  if (action === 'join' && change === 'none') {
+    assert.ok(keys[0])
+    assert.equal(keys[0], keys[1])
+  }
+}
+
+test('小队退避：名单断连退避中换号不重发', () => squadDiscoveryRetry('list', 'other'))
+test('小队退避：名单断连退避中同号重登不重发', () => squadDiscoveryRetry('list', 'same'))
+test('小队退避：加入退避中换号不重发', () => squadDiscoveryRetry('join', 'other'))
+test('小队退避：加入退避中同号重登不重发', () => squadDiscoveryRetry('join', 'same'))
+
+test('小队补验：同会话名单断连可按原身份重试', () => squadDiscoveryRetry('list', 'none'))
+test('小队补验：同会话加入遇到 503 沿用同一个请求号', () => squadDiscoveryRetry('join', 'none'))
+
+test('小队补验：业务拒绝后显式重试使用新请求号，成功回执先于补读撤行', async () => {
+  const { h, id, join, buttons, summary } = await squadDiscoveryFixture()
+  h.http.failPaths.add(join)
+  await h.root.joinSquad(id)
+  assert.equal(h.errors.length, 1)
+  h.http.failPaths.delete(join)
+  h.http.overrides.set('/social/summary', summary)
+  const hold = holdMigrationRead(h.http, '/social/summary')
+  const again = h.root.joinSquad(id)
+  await hold.waiting
+  const pending = buttons()
+  hold.release()
+  await again
+  const keys = h.http.calls.filter(c => c.path === join).map(c => c.body.requestId)
+  assert.equal(keys.length, 2)
+  assert.notEqual(keys[0], keys[1])
+  assert.deepEqual([pending, buttons()], [[], []])
+})
+
+test('小队补验：重登可重新加入，旧回执不能解除新操作的连点保护', async () => {
+  const { h, id, me, join, summary } = await squadDiscoveryFixture()
+  const releaseOld = h.http.hold(join)
+  const old = h.root.joinSquad(id)
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialDiscovery()
+  const releaseNew = h.http.hold(join)
+  const current = h.root.joinSquad(id)
+  assert.equal(h.http.countOf(join), 2)
+  releaseOld()
+  await old
+  await h.root.joinSquad(id)
+  h.http.overrides.set('/social/summary', summary)
+  releaseNew()
+  await current
+  assert.deepEqual([h.http.countOf(join), h.errors.length], [2, 0])
+})
+
+test('小队补验：已入队摘要先到，互助仍未返回时就撤下旧行', async () => {
+  const { h, id, join, summary, buttons } = await squadDiscoveryFixture()
+  h.http.overrides.set('/social/summary', summary)
+  const hold = holdMigrationRead(h.http, '/social/helpRequests')
+  const pending = h.root.refresh('social')
+  await hold.waiting
+  const shown = buttons()
+  await h.root.joinSquad(id)
+  hold.release()
+  await pending
+  assert.deepEqual([shown, h.http.countOf(join)], [[], 0])
+})
+
+test('小队补验：新名单读取失败时不恢复旧可加入行，重读正常后可加入', async () => {
+  const { h, path, join, id, summary, buttons } = await squadDiscoveryFixture()
+  const hold = holdMigrationRead(h.http, path)
+  const old = h.root.loadSocialDiscovery()
+  await hold.waiting
+  h.http.failPaths.add(path)
+  await h.root.refresh('social')
+  hold.release()
+  await old
+  await h.root.joinSquad(id)
+  assert.deepEqual([buttons(), h.lastSquadDiscovery?.notice, h.http.countOf(join), h.errors.length],
+    [[], '可加入小队读取中', 0, 1])
+  h.http.failPaths.delete(path)
+  await h.root.loadSocialDiscovery()
+  h.http.overrides.set('/social/summary', summary)
+  await h.root.joinSquad(id)
+  assert.equal(h.http.countOf(join), 1)
+})
+
+// 申请成功不代表入盟。两行分属不同联盟，用来区分目标防重和整页锁定。
+async function allianceApplyFixture(delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const me = String(randomUUID()), first = String(randomUUID()), other = String(randomUUID())
+  const path = '/alliance/list', apply = '/alliance/apply'
+  const list = (applied = false) => ({
+    alliances: [first, other].map((id, i) => ({
+      id, name: i === 0 ? '松山' : '青峰', tag: i === 0 ? '松' : '峰', level: 1,
+      memberCount: 2, memberCap: 20, full: false, applied: i === 0 && applied,
+    })),
+    total: 2, limit: 20, serverNow: SERVER_NOW,
+  })
+  const joined = { ...summaryBody(), alliance: { id: other, name: '青峰', tag: '峰', memberCount: 3 } }
+  h.http.overrides.set('/social/summary', summaryBody())
+  h.http.overrides.set('/social/permissions', permissionBody())
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  h.http.overrides.set(path, list())
+  h.http.overrides.set(apply, summaryBody())
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialDiscovery()
+  const buttons = () => h.lastDiscovery?.rows.map(r => r.actionText)
+  const sends = () => h.http.calls.filter(c => c.path === apply)
+  assert.deepEqual(buttons(), ['申请加入', '申请加入'])
+  assert.deepEqual(h.errors, [])
+  h.http.calls.length = 0
+  return { h, me, first, other, path, apply, joined, list, buttons, sends }
+}
+
+test('申请防重：登录等待及失败都撤销可申请行', async () => {
+  const { h, first, sends, buttons } = await allianceApplyFixture()
+  const next = String(randomUUID())
+  const hold = holdConcurrentLogin(h, next, concurrentLoginReply('biz', next, 3))
+  const pending = powerSessionLogin(h, next)
+  await hold.waiting
+  const during = buttons()
+  await h.root.applyToAlliance(first)
+  hold.release()
+  assert.equal(await pending, false)
+  await h.root.applyToAlliance(first)
+  assert.deepEqual([during, buttons(), sends().length], [[], [], 0])
+})
+
+test('申请防重：同盟连点合并，异盟可同时申请', async () => {
+  const { h, first, other, apply, sends } = await allianceApplyFixture()
+  const release = h.http.hold(apply)
+  const requests = [first, first, other].map(id => h.root.applyToAlliance(id))
+  const sent = sends().map(call => call.body.allianceId)
+  release()
+  await Promise.all(requests)
+  assert.deepEqual(sent, [first, other])
+})
+
+test('申请防重：申请成功但摘要补读失败时只停用目标行', async () => {
+  const { h, first, sends, buttons } = await allianceApplyFixture()
+  h.http.failPaths.add('/social/summary')
+  await h.root.applyToAlliance(first)
+  const after = buttons()
+  await h.root.applyToAlliance(first)
+  assert.deepEqual([after, sends().length], [['已申请', '申请加入'], 1])
+})
+
+test('申请防重：申请前已发出的名单迟回不能恢复已申请行', async () => {
+  const { h, first, path, sends, buttons } = await allianceApplyFixture()
+  const wait = holdMigrationRead(h.http, path)
+  const read = h.root.loadSocialDiscovery()
+  await wait.waiting
+  h.http.failPaths.add('/social/summary')
+  await h.root.applyToAlliance(first)
+  wait.release()
+  await read
+  await h.root.applyToAlliance(first)
+  assert.deepEqual([buttons(), sends().length], [['已申请', '申请加入'], 1])
+})
+
+test('申请复核：已入盟摘要返回后不等成员同步就要撤行', async () => {
+  const { h, first, joined, sends, buttons } = await allianceApplyFixture()
+  h.http.overrides.set('/social/summary', joined)
+  const post = h.http.post.bind(h.http)
+  const release = h.http.hold('/alliance/sync')
+  let signal!: () => void
+  const syncing = new Promise<void>(resolve => { signal = resolve })
+  h.http.post = (url, body, headers) => {
+    if (new URL(url).pathname === '/alliance/sync') signal()
+    return post(url, body, headers)
+  }
+  const refresh = h.root.refresh('social')
+  await syncing
+  const shown = buttons()
+  const attempt = h.root.applyToAlliance(first)
+  release()
+  await Promise.all([attempt, refresh])
+  assert.deepEqual([shown, buttons(), sends().length], [[], [], 0])
+})
+
+test('申请复核：旧申请成功迟回不能给新账号发起补读', async () => {
+  const { h, first, apply } = await allianceApplyFixture()
+  const release = h.http.hold(apply)
+  const old = h.root.applyToAlliance(first)
+  assert.equal(await powerSessionLogin(h), true)
+  const status = () => [h.http.calls.length, h.errors.length, h.events.length]
+  const before = status()
+  release()
+  await old
+  assert.deepEqual(status(), before)
+})
+
+async function allianceApplyRefusal(code: number, expected: string[]) {
+  const { h, first, buttons, sends } = await allianceApplyFixture()
+  h.http.bizFailNext = { code, msg: '申请受限', detail: null }
+  await h.root.applyToAlliance(first)
+  const after = buttons()
+  await h.root.applyToAlliance(first)
+  assert.deepEqual([after, sends().length, h.errors.length], [expected, 1, 1])
+}
+
+test('申请复核：明确已申请只停用本盟', () => allianceApplyRefusal(10022, ['已申请', '申请加入']))
+test('申请复核：明确满员只停用本盟', () => allianceApplyRefusal(10012, ['已满', '申请加入']))
+test('申请复核：明确已经入盟撤销全部申请行', () => allianceApplyRefusal(10011, []))
+
+async function allianceApplyBackoff(action: 'list' | 'apply', change: 'same' | 'other' | 'none') {
+  let signal!: () => void, resume!: () => void
+  const paused = new Promise<void>(resolve => { signal = resolve })
+  const gate = new Promise<void>(resolve => { resume = resolve })
+  const { h, me, first, path, apply, joined, list } = await allianceApplyFixture(async () => { signal(); await gate })
+  const get = h.http.get.bind(h.http), post = h.http.post.bind(h.http)
+  const owners: (string | undefined)[] = [], keys: string[] = []
+  h.http.get = async (url, headers = {}) => {
+    if (action === 'list' && new URL(url).pathname === path) {
+      owners.push(headers['X-Player-Id'])
+      if (owners.length === 1) throw new Error('合成联盟列表断连')
+    }
+    return get(url, headers)
+  }
+  h.http.post = async (url, body, headers = {}) => {
+    if (new URL(url).pathname === apply) {
+      owners.push(headers['X-Player-Id'])
+      keys.push((JSON.parse(body) as { requestId: string }).requestId)
+      if (owners.length === 1) return { status: 503, bodyText: '' }
+    }
+    return post(url, body, headers)
+  }
+  const pending = action === 'list' ? h.root.loadSocialDiscovery() : h.root.applyToAlliance(first)
+  await paused
+  if (change !== 'none') {
+    h.http.overrides.set('/social/summary', joined)
+    assert.equal(await powerSessionLogin(h, change === 'same' ? me : randomUUID()), true)
+  } else h.http.overrides.set(path, list(true))
+  const before = h.errors.length
+  resume()
+  await pending
+  assert.deepEqual(owners, change === 'none' ? [me, me] : [me])
+  assert.equal(h.errors.length, before)
+  if (change === 'none' && action === 'apply') {
+    assert.ok(keys[0])
+    assert.equal(keys[0], keys[1])
+  }
+}
+
+test('申请复核：名单断连同号重登不重发', () => allianceApplyBackoff('list', 'same'))
+test('申请复核：名单断连切号不重发', () => allianceApplyBackoff('list', 'other'))
+test('申请复核：申请退避同号重登不重发', () => allianceApplyBackoff('apply', 'same'))
+test('申请复核：申请退避切号不重发', () => allianceApplyBackoff('apply', 'other'))
+
+test('申请补充：同会话名单断连仍能重试', () => allianceApplyBackoff('list', 'none'))
+test('申请补充：同会话申请遇到 503 沿用请求号', () => allianceApplyBackoff('apply', 'none'))
+
+test('申请补充：通用幂等冲突不推断已申请，显式重试换请求号', async () => {
+  const { h, first, buttons, sends, path, list } = await allianceApplyFixture()
+  h.http.bizFailNext = { code: 1002, msg: '请求重复提交', detail: null }
+  await h.root.applyToAlliance(first)
+  assert.deepEqual(buttons(), ['申请加入', '申请加入'])
+  assert.equal(h.errors.length, 1)
+  h.http.overrides.set(path, list(true))
+  await h.root.applyToAlliance(first)
+  assert.equal(sends().length, 2)
+  const [firstRequest, retry] = sends()
+  assert.ok(firstRequest && retry)
+  assert.notEqual(firstRequest.body.requestId, retry.body.requestId)
+  assert.deepEqual(buttons(), ['已申请', '申请加入'])
+})
+
+test('申请补充：重登后旧回执不能解锁新申请或触发补读', async () => {
+  const { h, me, first, apply, sends, path, list } = await allianceApplyFixture()
+  const releaseOld = h.http.hold(apply)
+  const old = h.root.applyToAlliance(first)
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialDiscovery()
+  const releaseNew = h.http.hold(apply)
+  const current = h.root.applyToAlliance(first)
+  const before = h.http.countOf('/social/summary')
+  releaseOld()
+  await old
+  const duplicate = h.root.applyToAlliance(first)
+  const status = [sends().length, h.http.countOf('/social/summary')]
+  h.http.overrides.set(path, list(true))
+  releaseNew()
+  await Promise.all([current, duplicate])
+  assert.deepEqual(status, [2, before])
+  assert.equal(h.http.countOf('/social/summary'), before + 1)
+})
+
+test('申请补充：已入盟拒绝后旧摘要和进页不能解锁，新摘要可恢复', async () => {
+  const { h, first, buttons, path } = await allianceApplyFixture()
+  const wait = holdMigrationRead(h.http, '/social/summary')
+  const pending = h.root.refresh('social')
+  await wait.waiting
+  h.http.bizFailNext = { code: 10011, msg: '已经入盟', detail: null }
+  await h.root.applyToAlliance(first)
+  wait.release()
+  await pending
+  await h.root.loadSocialDiscovery()
+  assert.deepEqual([buttons(), h.http.countOf(path)], [[], 0])
+  await h.root.refresh('social')
+  assert.deepEqual([buttons(), h.http.countOf(path)], [['申请加入', '申请加入'], 1])
+})
+
+test('申请补充：补读列表失败不能重新发单，恢复后按新名单开放', async () => {
+  const { h, first, path, buttons, sends } = await allianceApplyFixture()
+  h.http.failPaths.add(path)
+  await h.root.applyToAlliance(first)
+  await h.root.applyToAlliance(first)
+  assert.deepEqual([buttons(), sends().length], [[], 1])
+  h.http.failPaths.delete(path)
+  await h.root.loadSocialDiscovery()
+  assert.deepEqual(buttons(), ['申请加入', '申请加入'])
+})
+
+test('申请补充：两盟回执逆序并且补读失败时保留两条申请结论', async () => {
+  const { h, first, other, apply, buttons, sends } = await allianceApplyFixture()
+  h.http.failPaths.add('/social/summary')
+  const release = h.http.hold(apply)
+  const pending = h.root.applyToAlliance(first)
+  await h.root.applyToAlliance(other)
+  const during = buttons()
+  release()
+  await pending
+  assert.deepEqual(during, ['申请加入', '已申请'])
+  assert.deepEqual(buttons(), ['已申请', '已申请'])
+  assert.deepEqual(sends().map(c => c.body.allianceId), [first, other])
+})
+
+test('申请补充：旧申请被拒时新账号不报错也不改行', async () => {
+  const { h, first, apply, buttons } = await allianceApplyFixture()
+  const release = h.http.hold(apply)
+  const pending = h.root.applyToAlliance(first)
+  assert.equal(await powerSessionLogin(h), true)
+  await h.root.loadSocialDiscovery()
+  h.http.bizFailNext = { code: 10022, msg: '已申请', detail: null }
+  const before = [buttons(), h.errors.length, h.events.length]
+  release()
+  await pending
+  assert.deepEqual([buttons(), h.errors.length, h.events.length], before)
+})
+
+async function reviewDecisionFixture(delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const me = String(randomUUID()), applicant = String(randomUUID()), other = String(randomUUID())
+  const summary = { ...summaryBody(), alliance: { id: String(randomUUID()), name: '春山', tag: '春', memberCount: 2 } }
+  const review = '/alliance/review', path = '/alliance/applications'
+  h.http.overrides.set('/social/summary', summary)
+  h.http.overrides.set('/social/permissions', { ...permissionBody(), permissions: ['APPROVE_APPLICATION'] })
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  h.http.overrides.set(path, {
+    applicants: [applicant, other].map((playerId, index) => ({
+      playerId, nickname: index === 0 ? '秋叶' : '霜华', mainCityLevel: 3,
+    })), total: 2, limit: 50, serverNow: SERVER_NOW,
+  })
+  h.http.overrides.set(review, summary)
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialDiscovery()
+  assert.deepEqual(h.lastApplications?.rows.map(r => r.id), [applicant, other])
+  assert.deepEqual(h.errors, [])
+  h.http.calls.length = 0
+  const decisions = () => h.http.calls.filter(c => c.path === review).map(c => [c.body.applicantId, c.body.approve])
+  return { h, me, applicant, other, review, path, decisions }
+}
+
+async function concurrentDecisions(approve: boolean) {
+  const { h, applicant, other, review, decisions } = await reviewDecisionFixture()
+  const release = h.http.hold(review)
+  const pending = [
+    h.root.reviewApplication(applicant, approve), h.root.reviewApplication(applicant, !approve),
+    h.root.reviewApplication(applicant, approve), h.root.reviewApplication(other, !approve),
+  ]
+  const sent = decisions()
+  release()
+  await Promise.all(pending)
+  assert.deepEqual(sent, [[applicant, approve], [other, !approve]])
+}
+
+test('入盟决策：批准未决不能再拒绝或重复批准，其他申请人可审', () => concurrentDecisions(true))
+test('入盟决策：拒绝未决不能再批准或重复拒绝，其他申请人可审', () => concurrentDecisions(false))
+
+test('入盟决策：同号重登后旧审批回执不补读或解除新审批保护', async () => {
+  const { h, me, applicant, review, decisions } = await reviewDecisionFixture()
+  const releaseOld = h.http.hold(review)
+  const old = h.root.reviewApplication(applicant, true)
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialDiscovery()
+  const releaseNew = h.http.hold(review)
+  const fresh = h.root.reviewApplication(applicant, false)
+  const before = h.http.countOf('/social/summary')
+  releaseOld()
+  await old
+  const duplicate = h.root.reviewApplication(applicant, true)
+  const seen = [decisions(), h.http.countOf('/social/summary')]
+  releaseNew()
+  await Promise.all([fresh, duplicate])
+  assert.deepEqual(seen, [[[applicant, true], [applicant, false]], before])
+  assert.equal(h.http.countOf('/social/summary'), before + 1)
+})
+
+async function reviewDecisionRetry(change: 'same' | 'other' | 'none') {
+  let begin!: () => void, release!: () => void
+  const started = new Promise<void>(resolve => { begin = resolve })
+  const wait = new Promise<void>(resolve => { release = resolve })
+  const { h, me, applicant, review } = await reviewDecisionFixture(async () => { begin(); await wait })
+  const post = h.http.post.bind(h.http)
+  const attempts: Array<[string | undefined, string]> = []
+  h.http.post = async (url, body, headers = {}) => {
+    if (new URL(url).pathname === review) {
+      attempts.push([headers['X-Player-Id'], body])
+      if (attempts.length === 1) return { status: 503, bodyText: '' }
+    }
+    return post(url, body, headers)
+  }
+  const decision = h.root.reviewApplication(applicant, false)
+  await started
+  if (change !== 'none') assert.equal(await powerSessionLogin(h, change === 'same' ? me : randomUUID()), true)
+  const before = h.errors.length
+  release()
+  await decision
+  assert.equal(attempts[0]?.[0], me)
+  assert.equal(attempts.length, change === 'none' ? 2 : 1)
+  if (change === 'none') assert.deepEqual(attempts[0], attempts[1])
+  assert.equal(h.errors.length, before)
+}
+
+test('入盟决策：拒绝退避时同号重登不重发', () => reviewDecisionRetry('same'))
+test('入盟决策：拒绝退避时切换账号不重发', () => reviewDecisionRetry('other'))
+
+test('入盟决策补充：同会话重试保留审核人、申请人、决定和请求号', () => reviewDecisionRetry('none'))
+
+test('入盟决策补充：服务繁忙后可重新选择，显式重试换请求号', async () => {
+  const { h, review, applicant, decisions } = await reviewDecisionFixture()
+  h.http.failPaths.add(review)
+  await h.root.reviewApplication(applicant, false)
+  assert.equal(h.errors.length, 1)
+  h.http.failPaths.delete(review)
+  await h.root.reviewApplication(applicant, true)
+  assert.deepEqual(decisions(), [[applicant, false], [applicant, true]])
+  const keys = h.http.calls.filter(c => c.path === review).map(c => c.body.requestId)
+  assert.notEqual(keys[0], keys[1])
+})
+
+async function consumedApplication(approve: boolean, truncated: boolean) {
+  const { h, path, applicant, other, decisions } = await reviewDecisionFixture()
+  if (truncated) {
+    h.http.overrides.set(path, { ...h.http.overrides.get(path) as object, total: 7, limit: 2 })
+    await h.root.loadSocialDiscovery()
+  }
+  const rows = () => h.lastApplications?.rows.map(row => row.id)
+  assert.deepEqual(rows(), [applicant, other])
+  // 旧 GET 已经在路上，审批成功后的摘要又读不到。既不能恢复旧申请，也不能丢掉另一行。
+  const release = h.http.hold(path)
+  const before = h.http.countOf(path)
+  const stale = h.root.loadSocialDiscovery()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  assert.equal(h.http.countOf(path), before + 1)
+  h.http.failPaths.add('/social/summary')
+  await h.root.reviewApplication(applicant, approve)
+  const after = [rows(), h.lastApplications?.notice]
+  release()
+  await stale
+  const restored = rows()
+  await h.root.reviewApplication(applicant, !approve)
+  await h.root.reviewApplication(other, !approve)
+  assert.deepEqual(after, [[other], truncated ? '共 6 条待处理，这里只显示前 1 条' : ''])
+  assert.deepEqual(restored, [other])
+  assert.deepEqual(decisions(), [[applicant, approve], [other, !approve]])
+  assert.deepEqual(rows(), [])
+  assert.equal(h.lastApplications?.notice, truncated ? '还有 5 条待处理，请刷新名单' : '暂时没有待处理的申请')
+  // 之后的新读取可以确认同一个人重新申请，不能按 ID 永久拉黑。
+  await h.root.loadSocialDiscovery()
+  assert.deepEqual(rows(), [applicant, other])
+}
+
+test('审批名单归属：批准后摘要失败，旧读不回填，保留截断总数', () => consumedApplication(true, true))
+test('审批名单归属：拒绝后摘要失败，迟回不能恢复可点击行', () => consumedApplication(false, false))
+
+async function reviewBusinessResult(code: number) {
+  const { h, applicant, other, decisions } = await reviewDecisionFixture()
+  h.http.bizFailNext = { code, msg: code === 10011 ? '你已经在一个联盟里' : '审批未完成', detail: null }
+  await h.root.reviewApplication(applicant, true)
+  assert.equal(h.errors.length, 1)
+  if (code === 10011) assert.match(h.errors[0]![1], /对方|申请人/)
+  const lostAccess = code === 10040 || code === 10010
+  assert.deepEqual(h.lastApplications?.rows.map(r => r.id), lostAccess ? [] : [other])
+  await h.root.reviewApplication(applicant, false)
+  if (lostAccess) await h.root.reviewApplication(other, false)
+  assert.deepEqual(decisions(), [[applicant, true]])
+  assert.deepEqual(h.hintReceipts, code === 10021 ? ['申请不存在或已处理'] : [])
+}
+
+test('入盟审批反馈：拒绝已失效的申请，只提示一次且不暴露详情', async () => {
+  const { h, applicant, other, review, decisions } = await reviewDecisionFixture()
+  const release = h.http.hold(review)
+  const pending = h.root.reviewApplication(applicant, false)
+  await h.root.reviewApplication(applicant, true)
+  h.http.bizFailNext = { code: 10021, msg: '申请不存在或已处理', detail: 'applicantId=' + applicant }
+  release()
+  await pending
+  await h.root.reviewApplication(applicant, false)
+  assert.deepEqual(decisions(), [[applicant, false]])
+  assert.deepEqual(h.lastApplications?.rows.map(row => row.id), [other])
+  assert.deepEqual(h.hintReceipts, ['申请不存在或已处理'])
+})
+
+test('入盟审批反馈：旧账号迟回 10021 不撤新账号同 ID 申请也不提示', async () => {
+  const { h, applicant, review, decisions } = await reviewDecisionFixture()
+  const release = h.http.hold(review)
+  const old = h.root.reviewApplication(applicant, true)
+  assert.ok(await powerSessionLogin(h))
+  await h.root.loadSocialDiscovery()
+  const before = h.lastApplications
+  assert.equal(before?.rows[0]?.id, applicant)
+  h.http.bizFailNext = { code: 10021, msg: '申请不存在或已处理', detail: null }
+  release()
+  await old
+  assert.deepEqual(decisions(), [[applicant, true]])
+  assert.equal(h.lastApplications, before)
+  assert.deepEqual(h.hintReceipts, [])
+  assert.deepEqual(h.errors, [])
+})
+
+test('审批名单归属：已由他人处理只撤对应行', () => reviewBusinessResult(10021))
+test('审批名单归属：申请人加入别盟不改变自己归属', () => reviewBusinessResult(10011))
+test('审批名单归属：满员前服务端已移除申请', () => reviewBusinessResult(10012))
+test('审批名单归属：审批时失权撤掉全表', () => reviewBusinessResult(10040))
+test('审批名单归属：审批时联盟不存在撤掉全表', () => reviewBusinessResult(10010))
+
+test('审批名单归属：与进页并发的权限更新先于名单，降权时不借旧权限读取', async () => {
+  const { h, applicant, path, decisions } = await reviewDecisionFixture()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  const release = h.http.hold('/social/permissions')
+  const gates = h.root.loadSocialGates()
+  const discovery = h.root.loadSocialDiscovery()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  release()
+  await Promise.all([gates, discovery])
+  await h.root.reviewApplication(applicant, true)
+  assert.deepEqual([h.http.countOf(path), h.lastApplications?.rows, decisions()], [0, [], []])
+})
+
+test('审批名单归属：摘要刷新先读新权限，降权不再拉名单', async () => {
+  const { h, path, applicant, decisions } = await reviewDecisionFixture()
+  h.http.overrides.set('/social/permissions', permissionBody())
+  await h.root.refresh('social')
+  await h.root.reviewApplication(applicant, false)
+  assert.deepEqual([h.http.countOf(path), h.lastApplications?.rows, decisions()], [0, [], []])
+})
+
+test('审批名单归属：权限断开后在途名单不能回填，恢复权限可重新读取', async () => {
+  const { h, path, applicant, decisions } = await reviewDecisionFixture()
+  const release = h.http.hold(path)
+  const pending = h.root.loadSocialDiscovery()
+  await new Promise<void>(resolve => setImmediate(resolve))
+  assert.equal(h.http.countOf(path), 1)
+  h.http.failPaths.add('/social/permissions')
+  await h.root.loadSocialGates()
+  const revoked = h.lastApplications?.rows
+  release()
+  await pending
+  await h.root.reviewApplication(applicant, true)
+  assert.deepEqual([revoked, h.lastApplications?.rows, decisions()], [[], [], []])
+  h.http.failPaths.clear()
+  await h.root.loadSocialDiscovery()
+  assert.equal(h.lastApplications?.rows[0]?.id, applicant)
+})
+
+test('审批名单归属：换盟摘要到达即撤旧行，新盟同 ID 申请不受前盟审批迟回影响', async () => {
+  const { h, review, applicant, decisions } = await reviewDecisionFixture()
+  const releaseReview = h.http.hold(review)
+  const old = h.root.reviewApplication(applicant, false)
+  const summary = { ...summaryBody(), alliance: { id: randomUUID(), name: '青岚', tag: '岚', memberCount: 3 } }
+  h.http.overrides.set('/social/summary', summary)
+  h.http.overrides.set(review, summary)
+  const releaseSync = h.http.hold('/alliance/sync')
+  const refresh = h.root.refresh('social')
+  await new Promise<void>(resolve => setImmediate(resolve))
+  const early = h.lastApplications?.rows
+  releaseSync()
+  await refresh
+  const releaseNew = h.http.hold(review)
+  const current = h.root.reviewApplication(applicant, true)
+  const before = h.http.countOf('/social/summary')
+  releaseReview()
+  await old
+  const seen = [decisions(), h.http.countOf('/social/summary'), h.lastApplications?.rows[0]?.id]
+  releaseNew()
+  await current
+  assert.equal(h.http.countOf('/alliance/sync') > 0, true)
+  assert.deepEqual(early, [])
+  assert.deepEqual(seen, [[[applicant, false], [applicant, true]], before, applicant])
+})
+
+test('审批名单归属：退盟后即使权限接口仍返回旧许可也不拉名单', async () => {
+  const { h, path, applicant, decisions } = await reviewDecisionFixture()
+  h.http.overrides.set('/social/summary', summaryBody())
+  await h.root.refresh('social')
+  await h.root.reviewApplication(applicant, true)
+  assert.deepEqual([h.http.countOf(path), h.lastApplications?.rows, decisions()], [0, [], []])
+})
+
+test('审批名单归属：已退出联盟但摘要暂时失败，不能再批准', async () => {
+  const { h, applicant, decisions } = await reviewDecisionFixture()
+  h.http.overrides.set('/alliance/leave', summaryBody())
+  h.http.failPaths.add('/social/summary')
+  await h.root.requestExit('alliance', 'leave')
+  await h.root.requestExit('alliance', 'leave')
+  await h.root.loadSocialDiscovery()
+  await h.root.reviewApplication(applicant, true)
+  assert.equal(h.http.countOf('/alliance/leave'), 1)
+  assert.deepEqual([h.lastApplications?.rows, decisions()], [[], []])
+})
+
+test('审批名单归属：创建政策未读到，重新登录也必须清空审批权与旧名单', async () => {
+  const { h, path, applicant, decisions } = await reviewDecisionFixture()
+  h.http.failPaths.add('/social/createPolicy')
+  await powerSessionLogin(h)
+  await h.root.loadSocialDiscovery()
+  assert.equal(h.lastApplications?.rows[0]?.id, applicant)
+  h.http.overrides.set('/social/permissions', permissionBody())
+  const release = h.http.hold('/player/init')
+  const login = powerSessionLogin(h)
+  const during = [h.lastApplications?.rows, h.lastPermissions?.loaded]
+  const before = h.http.countOf(path)
+  release()
+  assert.ok(await login)
+  await h.root.loadSocialDiscovery()
+  await h.root.reviewApplication(applicant, false)
+  assert.deepEqual(during, [[], false])
+  assert.deepEqual([h.http.countOf(path) - before, h.lastApplications?.rows, decisions()], [0, [], []])
+})
+
+test('审批名单归属：未展示的申请不允许直接审批', async () => {
+  const { h, decisions } = await reviewDecisionFixture()
+  await h.root.reviewApplication(randomUUID(), false)
+  assert.deepEqual(decisions(), [])
+})
+
+test('审批资格边界：转让成功后补读摘要失败，立即撤掉两键并丢弃旧审批', async () => {
+  const { h, applicant, other, review, decisions } = await reviewDecisionFixture()
+  const release = h.http.hold(review)
+  const old = h.root.reviewApplication(applicant, true)
+  const target = randomUUID()
+  h.http.overrides.set('/alliance/transfer', h.http.overrides.get('/social/summary'))
+  h.http.failPaths.add('/social/summary')
+  await h.root.requestTransfer('alliance', target)
+  await h.root.requestTransfer('alliance', target)
+  assert.equal(h.http.countOf('/alliance/transfer'), 1)
+  const early = h.lastApplications?.rows
+  await h.root.reviewApplication(other, false)
+  release()
+  await old
+  assert.deepEqual([early, decisions(), h.http.countOf('/social/summary')], [[], [[applicant, true]], 1])
+})
+
+test('审批资格边界：换盟不能合并旧权限请求，原盟授权迟回也不再放行', async () => {
+  const { h, applicant, path, decisions } = await reviewDecisionFixture()
+  const perms = '/social/permissions'
+  const grant = h.http.overrides.get(perms)
+  h.http.queueResponses(perms, grant, grant)
+  const release = h.http.hold(perms)
+  const old = h.root.loadSocialGates()
+  h.http.overrides.set(perms, permissionBody())
+  h.http.overrides.set('/social/summary', {
+    ...summaryBody(), alliance: { id: randomUUID(), name: '松峰', tag: '松', memberCount: 1 },
+  })
+  const fresh = h.root.refresh('social')
+  await new Promise<void>(resolve => setImmediate(resolve))
+  const pulled = h.http.countOf(perms)
+  release()
+  await Promise.all([old, fresh])
+  await h.root.reviewApplication(applicant, false)
+  assert.deepEqual([pulled, h.lastPermissions?.alliance, h.http.countOf(path), decisions()], [4, permissionBody().permissions, 0, []])
+})
+
+async function rosterAccessDenied(code: number) {
+  const { h, applicant, path, review, decisions } = await reviewDecisionFixture()
+  const release = h.http.hold(review)
+  const old = h.root.reviewApplication(applicant, false)
+  const get = h.http.get.bind(h.http)
+  h.http.get = (url, headers) => {
+    if (new URL(url).pathname === path) h.http.bizFailNext = { code, msg: '名单不可读', detail: null }
+    return get(url, headers)
+  }
+  await h.root.loadSocialDiscovery()
+  const state = [h.lastApplications?.notice, h.lastPermissions?.alliance, h.http.countOf(path)]
+  release()
+  await old
+  assert.deepEqual(state, ['', [], 1])
+  assert.deepEqual([decisions(), h.http.countOf('/social/summary'), h.lastApplications?.rows], [[[applicant, false]], 0, []])
+  assert.equal(h.errors.length, 1)
+}
+
+test('审批资格边界：读名单时联盟不存在，先前的拒绝回执不能触发补读', () => rosterAccessDenied(10010))
+test('审批资格边界：读名单时已失权，先前的拒绝回执不能触发补读', () => rosterAccessDenied(10040))
+
+
+test('入盟决策补充：切换账号后旧审批迟回不报错、不记失败、不触发读取', async () => {
+  const { h, review, applicant } = await reviewDecisionFixture()
+  const release = h.http.hold(review)
+  const old = h.root.reviewApplication(applicant, true)
+  assert.equal(await powerSessionLogin(h), true)
+  const state = () => [h.http.calls.length, h.errors.length, h.events.length]
+  const before = state()
+  release()
+  await old
+  assert.deepEqual(state(), before)
+})
+
+async function rosterReadBackoff(change: 'relogin' | 'switch' | 'stay') {
+  let asleep!: () => void, wake!: () => void
+  const delayed = new Promise<void>(resolve => { asleep = resolve })
+  const wait = new Promise<void>(resolve => { wake = resolve })
+  const { h, path, me } = await reviewDecisionFixture(async () => { asleep(); await wait })
+  const get = h.http.get.bind(h.http)
+  const attempts: Array<string | undefined> = []
+  let duringLogin = false
+  h.http.get = async (url, headers = {}) => {
+    if (!duringLogin && new URL(url).pathname === path) {
+      attempts.push(headers['X-Player-Id'])
+      if (attempts.length === 1) return { status: 503, bodyText: '' }
+    }
+    return get(url, headers)
+  }
+  const reading = h.root.loadSocialDiscovery()
+  await delayed
+  if (change !== 'stay') {
+    duringLogin = true
+    assert.equal(await powerSessionLogin(h, change === 'relogin' ? me : randomUUID()), true)
+    duringLogin = false
+  }
+  const before = h.errors.length
+  wake()
+  await reading
+  assert.deepEqual(attempts, change === 'stay' ? [me, me] : [me])
+  assert.equal(h.errors.length, before)
+}
+
+test('审批名单退避：同号重登后不再读取旧名单', () => rosterReadBackoff('relogin'))
+test('审批名单退避：换号后不借用新身份补发旧读取', () => rosterReadBackoff('switch'))
+test('审批名单退避：同一登录可用原身份补读', () => rosterReadBackoff('stay'))
+
+// 这六条写口不带组织 ID。确认和退避都必须只属于发起时的登录及那一次入队、入盟。
+type MembershipAction = 'leave' | 'disband' | 'transfer'
+async function membershipFixture(scope: ExitKey['scope'], action: MembershipAction, delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const me = String(randomUUID()), member = String(randomUUID())
+  const path = '/' + scope + '/' + action
+  const summary = {
+    ...summaryBody(),
+    squad: { id: String(randomUUID()), name: '山泉', leaderId: me, members: [] },
+    alliance: { id: String(randomUUID()), name: '江水', tag: '江', memberCount: 2 },
+  }
+  const grant = { ...permissionBody(), permissions: ['TRANSFER_LEADER', 'DISBAND_ALLIANCE', 'DISBAND_SQUAD'] }
+  h.http.overrides.set('/social/summary', summary)
+  h.http.overrides.set('/social/permissions', grant)
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  h.http.overrides.set(path, action === 'transfer' ? summary : { ...summary, [scope]: null })
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialGates()
+  assert.deepEqual(h.errors, [])
+  h.http.calls.length = 0
+  const press = () => action === 'transfer'
+    ? h.root.requestTransfer(scope, member) : h.root.requestExit(scope, action)
+  async function changeOrg(revert = false) {
+    h.http.overrides.set('/social/summary', revert ? summary : {
+      ...summary, [scope]: { ...summary[scope], id: randomUUID() },
+    })
+    await h.root.refresh('social')
+  }
+  const sent = () => h.http.calls.filter(c => c.path === path)
+  return { h, me, member, scope, path, press, sent, changeOrg, summary, grant }
+}
+
+async function membershipBackoff(scope: ExitKey['scope'], action: MembershipAction,
+                                 change: 'login' | 'other' | 'org' | 'none') {
+  let begin!: () => void, release!: () => void
+  const waiting = new Promise<void>(resolve => { begin = resolve })
+  const delayed = new Promise<void>(resolve => { release = resolve })
+  const { h, me, member, path, press, changeOrg } = await membershipFixture(scope, action,
+    async () => { begin(); await delayed })
+  const post = h.http.post.bind(h.http)
+  const attempts: Array<[string | undefined, string]> = []
+  h.http.post = async (url, body, headers = {}) => {
+    if (new URL(url).pathname === path) {
+      attempts.push([headers['X-Player-Id'], body])
+      if (attempts.length === 1) {
+        if (change === 'login') throw new Error('合成断连')
+        return { status: 503, bodyText: '' }
+      }
+    }
+    return post(url, body, headers)
+  }
+  await press()
+  const old = press()
+  await waiting
+  if (change === 'org') { await changeOrg(); await changeOrg(true) }
+  if (change === 'login' || change === 'other') {
+    assert.equal(await powerSessionLogin(h, change === 'login' ? me : randomUUID()), true)
+  }
+  const before = h.http.countOf('/social/summary')
+  release()
+  await old
+  assert.equal(attempts[0]?.[0], me)
+  assert.equal(attempts.length, change === 'none' ? 2 : 1)
+  if (change === 'none') {
+    assert.deepEqual(attempts[0], attempts[1])
+    const body = JSON.parse(attempts[0]![1])
+    assert.ok(body.requestId)
+    assert.equal(body.memberId, action === 'transfer' ? member : undefined)
+  }
+  assert.equal(h.http.countOf('/social/summary'), before + (change === 'none' ? 1 : 0))
+  assert.deepEqual([h.net.pendingCount(), h.errors], [0, []])
+}
+
+for (const scope of ['squad', 'alliance'] as const) {
+  for (const action of ['leave', 'disband', 'transfer'] as const) {
+    const title = '组织二次确认：' + scope + '/' + action
+    for (const change of ['login', 'other', 'org'] as const) {
+      test(title + ' 首按失效 ' + change, async () => {
+        const { h, me, press, sent, changeOrg } = await membershipFixture(scope, action)
+        await press()
+        if (change === 'org') { await changeOrg(); await changeOrg(true) }
+        else assert.equal(await powerSessionLogin(h, change === 'login' ? me : randomUUID()), true)
+        await press()
+        assert.equal(sent().length, 0)
+        await press()
+        assert.equal(sent().length, 1)
+      })
+      test(title + ' 退避失效 ' + change, () => membershipBackoff(scope, action, change))
+    }
+    test(title + ' 同组织原键重试并刷新', () => membershipBackoff(scope, action, 'none'))
+    test(title + ' 换动作必须重按', async () => {
+      const { h, member, press, sent } = await membershipFixture(scope, action)
+      await press()
+      if (action === 'transfer') await h.root.requestExit(scope, 'leave')
+      else await h.root.requestTransfer(scope, member)
+      await press()
+      assert.equal(sent().length, 0)
+      await press()
+      assert.equal(sent().length, 1)
+    })
+    test(title + ' 未决只发一次，拒绝后可重新确认', async () => {
+      const { h, path, press, sent } = await membershipFixture(scope, action)
+      await press()
+      const release = h.http.hold(path)
+      const old = press()
+      await press()
+      await press()
+      const count = sent().length
+      h.http.failPaths.add(path)
+      release()
+      await old
+      assert.deepEqual([count, h.errors.length], [1, 1])
+      h.http.failPaths.delete(path)
+      await press()
+      assert.equal(sent().length, 1)
+      await press()
+      assert.equal(sent().length, 2)
+      assert.notEqual(sent()[0]?.body.requestId, sent()[1]?.body.requestId)
+    })
+    for (const change of ['org', 'other'] as const) {
+      for (const result of ['ok', 'biz', 'disconnect'] as const) {
+        test(title + ' 迟回 ' + change + '/' + result, async () => {
+          const { h, path, press, changeOrg } = await membershipFixture(scope, action)
+          const post = h.http.post.bind(h.http)
+          let resume!: () => void, attempts = 0
+          const blocked = new Promise<void>(resolve => { resume = resolve })
+          h.http.post = async (url, body, headers) => {
+            if (new URL(url).pathname === path) {
+              attempts++
+              await blocked
+              if (result === 'disconnect') throw new Error('合成迟到断连')
+              if (result === 'biz') h.http.failPaths.add(path)
+            }
+            return post(url, body, headers)
+          }
+          await press()
+          const old = press()
+          assert.equal(attempts, 1)
+          if (change === 'org') await changeOrg()
+          else assert.equal(await powerSessionLogin(h), true)
+          const snapshot = () => [h.http.countOf('/social/summary'), h.http.countOf('/social/reddot'),
+            h.errors.length, h.net.isOnline(), h.net.pendingCount(), attempts]
+          const before = snapshot()
+          resume()
+          await old
+          assert.deepEqual(snapshot(), before)
+        })
+      }
+    }
+  }
+}
+
+for (const scope of ['squad', 'alliance'] as const) {
+  const title = '组织确认边界：' + scope
+  for (const action of ['disband', 'transfer'] as const) {
+    test(title + ' 失权再授权不能续按 ' + action, async () => {
+      const { h, grant, press, sent } = await membershipFixture(scope, action)
+      await press()
+      h.http.overrides.set('/social/permissions', permissionBody())
+      await h.root.loadSocialGates()
+      h.http.overrides.set('/social/permissions', grant)
+      await h.root.loadSocialGates()
+      await press()
+      assert.equal(sent().length, 0)
+      await press()
+      assert.equal(sent().length, 1)
+    })
+  }
+  for (const action of ['leave', 'disband', 'transfer'] as const) {
+    test(title + ' 旧回执不能解开新组织的在途保护 ' + action, async () => {
+      const { h, path, press, sent, changeOrg } = await membershipFixture(scope, action)
+      const first = h.http.hold(path)
+      await press()
+      const old = press()
+      await changeOrg()
+      const second = h.http.hold(path)
+      await press()
+      const fresh = press()
+      const count = sent().length
+      first()
+      await old
+      await press()
+      await press()
+      second()
+      await fresh
+      assert.deepEqual([count, sent().length], [2, 2])
+    })
+    test(title + ' 成功后摘要失败也撤回旧管理权限 ' + action, async () => {
+      const { h, path, press } = await membershipFixture(scope, action)
+      h.http.failPaths.add('/social/summary')
+      await press()
+      await press()
+      assert.equal(h.http.countOf(path), 1)
+      assert.equal(h.http.countOf('/social/summary'), 1)
+      assert.equal(h.errors.length, 1)
+      assert.deepEqual(h.lastPermissions?.[scope], [])
+    })
+  }
+}
+
+for (const scope of ['squad', 'alliance'] as const) {
+  const title = '组织独立校验：' + scope
+  for (const action of ['leave', 'disband', 'transfer'] as const) {
+    test(title + ' 另一层级更换组织不吞掉当前写入 ' + action, async () => {
+      const { h, path, press, sent, summary } = await membershipFixture(scope, action)
+      const other = scope === 'squad' ? 'alliance' : 'squad'
+      const release = h.http.hold(path)
+      await press()
+      const old = press()
+      h.http.overrides.set('/social/summary', {
+        ...summary, [other]: { ...summary[other], id: randomUUID() },
+      })
+      await h.root.refresh('social')
+      const before = h.http.countOf('/social/summary')
+      release()
+      await old
+      assert.deepEqual([sent().length, h.http.countOf('/social/summary') - before, h.errors], [1, 1, []])
+    })
+    test(title + ' 成功前的旧授权不能覆盖已撤回的管理权限 ' + action, async () => {
+      const { h, path, press } = await membershipFixture(scope, action)
+      const release = h.http.hold('/social/permissions')
+      const old = h.root.loadSocialGates()
+      h.http.failPaths.add('/social/summary')
+      await press()
+      await press()
+      release()
+      await old
+      assert.equal(h.http.countOf(path), 1)
+      assert.deepEqual(h.lastPermissions?.[scope], [])
+    })
+  }
+}
+
+for (const scope of ['squad', 'alliance'] as const) {
+  const title = '组织目标确认：' + scope
+  test(title + ' 连换两次目标只能转给最后一次确认的人', async () => {
+    const { h, press, sent, member } = await membershipFixture(scope, 'transfer')
+    const other = String(randomUUID())
+    await press()
+    await h.root.requestTransfer(scope, other)
+    await press()
+    assert.equal(sent().length, 0)
+    await press()
+    assert.deepEqual(sent().map(c => c.body.memberId), [member])
+  })
+  test(title + ' 同一成员在另一层级不能沿用首按', async () => {
+    const { h, member, press, sent } = await membershipFixture(scope, 'transfer')
+    const other = scope === 'squad' ? 'alliance' : 'squad'
+    await press()
+    await h.root.requestTransfer(other, member)
+    await press()
+    assert.equal(h.http.countOf('/' + other + '/transfer'), 0)
+    assert.equal(sent().length, 0)
+    await press()
+    assert.deepEqual(sent().map(c => c.body.memberId), [member])
+  })
+}
+
+// 同一组织先离开再回来、同一玩家重登，都要让旧的人事操作失效。
+type MemberCommand = 'squadKick' | 'allianceKick' | 'setRole'
+
+async function memberCommandFixture(command: MemberCommand, delay?: NetDeps['delay']) {
+  const h = harness(delay ? { delay } : {})
+  const scope = command === 'squadKick' ? 'squad' : 'alliance'
+  const me = String(randomUUID()), member = String(randomUUID())
+  const path = command === 'setRole' ? '/alliance/setRole' : '/' + scope + '/kick'
+  const summary = {
+    ...summaryBody(),
+    squad: { id: randomUUID(), name: '春水', leaderId: me, members: [] },
+    alliance: { id: randomUUID(), name: '青林', tag: '青', memberCount: 2 },
+  }
+  h.http.overrides.set('/social/summary', summary)
+  h.http.overrides.set('/social/permissions', { ...permissionBody(), permissions: ['KICK_MEMBER', 'SET_ROLE'] })
+  h.http.overrides.set('/social/createPolicy', createPolicyBody())
+  h.http.overrides.set(path, summary)
+  assert.equal(await powerSessionLogin(h, me), true)
+  await h.root.loadSocialGates()
+  assert.deepEqual(h.errors, [])
+  h.http.calls.length = 0
+  h.events.length = 0
+  const send = () => command === 'setRole'
+    ? h.root.setAllianceRole(member, 'OFFICER') : h.root.kick(member, scope)
+  async function change(kind: 'same' | 'other' | 'org' | 'back' | 'independent') {
+    if (kind === 'same' || kind === 'other') {
+      assert.equal(await powerSessionLogin(h, kind === 'same' ? me : randomUUID()), true)
+      return
+    }
+    const key = kind === 'independent' ? (scope === 'squad' ? 'alliance' : 'squad') : scope
+    h.http.overrides.set('/social/summary', { ...summary, [key]: { ...summary[key], id: randomUUID() } })
+    await h.root.refresh('social')
+    if (kind === 'back') {
+      h.http.overrides.set('/social/summary', summary)
+      await h.root.refresh('social')
+    }
+  }
+  const snapshot = () => [h.http.countOf('/social/summary'), h.http.countOf('/social/reddot'),
+    h.errors.length, h.net.isOnline(), h.net.pendingCount()]
+  return { h, scope, me, member, summary, path, send, change, snapshot }
+}
+
+for (const command of ['squadKick', 'allianceKick', 'setRole'] as const) {
+  const title = '成员管理迟回：' + command
+  for (const state of ['other', 'same', 'org', 'back'] as const) {
+    for (const reply of ['ok', 'biz', 'lost'] as const) {
+      test(title + ' 旧响应 ' + state + '/' + reply, async () => {
+        const { h, send, change, path, snapshot } = await memberCommandFixture(command)
+        const post = h.http.post.bind(h.http)
+        let release!: () => void, attempts = 0
+        const blocked = new Promise<void>(resolve => { release = resolve })
+        h.http.post = async (url, body, headers) => {
+          if (new URL(url).pathname === path) {
+            attempts++
+            await blocked
+            if (reply === 'lost') throw new Error('合成迟到断连')
+            if (reply === 'biz') h.http.failPaths.add(path)
+          }
+          return post(url, body, headers)
+        }
+        const old = send()
+        assert.equal(attempts, 1)
+        await change(state)
+        const before = snapshot()
+        release()
+        await old
+        assert.deepEqual([attempts, ...snapshot()], [1, ...before])
+      })
+    }
+  }
+  for (const state of ['other', 'same', 'org', 'back', 'independent', 'steady'] as const) {
+    test(title + ' 退避 ' + state, async () => {
+      let start!: () => void, release!: () => void
+      const waiting = new Promise<void>(resolve => { start = resolve })
+      const blocked = new Promise<void>(resolve => { release = resolve })
+      const { h, me, member, path, send, change } = await memberCommandFixture(command,
+        async () => { start(); await blocked })
+      const post = h.http.post.bind(h.http)
+      const attempts: Array<[string | undefined, string]> = []
+      h.http.post = async (url, body, headers = {}) => {
+        if (new URL(url).pathname === path) {
+          attempts.push([headers['X-Player-Id'], body])
+          if (attempts.length === 1) {
+            if (state === 'same' || state === 'steady') throw new Error('合成退避')
+            return { status: 503, bodyText: '' }
+          }
+        }
+        return post(url, body, headers)
+      }
+      const old = send()
+      await waiting
+      if (state !== 'steady') await change(state)
+      const summaries = h.http.countOf('/social/summary'), dots = h.http.countOf('/social/reddot')
+      release()
+      await old
+      const live = state === 'steady' || state === 'independent'
+      assert.equal(attempts.length, live ? 2 : 1)
+      assert.equal(attempts[0]?.[0], me)
+      const body = JSON.parse(attempts[0]![1])
+      assert.ok(body.requestId)
+      assert.equal(body.memberId, member)
+      assert.equal(body.role, command === 'setRole' ? 'OFFICER' : undefined)
+      if (live) assert.deepEqual(attempts[1], attempts[0])
+      assert.equal(h.http.countOf('/social/summary'), summaries + (live ? 1 : 0))
+      assert.equal(h.http.countOf('/social/reddot'), dots + (live && command === 'setRole' ? 1 : 0))
+      assert.deepEqual([h.net.pendingCount(), h.errors], [0, []])
+    })
+  }
+  test(title + ' 登录中及失败后禁止沿用身份', async () => {
+    const { h, path, send } = await memberCommandFixture(command)
+    const release = h.http.hold('/player/init')
+    h.http.failPaths.add('/player/init')
+    const login = powerSessionLogin(h)
+    await send()
+    release()
+    assert.equal(await login, false)
+    await send()
+    assert.equal(h.http.countOf(path), 0)
+    h.http.failPaths.delete('/player/init')
+    assert.equal(await powerSessionLogin(h), true)
+    await send()
+    assert.equal(h.http.countOf(path), 1)
+  })
+  test(title + ' 当前拒绝只提示一次，下一次独立发包', async () => {
+    const { h, send, path, me, member } = await memberCommandFixture(command)
+    h.http.failPaths.add(path)
+    await send()
+    assert.deepEqual([h.errors.length, h.http.countOf('/social/summary')], [1, 0])
+    h.http.failPaths.delete(path)
+    await send()
+    const sent = h.http.calls.filter(c => c.path === path)
+    assert.equal(sent.length, 2)
+    assert.notEqual(sent[0]?.body.requestId, sent[1]?.body.requestId)
+    assert.deepEqual(sent.map(c => [c.headers['X-Player-Id'], c.body.memberId]), [[me, member], [me, member]])
+    assert.equal(h.http.countOf('/social/summary'), 1)
+    assert.equal(h.errors.length, 1)
+  })
+}
+
+// 设职成功后的摘要和红点分两次读取，期间换盟不能把旧操作的后半段带进新组织。
+for (const path of ['/social/summary', '/social/reddot'] as const) {
+  const title = '设职补读：' + path
+  for (const state of ['same', 'other', 'org', 'back', 'independent', 'steady'] as const) {
+    for (const outcome of ['ok', 'biz'] as const) {
+      test(title + ' ' + state + '/' + outcome, async () => {
+        const { h, member, send, change } = await memberCommandFixture('setRole')
+        let resume!: () => void, entered!: () => void, deliveries = 0
+        const blocked = new Promise<void>(resolve => { resume = resolve })
+        const started = new Promise<void>(resolve => { entered = resolve })
+        const get = h.http.get.bind(h.http)
+        h.http.get = async (url, headers) => {
+          if (new URL(url).pathname !== path) return get(url, headers)
+          h.http.get = get
+          const response = await get(url, headers)
+          entered()
+          await blocked
+          if (outcome === 'ok') return response
+          return { status: 200, bodyText: JSON.stringify({
+            code: 9999, msg: '合成拒绝', data: null, detail: null, serverNow: SERVER_NOW,
+          }) }
+        }
+        const old = send()
+        await started
+        assert.deepEqual(h.events, [{ name: 'alliance_set_role', params: { memberId: member, role: 'OFFICER' } }])
+        if (state !== 'steady') await change(state)
+        h.targets.reddot = () => { deliveries++ }
+        const errors = h.errors.length, reads = h.http.countOf('/social/reddot')
+        resume()
+        await old
+        const live = state === 'steady' || state === 'independent'
+        const summary = path === '/social/summary'
+        assert.equal(h.http.countOf('/social/reddot') - reads, live && summary ? 1 : 0)
+        assert.equal(deliveries, live && (summary || outcome === 'ok') ? 1 : 0)
+        // 其他层级的独立摘要会替代尚在等待的旧摘要。
+        const superseded = summary && state === 'independent'
+        assert.equal(h.errors.length - errors, live && !superseded && outcome === 'biz' ? 1 : 0)
+      })
+    }
+  }
+}
+
+// 写请求已成功，读回时进入退避。换号或同一层级换组织后不能借新的身份重发旧读。
+for (const command of ['squadKick', 'allianceKick', 'setRole'] as const) {
+  const title = '成员补读退避：' + command
+  for (const path of command === 'setRole' ? ['/social/summary', '/social/reddot'] : ['/social/summary']) {
+    for (const state of ['same', 'other', 'org', 'back', 'steady'] as const) {
+      test(title + ' ' + path + '/' + state, async () => {
+        let resume!: () => void, entered!: () => void
+        const blocked = new Promise<void>(resolve => { resume = resolve })
+        const started = new Promise<void>(resolve => { entered = resolve })
+        const { h, me, member, send, change, scope } = await memberCommandFixture(command,
+          async () => { entered(); await blocked })
+        const get = h.http.get.bind(h.http)
+        let changing = false
+        const actors: Array<string | undefined> = []
+        h.http.get = async (url, headers = {}) => {
+          if (!changing && new URL(url).pathname === path) {
+            actors.push(headers['X-Player-Id'])
+            if (actors.length === 1) return { status: 503, bodyText: '' }
+          }
+          return get(url, headers)
+        }
+        const old = send()
+        await started
+        if (command !== 'setRole') {
+          assert.deepEqual(h.events, [{ name: 'member_kick', params: { memberId: member, from: scope } }])
+        }
+        changing = true
+        if (state !== 'steady') await change(state)
+        changing = false
+        const dots = h.http.countOf('/social/reddot')
+        resume()
+        await old
+        assert.deepEqual(actors, state === 'steady' ? [me, me] : [me])
+        const freshDot = state === 'steady' && command === 'setRole'
+        assert.equal(h.http.countOf('/social/reddot') - dots, freshDot ? 1 : 0)
+        assert.deepEqual([h.net.isOnline(), h.net.pendingCount(), h.errors], [true, 0, []])
+      })
+    }
+  }
+}
+
+/** B22 只用本次登录和新生成的消息标识。跨组织时同一个频道键也不能继承旧历史。 */
+function b22Rows(channel: string, count: number, hasMore = false) {
+  const senderId = randomUUID()
+  const messages = Array.from({ length: count }, (_, i) => ({
+    messageId: randomUUID(), channel, senderId, senderName: '渡口', content: '消息' + i, sentAt: SERVER_NOW,
+  }))
+  return { messages, hasMore, historyCap: 200, serverNow: SERVER_NOW }
+}
+
+for (const scope of ['squad', 'alliance'] as const) {
+  for (const action of ['list', 'send', 'page'] as const) {
+    for (const change of ['back', 'independent', 'same', 'other'] as const) {
+      test('B22 当前组织 ' + scope + '/' + action + '/' + change, async () => {
+        const f = await memberCommandFixture(scope === 'squad' ? 'squadKick' : 'setRole')
+        const { h } = f
+        const channel = scope === 'squad' ? 'SQUAD' : 'ALLIANCE'
+        h.http.overrides.set('/chat/list', b22Rows(channel, 3, true))
+        await h.root.selectChatChannel(channel)
+        const later = b22Rows(channel, 1)
+        const path = action === 'send' ? '/chat/send' : '/chat/list'
+        h.http.overrides.set(path, action === 'send'
+          ? { message: later.messages[0], serverNow: SERVER_NOW } : later)
+        const release = h.http.hold(path)
+        const pending = action === 'list' ? h.root.openChat() : action === 'page'
+          ? h.root.turnChatPage(1) : h.root.sendChat('晚潮')
+        await f.change(change)
+        const before = h.lastChat
+        release()
+        await pending
+        if (change === 'independent') {
+          assert.ok(h.lastChat!.totalMessages > 0)
+          assert.equal(h.lastChat?.sentSeq, action === 'send' ? 1 : 0)
+          assert.ok(h.lastChat!.messages.some(m => m.messageId === later.messages[0]!.messageId))
+        } else {
+          assert.equal(before?.totalMessages, 0)
+          assert.equal(before?.canOlder, false)
+          assert.deepEqual(h.lastChat, before)
+        }
+      })
+    }
+  }
+  test('B22 后台频道换组织 ' + scope, async () => {
+    const { h, change } = await memberCommandFixture(scope === 'squad' ? 'squadKick' : 'setRole')
+    const channel = scope === 'squad' ? 'SQUAD' : 'ALLIANCE'
+    h.http.overrides.set('/chat/list', b22Rows(channel, 7, true))
+    await h.root.selectChatChannel(channel)
+    h.http.overrides.set('/chat/list', b22Rows('WORLD', 2))
+    await h.root.selectChatChannel('WORLD')
+    const world = h.lastChat
+    await change('back')
+    assert.deepEqual(h.lastChat, world)
+    const release = h.http.hold('/chat/list')
+    h.http.overrides.set('/chat/list', b22Rows(channel, 0))
+    const pending = h.root.selectChatChannel(channel)
+    const before = h.lastChat
+    release()
+    await pending
+    assert.equal(before?.totalMessages, 0)
+    assert.equal(before?.canOlder, false)
+    assert.equal(h.lastChat?.totalMessages, 0)
+  })
+}
+
+test('B22 新游标 136 条同毫秒短包，翻回和再向前不追加请求', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const { messages } = b22Rows('WORLD', 136)
+  const packets = []
+  let end = messages.length
+  while (end > 0) {
+    const start = Math.max(0, end - [2, 3, 12, 1, 8, 7][packets.length % 6]!)
+    packets.push({ messages: messages.slice(start, end), hasMore: start > 0, historyCap: 200, serverNow: SERVER_NOW })
+    end = start
+  }
+  h.http.queueResponses('/chat/list', ...packets)
+  await h.root.openChat()
+  const read = () => h.lastChat!.messages.map(m => m.messageId)
+  const pages = [read()]
+  while (h.lastChat!.canOlder) {
+    assert.ok(pages.length < 40)
+    await h.root.turnChatPage(1)
+    pages.push(read())
+  }
+  assert.deepEqual([...pages].reverse().flat(), messages.map(m => m.messageId))
+  for (let i = pages.length - 2; i >= 0; i--) {
+    await h.root.turnChatPage(-1)
+    assert.deepEqual(read(), pages[i])
+  }
+  for (const expected of pages.slice(1)) {
+    await h.root.turnChatPage(1)
+    assert.deepEqual(read(), expected)
+  }
+  const cursors = h.http.calls.filter(c => c.path === '/chat/list').map(c => c.body.beforeMessageId)
+  assert.deepEqual(cursors, [null, ...packets.slice(0, -1).map(p => p.messages[0]!.messageId)])
+})
+
+test('B22 新游标 拦截后全空的刷新不能保留旧内容', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  h.http.queueResponses('/chat/list', b22Rows('WORLD', 2, true), b22Rows('WORLD', 0))
+  await h.root.openChat()
+  await h.root.openChat()
+  assert.equal(h.lastChat?.totalMessages, 0)
+  assert.equal(h.lastChat?.canOlder, false)
+})
+
+for (const state of ['失败', '换号', '重开', '成功'] as const) {
+  test('B22 私信消账 ' + state, async () => {
+    const h = harness()
+    const peer = randomUUID()
+    h.http.overrides.set('/social/summary', summaryWithEvents([privateEvent(randomUUID(), peer, SERVER_NOW)]))
+    await powerSessionLogin(h)
+    h.http.overrides.set('/chat/list', b22Rows('PRIVATE', 1))
+    const release = h.http.hold('/chat/list')
+    if (state === '失败') h.http.failPaths.add('/chat/list')
+    const first = h.root.openConversation(peer)
+    if (state === '换号') await powerSessionLogin(h)
+    const next = state === '重开' ? h.root.openConversation(peer) : undefined
+    release()
+    await Promise.all([first, next])
+    assert.equal(h.http.countOf('/social/ackEvents'), state === '成功' || state === '重开' ? 1 : 0)
+  })
+}
+
+test('B22 私信超长业务拒绝保留历史、页码及输入确认序号', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  h.http.overrides.set('/chat/list', b22Rows('PRIVATE', 10))
+  await h.root.openConversation(randomUUID())
+  await h.root.turnChatPage(1)
+  const before = h.lastChat!
+  h.http.failPaths.add('/chat/send')
+  await h.root.sendChat('长🌊'.repeat(2100))
+  assert.equal(h.http.countOf('/chat/send'), 1)
+  assert.deepEqual(h.lastChat?.messages, before.messages)
+  assert.deepEqual([h.lastChat?.sentSeq, h.lastChat?.page, h.lastChat?.totalMessages], [0, before.page, 10])
+  assert.ok(h.lastChat?.hintText)
+})
+
+for (const scope of ['squad', 'alliance'] as const) {
+  test('B22 合成退避 ' + scope + ' 原组织失效不二次投递', async () => {
+    let start!: () => void, release!: () => void
+    const waiting = new Promise<void>(resolve => { start = resolve })
+    const blocked = new Promise<void>(resolve => { release = resolve })
+    const { h, change } = await memberCommandFixture(scope === 'squad' ? 'squadKick' : 'setRole',
+      async () => { start(); await blocked })
+    const channel = scope === 'squad' ? 'SQUAD' : 'ALLIANCE'
+    h.http.overrides.set('/chat/list', b22Rows(channel, 1))
+    await h.root.selectChatChannel(channel)
+    const post = h.http.post.bind(h.http)
+    let attempts = 0
+    h.http.post = async (url, body, headers) => {
+      if (new URL(url).pathname === '/chat/send') {
+        attempts++
+        return { status: 503, bodyText: '' }
+      }
+      return post(url, body, headers)
+    }
+    const pending = h.root.sendChat('待确认的潮汐')
+    await waiting
+    await change('back')
+    release()
+    await pending
+    assert.equal(attempts, 1)
+    assert.equal(h.lastChat?.totalMessages, 0)
+    assert.equal(h.lastChat?.sentSeq, 0)
+    assert.equal(h.net.pendingCount(), 0)
+  })
+}
+
+test('B22 合成私信 10045 拒绝不能清输入或挪动历史页', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  h.http.overrides.set('/chat/list', b22Rows('PRIVATE', 9))
+  await h.root.openConversation(randomUUID())
+  await h.root.turnChatPage(1)
+  const before = h.lastChat!
+  h.http.bizFailNext = { code: 10045, msg: '消息内容不合法', detail: null }
+  await h.root.sendChat('浪🌊'.repeat(2300))
+  assert.deepEqual(h.lastChat?.messages, before.messages)
+  assert.equal(h.lastChat?.hintText, '消息内容不合法')
+  assert.equal(h.lastChat?.sentSeq, 0)
+  assert.equal(h.lastChat?.page, 1)
+  assert.equal(h.http.countOf('/chat/send'), 1)
+})
+
+test('B22 合成私信 切换对象后迟回不清另一方的输入', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  h.http.overrides.set('/chat/list', b22Rows('PRIVATE', 3))
+  await h.root.openConversation(randomUUID())
+  h.http.overrides.set('/chat/send', { message: b22Rows('PRIVATE', 1).messages[0], serverNow: SERVER_NOW })
+  const release = h.http.hold('/chat/send')
+  const pending = h.root.sendChat('第一位收件人')
+  h.http.overrides.set('/chat/list', b22Rows('PRIVATE', 1))
+  await h.root.openConversation(randomUUID())
+  const before = h.lastChat
+  release()
+  await pending
+  assert.deepEqual(h.lastChat, before)
+})
+
+test('B22 合成名单 换号期间的拉黑迟回不能清空新号世界历史', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const id = randomUUID()
+  h.http.overrides.set('/social/block', { blocked: [{ playerId: id, name: '白帆' }], serverNow: SERVER_NOW })
+  const release = h.http.hold('/social/block')
+  const pending = h.root.blockPlayer(id)
+  await powerSessionLogin(h)
+  h.http.overrides.set('/chat/list', b22Rows('WORLD', 7))
+  await h.root.openChat()
+  const before = h.lastChat
+  release()
+  await pending
+  assert.deepEqual(h.lastChat, before)
+  assert.equal(h.http.countOf('/chat/list'), 1)
+})
+
+test('B22 合成短包 136 条跨游标续页，每屏四条且向回不再拉取', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  const all = b22Rows('WORLD', 136)
+  const packets = []
+  let to = all.messages.length
+  for (const width of [15, 13, 6, 20, 3, 18, 11, 17, 13, 20]) {
+    const start = to - width
+    packets.push({ ...all, messages: all.messages.slice(start, to), hasMore: start > 0 })
+    to = start
+  }
+  assert.equal(to, 0)
+  h.http.queueResponses('/chat/list', ...packets)
+  await h.root.openChat()
+  for (let i = 0; i < 34; ++i) {
+    if (i) await h.root.turnChatPage(1)
+    const end = 136 - 4 * i
+    assert.deepEqual(h.lastChat?.messages.map(m => m.messageId),
+      all.messages.slice(end - 4, end).map(m => m.messageId))
+  }
+  assert.equal(h.lastChat?.canOlder, false)
+  assert.equal(h.lastChat?.totalMessages, 136)
+  for (let i = 0; i < 33; ++i) await h.root.turnChatPage(-1)
+  assert.equal(h.lastChat?.page, 0)
+  assert.deepEqual(h.http.calls.filter(c => c.path === '/chat/list').map(c => c.body.beforeMessageId),
+    [null, ...packets.slice(0, -1).map(p => p.messages[0]!.messageId)])
+})
+
+for (const state of ['relogin', 'independent', 'active'] as const) {
+  for (const action of ['list', 'send', 'page'] as const) {
+    test('B22 最终回执 ' + state + '/' + action, async () => {
+      const { h, change } = await memberCommandFixture('squadKick')
+      h.http.overrides.set('/chat/list', b22Rows('SQUAD', 4, true))
+      await h.root.selectChatChannel('SQUAD')
+      const path = action === 'send' ? '/chat/send' : '/chat/list'
+      const release = h.http.hold(path)
+      const next = b22Rows('SQUAD', 4)
+      h.http.queueResponses(path, action === 'send' ? { message: next.messages[0], serverNow: SERVER_NOW } : next)
+      const pending = action === 'list' ? h.root.openChat()
+        : action === 'send' ? h.root.sendChat('守望') : h.root.turnChatPage(1)
+      if (state === 'relogin') {
+        await change('same')
+        h.http.overrides.set('/chat/list', b22Rows('WORLD', 6))
+        await h.root.openChat()
+        await h.root.turnChatPage(1)
+      } else if (state === 'independent') await change('independent')
+      const before = h.lastChat
+      release()
+      await pending
+      if (state === 'relogin') {
+        assert.deepEqual(h.lastChat, before)
+        assert.equal(h.lastChat?.page, 1)
+      } else {
+        assert.equal(h.lastChat?.channel, 'SQUAD')
+        assert.equal(h.lastChat?.sentSeq, action === 'send' ? 1 : 0)
+        assert.equal(h.lastChat?.totalMessages, action === 'list' ? 4 : action === 'send' ? 5 : 8)
+        assert.equal(h.lastChat?.page, action === 'page' ? 1 : 0)
+        assert.ok(h.lastChat?.messages.some(m => m.messageId === next.messages[0]!.messageId))
+      }
+    })
+  }
+}
+
+test('B22 最终回执 登录挂起或失败期间不发出频道操作', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  h.http.overrides.set('/chat/list', b22Rows('WORLD', 5, true))
+  await h.root.openChat()
+  const release = h.http.hold('/player/init')
+  h.http.failPaths.add('/player/init')
+  const login = powerSessionLogin(h)
+  const attempt = async () => {
+    await h.root.selectChatChannel('ALLIANCE')
+    await h.root.openConversation(randomUUID())
+    await h.root.sendChat('冬夜')
+    await h.root.turnChatPage(1)
+    assert.equal(h.lastChat?.totalMessages, 0)
+    assert.equal(h.http.countOf('/chat/send'), 0)
+    assert.equal(h.http.countOf('/chat/list'), 1)
+  }
+  await attempt()
+  release()
+  assert.equal(await login, false)
+  await attempt()
+})
+
+test('B22 最终回执 新登录只消本次私信事件', async () => {
+  const h = harness()
+  const peer = randomUUID()
+  const id = randomUUID()
+  h.http.overrides.set('/social/summary', summaryWithEvents([
+    privateEvent(id, peer, SERVER_NOW), privateEvent(randomUUID(), randomUUID(), SERVER_NOW),
+  ]))
+  await powerSessionLogin(h)
+  h.http.overrides.set('/chat/list', b22Rows('PRIVATE', 4))
+  await h.root.openConversation(peer)
+  const acks = h.http.calls.filter(c => c.path === '/social/ackEvents')
+  assert.deepEqual(acks.map(c => c.body.eventIds), [[id]])
+})
+
+test('B22 最终回执 回翻撤销未收齐的旧页，不改变已展示的顺序', async () => {
+  const h = harness()
+  await powerSessionLogin(h)
+  h.http.queueResponses('/chat/list', b22Rows('WORLD', 8, true), b22Rows('WORLD', 1, true))
+  await h.root.openChat()
+  const first = h.lastChat
+  await h.root.turnChatPage(1)
+  const release = h.http.hold('/chat/list')
+  const pending = h.root.turnChatPage(1)
+  await h.root.turnChatPage(-1)
+  release()
+  await pending
+  assert.deepEqual(h.lastChat, first)
+  assert.equal(h.http.countOf('/chat/list'), 2)
+})
+
+// 面板已收到更新的完整清单时，旧请求还可能在等中间页，或处于同一页的退避期。
+for (const interrupted of ['middle', 'retry'] as const) {
+  test('联验装备换读 ' + interrupted, async () => {
+    let resume!: () => void, paused!: () => void
+    const waiting = new Promise<void>(resolve => { paused = resolve })
+    const gate = new Promise<void>(resolve => { resume = resolve })
+    const h = harness({ delay: async () => { paused(); await gate } })
+    assert.equal(await powerSessionLogin(h), true)
+    const get = h.http.get.bind(h.http)
+    const offsets: string[] = []
+    h.http.get = async (url, headers) => {
+      const parsed = new URL(url)
+      const result = await get(url, headers)
+      if (parsed.pathname !== equipPath) return result
+      const offset = parsed.searchParams.get('offset') ?? 'first'
+      offsets.push(offset)
+      if (offset === '1' && offsets.length === 2) {
+        if (interrupted === 'retry') return { status: 503, bodyText: '' }
+        paused()
+        await gate
+      }
+      return result
+    }
+    h.http.queueResponses(equipPath, equipPage(0, { totalCount: 3 }), equipPage(1, { totalCount: 3 }))
+    const old = h.root.openEquip()
+    await waiting
+    h.http.queueResponses(equipPath, equipPage(0, { instances: [], totalCount: 0 }))
+    await h.root.openEquip()
+    resume()
+    await old
+    assert.deepEqual(offsets, ['first', '1', 'first'])
+    assert.deepEqual(h.lastEquip?.rows, [])
+    assert.equal(h.attached.filter(v => v === 'equip').length, 1)
+    assert.deepEqual(h.errors, [])
+  })
+}
+
+// 组织变更只撤销原组织的操作。个人数据继续查回，重登则连同旧请求的重试一起撤销。
+for (const command of ['squadKick', 'allianceKick', 'setRole'] as const) {
+  for (const change of ['org', 'back', 'same', 'other'] as const) {
+    test('联验迟回 ' + command + '/' + change, async () => {
+      const f = await memberCommandFixture(command)
+      const { h } = f
+      const channel = f.scope === 'squad' ? 'SQUAD' : 'ALLIANCE'
+      h.http.overrides.set('/chat/list', b22Rows(channel, 2, true))
+      await h.root.selectChatChannel(channel)
+      h.http.overrides.set('/chat/list', b22Rows(channel, 1))
+      const releaseChat = h.http.hold('/chat/list')
+      const chat = h.root.turnChatPage(1)
+      const releaseMember = h.http.hold(f.path)
+      const member = f.send()
+      assert.equal(h.http.countOf(f.path), 1)
+      assert.equal(h.http.countOf('/chat/list'), 2)
+
+      const held = holdEquipTail(h)
+      const equip = h.root.openEquip('hero_guanyu')
+      await held.waiting
+      assert.equal(h.attached.includes('equip'), false)
+      const path = '/stage/sweep'
+      const releaseSweep = h.http.hold(path)
+      const post = h.http.post.bind(h.http)
+      h.http.post = async (url, body, headers) => {
+        if (new URL(url).pathname !== path) return post(url, body, headers)
+        if (h.http.countOf(path) === 0) {
+          await post(url, body, headers)
+          throw new Error('合成扫荡已送达，响应丢失')
+        }
+        h.http.bizFailNext = sweepDuplicate
+        return post(url, body, headers)
+      }
+      const sweep = h.root.sweep('s1', 10)
+      await h.root.sweep('s1', 10)
+      assert.equal(h.http.countOf(path), 1)
+      await f.change(change)
+      const before = f.snapshot()
+      const chatBefore = h.lastChat
+      const calls = h.http.calls.length
+      releaseChat()
+      releaseMember()
+      await Promise.all([chat, member])
+      assert.deepEqual(f.snapshot(), before)
+      assert.deepEqual(h.lastChat, chatBefore)
+      assert.equal(h.http.calls.length, calls)
+
+      h.http.overrides.set('/resource/detail', { resources: [{ type: 'GOLD', current: 217 }] })
+      h.http.overrides.set('/stamina', { ...ROUTES['/stamina'] as object, current: 63, cap: 121 })
+      held.release()
+      releaseSweep()
+      await Promise.all([sweep, equip])
+      const writes = h.http.calls.filter(c => c.path === path)
+      assert.equal(new Set(writes.map(c => c.body.requestId)).size, 1)
+      assert.ok(writes.every(c => c.body.count === 10 && c.headers['X-Player-Id'] === f.me))
+      assert.equal(h.lastSweep, null)
+      assert.deepEqual(battleLosses(h), [])
+      assert.equal(h.http.countOf(equipPath), 2)
+      if (change === 'same' || change === 'other') {
+        assert.equal(writes.length, 1)
+        assert.deepEqual(h.http.calls.slice(calls), [])
+        assert.deepEqual(f.snapshot(), before)
+        assert.equal(h.lastEquip, null)
+      } else {
+        assert.equal(writes.length, 2)
+        assert.deepEqual(h.http.calls.slice(calls).map(c => c.path),
+          [path, '/resource/detail', '/stamina', '/stage/list', '/army/list'])
+        assert.deepEqual(h.lastStamina, { current: 63, cap: 121, gold: 217 })
+        assert.deepEqual(h.lastEquip?.rows.map(row => row.uid), ['eq-1', 'eq-2'])
+        assert.deepEqual(h.errors.map(e => e[0]), ['stage'])
+        assert.match(h.errors[0]![1], /扫荡结果.*确认/)
+      }
+    })
+  }
+}

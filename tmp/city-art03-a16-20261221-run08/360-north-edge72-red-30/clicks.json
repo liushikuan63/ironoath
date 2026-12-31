@@ -1,0 +1,314 @@
+[
+  {
+    "type": "siege_workshop",
+    "part": "base",
+    "expected": "bld_d347bd68_siege_workshop",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 31
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-9",
+          "ui": [
+            642,
+            220
+          ]
+        }
+      ],
+      "frame": 34
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      642,
+      140
+    ],
+    "actualDiamonds": [
+      "siege_workshop"
+    ],
+    "diamonds": [
+      "siege_workshop"
+    ],
+    "plates": [],
+    "point": [
+      642.432,
+      140.06400000000005
+    ],
+    "actual": [
+      642.432,
+      140.06400000000005
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_siege_workshop",
+      "title": "攻城工坊 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "siege_workshop",
+    "part": "plate",
+    "expected": "bld_d347bd68_siege_workshop",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 44
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-9",
+          "ui": [
+            661,
+            164
+          ]
+        }
+      ],
+      "frame": 47
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      661,
+      196
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [
+      "siege_workshop"
+    ],
+    "point": [
+      661.632,
+      196.064
+    ],
+    "actual": [
+      661.632,
+      196.064
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_siege_workshop",
+      "title": "攻城工坊 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "siege_workshop",
+    "part": "inner-foot",
+    "expected": "bld_d347bd68_siege_workshop",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 19
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-17",
+          "ui": [
+            642,
+            218
+          ]
+        }
+      ],
+      "frame": 22
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      642,
+      142
+    ],
+    "actualDiamonds": [
+      "siege_workshop"
+    ],
+    "diamonds": [
+      "siege_workshop"
+    ],
+    "plates": [
+      "stable"
+    ],
+    "point": [
+      642.432,
+      142.06400000000005
+    ],
+    "actual": [
+      642.432,
+      142.06400000000005
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_stable",
+      "title": "马厩 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": false
+  },
+  {
+    "type": "stable",
+    "part": "base",
+    "expected": "bld_d347bd68_stable",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-17",
+          "ui": [
+            647,
+            170
+          ]
+        }
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      647,
+      190
+    ],
+    "actualDiamonds": [
+      "stable"
+    ],
+    "diamonds": [
+      "stable"
+    ],
+    "plates": [],
+    "point": [
+      647.04,
+      190.46400000000006
+    ],
+    "actual": [
+      647.0399999999998,
+      190.46400000000006
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_stable",
+      "title": "马厩 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "stable",
+    "part": "plate",
+    "expected": "bld_d347bd68_stable",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-17",
+          "ui": [
+            656,
+            215
+          ]
+        }
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      656,
+      145
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [
+      "stable"
+    ],
+    "point": [
+      656.64,
+      145.682
+    ],
+    "actual": [
+      656.64,
+      145.682
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_stable",
+      "title": "马厩 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "stable",
+    "part": "inner-foot",
+    "expected": "bld_d347bd68_stable",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-9",
+          "ui": [
+            647,
+            168
+          ]
+        }
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      647,
+      192
+    ],
+    "actualDiamonds": [
+      "stable"
+    ],
+    "diamonds": [
+      "stable"
+    ],
+    "plates": [
+      "siege_workshop"
+    ],
+    "point": [
+      647.04,
+      192.46400000000006
+    ],
+    "actual": [
+      647.0399999999998,
+      192.46400000000006
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_siege_workshop",
+      "title": "攻城工坊 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": false
+  }
+]

@@ -1,0 +1,146 @@
+{
+  "before": {
+    "side": 57.76,
+    "id": "before-600",
+    "anchor": "p12",
+    "type": "embassy",
+    "name": "使馆",
+    "lanes": [
+      3
+    ],
+    "covered": 2729,
+    "area": 30709,
+    "sourceArea": 394.07,
+    "screenArea": 138.92,
+    "pct": 8.89,
+    "depth": 6.997,
+    "error": 0.26870057685088805
+  },
+  "after": {
+    "side": 52.225,
+    "id": "600-north-swap",
+    "anchor": "p12",
+    "type": "embassy",
+    "name": "使馆",
+    "lanes": [],
+    "covered": 0,
+    "area": 30709,
+    "sourceArea": 0,
+    "screenArea": 0,
+    "pct": 0,
+    "depth": 0,
+    "error": 0.24295165557544374
+  },
+  "placements": 5700,
+  "batches": [
+    {
+      "height": 360,
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 24.92965,
+      "minPlate": 1.0014,
+      "sha256": "c8c571859614bd8c383eead391d483f2b418f759ea18b14ffb9714434856bd54"
+    },
+    {
+      "height": 361,
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 25.01044,
+      "minPlate": 1.0014,
+      "sha256": "fd643117a21cd6540cfc57d18c4b74107bf40f3214e3a379d5f95365d4f28347"
+    },
+    {
+      "height": 390,
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 27.35336,
+      "minPlate": 1.0014,
+      "sha256": "cbfb1445509b5ac0c0ca83f0da926378fbb93e02094812a9be8f8420b8f69ede"
+    },
+    {
+      "height": 444,
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 31.71605,
+      "minPlate": 1.0014,
+      "sha256": "2e3f909f174703becdd192220efa01d0acd14f2ff20d95cd67e0631f183a5e0c"
+    },
+    {
+      "height": 462,
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 33.17028,
+      "minPlate": 1.0014,
+      "sha256": "2f5441ff7721fc96acb7121a48210e4eafb63385239b619ae67753e44028e428"
+    },
+    {
+      "height": 463,
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 33.25107,
+      "minPlate": 1.0023,
+      "sha256": "4d365a37aa7258a32d2006eb126307c16add228ed2c4ce182d0ef82edde1d237"
+    },
+    {
+      "height": 480,
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 34.62451,
+      "minPlate": 1.0023,
+      "sha256": "79bd35caab5f173a3e9d06942bd182d1f833f5581bf54881f0f0251b943bbc43"
+    },
+    {
+      "height": 483,
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 34.86688,
+      "minPlate": 1.0023,
+      "sha256": "c82e6408c7cf7a5e8dc213bf42ec0024f99b60f849dd7d47deb6fdb5bada28a8"
+    },
+    {
+      "height": 484,
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 34.94767,
+      "minPlate": 1.0023,
+      "sha256": "3563289907ce9908fc87b793a909e868ba758babcd1704a1b313d8069c83e355"
+    },
+    {
+      "height": 540,
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 39.47194,
+      "minPlate": 1.0023,
+      "sha256": "ab0f3081a3d9fe1247ea409382dfdb84aa64221d3bce6d2038ede614ce1f9d01"
+    },
+    {
+      "height": 600,
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 39.47194,
+      "minPlate": 1.0023,
+      "sha256": "08cf29757e082c23a91c30ac5fd7c58ca8f5e2aaf644244cdc9e33a0faf051e9"
+    },
+    {
+      "height": 641,
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 42.16919,
+      "minPlate": 1.0045,
+      "sha256": "a8e284e9688935f3d863406d6696b75039d8b772f813d61c68eeb86d4c502c4c"
+    }
+  ],
+  "conflicts": []
+}

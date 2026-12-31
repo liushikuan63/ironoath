@@ -1,0 +1,2 @@
+构建参数 mainBundleCompressionType (merge_dep) 校验失败,  compression type(undefined) is invalid for this platform!, 将会使用默认值 "merge_dep"
+构建参数 debug ("false") 校验失败, typeof debug should be boolean but get false, 将会使用默认值 false

@@ -102,15 +102,14 @@ public final class CapitalMigrationService {
         }
         long requestAt = time.serverNow();
         long ttlMs = Math.multiplyExact(configs.longParam("REQUEST_ID_TTL_SECONDS"), 1_000L);
-        if (!idempotency.tryAcquire(request.requestId(), requestAt, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + request.requestId());
-        }
+        var requestClaim = idempotency.tryClaim(request.requestId(), requestAt, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + request.requestId()));
         try {
             return playerLocks.runLocked(playerId, LOCK_TIMEOUT_MS,
                     () -> moveUnderOperatorLock(playerId, request));
         } catch (RuntimeException failure) {
             // Coordinates and Nation state are not changed on validation/CAS failure. A client may retry.
-            idempotency.release(request.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw failure;
         }
     }

@@ -1,0 +1,124 @@
+{
+  "task": "#2786 CITY-ART-02 current-source 960x600 first-guide-step overlap after manual zoom and actual resize",
+  "reviewedAtUtc": "2026-12-18T22:47:48.9712146Z",
+  "currentSourceHead": "34d8b7a42bfd165304e7eb82c30022ba4254180e",
+  "isolatedBuildHead": "41507d1765248621490b82ccafb9ed99d1994541",
+  "cityPanelViewSha256": "984919fe15684903f7bc2876b8a658fa1e401b6871fc62539318b0d850ef2df6",
+  "guideViewSha256": "25ace326709274da4efc3b8a0255dbf35226620956dfe5705a2032a3a2289e3f",
+  "isolatedGuideViewSha256": "25ace326709274da4efc3b8a0255dbf35226620956dfe5705a2032a3a2289e3f",
+  "fixturePath": "tmp/city-art02-new-account-20261214-run06/new-account-http-fixture.actual.json",
+  "fixtureSha256": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+  "guideConfigSha256": "581afdf53d2ce14a7415af985ee18fd3576f423f9fc8022d3b174816eb34c93a",
+  "guideSteps": {
+    "source": "contract/config/guide.json",
+    "guideScriptHttpRequests": 0,
+    "activeStepIndex": 1,
+    "directAttach": true,
+    "count": 7
+  },
+  "camera": {
+    "zoom": 1.5,
+    "viewAdjusted": true,
+    "contentWidth": 960,
+    "contentHeight": 600,
+    "stageX": null,
+    "stageY": null
+  },
+  "resize": {
+    "from": {
+      "width": 960,
+      "height": 360
+    },
+    "to": {
+      "width": 960,
+      "height": 600
+    }
+  },
+  "geometry": {
+    "active": true,
+    "text": "升级主城 2 次，从 1 级升到 3 级，再点击「我完成了」继续。",
+    "stepIndex": 1,
+    "bubble": {
+      "left": 528,
+      "right": 948,
+      "top": 257.675,
+      "bottom": 407.675
+    },
+    "mainCityIcon": {
+      "left": 359.8866529774127,
+      "right": 585.7133470225873,
+      "top": -6,
+      "bottom": 219.82669404517458
+    },
+    "mainCityNameplate": {
+      "left": 412.8,
+      "right": 532.8,
+      "top": 215.05,
+      "bottom": 242.55
+    },
+    "mainCityLabelAnchor": {
+      "left": 412.8,
+      "right": 532.8,
+      "top": 215.05,
+      "bottom": 242.55
+    },
+    "overlapsMainCityIcon": false,
+    "overlapsMainCityNameplate": false,
+    "overlapsMainCityLabelAnchor": false,
+    "zoom": 1.5,
+    "viewAdjusted": true,
+    "viewport": {
+      "width": 960,
+      "height": 600
+    }
+  },
+  "oldRed": {
+    "path": "tmp/hud12-candidate2720-run1/browser/h600-zero-guide.png",
+    "sha256": "F009E0CEA9C365A7F43E393D7085CEAA1DD58359F71E6BECFC9A0C00060E7C02",
+    "bubbleBox": {
+      "bottom": 162,
+      "left": 528,
+      "right": 948,
+      "top": 12
+    },
+    "review": "Old candidate 48726 bubble overlaps the castle silhouette."
+  },
+  "screenshot": {
+    "path": "tmp/city-art02-guide-current-20261219-run04/runtime/city-art02-guide-resize-960x600.png",
+    "bytes": 927716,
+    "sha256": "3e83cde19b301c3ece4e47afc95b5d09192ed899446e1c80f64868275f113e29"
+  },
+  "manualReview": "Current full seven-step first Guide bubble is at the lower-right. It does not overlap the main-city sprite, nameplate, or label anchor. The castle top is cropped by the retained zoom=1.5 camera framing in this current screenshot; this is recorded separately and is not attributed to the Guide bubble.",
+  "runtime": {
+    "exit": 0,
+    "cocosRawExitCode": 36,
+    "wrapperExitCode": 0,
+    "missingOrInvalidCount": 0,
+    "requests": 21,
+    "fallbacks": 8,
+    "deniedWrites": 0,
+    "blocked": 0,
+    "failed": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "cleanup": {
+      "pageClosed": true,
+      "contextClosed": true,
+      "browserClosed": true,
+      "previewClosed": true
+    }
+  },
+  "scope": "One current-source local first-account guide UI fixture at 960x360 manual zoom to1.5 followed by real resize to960x600. The guide payload was attached directly through production GuideView.attach from the exact seven-row guide config because /guide/script was not requested by this redacted account. Not API/Bootstrap proof, camera-framing acceptance, terrain acceptance, or overall visual completion.",
+  "boundaries": {
+    "realBackend": "NO_RUN",
+    "projectComplete": false,
+    "wechatNative": "NO_RUN",
+    "playerDatabase": "NO_RUN"
+  },
+  "guideApiObservationCorrection": {
+    "oldVerifierObservedCount": 0,
+    "apiPrefixesIncludedGuide": false,
+    "noRequestInferenceValid": false,
+    "meaning": "The 0 count was a recorder allowlist blind spot. The old run used direct attach, so it proves only the visual layout. See #2787 route-corrected bootstrap run."
+  }
+}

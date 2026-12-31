@@ -1,0 +1,44 @@
+{
+  "task": "#2771 visual review",
+  "method": "Human visual inspection of original 1440x900 PNGs at native resolution; source alpha pixel and runtime rect/camera checks read alongside them.",
+  "images": [
+    {
+      "path": "tmp/city-art04-transparent-20261216-run05/north/1-main-city-transparent.png",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 2448991,
+      "sha256": "4de943c1ac62dca011a6a9375725b9e9f03aa990a84e9cbd2fc03f543d0d5b2a",
+      "review": "No selection/detail panel after click; main city remains unselected. HUD, buildings and bottom navigation render as expected."
+    },
+    {
+      "path": "tmp/city-art04-transparent-20261216-run05/north/2-main-city-base.png",
+      "dimensions": [
+        1440,
+        900
+      ],
+      "bytes": 2126105,
+      "sha256": "455f6235783210019f8a9e01e29b4950195617693b084cfcf2ed189737872b7e",
+      "review": "Selecting the registered base center shows 主城 Lv8 / 空闲. Details panel is visible; the rest of city labels remain as in the screenshot."
+    }
+  ],
+  "transparentPoint": {
+    "sourcePngPixel": [
+      120,
+      80
+    ],
+    "alpha": 0,
+    "css": [
+      656.3835523613963,
+      227.53065708418887
+    ],
+    "basis": "full original-size sprite UV mapped through runtime icon UITransform; atlas trim/original-size metadata matches source"
+  },
+  "limits": [
+    "This proves one actual transparent pixel sample and the main-city base center only.",
+    "It does not prove all transparent regions, all buildings, edge cases, or wall overlap.",
+    "The UITransform bounding rectangle is used for input hit testing; alpha sample comes from the source PNG and verified sprite-frame trim mapping."
+  ],
+  "verdict": "Bounded visual sample passes; CITY-ART-04 and overall visual/project acceptance remain open."
+}

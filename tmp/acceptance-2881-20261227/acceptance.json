@@ -1,0 +1,203 @@
+{
+  "parent": "e9bfc9be19e1d285204018ddf5c9895f471a5aca",
+  "writer": "01a2b4e9-936f-7472-ab6f-9570f236c44c",
+  "at": "2026-12-27T08:46:05+08:00",
+  "sourceBefore": {
+    "server/game-battle/src/main/java/com/ironoath/battle/BattleSimulator.java": "ee61bd28e4467e6d946761d6a9f900102984ce4ddc53c359781fca5e1cfd1ffc",
+    "server/game-battle/src/main/java/com/ironoath/battle/SkillTrigger.java": "83b568c6a8b6db3fefa833d5cf13f9df3be501e7871caf4da001d7422f365b7c",
+    "server/game-battle/src/main/java/com/ironoath/battle/SkillTriggerSide.java": "15ac58454984bb7ac3e6aede950d403767a9791b86c5bdaba95f143ff824b729",
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "6a6fe2a3f14bf0cb2635a0a94233081835949f820a024f2c0af236937bd5aa1c",
+    "server/game-web/src/test/java/com/ironoath/web/store/SkillTriggerSideTest.java": "cd44f150999157df5fd4a4531d5ae03fab5ee5c7e5880d7b7c9f6e5130d4100b"
+  },
+  "sourceAfter": {
+    "server/game-battle/src/main/java/com/ironoath/battle/BattleSimulator.java": "ee61bd28e4467e6d946761d6a9f900102984ce4ddc53c359781fca5e1cfd1ffc",
+    "server/game-battle/src/main/java/com/ironoath/battle/SkillTrigger.java": "83b568c6a8b6db3fefa833d5cf13f9df3be501e7871caf4da001d7422f365b7c",
+    "server/game-battle/src/main/java/com/ironoath/battle/SkillTriggerSide.java": "15ac58454984bb7ac3e6aede950d403767a9791b86c5bdaba95f143ff824b729",
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "6a6fe2a3f14bf0cb2635a0a94233081835949f820a024f2c0af236937bd5aa1c",
+    "server/game-web/src/test/java/com/ironoath/web/store/SkillTriggerSideTest.java": "cd44f150999157df5fd4a4531d5ae03fab5ee5c7e5880d7b7c9f6e5130d4100b"
+  },
+  "details": "同将对战首轮 18000/21600 曾均显示攻方。内核逐次记录施放方，首版 5 项过 4，旧档同将抛 IllegalStateException。沿用旧档攻方优先显示且不回写，修后定向 1 过，扩展 44 过，零跳过。",
+  "limits": "复用隔离内存、JSON 与 BSON 映射回执。旧档同将真实归属不可逆推，非空 HTTP 预算、DRAW、百次回放、实库与真机另验。",
+  "sourceReceiptSHA256": "bb1f37dafe455605990e98fc85401ed6376e443b6e71f32589bd38bf7da11748",
+  "sourceQA": {
+    "owner": "01a2b2b9-245f-7da2-8135-0451c15635d5",
+    "base": "e9bfc9be19e1d285204018ddf5c9895f471a5aca",
+    "isolated": true,
+    "external": "01a2b124-2c82-7a70-8318-115032dd78eb",
+    "original": {
+      "server/game-battle/src/main/java/com/ironoath/battle/BattleSimulator.java": "ee61bd28e4467e6d946761d6a9f900102984ce4ddc53c359781fca5e1cfd1ffc",
+      "server/game-battle/src/main/java/com/ironoath/battle/SkillTrigger.java": "83b568c6a8b6db3fefa833d5cf13f9df3be501e7871caf4da001d7422f365b7c",
+      "server/game-battle/src/main/java/com/ironoath/battle/SkillTriggerSide.java": "15ac58454984bb7ac3e6aede950d403767a9791b86c5bdaba95f143ff824b729",
+      "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "afa2f42f14774286bf33604f8bd279bdb8147fc61ee58e27c22c3a6daea0da2a"
+    },
+    "candidate": {
+      "server/game-battle/src/main/java/com/ironoath/battle/BattleSimulator.java": "ee61bd28e4467e6d946761d6a9f900102984ce4ddc53c359781fca5e1cfd1ffc",
+      "server/game-battle/src/main/java/com/ironoath/battle/SkillTrigger.java": "83b568c6a8b6db3fefa833d5cf13f9df3be501e7871caf4da001d7422f365b7c",
+      "server/game-battle/src/main/java/com/ironoath/battle/SkillTriggerSide.java": "15ac58454984bb7ac3e6aede950d403767a9791b86c5bdaba95f143ff824b729",
+      "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "6a6fe2a3f14bf0cb2635a0a94233081835949f820a024f2c0af236937bd5aa1c",
+      "server/game-web/src/test/java/com/ironoath/web/store/SkillTriggerSideTest.java": "cd44f150999157df5fd4a4531d5ae03fab5ee5c7e5880d7b7c9f6e5130d4100b"
+    },
+    "sources": "e6c49022e3a13215dfddab45698a32958806661cae54793059aa3b6a47664902",
+    "firstRed": "f38f5e65be31b240d369118a54986c1a1b8cc328defdfc395dafc6d4775aac47",
+    "runs": {
+      "compile": {
+        "args": [
+          "mvn.cmd",
+          "-o",
+          "-B",
+          "-ntp",
+          "-f",
+          "server/pom.xml",
+          "-pl",
+          "game-web",
+          "-am",
+          "-Dsurefire.failIfNoSpecifiedTests=false",
+          "-DargLine=-XX:ActiveProcessorCount=3 -Xmx1350m",
+          "test-compile"
+        ],
+        "started": "2026-12-27T04:20:48.626062+08:00",
+        "inputs": "6a42c2b0ce1c8d5782de61ad5d8fba9da84687969bdba3d0525f4cc82fc3c2d4",
+        "pid": 52696,
+        "exit": 0,
+        "tests": {},
+        "drift": [],
+        "log": "b3accb1a2a3dcc50a21a8454b44dee68388fd4bb485809d9ea92dd76e620bef0",
+        "end": "2026-12-27T04:21:14.597898+08:00"
+      },
+      "side-red": {
+        "args": [
+          "mvn.cmd",
+          "-o",
+          "-B",
+          "-ntp",
+          "-f",
+          "server/pom.xml",
+          "-pl",
+          "game-web",
+          "-am",
+          "-Dsurefire.failIfNoSpecifiedTests=false",
+          "-DargLine=-XX:ActiveProcessorCount=3 -Xmx1350m",
+          "-Dtest=SkillTriggerSideTest",
+          "test"
+        ],
+        "started": "2026-12-27T04:35:51.431714+08:00",
+        "inputs": "03945b4e2618152f41dbc8bbe80cb67a7028cfa414afd76c79c879110e7efe10",
+        "pid": 43200,
+        "exit": 1,
+        "tests": {
+          "SkillTriggerSideTest": {
+            "tests": 5,
+            "failures": 0,
+            "errors": 1,
+            "skipped": 0
+          }
+        },
+        "drift": [],
+        "log": "48839ac1bf2288eabd39af4f4e96fe7c3796939dfad049d1ec45c368f843b873",
+        "end": "2026-12-27T04:36:16.576152+08:00"
+      },
+      "side-compat": {
+        "args": [
+          "mvn.cmd",
+          "-o",
+          "-B",
+          "-ntp",
+          "-f",
+          "server/pom.xml",
+          "-pl",
+          "game-web",
+          "-am",
+          "-Dsurefire.failIfNoSpecifiedTests=false",
+          "-DargLine=-XX:ActiveProcessorCount=3 -Xmx1350m",
+          "-Dtest=SkillTriggerSideTest#legacyAmbiguityRetainsTheOriginalReplayAndDoesNotRewriteTheRecord",
+          "test"
+        ],
+        "started": "2026-12-27T07:15:11.232410+08:00",
+        "inputs": "dca4c28d3112c5968513cc0a32e8dada66ed25b2df876dd882e52fa014dd44f4",
+        "pid": 55100,
+        "exit": 0,
+        "tests": {
+          "SkillTriggerSideTest": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        "drift": [],
+        "log": "b1cb6ec3d97fd357872801666d5e9d7aa8a1f8e174a2f20c34d1d35919100529",
+        "end": "2026-12-27T07:15:42.997203+08:00"
+      },
+      "side-gates": {
+        "args": [
+          "mvn.cmd",
+          "-o",
+          "-B",
+          "-ntp",
+          "-f",
+          "server/pom.xml",
+          "-pl",
+          "game-web",
+          "-am",
+          "-Dsurefire.failIfNoSpecifiedTests=false",
+          "-DargLine=-XX:ActiveProcessorCount=3 -Xmx1350m",
+          "-Dtest=BossMechanicTest,BattleSimulatorTest,BattleShareEndpointTest,ReportBlockEndpointTest",
+          "test"
+        ],
+        "started": "2026-12-27T07:15:43.262730+08:00",
+        "inputs": "dca4c28d3112c5968513cc0a32e8dada66ed25b2df876dd882e52fa014dd44f4",
+        "pid": 56900,
+        "exit": 0,
+        "tests": {
+          "BattleSimulatorTest": {
+            "tests": 25,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "BossMechanicTest": {
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "BattleShareEndpointTest": {
+            "tests": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "ReportBlockEndpointTest": {
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        "drift": [],
+        "log": "13a6e00ad1f110b2fecab47f67b09b9c2146e69eca56a220f4664649d64f8c4d",
+        "end": "2026-12-27T07:15:57.612113+08:00"
+      }
+    },
+    "fromCleanHead": "14fd4c568c126550d9e9fabe398e00adec91aee334d0cf6866580b29314b6331",
+    "incremental": "00192386e5b7103d9b3ec234b874efd52cf53c07d4ff5b164420c0fd4047fa78",
+    "limits": [
+      "Only failed legacy reads rerun after fix. Four passing tests on original candidate. 44 wider tests on final candidate.",
+      "JSON and BSON converter using in-memory fixtures, no live Mongo or device. Legacy ambiguity retains attacker-first display."
+    ]
+  },
+  "firstRed": {
+    "sha256": "f38f5e65be31b240d369118a54986c1a1b8cc328defdfc395dafc6d4775aac47",
+    "scenario": "seed=1, PVP_SOLO, hero_ssr_01 both, level 1/3, 500 infantry t1 each",
+    "observed": [
+      "ATTACKER",
+      "ATTACKER"
+    ]
+  },
+  "hashChecks": {
+    "matchedFinalInputs": 1580,
+    "drift": [],
+    "logsAndManifests": 4
+  },
+  "reuse": "Original 4 passed on first candidate. Reran only the failing legacy case and 4 broader classes on corrected candidate."
+}

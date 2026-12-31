@@ -1,0 +1,386 @@
+{
+  "base": "f6dbf212a6c8a3c138bf381ea9b310850d7490fa",
+  "title": "#2994 B16 #2 两键只审当前联盟名单，失权撤行并保留截断总数",
+  "result": "新合成名单 15 红转 15 过，重绘、切签、翻页、重登、换号的批准与拒绝旧回调由各发一次降至 0，当前键 10/10。补测转让 1 过，读名单失权两处修复和换盟期望纠正后 3/3。无取消或跳过，最终测试编译与 headless 检查均 0。",
+  "limits": "分阶段取证，末修仅复验新增三条。模拟节点与内存传输，未验真机、真实弱网和全量。#2846 第26段仍缺独立道路掩码。",
+  "method": "仅本轮合成 UUID。Node 20 直接编译到各自隔离目录，AST 只注册新前缀。使用实际面板方法和 GameBootstrap 两处绑定，替身行池截获 touch-start，内存 HTTP 记录请求。",
+  "localEvidence": "client/temp/qa-01a2c284/2927",
+  "firstToolError": "模拟按钮缺少 position.x，补齐模拟节点后才取得首红。",
+  "correction": "red02 的新盟权限误期望全空，保留服务端 KICK_MEMBER 与 DONATE 并断言审批名单零读零写。10010 和 10040 读取失败原来仍允许旧审批补读。",
+  "headless": 0,
+  "runs": {
+    "red01": {
+      "tag": "red01",
+      "uuid": "06492806-8977-419a-b4ef-d348912c4c10",
+      "hashes": {
+        "client/tests/AppRoot.test.ts": "51b2ad4e8ba51aaa82b839821a6c25e47561ca2eac3789e7511f28e883b14b2a",
+        "client/assets/scripts/game/session/AppRoot.ts": "b7cd93e9b835de8b71baf41b7c295f3680386584a62ca728f5354b833a4f8e07",
+        "client/assets/scripts/game/session/GameApi.ts": "53106ebbf73d933eba1fc0242744594b3b069faa7d641084c63d3de0f2fe9f61",
+        "client/assets/scripts/net/NetModule.ts": "7bc7eee609b0d9045364c7e4172b2c3af56f486c7f57a62bbf3c349b12927481",
+        "client/assets/scripts/game/social/AllianceApplications.ts": "84081dd7112f7b5c0fc9ae51b34466a063837bc3258e3a24104a6d91b38e5dc0",
+        "client/assets/scripts/scene/SocialPanelView.ts": "aa10727e47425ec6d85ceace2e693d756d03c894196ac1b624a426749394d3af",
+        "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081"
+      },
+      "names": [
+        "审批名单归属：批准后摘要失败，旧读不回填，保留截断总数",
+        "审批名单归属：拒绝后摘要失败，迟回不能恢复可点击行",
+        "审批名单归属：已由他人处理只撤对应行",
+        "审批名单归属：申请人加入别盟不改变自己归属",
+        "审批名单归属：满员前服务端已移除申请",
+        "审批名单归属：审批时失权撤掉全表",
+        "审批名单归属：审批时联盟不存在撤掉全表",
+        "审批名单归属：与进页并发的权限更新先于名单，降权时不借旧权限读取",
+        "审批名单归属：摘要刷新先读新权限，降权不再拉名单",
+        "审批名单归属：权限断开后在途名单不能回填，恢复权限可重新读取",
+        "审批名单归属：换盟摘要到达即撤旧行，新盟同 ID 申请不受前盟审批迟回影响",
+        "审批名单归属：退盟后即使权限接口仍返回旧许可也不拉名单",
+        "审批名单归属：已退出联盟但摘要暂时失败，不能再批准",
+        "审批名单归属：创建政策未读到，重新登录也必须清空审批权与旧名单",
+        "审批名单归属：未展示的申请不允许直接审批"
+      ],
+      "counts": {
+        "tests": 15,
+        "pass": 0,
+        "fail": 15,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit": 1,
+      "compile": 0,
+      "runner": "0689125af8c240473f96da00f4e86f3fb3fabbb817cd6eac861d5072607900a3",
+      "tap": "c765f046f7f3878b073019730b68715373f3655fde4e1b6f83b9124b0127c977",
+      "isolated": "a1b37d8123da430a5756c6ed8858780170c003e5473c734a3a3c53f05154e7f6",
+      "node": "v20.13.0",
+      "ts": "5.4.5",
+      "panel": {
+        "cases": [
+          {
+            "uuid": "25812728-970c-4ad5-ae72-2eb9bcdae30b",
+            "mode": "repaint",
+            "approve": true,
+            "stale": [
+              1,
+              1
+            ],
+            "currentVerified": false
+          },
+          {
+            "uuid": "226446c3-6906-4ca8-8820-5132daef5cbb",
+            "mode": "repaint",
+            "approve": false,
+            "stale": [
+              1,
+              1
+            ],
+            "currentVerified": false
+          },
+          {
+            "uuid": "a2411f13-e267-4001-9c35-53b6ec2bf68f",
+            "mode": "tab",
+            "approve": true,
+            "stale": [
+              1,
+              1
+            ],
+            "currentVerified": false
+          },
+          {
+            "uuid": "618db33b-e487-4e05-9dfc-31affc03804c",
+            "mode": "tab",
+            "approve": false,
+            "stale": [
+              1,
+              1
+            ],
+            "currentVerified": false
+          },
+          {
+            "uuid": "83388558-20d5-4cfe-bf27-f74934c2785e",
+            "mode": "page",
+            "approve": true,
+            "stale": [
+              1,
+              1
+            ],
+            "currentVerified": false
+          },
+          {
+            "uuid": "b6ef42a4-4acb-45c1-87bd-b0409e862061",
+            "mode": "page",
+            "approve": false,
+            "stale": [
+              1,
+              1
+            ],
+            "currentVerified": false
+          },
+          {
+            "uuid": "fa4517fe-4f13-4668-b8b1-c603f0bfa8b7",
+            "mode": "login",
+            "approve": true,
+            "stale": [
+              1,
+              1
+            ],
+            "currentVerified": false
+          },
+          {
+            "uuid": "643a96c5-78a3-46e2-bcca-2cd2c06e2c73",
+            "mode": "login",
+            "approve": false,
+            "stale": [
+              1,
+              1
+            ],
+            "currentVerified": false
+          },
+          {
+            "uuid": "1d03fb19-e381-42b8-af72-b9bf1d5c79f3",
+            "mode": "switch",
+            "approve": true,
+            "stale": [
+              1,
+              1
+            ],
+            "currentVerified": false
+          },
+          {
+            "uuid": "7bb544f0-ee7f-41ee-9e0a-473f3fe0db12",
+            "mode": "switch",
+            "approve": false,
+            "stale": [
+              1,
+              1
+            ],
+            "currentVerified": false
+          }
+        ],
+        "failed": 10,
+        "passed": 0,
+        "runner": "df476e0926593259d00ae755583de2ca8731162ae79400733d00bd40695be5d3",
+        "source": "1030c587b8d78b6d6f21d41f85ade7d57d25598011fac35f79b57415f3286caf"
+      }
+    },
+    "green01": {
+      "tag": "green01",
+      "uuid": "0965e1e6-96ff-4228-8292-4f5dd5953e55",
+      "hashes": {
+        "client/tests/AppRoot.test.ts": "51b2ad4e8ba51aaa82b839821a6c25e47561ca2eac3789e7511f28e883b14b2a",
+        "client/assets/scripts/game/session/AppRoot.ts": "0eab1dd81edfa6ec57db731b366364db3e9c87c4f49e816c62d08e4e8bc2f507",
+        "client/assets/scripts/game/session/GameApi.ts": "53106ebbf73d933eba1fc0242744594b3b069faa7d641084c63d3de0f2fe9f61",
+        "client/assets/scripts/net/NetModule.ts": "7bc7eee609b0d9045364c7e4172b2c3af56f486c7f57a62bbf3c349b12927481",
+        "client/assets/scripts/game/social/AllianceApplications.ts": "3cf0c6e9c7e8a3f73c2f252f98615b066ad332d366fdb02b27697da075603fc1",
+        "client/assets/scripts/scene/SocialPanelView.ts": "61b919d0f921bdf2f254206132fa24afc0c505607161f785d71418db6e09eaf2",
+        "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081"
+      },
+      "names": [
+        "审批名单归属：批准后摘要失败，旧读不回填，保留截断总数",
+        "审批名单归属：拒绝后摘要失败，迟回不能恢复可点击行",
+        "审批名单归属：已由他人处理只撤对应行",
+        "审批名单归属：申请人加入别盟不改变自己归属",
+        "审批名单归属：满员前服务端已移除申请",
+        "审批名单归属：审批时失权撤掉全表",
+        "审批名单归属：审批时联盟不存在撤掉全表",
+        "审批名单归属：与进页并发的权限更新先于名单，降权时不借旧权限读取",
+        "审批名单归属：摘要刷新先读新权限，降权不再拉名单",
+        "审批名单归属：权限断开后在途名单不能回填，恢复权限可重新读取",
+        "审批名单归属：换盟摘要到达即撤旧行，新盟同 ID 申请不受前盟审批迟回影响",
+        "审批名单归属：退盟后即使权限接口仍返回旧许可也不拉名单",
+        "审批名单归属：已退出联盟但摘要暂时失败，不能再批准",
+        "审批名单归属：创建政策未读到，重新登录也必须清空审批权与旧名单",
+        "审批名单归属：未展示的申请不允许直接审批"
+      ],
+      "counts": {
+        "tests": 15,
+        "pass": 15,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit": 0,
+      "compile": 0,
+      "runner": "0689125af8c240473f96da00f4e86f3fb3fabbb817cd6eac861d5072607900a3",
+      "tap": "3fc7c4a457a7a4abc962eeaf388afa9c2b3e02659dd3262ddcbfc47377796a00",
+      "isolated": "e339e748a88f59edb44f42b587bce8d227b955bf4637681c689eded410e81337",
+      "node": "v20.13.0",
+      "ts": "5.4.5",
+      "panel": {
+        "cases": [
+          {
+            "uuid": "8c6a06a2-f2b7-432a-821d-2426b97c2b35",
+            "mode": "repaint",
+            "approve": true,
+            "stale": [
+              0,
+              0
+            ],
+            "currentVerified": true
+          },
+          {
+            "uuid": "a7ff86f1-3280-4341-9ff2-9dbbe45ba9f3",
+            "mode": "repaint",
+            "approve": false,
+            "stale": [
+              0,
+              0
+            ],
+            "currentVerified": true
+          },
+          {
+            "uuid": "a5a82900-e5f9-41f4-95e2-512312e290f5",
+            "mode": "tab",
+            "approve": true,
+            "stale": [
+              0,
+              0
+            ],
+            "currentVerified": true
+          },
+          {
+            "uuid": "2ee8571d-1436-4ec4-ae6b-4e3ed9fd0867",
+            "mode": "tab",
+            "approve": false,
+            "stale": [
+              0,
+              0
+            ],
+            "currentVerified": true
+          },
+          {
+            "uuid": "b06b7be7-9bdd-4ef5-a1ce-530e6e3506f5",
+            "mode": "page",
+            "approve": true,
+            "stale": [
+              0,
+              0
+            ],
+            "currentVerified": true
+          },
+          {
+            "uuid": "537817f7-14c8-4588-b45d-9fba68a50691",
+            "mode": "page",
+            "approve": false,
+            "stale": [
+              0,
+              0
+            ],
+            "currentVerified": true
+          },
+          {
+            "uuid": "86507e89-f12b-41f3-83d5-c4d014105afc",
+            "mode": "login",
+            "approve": true,
+            "stale": [
+              0,
+              0
+            ],
+            "currentVerified": true
+          },
+          {
+            "uuid": "cf2ea5d6-aadc-4bd8-a9ed-5f7fcfe72556",
+            "mode": "login",
+            "approve": false,
+            "stale": [
+              0,
+              0
+            ],
+            "currentVerified": true
+          },
+          {
+            "uuid": "4ba3e253-f89f-4cf1-9462-7076d9e2a375",
+            "mode": "switch",
+            "approve": true,
+            "stale": [
+              0,
+              0
+            ],
+            "currentVerified": true
+          },
+          {
+            "uuid": "8d9c6513-69c8-42d1-a3fb-2db6875659e6",
+            "mode": "switch",
+            "approve": false,
+            "stale": [
+              0,
+              0
+            ],
+            "currentVerified": true
+          }
+        ],
+        "failed": 0,
+        "passed": 10,
+        "runner": "df476e0926593259d00ae755583de2ca8731162ae79400733d00bd40695be5d3",
+        "source": "3d3781dce673270822d5978541b4c871c7b3aca18cf7633d44869861d99ad570"
+      }
+    },
+    "red02": {
+      "tag": "red02",
+      "uuid": "82be1ef6-250a-440b-9636-7bd2f90eb8cc",
+      "hashes": {
+        "client/tests/AppRoot.test.ts": "09da13b26fa60770e81fc839511368c4536fafc3c3ec910b52cfebd58e264f89",
+        "client/assets/scripts/game/session/AppRoot.ts": "0eab1dd81edfa6ec57db731b366364db3e9c87c4f49e816c62d08e4e8bc2f507",
+        "client/assets/scripts/game/session/GameApi.ts": "53106ebbf73d933eba1fc0242744594b3b069faa7d641084c63d3de0f2fe9f61",
+        "client/assets/scripts/net/NetModule.ts": "7bc7eee609b0d9045364c7e4172b2c3af56f486c7f57a62bbf3c349b12927481",
+        "client/assets/scripts/game/social/AllianceApplications.ts": "3cf0c6e9c7e8a3f73c2f252f98615b066ad332d366fdb02b27697da075603fc1",
+        "client/assets/scripts/scene/SocialPanelView.ts": "61b919d0f921bdf2f254206132fa24afc0c505607161f785d71418db6e09eaf2",
+        "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081"
+      },
+      "names": [
+        "审批资格边界：转让成功后补读摘要失败，立即撤掉两键并丢弃旧审批",
+        "审批资格边界：换盟不能合并旧权限请求，原盟授权迟回也不再放行",
+        "审批资格边界：读名单时联盟不存在，先前的拒绝回执不能触发补读",
+        "审批资格边界：读名单时已失权，先前的拒绝回执不能触发补读"
+      ],
+      "counts": {
+        "tests": 4,
+        "pass": 1,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit": 1,
+      "compile": 0,
+      "runner": "405606fa0c56403dc0d4a7cf7b92ef0ebe65ac1fe0054b3f7ad0fe746a101457",
+      "tap": "43f189015e4c19f8bac7a84c261d16c42d9f689dbd7b091a85f7ad8d4a14cf2c",
+      "isolated": "f0ccba15724f0eb7b1d307e1d5d9de1a7bbb1e7342dcbb2f443f8eece9fa09a2",
+      "node": "v20.13.0",
+      "ts": "5.4.5"
+    },
+    "green02": {
+      "tag": "green02",
+      "uuid": "b41c7f47-0433-43cc-833c-79a9e7e17d8f",
+      "hashes": {
+        "client/tests/AppRoot.test.ts": "b7d314c6290761f8c933cb3b5271a01575b3cf2468ac4498c568b8a1f83d93f9",
+        "client/assets/scripts/game/session/AppRoot.ts": "7a15fdc0cd43b47345ae8df20e058192c088319d9d4c6a2f94c8df03e8af70a0",
+        "client/assets/scripts/game/session/GameApi.ts": "53106ebbf73d933eba1fc0242744594b3b069faa7d641084c63d3de0f2fe9f61",
+        "client/assets/scripts/net/NetModule.ts": "7bc7eee609b0d9045364c7e4172b2c3af56f486c7f57a62bbf3c349b12927481",
+        "client/assets/scripts/game/social/AllianceApplications.ts": "3cf0c6e9c7e8a3f73c2f252f98615b066ad332d366fdb02b27697da075603fc1",
+        "client/assets/scripts/scene/SocialPanelView.ts": "61b919d0f921bdf2f254206132fa24afc0c505607161f785d71418db6e09eaf2",
+        "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081"
+      },
+      "names": [
+        "审批资格边界：换盟不能合并旧权限请求，原盟授权迟回也不再放行",
+        "审批资格边界：读名单时联盟不存在，先前的拒绝回执不能触发补读",
+        "审批资格边界：读名单时已失权，先前的拒绝回执不能触发补读"
+      ],
+      "counts": {
+        "tests": 3,
+        "pass": 3,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "exit": 0,
+      "compile": 0,
+      "runner": "52191bd3ee9733c0f3ea451dcee7c0cdd583b799bd20bf10abb28b79d676c3a7",
+      "tap": "7af1d98c5b8e7ff56cda6564dce1db33a991966dad5dbe2d9678e915b77de4d6",
+      "isolated": "3b46e09212965d3edd4c038cd1ebe8a18246440def29b6a76d7f05c597b3a4c2",
+      "node": "v20.13.0",
+      "ts": "5.4.5"
+    }
+  }
+}

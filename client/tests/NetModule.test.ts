@@ -5,6 +5,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { NetworkNotice } from '../assets/scripts/game/network/NetworkNotice'
 import { NetModule } from '../assets/scripts/net/NetModule'
 import type { ApiEnvelope, NetConfig, NetDeps, NetworkSignal } from '../assets/scripts/net/NetModule'
 import type { HttpResponse, HttpTransport, SocketCallbacks, SocketTransport } from '../assets/scripts/net/NetTransport'
@@ -779,4 +780,65 @@ test('retry preference cannot replay a POST without an idempotency key', async (
   assert.equal(http.callCount, 1)
   assert.deepEqual(delays, [])
   assert.equal(outcome.requestId, null)
+})
+
+// #139 登录耗尽后，埋点仍可独立成功。只按新请求验证提示归属，不改变自动重登策略。
+
+function loginNoticeHarness(observed: Array<string | null> = []) {
+  const notice = new NetworkNotice()
+  const harness = createHarness({}, { notifyNetwork: signal => { notice.observe(signal); observed.push(notice.current) } })
+  const login = () => harness.net.post('/player/init', {}, { idempotent: true, queueWhenOffline: false, bindPlayerIdentity: true })
+  const report = () => harness.net.post('/ops/track/batch', {}, { idempotent: true, queueWhenOffline: false })
+  return { ...harness, login, report, notice }
+}
+
+test('登录提示归属：耗尽后埋点成功仍显示失败，登录端点答复才清除', async () => {
+  const { http, login, notice, report } = loginNoticeHarness()
+  http.script = [...Array(4).fill(new Error('断开')), envelope({}), envelope({})]
+  assert.equal((await login()).kind, 'network')
+  const failed = notice.current
+  assert.match(failed ?? '', /重试 3 次仍未接通/)
+  assert.equal((await report()).kind, 'ok')
+  assert.equal(notice.current, failed)
+  assert.equal(http.callCount, 5)
+  assert.equal((await login()).kind, 'ok')
+  assert.equal(notice.current, null)
+})
+
+test('登录提示归属：耗尽后其他请求重投和放弃都不能改写，登录业务拒绝结束弱网提示', async () => {
+  const observed: Array<string | null> = []
+  const { http, login, notice, net } = loginNoticeHarness(observed)
+  http.script = [...Array(8).fill(new Error('断开')), envelope(null, 15013, '拒绝')]
+  await login()
+  const failed = notice.current
+  assert.match(failed ?? '', /重试 3 次仍未接通/)
+  assert.equal((await net.get('/ops/app/version')).kind, 'network')
+  assert.equal(notice.current, failed)
+  assert.deepEqual(observed.slice(4), Array(4).fill(failed))
+  assert.equal((await login()).kind, 'biz')
+  assert.equal(notice.current, null)
+})
+
+test('登录提示归属：并发埋点在登录重投期间返回，登录成功后恢复普通提示规则', async () => {
+  const notice = new NetworkNotice()
+  let resume!: () => void
+  let started!: () => void
+  const pending = new Promise<void>(resolve => { started = resolve })
+  const gate = new Promise<void>(resolve => { resume = resolve })
+  const { http, net } = createHarness({}, { notifyNetwork: signal => notice.observe(signal),
+    delay: async () => { started(); await gate } })
+  http.script = [new Error('断开'), envelope({}), envelope({}), ...Array(4).fill(new Error('断开')), envelope({})]
+  const login = net.post('/player/init', {}, { idempotent: true })
+  await pending
+  assert.match(notice.current ?? '', /正在重试（第 1 次）/)
+  await net.post('/ops/track/batch', {}, { queueWhenOffline: false })
+  const during = notice.current
+  resume()
+  assert.equal((await login).kind, 'ok')
+  assert.match(during ?? '', /正在重试（第 1 次）/)
+  assert.equal(notice.current, null)
+  await net.get('/stage/list')
+  assert.match(notice.current ?? '', /重试 3 次仍未接通/)
+  await net.get('/bag/list')
+  assert.equal(notice.current, null)
 })

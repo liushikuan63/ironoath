@@ -1,0 +1,336 @@
+{
+  "task": "#2767 CITY-ART-02 HTTP layout instance and sprite mapping",
+  "sourceAudit": {
+    "currentSourceHead": "53385266289f646d1fa83a6580bd01435c9b7618",
+    "isolatedBuildHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+    "isolatedWorktreeStatus": "",
+    "primaryCityPanelViewSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c",
+    "isolatedCityPanelViewSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c",
+    "fixturePath": "tmp/city-art02-layouts-20261215-run02/partial.actual.json",
+    "fixtureSha256": "eb6f87e4dbd5b549bbe5d66356e51d431621f7e2d06d7c5e75aa76fdf45a5bb5",
+    "buildIndexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "buildApplicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2"
+  },
+  "build": {
+    "tool": "Cocos Creator 3.8.7",
+    "sourceHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+    "wrapperExitCode": 0,
+    "cocosRawExitCode": 36,
+    "missingOrInvalidCount": 0,
+    "profilerDisabled": true
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fixture": {
+    "id": "city-art02-layout-d347bd68",
+    "backingStore": "in-memory repositories",
+    "playerId": "Pb8acddb72f1a4558a2136290d347bd68",
+    "layout": "partial",
+    "expectedFrames": {
+      "main_city": "8045c171-eb5d-428e-9eb7-38c7871e8af7@f9941",
+      "wall": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86@f9941",
+      "lumber_camp": "68493275-a7ab-40aa-8028-a20148140a7a@f9941",
+      "quarry": "c6903609-3107-4835-844a-ed653f484db2@f9941",
+      "farm": "9c408245-848c-4566-b43c-422515b0c1f4@f9941",
+      "iron_mine": "10db24c7-b7fa-4826-8859-f5d7be259fe0@f9941",
+      "warehouse": "226868bb-3294-48e7-86df-ba4578c455bc@f9941",
+      "barracks": "5f76e613-f1e9-420b-b7ca-574622c2c88c@f9941"
+    },
+    "fixedClockEpochMs": 1797711364000,
+    "sourceHttpStatus": 200,
+    "actions": 14,
+    "realBackendReached": false,
+    "gridSize": 6,
+    "buildings": [
+      {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 8,
+        "gridX": 3,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_quarry",
+        "configId": "quarry",
+        "name": "采石场",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_farm",
+        "configId": "farm",
+        "name": "农田",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_iron_mine",
+        "configId": "iron_mine",
+        "name": "铁矿场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_warehouse",
+        "configId": "warehouse",
+        "name": "仓库",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_barracks",
+        "configId": "barracks",
+        "name": "兵营",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      }
+    ],
+    "buildOptions": [
+      "stable",
+      "archery_range",
+      "siege_workshop",
+      "drill_ground",
+      "hospital",
+      "academy",
+      "embassy"
+    ],
+    "queues": {
+      "used": 0,
+      "available": 1,
+      "max": 3
+    },
+    "omittedField": "authToken (redacted from the HTTP fixture artifact)"
+  },
+  "state": null,
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/ops/app/version"
+    },
+    {
+      "method": "POST",
+      "path": "/player/init"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power"
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    },
+    {
+      "method": "GET",
+      "path": "/social/helpRequests"
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports"
+    },
+    {
+      "method": "POST",
+      "path": "/ops/crash"
+    }
+  ],
+  "fallbacks": [
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "GET",
+      "path": "/social/helpRequests"
+    }
+  ],
+  "deniedWrites": [
+    {
+      "method": "POST",
+      "path": "/ops/crash",
+      "code": 19001
+    }
+  ],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [
+    "Cannot read properties of undefined (reading 'filter')"
+  ],
+  "consoleErrors": [],
+  "screenshot": null,
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": {
+    "name": "TimeoutError",
+    "message": "page.waitForFunction: Timeout 30000ms exceeded.",
+    "stack": "page.waitForFunction: Timeout 30000ms exceeded.\n    at D:\\tmp\\ironoath-release-20261205\\tmp\\city-art02-layouts-20261215-run03\\verify-city-art02-layout.mjs:205:14"
+  },
+  "exit": 1,
+  "finishedAtUtc": "2026-12-15T13:38:20.811Z",
+  "boundaries": {
+    "localFixtureOnly": true,
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "complete": false
+  }
+}

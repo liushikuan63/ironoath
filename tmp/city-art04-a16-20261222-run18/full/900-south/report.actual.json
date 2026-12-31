@@ -1,0 +1,487 @@
+{
+  "layout": "south",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "scope": "Offline Web fixture only. No live service, account provisioning, persistence, or native client.",
+  "fixtureSha256": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+  "staticCount": 170,
+  "rewrites": 1,
+  "sockets": 1,
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/ops/app/version"
+    },
+    {
+      "method": "POST",
+      "path": "/player/init"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power"
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    },
+    {
+      "method": "GET",
+      "path": "/social/helpRequests"
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/gift/popup"
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/world/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/guide/script"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    }
+  ],
+  "fallbacks": [
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    }
+  ],
+  "blocked": [],
+  "errors": [],
+  "failures": [],
+  "contextClosed": true,
+  "sources": {
+    "main_city": {
+      "resource": "ui/generated/buildings/building-main-city-v1",
+      "frameName": "building-main-city-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-main-city-v1.png",
+      "uuid": "8045c171-eb5d-428e-9eb7-38c7871e8af7",
+      "compact": "80RcFx611Cjp63OMeHHor3",
+      "sha256": "5d1cda03ae1e618bad7e9f4254ef99ab290313336c8f914239c19a3920505c44",
+      "size": {
+        "width": 512,
+        "height": 512
+      },
+      "offset": [
+        7,
+        8.5
+      ],
+      "crop": [
+        23,
+        3,
+        480,
+        489
+      ]
+    },
+    "wall": {
+      "resource": "ui/generated/buildings/building-wall-v1",
+      "frameName": "building-wall-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-wall-v1.png",
+      "uuid": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86",
+      "compact": "b39y60YtxOL5jOWYN1u06G",
+      "sha256": "17aae3e83988630dc03288cb93f76c47fce4050846b2f59043b04148b66343eb",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        7.5,
+        1.5
+      ],
+      "crop": [
+        20,
+        37,
+        231,
+        179
+      ]
+    },
+    "lumber_camp": {
+      "resource": "ui/generated/buildings/building-lumber-camp-v1",
+      "frameName": "building-lumber-camp-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-lumber-camp-v1.png",
+      "uuid": "68493275-a7ab-40aa-8028-a20148140a7a",
+      "compact": "68STJ1p6tAqoAoogFIFAp6",
+      "sha256": "d96ec6a8ed7f846e05ba0b7377c62847fccf92a1c377f297985d02b92a75b0e3",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        1.5,
+        -3
+      ],
+      "crop": [
+        6,
+        59,
+        247,
+        144
+      ]
+    },
+    "quarry": {
+      "resource": "ui/generated/buildings/building-quarry-v1",
+      "frameName": "building-quarry-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-quarry-v1.png",
+      "uuid": "c6903609-3107-4835-844a-ed653f484db2",
+      "compact": "c6kDYJMQdINYRK7WU/SE2y",
+      "sha256": "bf47d23f6ceba77635fc38d31d67a4a13fc3f214f874a0169c74fbbfbb628d87",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        0.5,
+        -18
+      ],
+      "crop": [
+        8,
+        68,
+        241,
+        156
+      ]
+    },
+    "farm": {
+      "resource": "ui/generated/buildings/building-farm-v1",
+      "frameName": "building-farm-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-farm-v1.png",
+      "uuid": "9c408245-848c-4566-b43c-422515b0c1f4",
+      "compact": "9cQIJFhIxFZrQ8QiUVsMH0",
+      "sha256": "677fa3cad3cdf1c9ade0891042e1f8f54708182f4b7bf30bf95dc83df9471237",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        3.5,
+        2
+      ],
+      "crop": [
+        14,
+        35,
+        235,
+        182
+      ]
+    },
+    "iron_mine": {
+      "resource": "ui/generated/buildings/building-iron-mine-v1",
+      "frameName": "building-iron-mine-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-iron-mine-v1.png",
+      "uuid": "10db24c7-b7fa-4826-8859-f5d7be259fe0",
+      "compact": "102yTHt/pIJohZ9de+JZ/g",
+      "sha256": "b966d598c5e29f1c125f935206403adfb50e7dc82ca089234591d9fadfb08d44",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        2,
+        -5
+      ],
+      "crop": [
+        9,
+        44,
+        242,
+        178
+      ]
+    },
+    "warehouse": {
+      "resource": "ui/generated/buildings/building-warehouse-v1",
+      "frameName": "building-warehouse-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-warehouse-v1.png",
+      "uuid": "226868bb-3294-48e7-86df-ba4578c455bc",
+      "compact": "22aGi7MpRI54bfukV4xFW8",
+      "sha256": "fcf956b98f677308c284f0638120f47277c3b3d2949b3a596b1b06514f630c8f",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        8,
+        0.5
+      ],
+      "crop": [
+        18,
+        38,
+        236,
+        179
+      ]
+    },
+    "barracks": {
+      "resource": "ui/generated/buildings/building-barracks-v1",
+      "frameName": "building-barracks-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-barracks-v1.png",
+      "uuid": "5f76e613-f1e9-420b-b7ca-574622c2c88c",
+      "compact": "5fduYT8elCC7fKV0YiwsiM",
+      "sha256": "69980a62d0d48062682da2d74f5cadac0cba8104c66b80aed9db439e950ea50e",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        -1,
+        0.5
+      ],
+      "crop": [
+        17,
+        41,
+        220,
+        173
+      ]
+    },
+    "stable": {
+      "resource": "ui/generated/buildings/building-stable-v1",
+      "frameName": "building-stable-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-stable-v1.png",
+      "uuid": "55f88a4d-3a29-47dc-8fd9-2208a3142486",
+      "compact": "55+IpNOilH3I/ZIgijFCSG",
+      "sha256": "746b45df5979a8a2edddc50190fc8bb0ff810fe30d3e2ab26a5eab760bfa5484",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        5,
+        3
+      ],
+      "crop": [
+        18,
+        39,
+        230,
+        172
+      ]
+    },
+    "archery_range": {
+      "resource": "ui/generated/buildings/building-archery-range-v1",
+      "frameName": "building-archery-range-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-archery-range-v1.png",
+      "uuid": "d4099785-1693-42de-838d-5ba001c9d3ad",
+      "compact": "d4CZeFFpNC3oONW6ABydOt",
+      "sha256": "fd4b6e62596610759dcc103a9b124d52b4753eb948508e66a8da771017a59fd1",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        6,
+        -5
+      ],
+      "crop": [
+        20,
+        49,
+        228,
+        168
+      ]
+    },
+    "siege_workshop": {
+      "resource": "ui/generated/buildings/building-siege-workshop-v1",
+      "frameName": "building-siege-workshop-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-siege-workshop-v1.png",
+      "uuid": "beae7eca-9255-4371-bef7-0cb8648b2e52",
+      "compact": "bern7KklVDcb73DLhkiy5S",
+      "sha256": "d47f4e444adbbbaa32c28ef8a72f5d4bb79ad288f16206873c6f1acaf7068de6",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        2.5,
+        -2.5
+      ],
+      "crop": [
+        10,
+        38,
+        241,
+        185
+      ]
+    },
+    "drill_ground": {
+      "resource": "ui/generated/buildings/building-drill-ground-v1",
+      "frameName": "building-drill-ground-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-drill-ground-v1.png",
+      "uuid": "0409fa80-b5e4-4801-b4f6-5e707799519b",
+      "compact": "04CfqAteRIAbT2XnB3mVGb",
+      "sha256": "f29a89645807d0bc7f662894476682e1cd0d1bd823ef2befa72cb166385dde71",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        2,
+        3
+      ],
+      "crop": [
+        21,
+        41,
+        218,
+        168
+      ]
+    },
+    "hospital": {
+      "resource": "ui/generated/buildings/building-hospital-v1",
+      "frameName": "building-hospital-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-hospital-v1.png",
+      "uuid": "2c37d0d1-f491-4418-a804-3834f55ebc5a",
+      "compact": "2cN9DR9JFEGKgEODT1Xrxa",
+      "sha256": "770c1dbf78ed6eedc3f326344a993c07bf0b8e81001e4bd006b10dbef77e20a1",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        8.5,
+        14
+      ],
+      "crop": [
+        32,
+        25,
+        209,
+        178
+      ]
+    },
+    "academy": {
+      "resource": "ui/generated/buildings/building-academy-v1",
+      "frameName": "building-academy-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-academy-v1.png",
+      "uuid": "affb02a0-dbb5-4ee4-ad4f-439c1c023e56",
+      "compact": "af+wKg27VO5K1PQ5wcAj5W",
+      "sha256": "0e374180cf9c0bb1ae7736e49bd7db8705f941f3e21db46747c9916e3b51aca0",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        4.5,
+        3.5
+      ],
+      "crop": [
+        14,
+        11,
+        237,
+        227
+      ]
+    },
+    "embassy": {
+      "resource": "ui/generated/buildings/building-embassy-v1",
+      "frameName": "building-embassy-v1",
+      "pngPath": "client/assets/resources/ui/generated/buildings/building-embassy-v1.png",
+      "uuid": "7b4aeb1a-c58d-4b5f-ad7c-572d64398a29",
+      "compact": "7bSusaxY1LX618Vy1kOYop",
+      "sha256": "574068c599198cee380a2fbb5bb7f3c4e11b4529c16cd1eef96fb617d6e973b7",
+      "size": {
+        "width": 256,
+        "height": 256
+      },
+      "offset": [
+        4.5,
+        3.5
+      ],
+      "crop": [
+        13,
+        24,
+        239,
+        201
+      ]
+    }
+  },
+  "files": {
+    "14-city-full.png": "ad7feac6599c329235feee0016986b99a67966369aae176dbf428603d898397d",
+    "14-city-full-overview.png": "bb4aef0b480b24f1c4323a384f3e482768263917f3457c348316d8f539e6a119",
+    "14-city-full-negative-academy.png": "1d2adddbedc1ab70ace5ddbbefd4251307102ae23a9627162a59cb205f8f6c11",
+    "14-city-full-restored-overview.png": "bb4aef0b480b24f1c4323a384f3e482768263917f3457c348316d8f539e6a119",
+    "city-occlusion-initial-snapshot.json": "97c2fc4d04ace63f7ad594816675f0efb3bc50582ce656c0cf274f8b576886ff",
+    "city-occlusion-initial.json": "438ec14e009ccb1f2b9e1ea0980e87293b443e71147c91b0d0d76ae71f99c965",
+    "city-occlusion-overview-snapshot.json": "2fd75b15c2112970c4c0fc7f93be2be5a3466e73b5e4c6eb0cf42d96f7b170d3",
+    "city-occlusion-overview.json": "94e40b12cecb132e67e7f8f2021dd4a2593882efa99f29d551e3767d84b1e320",
+    "city-occlusion-negative-academy-snapshot.json": "bda66135eaec14b1a1621d5a9e912cfaaba2a69371034d8dd185967c1f57959d",
+    "city-occlusion-negative-academy.json": "782e246601dda4d000de7a469cc1d61cbca16ecb06bf8a0472100a398f458773",
+    "city-occlusion-restored-snapshot.json": "7052dbebd5139787a8cb41dbd7ee0bb3746f8316a32ae58a428ce4eaf25b2f92",
+    "city-occlusion-restored.json": "9d8668bccee2017aec34cd44c565cd4f17795086e3da4c3b6aed19f5887be67c"
+  },
+  "ok": true
+}

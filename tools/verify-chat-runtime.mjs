@@ -431,6 +431,17 @@ async function main() {
     '点那条消息的「打开」真的去拉了回放（假 id 回 5005 是预期的：这只验接线）',
     `tap=${openReportTap} 请求数=${requestedUrls.filter(u => u.includes('/battle/report')).length}`)
 
+  // 打开分享会切到战报面板，假战报加载失败也不会自动返回聊天。
+  if (!await page.evaluate(() => window.__chat.findNode('social')?.activeInHierarchy)) {
+    if (!await page.evaluate(() => window.__chat.findNode('Nav-social')?.activeInHierarchy)) {
+      await tap('Nav-more')
+    }
+    await tap('Nav-social')
+    await page.waitForFunction(() => window.__chat.findNode('social')?.activeInHierarchy)
+    await tap('Tab_chat')
+    await page.waitForFunction(() => window.__chat.findNode('ChatControls')?.activeInHierarchy)
+  }
+
   // ---- 6) 举报与拉黑（B22 §一 3）：从聊天行走完整条链，最后从黑名单入口撤销 ----
   const blockText = `拉黑验证-${Date.now() % 100000}`
   await postJson(`${BACKEND}/chat/send`, {

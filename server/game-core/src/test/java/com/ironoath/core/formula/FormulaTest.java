@@ -10,8 +10,14 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -165,6 +171,97 @@ class FormulaTest {
         Formula formula = new Formula(b00Curves());
         assertThatThrownBy(() -> formula.evaluate("NOT_EXIST", 1))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("共享冷缓存：多线程同时请求相同与不同基数，每级都与独立计算一致")
+    void concurrentFirstUseAcrossBases() throws Exception {
+        Formula formula = new Formula(b00Curves());
+        int workers = 12;
+        var start = new CyclicBarrier(workers);
+        var pool = Executors.newFixedThreadPool(workers);
+        try {
+            var tasks = new ArrayList<Future<Void>>();
+            for (int i = 0; i < workers; i++) {
+                int offset = i;
+                tasks.add(pool.submit(() -> {
+                    start.await(10, TimeUnit.SECONDS);
+                    for (int n = 0; n < 128; n++) {
+                        long base = FixedPoint.of(1 + (n + offset) % 128);
+                        int level = n % 8 + 1;
+                        long expected = FixedPoint.geometric(base, FixedPoint.parse("1.22"), level - 1);
+                        assertThat(formula.evaluate("BUILDING_COST", base, level)).isEqualTo(expected);
+                        assertThat(formula.evaluateSeconds("BUILDING_TIME", 2)).isEqualTo(35L);
+                    }
+                    return null;
+                }));
+            }
+            for (var task : tasks) {
+                task.get(20, TimeUnit.SECONDS);
+            }
+            assertThat(formula.cacheSize()).isEqualTo(129);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("同 ID 同外部基数换比率、形态、指数后立即重算，旧版本不累积")
+    void reloadSameIdAndBase() {
+        var source = b00Curves();
+        var formula = new Formula(source);
+        long base = FixedPoint.of(10);
+        assertThat(formula.evaluate("BUILDING_COST", base, 2)).isEqualTo(FixedPoint.parse("12.2"));
+        source.add("BUILDING_COST", CurveKind.GEOMETRIC, "0", "1.5", "1", CurveUnit.FIXED);
+        assertThat(formula.evaluate("BUILDING_COST", base, 2)).isEqualTo(FixedPoint.of(15));
+        source.add("BUILDING_COST", CurveKind.POWER, "0", "1.5", "1", CurveUnit.FIXED);
+        assertThat(formula.evaluate("BUILDING_COST", base, 2)).isEqualTo(FixedPoint.of(20));
+        source.add("BUILDING_COST", CurveKind.POWER, "0", "1.5", "2", CurveUnit.FIXED);
+        assertThat(formula.evaluate("BUILDING_COST", base, 2)).isEqualTo(FixedPoint.of(40));
+        assertThat(formula.cacheSize()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("在途旧查询晚于热更新值返回，两次求值分别使用各自捕获的参数")
+    void delayedOldReadCannotPolluteNewCurve() throws Exception {
+        var source = b00Curves();
+        var captured = new CountDownLatch(1);
+        var resume = new CountDownLatch(1);
+        var formula = new Formula(new CurveSource() {
+            @Override
+            public CurveParams curve(String id) {
+                CurveParams snapshot = source.curve(id);
+                if (captured.getCount() > 0) {
+                    captured.countDown();
+                    try {
+                        assertThat(resume.await(10, TimeUnit.SECONDS)).isTrue();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                        throw new AssertionError(e);
+                    }
+                }
+                return snapshot;
+            }
+
+            @Override
+            public boolean hasCurve(String id) {
+                return source.hasCurve(id);
+            }
+        });
+        var pool = Executors.newSingleThreadExecutor();
+        try {
+            var old = pool.submit(() -> formula.evaluateSeconds("BUILDING_TIME", 2));
+            assertThat(captured.await(10, TimeUnit.SECONDS)).isTrue();
+            source.add("BUILDING_TIME", CurveKind.GEOMETRIC, "30", "2", "1", CurveUnit.SECOND);
+            formula.invalidateCache();
+            assertThat(formula.evaluateSeconds("BUILDING_TIME", 2)).isEqualTo(60L);
+            resume.countDown();
+            assertThat(old.get(10, TimeUnit.SECONDS)).isEqualTo(35L);
+            assertThat(formula.evaluateSeconds("BUILDING_TIME", 2)).isEqualTo(60L);
+        } finally {
+            resume.countDown();
+            pool.shutdownNow();
+        }
     }
 
     @Test

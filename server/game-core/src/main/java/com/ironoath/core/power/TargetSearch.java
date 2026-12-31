@@ -324,10 +324,9 @@ public final class TargetSearch {
             if (!PowerBandGuard.check(self.matchPower(), candidate.matchPower(), 1, band).allowed()) {
                 continue;
             }
-            // 自己的匹配战力为 0 时（刚建号且没有兵）比值无意义，PowerBandGuard 已经拒绝过这种情况，
-            // 这里用 max(...,1) 只是防除零，不会真的走到
-            long ratio = FixedPoint.div(FixedPoint.of(candidate.matchPower()),
-                    FixedPoint.of(Math.max(self.matchPower(), 1L)));
+            // 圈层已排除零战力攻方。分子分母同为原始战力，直接相除即可得到定点倍率，
+            // 先分别放大到定点会让仍处于合法区间的大额战力溢出。
+            long ratio = FixedPoint.div(candidate.matchPower(), self.matchPower());
             scored.add(new Scored(candidate,
                     scoreOf(candidate, distance, radius, ratio, rules, maxDeviation, rng),
                     distance, ratio,

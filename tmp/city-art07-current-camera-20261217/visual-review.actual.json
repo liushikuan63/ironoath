@@ -1,0 +1,208 @@
+{
+  "task": "#2776 manual review of saved Cocos runtime screenshots",
+  "reviewedAtUtc": "2026-12-16T22:02:31.873Z",
+  "method": "Human visual inspection of all five state screenshots in color and grayscale, plus offline-report overlay before/after dismissal at both viewports.",
+  "decision": "PASS_CURRENT_CAMERA_A19_SUBCONDITION_ONLY",
+  "viewports": [
+    {
+      "width": 960,
+      "height": 360,
+      "zoom": 0.6,
+      "reviewedRun": "run06",
+      "finding": "The five status labels, controls, and grayscale treatments remain distinguishable. The scene is compressed at this height; this review does not claim full-scene readability."
+    },
+    {
+      "width": 960,
+      "height": 600,
+      "zoom": 0.95,
+      "reviewedRun": "run02",
+      "finding": "All eight fixture buildings and status controls are visible and readable; the five status labels and grayscale treatments remain distinguishable."
+    }
+  ],
+  "overlayReview": "Each run captured the offline-summary modal before dismissal and the Cocos scene after dismissal for all five state transitions; build/status interactions happened only after the blocking overlay was closed.",
+  "reviewedScreenshots": [
+    {
+      "run": "run06",
+      "pngCount": 21,
+      "screenshotManifestSha256": "559a27dead2851c77d577f90c469bf992d04c1f97f79dea581a1aa78594b3dff",
+      "files": [
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-01-before-dismiss.png",
+          "sha256": "14583e14244f18dbdaaaac2cb67f4578ae371d130ef12aadda1ba0d3a92d2eb9"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-01-dismissed.png",
+          "sha256": "27d508713cdb8ad999fac34a60ca7709ca1e09c752da5215c71808c0af3138dd"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-02-before-dismiss.png",
+          "sha256": "002c36790be68cf2e5252df1354c1204712fc7167742a1930f24322b037fc754"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-02-dismissed.png",
+          "sha256": "90e9603978f471191a4304e976fdf9dfb72d0e632b16a4dd85acbb99db02a6f9"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-03-before-dismiss.png",
+          "sha256": "c7ec5d6cd2caf5c690e685cc3ccfbc5f0499600dafb7f253ed41b21ee0459bc6"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-03-dismissed.png",
+          "sha256": "b95f0471f5228814a63b0a1e13571a598a2a8b9aea25d90b90000393511feef7"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-04-before-dismiss.png",
+          "sha256": "002c36790be68cf2e5252df1354c1204712fc7167742a1930f24322b037fc754"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-04-dismissed.png",
+          "sha256": "90e9603978f471191a4304e976fdf9dfb72d0e632b16a4dd85acbb99db02a6f9"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-05-before-dismiss.png",
+          "sha256": "0107ee0593c5748d0afca75bdc5749a56e1c346c7c1dca1f8de70ae1142515f4"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/00-offline-report-05-dismissed.png",
+          "sha256": "c906145a2bbc15773d5827bef0319059128d87990609056d6500ace2fca71845"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/01-build-mode-empty-plot-color.png",
+          "sha256": "7f5d03ab7997ddea6296c0030bcd32e71eef0fb542ce39bb6c6e79a7129de486"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/01-build-mode-empty-plot-gray.png",
+          "sha256": "912c4f48279cd22f02dbbc7fc4e5200bebb042e27caf245e5089739007bb483b"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/02-building-upgrading-color.png",
+          "sha256": "ed7824486ba42852c22f6e22ec3f662032cd25a2627b01fb7672dcad4e29a9af"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/02-building-upgrading-gray.png",
+          "sha256": "54940c24803588f2cdacf62cc8674166b1f9200b4a620e31c071890c4385c213"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/03-building-collectable-color.png",
+          "sha256": "95fc868197a865bc3679e0181609c8bd2f41a8f722aa44653047fcb576a4502f"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/03-building-collectable-gray.png",
+          "sha256": "6e3c79bcc39543a08a159dfef7847580526c619d3c80314695763f147071fe85"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/04-building-paused-color.png",
+          "sha256": "f9cb7cddd42170a4135d7816179b69081fff19866ffca64be735a55b3ea96d98"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/04-building-paused-gray.png",
+          "sha256": "1bf879240f8dcb20c2ea8ca20ad19f0ec8215918205b1f5e2e93448396f197a7"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/05-resource-insufficient-color.png",
+          "sha256": "7d0a470ce38dc7c65db42d3e751a28a6c4802a70b25639c79ff0e816f23f0570"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/05-resource-insufficient-gray.png",
+          "sha256": "bca4c77e99abc89d0a38c2760f2368e1a729c2eb182a84eb022ec43622e6a4c2"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run06/runtime/initial-before-build.png",
+          "sha256": "27d508713cdb8ad999fac34a60ca7709ca1e09c752da5215c71808c0af3138dd"
+        }
+      ]
+    },
+    {
+      "run": "run02",
+      "pngCount": 21,
+      "screenshotManifestSha256": "559b71b3bc5a944cd63af7b8605a7b8582babf45a19ee9e04797635cd15f6671",
+      "files": [
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-01-before-dismiss.png",
+          "sha256": "89bd4c367058551b0f4c1673075a8136514fa352a2d8afd68b7f3bd0dbaf811d"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-01-dismissed.png",
+          "sha256": "ac47dbb0da3e0ee6d2ff23a1091990ee72ed3c3609c7a5477c759e34ab8aad38"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-02-before-dismiss.png",
+          "sha256": "7179c5ee9c85ddb7ce0632be5b712d1b45b37c6041dbffd11d6dbb9a759e2e3b"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-02-dismissed.png",
+          "sha256": "0b66b62b3b71423f1170aaafa66f130fe278d9bda1a61f2b7a0c51b54796f59b"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-03-before-dismiss.png",
+          "sha256": "6ab7debe67d68d6b751bfaf83beadf376cfb69ca4963e320f8ea12574449130b"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-03-dismissed.png",
+          "sha256": "02fc6192b4f285706c19c059d18a8c70890caa89a60ff4182afbd66fd8498616"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-04-before-dismiss.png",
+          "sha256": "02731edfad5d40c90511ff9c907aedc57543af544d6914d308f14e6983b18a05"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-04-dismissed.png",
+          "sha256": "1563936dab492518f4f0b6dbab3414a86bbf26e4fc655a5f627e36a4ee48b398"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-05-before-dismiss.png",
+          "sha256": "b86dfd63bf59f7b68f23aa030232c7cf888aec46d2c126be88094cf3b260a518"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/00-offline-report-05-dismissed.png",
+          "sha256": "2e15862235a6676f0190678ef5970dd8effa203a3a594f2071db274b0dea1f7d"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/01-build-mode-empty-plot-color.png",
+          "sha256": "867cf88ce219ef33226fef295573d91f727f56549cc027f69ff6d648c2803879"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/01-build-mode-empty-plot-gray.png",
+          "sha256": "3af41714ab0715fa33bcd165dcd1eecae22a6c0e3395c54239724a93e814dd25"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/02-building-upgrading-color.png",
+          "sha256": "66b6c76f874867611fbfae97384511fe0ff8a9dd6ce4da2bfd6250b3a8c3d2ed"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/02-building-upgrading-gray.png",
+          "sha256": "93469e230c445d378a7731402dfc79bdafd39b62829a4156f51690852a828a5a"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/03-building-collectable-color.png",
+          "sha256": "f3cbd7939f62a8647eeb534158cb458090bb2202a9d14f710f6ee089a6d2bcbe"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/03-building-collectable-gray.png",
+          "sha256": "72d143d1e6db7fd9d527ea069cb22f1d4d88f24c1a09e69de47b862cb690921f"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/04-building-paused-color.png",
+          "sha256": "da8d2a4121ebbf28687b1ce196d0e571659b882759a3fe9cd70afea950a108f6"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/04-building-paused-gray.png",
+          "sha256": "f7f95e04150edda9ef724970cec2e97119ef0b11bd3b597236a0cbccec743650"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/05-resource-insufficient-color.png",
+          "sha256": "bdc084bebf2ad3b19f62a0844df41d3e5d0e5de68f33faaffe15c71fe2665f0f"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/05-resource-insufficient-gray.png",
+          "sha256": "caf6c06afa4e654b9a0f84dda5963531952718d920e9f50e8654dc63f96adaa0"
+        },
+        {
+          "path": "tmp/city-art07-current-camera-20261217/run02/runtime/initial-before-build.png",
+          "sha256": "c1b4771b64dcfdcb49eceb5d6eee63a42e2a8ae774c31070484dfa32dab73a57"
+        }
+      ]
+    }
+  ],
+  "limitation": "Headless Chromium against isolated local HTTP/WebSocket fixtures only. No real backend, player database, native WeChat or physical-device acceptance; A16 composition and overall visual gate remain open."
+}

@@ -1,0 +1,79 @@
+{
+  "base": "3eb6f0087627ef9aa688774ebc26ceedfa4fcc88",
+  "fixed": true,
+  "source": [
+    "client/assets/scripts/game/session/AppRoot.ts",
+    "client/assets/scripts/game/session/GameApi.ts",
+    "client/tests/AppRoot.test.ts"
+  ],
+  "title": "小队发现按读序和登录隔离，入队立即撤行",
+  "tags": [
+    "green01"
+  ],
+  "check": "one-",
+  "results": "接 #2984。两种名单倒序、已入队/满员、旧错误、重登和拒绝均不再误发。连点只发一笔，503 原会话重试保留请求号，拒绝后主动重试换号。新增合成 20 通过，失败、取消、跳过均 0。headless、testcheck 各退出 0。",
+  "limits": "仅内存传输和增量三账。场景层旧按钮闭包待查，未验真机、3G、全量门与全队列。",
+  "method": "Node 20.13.0 独立 tsc 编译，AST 仅注册小队发现、小队退避、小队补验共 20 项。新 UUID、合成身份及内存传输，未发真实请求。",
+  "message": "#2985 小队名单只认最新响应，登录切换中止重发，入队回执先撤行避免补读失败后重入",
+  "typeChecks": {
+    "headless": 0,
+    "testcheck": 0
+  },
+  "at": "2026-12-29T21:59:38.969139+08:00",
+  "n": 2985,
+  "evidence": [
+    {
+      "file": "client/temp/qa-01a2c20d/2927/green01/proof.json",
+      "sha256": "d26ca5db77bf3f2deb8e5800121bd9848ac5f40aa9a7b37f0928edde76dc1874",
+      "label": "green01",
+      "uuid": "78b24429-a444-492d-8e61-e6a34ec34137",
+      "hashes": {
+        "client/assets/scripts/game/session/AppRoot.ts": "131c5f7e405a9f7001ef519aa3b9d1844740f8fbb7c33e61ca7ec81be19302b1",
+        "client/assets/scripts/game/session/GameApi.ts": "130dbef53a26137c08c5f15cbc59c979feb6fe9c59542f1b1b2ebcff60737812",
+        "client/tests/AppRoot.test.ts": "a5c1bd124a7e75ab6eb867d44cbe4fa9b5de1b5b144d40f7de572d43b8ce2f91"
+      },
+      "node": "v20.13.0",
+      "typescript": "5.4.5",
+      "names": [
+        "小队发现：进页慢回不能把社交刷新后的满员队改回可加入",
+        "小队发现：社交刷新先读到的旧行不能覆盖再次进页的满员行",
+        "小队发现：旧进页名单晚于已入队摘要时不能重绘或再发加入",
+        "小队发现：联盟发现仍在等待时已入队，旧流程不得继续发小队查询",
+        "小队发现：进页失败晚到不能清除新名单或上报过时错误",
+        "小队发现：同号重登后新名单不受旧进页失效回执干扰",
+        "小队发现：登录未决和被拒都应撤销旧行及其点击资格",
+        "小队发现：旧账号加入成功迟回不向新账号报错或触发补读",
+        "小队发现：加入成功后补读摘要失败也不能继续用旧行入队",
+        "小队发现：加入未决时连点不能发出两个独立请求",
+        "小队退避：名单断连退避中换号不重发",
+        "小队退避：名单断连退避中同号重登不重发",
+        "小队退避：加入退避中换号不重发",
+        "小队退避：加入退避中同号重登不重发",
+        "小队补验：同会话名单断连可按原身份重试",
+        "小队补验：同会话加入遇到 503 沿用同一个请求号",
+        "小队补验：业务拒绝后显式重试使用新请求号，成功回执先于补读撤行",
+        "小队补验：重登可重新加入，旧回执不能解除新操作的连点保护",
+        "小队补验：已入队摘要先到，互助仍未返回时就撤下旧行",
+        "小队补验：新名单读取失败时不恢复旧可加入行，重读正常后可加入"
+      ],
+      "rejectedTopLevel": 514,
+      "compile": 0,
+      "exit": 0,
+      "counts": {
+        "tests": 20,
+        "pass": 20,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "failed": [],
+      "tapSha": "ada7d1f534a38d8a04c14e1d963ba5f8272fdc62d384bdee8db4589b2556c1cb"
+    }
+  ],
+  "sha256": {
+    "client/assets/scripts/game/session/AppRoot.ts": "131c5f7e405a9f7001ef519aa3b9d1844740f8fbb7c33e61ca7ec81be19302b1",
+    "client/assets/scripts/game/session/GameApi.ts": "130dbef53a26137c08c5f15cbc59c979feb6fe9c59542f1b1b2ebcff60737812",
+    "client/tests/AppRoot.test.ts": "a5c1bd124a7e75ab6eb867d44cbe4fa9b5de1b5b144d40f7de572d43b8ce2f91"
+  }
+}

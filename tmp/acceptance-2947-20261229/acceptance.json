@@ -1,0 +1,1158 @@
+{
+  "base": "ec9ee03d89f7d5725112835fd17497d768e0f692",
+  "at": "2026-12-29T10:38:56+08:00",
+  "owner": "01a2bf9a-22e9-7341-97f1-fcaeb2275a61",
+  "turn": "01a2bf9a-2371-7051-8ef3-528c806acde0",
+  "scope": "#2846 offline only",
+  "historicalBase": "b73b1b8bfe913bd031878242fa1d40a6febbddd4",
+  "summary": "旧版 15 景原图逐张核对 SHA。984 条道路间隙按各景投影后，72 条小于 1 屏幕像素，其中地基 35、建筑 19、标牌 18。南翼仓库与第 26 段在 360 高度约 0.392 像素，540 和 600 高度约 0.621 像素。",
+  "limits": "只做 #2846 目视选点，1 像素不是产品门槛。新裁图仍只返回占位，视觉分离、遮挡、当前包与真机未验。",
+  "inputPath": "client/temp/qa-01a2bea5/2927/offline01, final.json and viewer02 run06 layout-review.json with archived run05 + run06 city.png, geometry.json",
+  "local": "client/temp/qa-01a2bf9a/2927/city01",
+  "projection": "source gap × sceneScale × zoom × 1000 / 1536. DPR=1, sceneScale=0.96. workOrigin equals CityStage centre. Zoom 0.6 at 360, 0.95 at 540 and 600. Source rounded to 5 decimals, final values shown to 6 decimals. No new geometric mask sampling or visual acceptance.",
+  "reviewCountByKind": {
+    "caption": 18,
+    "building": 19,
+    "foundation": 35
+  },
+  "byScene": {
+    "360-mixed-wing": {
+      "city": "32ed691f7ffc0c5b9f682f836d7c6f0e1c18df4a90b959bb748d8782316b868e",
+      "geometry": "291da2210ee9980da1f25cbb3b0968fc166db10a3e79fa6d85d706e62217c77c",
+      "below": 6
+    },
+    "360-north-art": {
+      "city": "bf57d45cf42cb86072c8da908fb9fafd7784d86262534c08eb0ffa84937630a0",
+      "geometry": "2d4de77920ca65eb95066b3582f71f50dc03e5cc48197380b14fd29b3cca42b9",
+      "below": 9
+    },
+    "360-south-wing": {
+      "city": "64843779566d693200377453a5bc4ef42744a0f3e1c026cc5660872cdec2577d",
+      "geometry": "a7e31cee5e1e292fc15a8a26a2b44ab417abc36847a4571a43db7a8e3aa88adc",
+      "below": 8
+    },
+    "360-starter-art": {
+      "city": "c71f0925c4deb99125fde238626c8d98e78305ba287417cac62cef6a4ee6b174",
+      "geometry": "6cb5a227d65836b9355f8a0970e859d5d69939492ae1dbd94cf3669f8af2f079",
+      "below": 3
+    },
+    "540-mixed-wing": {
+      "city": "c16c48ef86b4173335ed5bbaa9b636f61810c120228fdabaa2690ab7f3328ac7",
+      "geometry": "85664774fbdb4a8fe4993d00c930e755434e4178bae962eaa2723b40e3e6454c",
+      "below": 3
+    },
+    "540-north-art": {
+      "city": "b350605c7c5d112d7895520c88d414ac5d7c364fb48c0f1c7f71cd952238a3eb",
+      "geometry": "7577b87db8380207c6c3796a6e6c058ffe476a47696ac9a3030176cdaf25044e",
+      "below": 6
+    },
+    "540-south-wing": {
+      "city": "40fafd320af9f61e3078bee0672cf9463c47dc12254a73459b5e558be1937904",
+      "geometry": "ad5781869d40b6a43e480e06c3b306fc6f21859d52c9f4ce6f65db4ec41307ca",
+      "below": 5
+    },
+    "540-starter-art": {
+      "city": "742f91f7b42f3dcae4c498b3c2147d6860c91fbc19670c2741dbd1b4e706586d",
+      "geometry": "f9d9c6754978bcb285ee64633de995000621ef67e988580c1d941949d68b02e3",
+      "below": 2
+    },
+    "600-mixed-wing": {
+      "city": "b10ed5840023cff27d2e998f2dcdf5860a5c329580c2e66756e7b61f32666322",
+      "geometry": "c3cd31c4966d62253075df01e0994f4ccacc96a4cf346c198422b57b99ced387",
+      "below": 3
+    },
+    "600-north-art": {
+      "city": "6d45a4a44408deadfb854ca6cade494bdd1d1aafd38e6d4d7f0528f352b6ea92",
+      "geometry": "c7e3d86c04c8e1fcb419863adf383f783612a2e09b1fd0401121b545928f02c4",
+      "below": 6
+    },
+    "600-south-wing": {
+      "city": "c6e5ce180dba52d0b32d072ad79f0b46ed4b7f38226fb136d2ffe46a29150b25",
+      "geometry": "f5cb5bf337768b681548f8680e60e5cfc9c57c29b0406fabd43c2729fafc6618",
+      "below": 5
+    },
+    "600-starter-art": {
+      "city": "18430613f588c2859a4f0005cb631364ae3a4b0a6fd979aef337075b62ecf764",
+      "geometry": "3535828f43f8aaf43d419400039e5eb6deb001042d214e74b3b78bfce7c68517",
+      "below": 2
+    },
+    "360-partial-art": {
+      "city": "33f9ca6013f2fe399668047c24527d1e318d4d4a03b21461d3ee97e64aa1a059",
+      "geometry": "859a046a8db7aa597886a449d3ae19169f2b709318dc6aa26ea591e5d47953b9",
+      "below": 6
+    },
+    "540-partial-art": {
+      "city": "df76996839142b7d6a938dcece475dd10a9bc5c4c767b6359d6fe0b3fcb3b9f2",
+      "geometry": "d330765cb80ea6939d986bb91ecb8d067f4e44f734086eda9e3fbe77da514a39",
+      "below": 4
+    },
+    "600-partial-art": {
+      "city": "52970bcebcb9f2c2d617367b72a118d49d1e9a08f8267d4558770294ed8b93f5",
+      "geometry": "9d61bb58001b262fdc8dc158ddd46a54657ed5c5fc9d217698a88b574dc63880",
+      "below": 4
+    }
+  },
+  "detail": "3 rows 360/540/600 by 3 columns south warehouse, partial lumber caption, starter foundation 2,2. Each crop is 80x48 at 4x nearest neighbour.",
+  "source": "6734ed36d064d4f360ff87fb46734995f066edadad544db6065923ae720aed7d",
+  "index": "068c048dba2e69882ed30d8297d438a2673d2f1bf7eed3cf14020e7788bbbf84",
+  "samples": [
+    {
+      "folder": "360-south-wing",
+      "kind": "building",
+      "name": "warehouse",
+      "segment": 26,
+      "sourceGap": 1.04644,
+      "scale": 0.375,
+      "projected": 0.392415,
+      "xy": [
+        324.486,
+        190.726
+      ]
+    },
+    {
+      "folder": "360-starter-art",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.375,
+      "projected": 0.472515,
+      "xy": [
+        338.304,
+        190.176
+      ]
+    },
+    {
+      "folder": "540-south-wing",
+      "kind": "building",
+      "name": "warehouse",
+      "segment": 26,
+      "sourceGap": 1.04644,
+      "scale": 0.59375,
+      "projected": 0.621324,
+      "xy": [
+        233.769,
+        292.983
+      ]
+    },
+    {
+      "folder": "540-starter-art",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.59375,
+      "projected": 0.748149,
+      "xy": [
+        255.648,
+        292.112
+      ]
+    },
+    {
+      "folder": "600-south-wing",
+      "kind": "building",
+      "name": "warehouse",
+      "segment": 26,
+      "sourceGap": 1.04644,
+      "scale": 0.59375,
+      "projected": 0.621324,
+      "xy": [
+        233.769,
+        335.983
+      ]
+    },
+    {
+      "folder": "600-starter-art",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.59375,
+      "projected": 0.748149,
+      "xy": [
+        255.648,
+        335.112
+      ]
+    },
+    {
+      "folder": "360-partial-art",
+      "kind": "caption",
+      "name": "lumber_camp",
+      "segment": 24,
+      "sourceGap": 1.05543,
+      "scale": 0.375,
+      "projected": 0.395786,
+      "xy": [
+        351.262,
+        143.788
+      ]
+    },
+    {
+      "folder": "540-partial-art",
+      "kind": "caption",
+      "name": "lumber_camp",
+      "segment": 24,
+      "sourceGap": 1.71984,
+      "scale": 0.59375,
+      "projected": 1.021155,
+      "xy": [
+        274.503,
+        218.665
+      ]
+    },
+    {
+      "folder": "600-partial-art",
+      "kind": "caption",
+      "name": "lumber_camp",
+      "segment": 24,
+      "sourceGap": 1.71984,
+      "scale": 0.59375,
+      "projected": 1.021155,
+      "xy": [
+        274.503,
+        261.665
+      ]
+    }
+  ],
+  "below": [
+    {
+      "folder": "360-mixed-wing",
+      "kind": "caption",
+      "name": "archery_range",
+      "segment": 39,
+      "sourceGap": 1.16006,
+      "scale": 0.375,
+      "projected": 0.435023,
+      "xy": [
+        632.582,
+        151.564
+      ]
+    },
+    {
+      "folder": "360-mixed-wing",
+      "kind": "building",
+      "name": "hospital",
+      "segment": 20,
+      "sourceGap": 1.97334,
+      "scale": 0.375,
+      "projected": 0.740003,
+      "xy": [
+        444.694,
+        156.108
+      ]
+    },
+    {
+      "folder": "360-mixed-wing",
+      "kind": "caption",
+      "name": "drill_ground",
+      "segment": 27,
+      "sourceGap": 2.5744,
+      "scale": 0.375,
+      "projected": 0.9654,
+      "xy": [
+        374.198,
+        201.372
+      ]
+    },
+    {
+      "folder": "360-mixed-wing",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.375,
+      "projected": 0.535766,
+      "xy": [
+        388.992,
+        130.272
+      ]
+    },
+    {
+      "folder": "360-mixed-wing",
+      "kind": "foundation",
+      "name": "4,2",
+      "segment": 39,
+      "sourceGap": 1.7687,
+      "scale": 0.375,
+      "projected": 0.663262,
+      "xy": [
+        686.208,
+        160.224
+      ]
+    },
+    {
+      "folder": "360-mixed-wing",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.375,
+      "projected": 0.472515,
+      "xy": [
+        338.304,
+        190.176
+      ]
+    },
+    {
+      "folder": "360-north-art",
+      "kind": "caption",
+      "name": "lumber_camp",
+      "segment": 24,
+      "sourceGap": 1.05543,
+      "scale": 0.375,
+      "projected": 0.395786,
+      "xy": [
+        351.262,
+        143.788
+      ]
+    },
+    {
+      "folder": "360-north-art",
+      "kind": "building",
+      "name": "lumber_camp",
+      "segment": 17,
+      "sourceGap": 2.0615,
+      "scale": 0.375,
+      "projected": 0.773062,
+      "xy": [
+        353.334,
+        112.797
+      ]
+    },
+    {
+      "folder": "360-north-art",
+      "kind": "building",
+      "name": "quarry",
+      "segment": 39,
+      "sourceGap": 1.20842,
+      "scale": 0.375,
+      "projected": 0.453157,
+      "xy": [
+        617.713,
+        155.321
+      ]
+    },
+    {
+      "folder": "360-north-art",
+      "kind": "caption",
+      "name": "stable",
+      "segment": 27,
+      "sourceGap": 1.5881,
+      "scale": 0.375,
+      "projected": 0.595538,
+      "xy": [
+        345.734,
+        193.036
+      ]
+    },
+    {
+      "folder": "360-north-art",
+      "kind": "caption",
+      "name": "academy",
+      "segment": 6,
+      "sourceGap": 1.86155,
+      "scale": 0.375,
+      "projected": 0.698081,
+      "xy": [
+        477.802,
+        203.671
+      ]
+    },
+    {
+      "folder": "360-north-art",
+      "kind": "building",
+      "name": "academy",
+      "segment": 20,
+      "sourceGap": 1.49925,
+      "scale": 0.375,
+      "projected": 0.562219,
+      "xy": [
+        461.797,
+        159.88
+      ]
+    },
+    {
+      "folder": "360-north-art",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.375,
+      "projected": 0.535766,
+      "xy": [
+        388.992,
+        130.272
+      ]
+    },
+    {
+      "folder": "360-north-art",
+      "kind": "foundation",
+      "name": "4,2",
+      "segment": 39,
+      "sourceGap": 1.7687,
+      "scale": 0.375,
+      "projected": 0.663262,
+      "xy": [
+        686.208,
+        160.224
+      ]
+    },
+    {
+      "folder": "360-north-art",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.375,
+      "projected": 0.472515,
+      "xy": [
+        338.304,
+        190.176
+      ]
+    },
+    {
+      "folder": "360-south-wing",
+      "kind": "caption",
+      "name": "academy",
+      "segment": 39,
+      "sourceGap": 1.16006,
+      "scale": 0.375,
+      "projected": 0.435023,
+      "xy": [
+        632.582,
+        151.564
+      ]
+    },
+    {
+      "folder": "360-south-wing",
+      "kind": "building",
+      "name": "stable",
+      "segment": 20,
+      "sourceGap": 1.97793,
+      "scale": 0.375,
+      "projected": 0.741724,
+      "xy": [
+        445.756,
+        156.356
+      ]
+    },
+    {
+      "folder": "360-south-wing",
+      "kind": "caption",
+      "name": "siege_workshop",
+      "segment": 27,
+      "sourceGap": 1.57922,
+      "scale": 0.375,
+      "projected": 0.592207,
+      "xy": [
+        366.398,
+        199.372
+      ]
+    },
+    {
+      "folder": "360-south-wing",
+      "kind": "building",
+      "name": "archery_range",
+      "segment": 39,
+      "sourceGap": 1.68069,
+      "scale": 0.375,
+      "projected": 0.630259,
+      "xy": [
+        661.429,
+        162.749
+      ]
+    },
+    {
+      "folder": "360-south-wing",
+      "kind": "building",
+      "name": "warehouse",
+      "segment": 26,
+      "sourceGap": 1.04644,
+      "scale": 0.375,
+      "projected": 0.392415,
+      "xy": [
+        324.486,
+        190.726
+      ]
+    },
+    {
+      "folder": "360-south-wing",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.375,
+      "projected": 0.535766,
+      "xy": [
+        388.992,
+        130.272
+      ]
+    },
+    {
+      "folder": "360-south-wing",
+      "kind": "foundation",
+      "name": "4,2",
+      "segment": 39,
+      "sourceGap": 1.7687,
+      "scale": 0.375,
+      "projected": 0.663262,
+      "xy": [
+        686.208,
+        160.224
+      ]
+    },
+    {
+      "folder": "360-south-wing",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.375,
+      "projected": 0.472515,
+      "xy": [
+        338.304,
+        190.176
+      ]
+    },
+    {
+      "folder": "360-starter-art",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.375,
+      "projected": 0.535766,
+      "xy": [
+        388.992,
+        130.272
+      ]
+    },
+    {
+      "folder": "360-starter-art",
+      "kind": "foundation",
+      "name": "4,2",
+      "segment": 39,
+      "sourceGap": 1.7687,
+      "scale": 0.375,
+      "projected": 0.663262,
+      "xy": [
+        686.208,
+        160.224
+      ]
+    },
+    {
+      "folder": "360-starter-art",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.375,
+      "projected": 0.472515,
+      "xy": [
+        338.304,
+        190.176
+      ]
+    },
+    {
+      "folder": "540-mixed-wing",
+      "kind": "caption",
+      "name": "archery_range",
+      "segment": 39,
+      "sourceGap": 1.18175,
+      "scale": 0.59375,
+      "projected": 0.701664,
+      "xy": [
+        721.668,
+        230.977
+      ]
+    },
+    {
+      "folder": "540-mixed-wing",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.59375,
+      "projected": 0.848297,
+      "xy": [
+        335.904,
+        197.264
+      ]
+    },
+    {
+      "folder": "540-mixed-wing",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.59375,
+      "projected": 0.748149,
+      "xy": [
+        255.648,
+        292.112
+      ]
+    },
+    {
+      "folder": "540-north-art",
+      "kind": "caption",
+      "name": "barracks",
+      "segment": 18,
+      "sourceGap": 1.08918,
+      "scale": 0.59375,
+      "projected": 0.646701,
+      "xy": [
+        340.148,
+        201.793
+      ]
+    },
+    {
+      "folder": "540-north-art",
+      "kind": "building",
+      "name": "quarry",
+      "segment": 39,
+      "sourceGap": 1.20842,
+      "scale": 0.59375,
+      "projected": 0.717499,
+      "xy": [
+        698.045,
+        236.924
+      ]
+    },
+    {
+      "folder": "540-north-art",
+      "kind": "caption",
+      "name": "stable",
+      "segment": 27,
+      "sourceGap": 1.62705,
+      "scale": 0.59375,
+      "projected": 0.966061,
+      "xy": [
+        267.492,
+        296.641
+      ]
+    },
+    {
+      "folder": "540-north-art",
+      "kind": "building",
+      "name": "academy",
+      "segment": 20,
+      "sourceGap": 1.49925,
+      "scale": 0.59375,
+      "projected": 0.89018,
+      "xy": [
+        451.179,
+        244.143
+      ]
+    },
+    {
+      "folder": "540-north-art",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.59375,
+      "projected": 0.848297,
+      "xy": [
+        335.904,
+        197.264
+      ]
+    },
+    {
+      "folder": "540-north-art",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.59375,
+      "projected": 0.748149,
+      "xy": [
+        255.648,
+        292.112
+      ]
+    },
+    {
+      "folder": "540-south-wing",
+      "kind": "caption",
+      "name": "academy",
+      "segment": 39,
+      "sourceGap": 1.18175,
+      "scale": 0.59375,
+      "projected": 0.701664,
+      "xy": [
+        721.668,
+        230.977
+      ]
+    },
+    {
+      "folder": "540-south-wing",
+      "kind": "building",
+      "name": "archery_range",
+      "segment": 39,
+      "sourceGap": 1.68069,
+      "scale": 0.59375,
+      "projected": 0.99791,
+      "xy": [
+        767.262,
+        248.685
+      ]
+    },
+    {
+      "folder": "540-south-wing",
+      "kind": "building",
+      "name": "warehouse",
+      "segment": 26,
+      "sourceGap": 1.04644,
+      "scale": 0.59375,
+      "projected": 0.621324,
+      "xy": [
+        233.769,
+        292.983
+      ]
+    },
+    {
+      "folder": "540-south-wing",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.59375,
+      "projected": 0.848297,
+      "xy": [
+        335.904,
+        197.264
+      ]
+    },
+    {
+      "folder": "540-south-wing",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.59375,
+      "projected": 0.748149,
+      "xy": [
+        255.648,
+        292.112
+      ]
+    },
+    {
+      "folder": "540-starter-art",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.59375,
+      "projected": 0.848297,
+      "xy": [
+        335.904,
+        197.264
+      ]
+    },
+    {
+      "folder": "540-starter-art",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.59375,
+      "projected": 0.748149,
+      "xy": [
+        255.648,
+        292.112
+      ]
+    },
+    {
+      "folder": "600-mixed-wing",
+      "kind": "caption",
+      "name": "archery_range",
+      "segment": 39,
+      "sourceGap": 1.18175,
+      "scale": 0.59375,
+      "projected": 0.701664,
+      "xy": [
+        721.668,
+        273.977
+      ]
+    },
+    {
+      "folder": "600-mixed-wing",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.59375,
+      "projected": 0.848297,
+      "xy": [
+        335.904,
+        240.264
+      ]
+    },
+    {
+      "folder": "600-mixed-wing",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.59375,
+      "projected": 0.748149,
+      "xy": [
+        255.648,
+        335.112
+      ]
+    },
+    {
+      "folder": "600-north-art",
+      "kind": "caption",
+      "name": "barracks",
+      "segment": 18,
+      "sourceGap": 1.08918,
+      "scale": 0.59375,
+      "projected": 0.646701,
+      "xy": [
+        340.148,
+        244.793
+      ]
+    },
+    {
+      "folder": "600-north-art",
+      "kind": "building",
+      "name": "quarry",
+      "segment": 39,
+      "sourceGap": 1.20842,
+      "scale": 0.59375,
+      "projected": 0.717499,
+      "xy": [
+        698.045,
+        279.924
+      ]
+    },
+    {
+      "folder": "600-north-art",
+      "kind": "caption",
+      "name": "stable",
+      "segment": 27,
+      "sourceGap": 1.62705,
+      "scale": 0.59375,
+      "projected": 0.966061,
+      "xy": [
+        267.492,
+        339.641
+      ]
+    },
+    {
+      "folder": "600-north-art",
+      "kind": "building",
+      "name": "academy",
+      "segment": 20,
+      "sourceGap": 1.49925,
+      "scale": 0.59375,
+      "projected": 0.89018,
+      "xy": [
+        451.179,
+        287.143
+      ]
+    },
+    {
+      "folder": "600-north-art",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.59375,
+      "projected": 0.848297,
+      "xy": [
+        335.904,
+        240.264
+      ]
+    },
+    {
+      "folder": "600-north-art",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.59375,
+      "projected": 0.748149,
+      "xy": [
+        255.648,
+        335.112
+      ]
+    },
+    {
+      "folder": "600-south-wing",
+      "kind": "caption",
+      "name": "academy",
+      "segment": 39,
+      "sourceGap": 1.18175,
+      "scale": 0.59375,
+      "projected": 0.701664,
+      "xy": [
+        721.668,
+        273.977
+      ]
+    },
+    {
+      "folder": "600-south-wing",
+      "kind": "building",
+      "name": "archery_range",
+      "segment": 39,
+      "sourceGap": 1.68069,
+      "scale": 0.59375,
+      "projected": 0.99791,
+      "xy": [
+        767.262,
+        291.685
+      ]
+    },
+    {
+      "folder": "600-south-wing",
+      "kind": "building",
+      "name": "warehouse",
+      "segment": 26,
+      "sourceGap": 1.04644,
+      "scale": 0.59375,
+      "projected": 0.621324,
+      "xy": [
+        233.769,
+        335.983
+      ]
+    },
+    {
+      "folder": "600-south-wing",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.59375,
+      "projected": 0.848297,
+      "xy": [
+        335.904,
+        240.264
+      ]
+    },
+    {
+      "folder": "600-south-wing",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.59375,
+      "projected": 0.748149,
+      "xy": [
+        255.648,
+        335.112
+      ]
+    },
+    {
+      "folder": "600-starter-art",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.59375,
+      "projected": 0.848297,
+      "xy": [
+        335.904,
+        240.264
+      ]
+    },
+    {
+      "folder": "600-starter-art",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.59375,
+      "projected": 0.748149,
+      "xy": [
+        255.648,
+        335.112
+      ]
+    },
+    {
+      "folder": "360-partial-art",
+      "kind": "caption",
+      "name": "lumber_camp",
+      "segment": 24,
+      "sourceGap": 1.05543,
+      "scale": 0.375,
+      "projected": 0.395786,
+      "xy": [
+        351.262,
+        143.788
+      ]
+    },
+    {
+      "folder": "360-partial-art",
+      "kind": "building",
+      "name": "lumber_camp",
+      "segment": 17,
+      "sourceGap": 2.0615,
+      "scale": 0.375,
+      "projected": 0.773062,
+      "xy": [
+        353.334,
+        112.797
+      ]
+    },
+    {
+      "folder": "360-partial-art",
+      "kind": "building",
+      "name": "quarry",
+      "segment": 39,
+      "sourceGap": 1.20842,
+      "scale": 0.375,
+      "projected": 0.453157,
+      "xy": [
+        617.713,
+        155.321
+      ]
+    },
+    {
+      "folder": "360-partial-art",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.375,
+      "projected": 0.535766,
+      "xy": [
+        388.992,
+        130.272
+      ]
+    },
+    {
+      "folder": "360-partial-art",
+      "kind": "foundation",
+      "name": "4,2",
+      "segment": 39,
+      "sourceGap": 1.7687,
+      "scale": 0.375,
+      "projected": 0.663262,
+      "xy": [
+        686.208,
+        160.224
+      ]
+    },
+    {
+      "folder": "360-partial-art",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.375,
+      "projected": 0.472515,
+      "xy": [
+        338.304,
+        190.176
+      ]
+    },
+    {
+      "folder": "540-partial-art",
+      "kind": "caption",
+      "name": "barracks",
+      "segment": 18,
+      "sourceGap": 1.08918,
+      "scale": 0.59375,
+      "projected": 0.646701,
+      "xy": [
+        340.148,
+        201.793
+      ]
+    },
+    {
+      "folder": "540-partial-art",
+      "kind": "building",
+      "name": "quarry",
+      "segment": 39,
+      "sourceGap": 1.20842,
+      "scale": 0.59375,
+      "projected": 0.717499,
+      "xy": [
+        698.045,
+        236.924
+      ]
+    },
+    {
+      "folder": "540-partial-art",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.59375,
+      "projected": 0.848297,
+      "xy": [
+        335.904,
+        197.264
+      ]
+    },
+    {
+      "folder": "540-partial-art",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.59375,
+      "projected": 0.748149,
+      "xy": [
+        255.648,
+        292.112
+      ]
+    },
+    {
+      "folder": "600-partial-art",
+      "kind": "caption",
+      "name": "barracks",
+      "segment": 18,
+      "sourceGap": 1.08918,
+      "scale": 0.59375,
+      "projected": 0.646701,
+      "xy": [
+        340.148,
+        244.793
+      ]
+    },
+    {
+      "folder": "600-partial-art",
+      "kind": "building",
+      "name": "quarry",
+      "segment": 39,
+      "sourceGap": 1.20842,
+      "scale": 0.59375,
+      "projected": 0.717499,
+      "xy": [
+        698.045,
+        279.924
+      ]
+    },
+    {
+      "folder": "600-partial-art",
+      "kind": "foundation",
+      "name": "0,2",
+      "segment": 18,
+      "sourceGap": 1.42871,
+      "scale": 0.59375,
+      "projected": 0.848297,
+      "xy": [
+        335.904,
+        240.264
+      ]
+    },
+    {
+      "folder": "600-partial-art",
+      "kind": "foundation",
+      "name": "2,2",
+      "segment": 26,
+      "sourceGap": 1.26004,
+      "scale": 0.59375,
+      "projected": 0.748149,
+      "xy": [
+        255.648,
+        335.112
+      ]
+    }
+  ],
+  "total": 984,
+  "allHash": "43f36ab75ee6adde8f2a9c7669563538e9b57b3b60416ea9e9209518d142d740",
+  "detailHash": "96fddf6f8c078c2c143a1e50e74f9348e0bf02f1c5360ec5f393ac2dd07fe396"
+}

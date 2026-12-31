@@ -9,7 +9,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  buildEquipPanel, costTextOf, forgeTextOf, rarityLabel, slotLabel, statsTextOf,
+  blockReasonText, buildEquipPanel, costTextOf, forgeTextOf, rarityLabel, slotLabel, statsTextOf,
 } from '../assets/scripts/game/equip/EquipPanel'
 import type { EquipInstanceListView, EquipInstanceView } from '../assets/scripts/net/generated/EquipProtocol'
 
@@ -124,7 +124,7 @@ test('槽位是玩家语言；稀有度保留 N/R/SR/SSR（仓库里没有中文
     (['WEAPON', 'ARMOR', 'MOUNT', 'ACCESSORY'] as const).map((s) => slotLabel(s)),
     ['武器', '护甲', '坐骑', '饰品'],
   )
-  assert.equal(slotLabel('SHIELD' as never), 'SHIELD', '表里没有的退回原文，不显示空行')
+  assert.equal(slotLabel('SHIELD' as never), '未知装备部位', '未知槽位显示中文说明')
   assert.deepEqual((['N', 'R', 'SR', 'SSR'] as const).map((r) => rarityLabel(r)), ['N', 'R', 'SR', 'SSR'])
 })
 
@@ -132,4 +132,38 @@ test('三维全为 0 时写"无属性加成"，不画一个空的加号', () => 
   const plain = instance({ mightFixed: 0, commandFixed: 0, wisdomFixed: 0 })
   assert.equal(statsTextOf(plain), '无属性加成')
   assert.equal(forgeTextOf(plain), '强化 +2 / 20')
+})
+
+test('未知强化原因回退中文，NONE 和两个已知原因保持原义', () => {
+  assert.equal(blockReasonText('FUTURE_FORGE_REASON' as EquipInstanceView['blockReason']), '暂不能强化')
+  assert.equal(blockReasonText('NONE'), null)
+  assert.equal(blockReasonText('MAX_LEVEL'), '已满级')
+  assert.equal(blockReasonText('IRON_LOW'), '铁矿不足')
+})
+
+test('未知装备部位和原因在组装后可见，换装请求槽位、行数和强化资格保留', () => {
+  const slot = 'SHIELD' as EquipInstanceView['slot']
+  const blockReason = 'FUTURE_FORGE_REASON' as EquipInstanceView['blockReason']
+  const instances = [
+    instance({ uid: 'future-blocked', slot, canForge: false, blockReason }),
+    instance({ uid: 'known-armor', slot: 'ARMOR', wornByHeroId: 'hero-target' }),
+    instance({ uid: 'future-allowed', slot, canForge: true, blockReason }),
+  ]
+  const original = JSON.stringify(instances)
+  const view = buildEquipPanel(list({ instances }), null, { heroId: 'hero-target', heroName: '赵云' })
+  assert.equal(view.rows.length, 3)
+  assert.deepEqual(view.rows.map(row => row.uid), ['future-blocked', 'known-armor', 'future-allowed'])
+  assert.deepEqual(view.rows.map(row => row.slot), [slot, 'ARMOR', slot], '换装请求保留原槽位枚举')
+  assert.deepEqual(view.rows.map(row => row.slotText), ['未知装备部位', '护甲', '未知装备部位'])
+  assert.deepEqual(view.rows.map(row => row.reasonText), ['暂不能强化', null, null])
+  assert.deepEqual(view.rows.map(row => row.canForge), [false, true, true])
+  assert.deepEqual(view.rows.map(row => row.actionText), ['装备', '卸下', '装备'])
+  assert.equal(view.rows[0]?.name, '铁脊剑')
+  assert.equal(view.rows[0]?.costText, '强化消耗 铁矿 480')
+  assert.equal(view.rows[0]?.statsText, '武力 +12 · 统率 +8')
+  assert.equal(view.summaryText, '已装备 1 / 共 3 件')
+  assert.equal(view.targetText, '给 赵云 换装')
+  const display = view.rows.map(row => [row.slotText, row.reasonText]).flat().join(' ')
+  assert.doesNotMatch(display, /SHIELD|FUTURE_FORGE_REASON/)
+  assert.equal(JSON.stringify(instances), original)
 })

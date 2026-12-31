@@ -1,0 +1,1 @@
+Run42: preserve run35 0.6 and run38 1.0 screenshots/reviews as superseded framing candidates. Fresh isolated build is from base e78d5015 with only CityPanelView source SHA 61CB39E310AD4AA8EFF04A2100976D594AE63999A2131B032D4C33D22BB0E2F9. Expected untouched 960x600 zoom 0.9. Capture original PNG; verify five registered anchors, local fixture and cleanup.

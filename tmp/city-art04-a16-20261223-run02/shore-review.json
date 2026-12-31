@@ -1,0 +1,69 @@
+{
+  "status": "FAIL",
+  "scope": "offline-local-fixture-web-mobile",
+  "legacySha": "af425956adce0e6fb6f1291ba2b4b5cd7681026ad1bb2a072869158053bc8b67",
+  "run02Panel": "97a66c70c409bbde80de3ec93ad599f4854a69a01ecf2fd72b1202712175b18b",
+  "candidatePanel": "6285559695b98cc00afd0280b50409bebb4438d49faf7ffaaf12f4d9c6f18a53",
+  "anchorSha": "e2bfc83d2523f3f307034f49795c2e8bb882f289fbe7c9d29a81c01fe9199f78",
+  "cases": [],
+  "seams": {},
+  "shore": {},
+  "errors": [
+    {
+      "name": "360-north-art",
+      "error": "unexpected panel hash 4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe"
+    },
+    {
+      "name": "360-starter-art",
+      "error": "unexpected panel hash 4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe"
+    },
+    {
+      "name": "360-mixed-wing",
+      "error": "unexpected panel hash 4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe"
+    },
+    {
+      "name": "360-south-wing",
+      "error": "unexpected panel hash 4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe"
+    },
+    {
+      "name": "540-north-art",
+      "error": "unexpected panel hash 4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe"
+    },
+    {
+      "name": "540-starter-art",
+      "error": "unexpected panel hash 4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe"
+    },
+    {
+      "name": "540-mixed-wing",
+      "error": "unexpected panel hash 4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe"
+    },
+    {
+      "name": "540-south-wing",
+      "error": "unexpected panel hash 4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe"
+    },
+    {
+      "name": "600-north-art",
+      "error": "unexpected panel hash 4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe"
+    },
+    {
+      "name": "600-starter-art",
+      "error": "unexpected panel hash 4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe"
+    },
+    {
+      "name": "600-mixed-wing",
+      "error": "unexpected panel hash 4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe"
+    },
+    {
+      "name": "600-south-wing",
+      "error": "unexpected panel hash 4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe"
+    },
+    {
+      "error": "incomplete frame pairs: 0/12"
+    }
+  ],
+  "old": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-a16-20261223-run01",
+  "candidate": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-a16-20261223-run02",
+  "mode": "A/B",
+  "tolerance": 2,
+  "shoreControls": []
+}

@@ -1,0 +1,198 @@
+[
+  {
+    "version": "old",
+    "layout": "north",
+    "sourceReport": "cc2a715a0c5a1a9515a1e58ac2008c8e4c57292e56f71b2814926db0c620ae89",
+    "matchMaxDelta": 1,
+    "matchedPng": "f19acf188370e3bd883eb32817f0f9ea2f31081f432b20a2a17759faca560600",
+    "expanded": {
+      "sprite": [
+        113.54834745714189,
+        37.93064340490906,
+        182.8996525428582,
+        107.28194849062538
+      ],
+      "plate": [
+        119.34900000000003,
+        130.875,
+        177.09900000000005,
+        147.375
+      ],
+      "png": "f93715bfac06b169aa03a6ce2c293696938245b3f7d73463c3ecf7b0529e5952"
+    },
+    "folded": {
+      "plate": [
+        119.34900000000003,
+        99.65400000000005,
+        177.09900000000005,
+        116.15400000000002
+      ],
+      "png": "c6ff4c94f8a3724032ff7e498d2139b9dd7c7f1fdf962165fb4e8b57389f7653"
+    },
+    "actions": [
+      {
+        "type": "farm-expanded-plate",
+        "x": 148.22400000000005,
+        "y": 139.125,
+        "selectedId": "bld_d347bd68_farm",
+        "expectedId": "bld_d347bd68_farm",
+        "expanded": true
+      },
+      {
+        "type": "farm-collapsed-base",
+        "x": 148.22400000000005,
+        "y": 95.90400000000005,
+        "selectedId": "bld_d347bd68_farm",
+        "expectedId": "bld_d347bd68_farm",
+        "expanded": false
+      }
+    ]
+  },
+  {
+    "version": "old",
+    "layout": "partial",
+    "sourceReport": "8a6aada1d1fe41cc7eb80930a1fa475d1c8e58b3d3daf9b4c75174ed00b01ff4",
+    "matchMaxDelta": 1,
+    "matchedPng": "8eb0b2761184b3b483ecd1836eff1997ae9ed5d6f842ba6ec7e06d28aa14a14b",
+    "expanded": {
+      "sprite": [
+        113.54834745714189,
+        37.93064340490906,
+        182.8996525428582,
+        107.28194849062538
+      ],
+      "plate": [
+        119.34900000000003,
+        130.875,
+        177.09900000000005,
+        147.375
+      ],
+      "png": "706ee8d17ea51dd385612ac678665b7e4a819cc1cd9300f35cb45bd947d0ebbe"
+    },
+    "folded": {
+      "plate": [
+        119.34900000000003,
+        99.65400000000005,
+        177.09900000000005,
+        116.15400000000002
+      ],
+      "png": "4673be98e2a6cbced8973a3cf009fb4c1ca8bd9ffbb97eff487f4d5ca892eefa"
+    },
+    "actions": [
+      {
+        "type": "farm-expanded-plate",
+        "x": 148.22400000000005,
+        "y": 139.125,
+        "selectedId": "bld_d347bd68_farm",
+        "expectedId": "bld_d347bd68_farm",
+        "expanded": true
+      },
+      {
+        "type": "farm-collapsed-base",
+        "x": 148.22400000000005,
+        "y": 95.90400000000005,
+        "selectedId": "bld_d347bd68_farm",
+        "expectedId": "bld_d347bd68_farm",
+        "expanded": false
+      }
+    ]
+  },
+  {
+    "version": "new",
+    "layout": "north",
+    "sourceReport": "93a8f74cd528df33dfd42f36231507fa9c0af97c231d33183d5241bdf281df9c",
+    "matchMaxDelta": 1,
+    "matchedPng": "9c76fe1ca99263633601abae1b6a341cecdc8b7a45326070f501bfe872501096",
+    "expanded": {
+      "sprite": [
+        110.35073280000002,
+        45.58513140000008,
+        170.54526720000007,
+        105.77966580000006
+      ],
+      "plate": [
+        111.57300000000004,
+        130.875,
+        169.32300000000004,
+        147.375
+      ],
+      "png": "8a9d7580802763e478864ac0c22b9e4d744fb9d7d3954d7ce037c5dc20c780c0"
+    },
+    "folded": {
+      "plate": [
+        111.57300000000004,
+        99.65400000000005,
+        169.32300000000004,
+        116.15400000000002
+      ],
+      "png": "ec2e9fb60a96d87d9b79c4b34386b7d16ac7064d03994cbdb0e1ccb4db00bcd7"
+    },
+    "actions": [
+      {
+        "type": "farm-expanded-plate",
+        "x": 140.44800000000004,
+        "y": 139.125,
+        "selectedId": "bld_d347bd68_farm",
+        "expectedId": "bld_d347bd68_farm",
+        "expanded": true
+      },
+      {
+        "type": "farm-collapsed-base",
+        "x": 140.44800000000004,
+        "y": 95.90400000000005,
+        "selectedId": "bld_d347bd68_farm",
+        "expectedId": "bld_d347bd68_farm",
+        "expanded": false
+      }
+    ]
+  },
+  {
+    "version": "new",
+    "layout": "partial",
+    "sourceReport": "f61eda0e5d47141d5104936b207784b51a2b9e9ff3dd60c69a77ba855a6f823d",
+    "matchMaxDelta": 0,
+    "matchedPng": "32f347a9e73724a2ad48eaf37f8dc4c60e01aa7e370a99bc26b860e768dda706",
+    "expanded": {
+      "sprite": [
+        110.35073280000002,
+        45.58513140000008,
+        170.54526720000007,
+        105.77966580000006
+      ],
+      "plate": [
+        111.57300000000004,
+        130.875,
+        169.32300000000004,
+        147.375
+      ],
+      "png": "32f347a9e73724a2ad48eaf37f8dc4c60e01aa7e370a99bc26b860e768dda706"
+    },
+    "folded": {
+      "plate": [
+        111.57300000000004,
+        99.65400000000005,
+        169.32300000000004,
+        116.15400000000002
+      ],
+      "png": "2657fb7ebeab75f644b5a165ae4019b00d6b89a362f90836a9005b3cec3e7faa"
+    },
+    "actions": [
+      {
+        "type": "farm-expanded-plate",
+        "x": 140.44800000000004,
+        "y": 139.125,
+        "selectedId": "bld_d347bd68_farm",
+        "expectedId": "bld_d347bd68_farm",
+        "expanded": true
+      },
+      {
+        "type": "farm-collapsed-base",
+        "x": 140.44800000000004,
+        "y": 95.90400000000005,
+        "selectedId": "bld_d347bd68_farm",
+        "expectedId": "bld_d347bd68_farm",
+        "expanded": false
+      }
+    ]
+  }
+]

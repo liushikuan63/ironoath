@@ -5,13 +5,15 @@ import com.ironoath.common.ErrorCode;
 import com.ironoath.common.Result;
 import com.ironoath.web.dto.generated.EquipForgeReq;
 import com.ironoath.web.dto.generated.EquipForgeResp;
-import com.ironoath.web.dto.generated.EquipInstanceListView;
 import com.ironoath.web.equip.EquipAppService;
+import com.ironoath.web.equip.EquipPages;
+import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -34,15 +36,35 @@ public class EquipController {
 
     private final EquipAppService equipAppService;
 
-    public EquipController(EquipAppService equipAppService) {
+    private final EquipPages pages;
+
+    public EquipController(EquipAppService equipAppService, EquipPages pages) {
+        this.pages = pages;
         this.equipAppService = equipAppService;
     }
 
-    /** 这个玩家的全部装备实例（包里的与穿着的都在，靠 {@code wornByHeroId} 区分）。 */
+    /** 无参旧端仍取完整清单。分页开关不走 Spring 布尔转换，避免空值或重复参数静默退回全量。 */
     @GetMapping("/instances")
-    public Result<EquipInstanceListView> instances(@RequestHeader(CityController.PLAYER_HEADER) String playerId) {
+    public Result<?> instances(@RequestHeader(CityController.PLAYER_HEADER) String playerId,
+                               @RequestParam MultiValueMap<String, String> query) {
         requirePlayer(playerId);
+        String mode = single(query, "paged");
+        String offset = single(query, "offset");
+        String snapshot = single(query, "snapshot");
+        if ("true".equals(mode)) return Result.ok(pages.page(playerId, offset, snapshot));
+        if ((mode != null && !"false".equals(mode)) || offset != null || snapshot != null) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "装备清单分页参数无效");
+        }
         return Result.ok(equipAppService.list(playerId));
+    }
+
+    private static String single(MultiValueMap<String, String> query, String key) {
+        var values = query.get(key);
+        if (values == null) return null;
+        if (values.size() != 1 || values.get(0) == null) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "装备清单分页参数无效");
+        }
+        return values.get(0);
     }
 
     /** 强化一件装备一级：扣铁、抬等级、必成（§五②）。 */

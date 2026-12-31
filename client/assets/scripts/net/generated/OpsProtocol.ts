@@ -350,19 +350,14 @@ export interface CrashDashboardResp {
 }
 
 /**
- * GET /ops/crash/recent 的一行：一条崩溃的索引信息，**不含堆栈**。
- *
- * 为什么不顺手把堆栈带上：堆栈按 payload 预算最长 20KB（服务端还会截断并标注原长），
- * 列表默认 20 条就是 400KB —— 一条只读端点会因此成为全仓最大的响应，
- * 而它面对的正是大面积崩溃发生时（那时最需要它，也最容易被自己打死）。
- * 所以这里给 stackChars 让运维决定要不要按 traceId 去取明细。
+ * GET /ops/crash/recent 的一条崩溃索引，含已落库堆栈长度。按 traceId 从 /ops/crash/detail 读取堆栈。
  */
 export interface CrashListItem {
   /** 取明细的键：GET /ops/crash/detail?traceId=... 拿完整堆栈。 */
   traceId: string
-  /** 崩溃时的客户端版本。大面积崩溃时第一件要看的事就是「是不是集中在某一个版本」。 */
+  /** 崩溃时的客户端版本。历史记录版本缺失或全空白时返回空字符串。 */
   clientVersion: string
-  /** 错误摘要（客户端取异常第一行）。 */
+  /** 错误摘要。整页响应超出 PERF_PAYLOAD_MAX_BYTES 时保留所有索引行，按需缩短摘要并加 …，详情中可读原文。 */
   message: string
   /** 崩溃时所在场景；null 表示崩在场景切换之间（不是「没取到」，那本身是定位信息）。 */
   sceneName: string | null
@@ -370,7 +365,7 @@ export interface CrashListItem {
   clientTs: number
   /** 服务端收到时刻。排序与窗口都按它算（铁律 5）。 */
   serverTs: number
-  /** 已落库堆栈的字符数。**被服务端截断过的堆栈，截断标记与「原长 N 字符」就写在堆栈文本里**，取明细看得到；列表只给长度，够决定要不要继续查。 */
+  /** 已落库堆栈的 UTF-16 代码单元数，包含落库截断标记。拼接所有详情分段后核对此长度。 */
   stackChars: number
 }
 
@@ -387,15 +382,14 @@ export interface CrashListResp {
 }
 
 /**
- * GET /ops/crash/detail 响应：一条崩溃的完整记录，含完整堆栈（只读，需运维令牌）。
+ * GET /ops/crash/detail 按 traceId 读取已落库的崩溃详情（只读，需运维令牌）。
  *
- * **这一条才是 B16 验收 9 的后半句**：「后台能收到完整堆栈 + traceId」里的「能收到」
- * 指的是取得出来。写侧一直成立，读侧此前只存在于单测里。
+ * 首请求省略 X-Crash-Stack-Offset。若响应头含 X-Crash-Stack-Next，将其值作为下一次请求的 X-Crash-Stack-Offset，沿用同一 traceId。偏移从 0 开始，以 UTF-16 代码单元计。
  */
 export interface CrashDetailResp {
   /** 全链路 id，可与服务端日志按同一条链路对齐。 */
   traceId: string
-  /** 崩溃时的客户端版本。 */
+  /** 崩溃时的客户端版本。历史记录版本缺失或全空白时返回空字符串。 */
   clientVersion: string
   /** 错误摘要。 */
   message: string
@@ -405,7 +399,7 @@ export interface CrashDetailResp {
   clientTs: number
   /** 服务端收到时刻。 */
   serverTs: number
-  /** 完整堆栈。超长时尾部带「...(服务端截断，原长 N 字符)」—— 那句话在文本里而不是单独一个布尔字段：一条被截断的堆栈在后台看起来和完整的没区别，而缺的往往正是最深的那一帧，标记必须跟着文本走。 */
+  /** 本段堆栈。仅在有续读头时移除段尾的 ...(服务端截断，原长 N 字符)，N 等于索引的 stackChars。无续读头时保留原文，包括落库时写入的截断提示。各段依次拼接后应与 stackChars 等长。 */
   stack: string
 }
 

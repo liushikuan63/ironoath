@@ -1,14 +1,15 @@
 package com.ironoath.web.service;
 
-import com.ironoath.common.num.FixedPoint;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.GachaCfg;
 import com.ironoath.config.cfg.HeroCfg;
+import com.ironoath.common.num.FixedPoint;
 import com.ironoath.core.gacha.GachaEngine;
 import com.ironoath.core.gacha.Tier;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.math.BigInteger;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,18 +36,6 @@ import java.util.Map;
 @Component
 public class GachaPoolFactory {
 
-    /**
-     * 限定池 SSR 中 UP 武将的占比。
-     *
-     * <p>TODO(需确认): 这个 50% 与「连续 2 次非 UP 则第 3 次 SSR 必为 UP」目前只写在
-     * gacha 表的 disclosureText（公示文案）里，是自然语言而不是结构化字段。
-     * 应当把它们加进 gacha 表（upSsrShare / upGuaranteeAfter），
-     * 等 B15 商业化批次一并把卡池参数结构化 —— 引擎侧已经支持从 Pool 传入，届时只改这里。
-     * 在此之前，本常量的值必须与 disclosureText 逐字核对，两者不一致就是公示不实。
-     */
-    public static final long UP_SSR_SHARE = FixedPoint.parse("0.50");
-    public static final long UP_SSR_GUARANTEE_AFTER = 3L;
-
     private final ConfigRegistry configs;
 
     public GachaPoolFactory(ConfigRegistry configs) {
@@ -64,14 +53,13 @@ public class GachaPoolFactory {
             }
             ids.put(tier, list);
         }
-        boolean hasUp = cfg.upHeroId() != null;
+        // 原样传递配置，包括明确的 0。Pool 继续校验跨列关系，不能替无 UP 的误配归零。
         return new GachaEngine.Pool(cfg.id(),
                 GachaEngine.chances(cfg.ssrBaseChance(), cfg.srBaseChance(),
                         cfg.rBaseChance(), cfg.nBaseChance()),
                 cfg.ssrPity(), cfg.srPity(), ids,
                 cfg.upHeroId(),
-                hasUp ? UP_SSR_SHARE : 0L,
-                hasUp ? UP_SSR_GUARANTEE_AFTER : 0L);
+                cfg.upShare(), cfg.upGuaranteeAfter());
     }
 
     /** 按稀有度分组的武将名单。顺序即 hero 表声明顺序 —— 同档内等概率抽取，顺序必须稳定才可复现。 */
@@ -117,6 +105,65 @@ public class GachaPoolFactory {
             case R -> pool.rChance();
             case N -> pool.nChance();
         };
+    }
+
+    /**
+     * 单个 UP 的综合公示，包含每 n 次命中该档的强保。
+     * 一个 UP 周期的期望长度为 1+q+...+q^(n-1)，q=1-p，所以综合份额为 p/(1-q^n)。
+     * 直接对最终档位概率取整，提前把综合份额舍入会使 7×4/7 错成 3。
+     */
+    public static long disclosedUpRate(GachaEngine.Pool pool, long tierRate) {
+        if (pool.upTier() == null || tierRate == 0L) return 0L;
+        long share = pool.upShareFixed();
+        long guarantee = pool.upGuaranteeAfter();
+        if (share == FixedPoint.SCALE || guarantee == 1L
+                || pool.heroesOf(pool.upTier()).size() == 1) return tierRate;
+        if (guarantee == 0L || guarantee >= 270_000L) {
+            // q^270000 < 2^-27，综合率修正量 < 1/10000，小于基础乘积到下一整数的最小距离。
+            return FixedPoint.mul(tierRate, share);
+        }
+        BigInteger denominator = BigInteger.valueOf(FixedPoint.SCALE);
+        BigInteger numerator = BigInteger.valueOf(share);
+        if (guarantee <= 13L) {
+            BigInteger gcd = numerator.gcd(denominator);
+            BigInteger a = numerator.divide(gcd);
+            BigInteger d = denominator.divide(gcd);
+            int n = (int) guarantee;
+            return BigInteger.valueOf(tierRate).multiply(a).multiply(d.pow(n - 1))
+                    .divide(d.pow(n).subtract(d.subtract(a).pow(n))).longValueExact();
+        }
+        // n>=14 时，约分后的几何和 H>=2^n-1>10000，且与 D 互素。
+        // 因此 T*D^(n-1)/H 不可能恰为整数，逐步收紧有向区间必能确定向下取整结果。
+        for (int precision = 40; ; precision *= 2) {
+            BigInteger scale = BigInteger.TEN.pow(precision);
+            BigInteger q = denominator.subtract(numerator).multiply(scale).divide(denominator);
+            BigInteger[] powers = powerBounds(q, (int) guarantee, scale);
+            BigInteger scaledRate = BigInteger.valueOf(tierRate).multiply(numerator).multiply(scale);
+            BigInteger lower = scaledRate.divide(denominator.multiply(scale.subtract(powers[0])));
+            BigInteger upper = scaledRate.divide(denominator.multiply(scale.subtract(powers[1])));
+            if (lower.equals(upper)) return lower.longValueExact();
+        }
+    }
+
+    /** 固定精度的二分幂上下界，每次整数乘法分别向下与向上舍入。 */
+    private static BigInteger[] powerBounds(BigInteger base, int exponent, BigInteger scale) {
+        BigInteger lower = scale;
+        BigInteger upper = scale;
+        BigInteger factorLower = base;
+        BigInteger factorUpper = base;
+        BigInteger roundUp = scale.subtract(BigInteger.ONE);
+        while (exponent > 0) {
+            if ((exponent & 1) != 0) {
+                lower = lower.multiply(factorLower).divide(scale);
+                upper = upper.multiply(factorUpper).add(roundUp).divide(scale);
+            }
+            exponent >>= 1;
+            if (exponent > 0) {
+                factorLower = factorLower.multiply(factorLower).divide(scale);
+                factorUpper = factorUpper.multiply(factorUpper).add(roundUp).divide(scale);
+            }
+        }
+        return new BigInteger[]{lower, upper};
     }
 
     /** 每抽基础概率。只有引擎用。 */

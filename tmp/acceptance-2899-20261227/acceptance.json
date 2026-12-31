@@ -1,0 +1,234 @@
+{
+  "item": 2899,
+  "title": "B22 分享战报的频道选择与回执",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "187375381af77c05b933f9bfb37bd60647a70f26",
+  "time": "2026-12-27T20:23:29+08:00",
+  "owner": "01a2b728-1b60-7a73-8124-c8aaebe727ff",
+  "source": "client/temp/qa-01a2b605-f091/delivery/share-after-detail.patch",
+  "sha256": "e4dc11811bb96a9506d9492230b973c06f0188bdd86e0476f323926284bf567e",
+  "before": {
+    "client/assets/scripts/game/session/AppRoot.ts": "d58b415b27ee7e36b796a445b17ddc46c0073150ee685ba008c179b75dc73e7d",
+    "client/assets/scripts/game/session/GameApi.ts": "d90692181dc387e1fef9086d502b8ff9e37eca5d5915afb85765a5a730a63ca3",
+    "client/tests/AppRoot.test.ts": "dd0932ed0c3f2ba46c8a1125ea3f9044562e5f8d42d96d82261b16a100b74506"
+  },
+  "patchAfter": {
+    "client/assets/scripts/game/session/AppRoot.ts": "3f94a846928d358ad1f8dc169494bce11fd832639dd56ad49173929cac3a4b57",
+    "client/assets/scripts/game/session/GameApi.ts": "f9e74e80df211be1daf2ca701980f18a5e9319f31e609e4dcaab5e03698c8821",
+    "client/tests/AppRoot.test.ts": "8d14079f87b75c143d5ec389017a47cd7e25424d2d81ff0e6ace14c114fe7e75"
+  },
+  "after": {
+    "client/assets/scripts/game/session/AppRoot.ts": "3f94a846928d358ad1f8dc169494bce11fd832639dd56ad49173929cac3a4b57",
+    "client/assets/scripts/game/session/GameApi.ts": "f9e74e80df211be1daf2ca701980f18a5e9319f31e609e4dcaab5e03698c8821",
+    "client/tests/AppRoot.test.ts": "8d14079f87b75c143d5ec389017a47cd7e25424d2d81ff0e6ace14c114fe7e75"
+  },
+  "result": "重登后旧选择仍可提交，慢回执会覆盖最近一次提示。切换会话或退出详情时作废选择，同场只接收最近一次提示，重试耗尽或重复号请玩家核对所选频道。独验首轮 14 项中 13 红，修后 14 过、筛除 420。分页组合 528 过、零跳。分享流程及两种重登实点 13、8、8 次，页面错误 0。当前三路 SHA 一致。",
+  "pending": "实点为 Cocos 本机登录与回包夹具，含详情修复、未叠加分页。分页组合实点分享、在线联调及真机另验。",
+  "proof": {
+    "manifest": "client/temp/qa-01a2b605-f091/delivery/acceptance.json",
+    "filesVerified": {
+      "detail": 189,
+      "share": 100
+    },
+    "combinedNonDocPaths": 20,
+    "orderedPatchIndex": 5,
+    "manifests": {
+      "client/temp/qa-01a2b5ff/delivery/acceptance.json": "7867af131a9f8e82bc6c2c9645151648b1200895d5e9840ff049f7bc7dd1f15e",
+      "client/temp/qa-01a2b605-f091/delivery/acceptance.json": "d19cfcb37b887756449a788973751d92c1e698c8353e90003a1b573b24fd9f92"
+    },
+    "docNote": "B12 分页正文与独验一致，剔除后增留档并还原详情快照说明至补丁版本后验证 SHA。",
+    "tests": {
+      "red3/red": {
+        "exit": 1,
+        "counts": {
+          "tests": 425,
+          "pass": 1,
+          "fail": 13,
+          "cancelled": 0,
+          "skipped": 411,
+          "todo": 0
+        }
+      },
+      "joint/compile": {
+        "exit": 0,
+        "counts": {}
+      },
+      "joint/headless": {
+        "exit": 0,
+        "counts": {}
+      },
+      "joint/testcheck": {
+        "exit": 0,
+        "counts": {}
+      },
+      "joint/focus": {
+        "exit": 0,
+        "counts": {
+          "tests": 434,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 420,
+          "todo": 0
+        }
+      },
+      "joint/app": {
+        "exit": 0,
+        "counts": {
+          "tests": 523,
+          "pass": 523,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      "combine/full/compile": {
+        "exit": 0,
+        "counts": {}
+      },
+      "combine/full/headless": {
+        "exit": 0,
+        "counts": {}
+      },
+      "combine/full/testcheck": {
+        "exit": 0,
+        "counts": {}
+      },
+      "combine/full/focus": {
+        "exit": 0,
+        "counts": {
+          "tests": 434,
+          "pass": 14,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 420,
+          "todo": 0
+        }
+      },
+      "combine/full/app": {
+        "exit": 0,
+        "counts": {
+          "tests": 528,
+          "pass": 528,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      }
+    },
+    "browser": {
+      "flow01": {
+        "version": "153.0.8010.12",
+        "viewport": [
+          1280,
+          720
+        ],
+        "clicks": 13,
+        "screens": [
+          "offline",
+          "list",
+          "replay-0",
+          "options",
+          "success",
+          "denial",
+          "late",
+          "duplicate",
+          "back"
+        ],
+        "responseCodes": [
+          0,
+          0,
+          10046,
+          503,
+          1002
+        ],
+        "status": {
+          "success": [
+            "已分享到联盟频道"
+          ],
+          "denial": [
+            "你没有在该频道发言的资格"
+          ],
+          "late": [
+            "你没有在该频道发言的资格"
+          ],
+          "duplicate": [
+            "分享结果待确认，请查看小队频道"
+          ]
+        },
+        "errors": [],
+        "warnings": 7,
+        "closed": "ECONNREFUSED"
+      },
+      "same01": {
+        "version": "153.0.8010.12",
+        "viewport": [
+          1280,
+          720
+        ],
+        "clicks": 8,
+        "screens": [
+          "offline",
+          "list",
+          "replay-0",
+          "pending",
+          "reset-picker",
+          "replay-1",
+          "fresh",
+          "changed",
+          "old-receipt"
+        ],
+        "responseCodes": [
+          0,
+          0
+        ],
+        "status": {
+          "fresh": [
+            "已分享到小队频道"
+          ]
+        },
+        "errors": [],
+        "warnings": 4,
+        "closed": "ECONNREFUSED"
+      },
+      "switch01": {
+        "version": "153.0.8010.12",
+        "viewport": [
+          1280,
+          720
+        ],
+        "clicks": 8,
+        "screens": [
+          "offline",
+          "list",
+          "replay-0",
+          "pending",
+          "reset-picker",
+          "replay-1",
+          "fresh",
+          "changed",
+          "old-receipt"
+        ],
+        "responseCodes": [
+          0,
+          0
+        ],
+        "status": {
+          "fresh": [
+            "已分享到小队频道"
+          ]
+        },
+        "errors": [],
+        "warnings": 4,
+        "closed": "ECONNREFUSED"
+      }
+    },
+    "scope": "Cocos 3.8.7 web-mobile with prerequisite-detail and share-after-detail only. Playwright local responses, login via AppRoot.start, injected 503 then 1002. MockMvc separately verifies persisted memory message counts.",
+    "reviewed": [
+      "joint/flow01/duplicate.png"
+    ],
+    "observation": "回放底部显示分享结果待确认，请查看小队频道。"
+  }
+}

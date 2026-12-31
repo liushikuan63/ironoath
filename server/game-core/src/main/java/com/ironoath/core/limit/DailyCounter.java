@@ -24,16 +24,46 @@ package com.ironoath.core.limit;
  */
 public interface DailyCounter {
 
+    /** 调用方声明周期保留合同，标签本身不参与语义推断。 */
+    enum Retention {
+        /** 日、周周期键，八天后可以回收。 */
+        EIGHT_DAYS,
+        /** 赛季或永久周期键，在业务明确归档前保留。 */
+        PERSISTENT
+    }
+
+    /**
+     * 带保留合同的消费。既有实现默认沿用原方法，Redis 实现覆盖以管理 TTL。
+     * 同一 scope、ownerId、dayKey 的所有操作必须使用同一保留合同。
+     */
+    default boolean tryConsume(String scope, String ownerId, String dayKey, long limit, Retention retention) {
+        java.util.Objects.requireNonNull(retention, "retention 不得为 null");
+        return tryConsume(scope, ownerId, dayKey, limit);
+    }
+
+    /** 带保留合同的查询，Redis 实现同时迁移仍存活旧键的 TTL。 */
+    default long used(String scope, String ownerId, String dayKey, Retention retention) {
+        java.util.Objects.requireNonNull(retention, "retention 不得为 null");
+        return used(scope, ownerId, dayKey);
+    }
+
+    /** 带保留合同的退款，Redis 实现同时迁移仍存活旧键的 TTL。 */
+    default void refund(String scope, String ownerId, String dayKey, Retention retention) {
+        java.util.Objects.requireNonNull(retention, "retention 不得为 null");
+        refund(scope, ownerId, dayKey);
+    }
+
+
     /**
      * 尝试占用一次配额。
      *
      * <p>实现必须<b>原子</b>：并发的两次调用不能都拿到同一个名额，
-     * 否则「每日 5 次」在并发下会变成 10 次。用 Redis 的 INCR + 首次设置过期，
+     * 否则「每日 5 次」在并发下会变成 10 次。用 Redis 脚本原子检查、INCR 与首次设置过期，
      * 或进程内的 compute，都不要用「先 GET 再 SET」。
      *
      * @param scope   计数域，如 {@code ad_speedup}
      * @param ownerId 归属者，通常是 playerId
-     * @param dayKey  日期键，如 {@code 20260906}
+     * @param dayKey  周期标签，如 {@code 20260906}；赛季和永久调用使用显式 PERSISTENT 重载
      * @param limit   当日上限
      * @return true 表示占用成功；false 表示当日已达上限
      */

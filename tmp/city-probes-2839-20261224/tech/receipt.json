@@ -1,0 +1,48 @@
+{
+  "scope": "Chromium desktop + local Web build + loopback dev only",
+  "origin": "D:\\tmp\\iron-oath-run-20261224\\tech-r02",
+  "jarSha256": "bea8ea293158f04d25a5a53bcb90a178d5498f2e6f80b097f6a2db4deb6cf359",
+  "inputs": {
+    "client/build/web-mobile/assets/main/index.js": "fc55081d5fc33d842215ec9475dc3bc66d8393d56c6b707a4a4bdb550f9e7d27",
+    "tools/lib/cocos-click.mjs": "2705f48382165067a34f18f7cf6b95b66fb6e99210b99f4763a8eef1864c7cf6",
+    "tools/verify-tech-research-runtime.mjs": "0ae75553519b76227aeee513187026bb127c21405bdf895881e9d30d371e456c"
+  },
+  "facts": {
+    "pass": 53,
+    "fail": 0,
+    "browserClicks": 8,
+    "backend": "http://127.0.0.1:8499",
+    "fixture": "Playwright route /tech/*, /bag/list, /city/list, /city/cancel. No server write or persistence proof for intercepted routes.",
+    "inspected": [
+      "tech-page-opened.png",
+      "city-cancel-build.png"
+    ]
+  },
+  "readings": [
+    "[tech][click] TechOpenButton 90 646.5",
+    "[tech][click] research-tech_agri_wood 1053 159",
+    "PASS  恰好发出一条 POST /tech/research（1）",
+    "[tech][click] SpeedUpResearchButton 897 129.0000000000001",
+    "[tech][click] Choice-0 720 234.30000000000007",
+    "PASS  恰好发出一条 POST /tech/speedUp（1）",
+    "[tech][click] CancelResearchButton 1053 129.0000000000001",
+    "PASS  恰好发出一条 POST /tech/cancel（1）",
+    "[tech][click] close 720 711",
+    "[tech][click] LabelAnchor-21 747.36 305.524",
+    "PASS  铭牌实点选中在建的学院（b_academy）",
+    "[tech][click] DetailCancelButton 1261.5 759",
+    "PASS  恰好发出一条 POST /city/cancel（1）",
+    "PASS  资源从六种缩到两种后，尾部那四颗被清空（不是留着上一帧的 2400/5200/3100/1500）（true）",
+    "PASS  运行期零 error（页面级报错）（0）",
+    "=== 通过 53 项，失败 0 项 ==="
+  ],
+  "artifacts": {
+    "exit.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "output/city-cancel-build.png": "8eca2c2170047d4d432951816c6b94671b24c8c99276a825358d8b457161acda",
+    "output/tech-cancelled.png": "71eb87f3e55a0550a3da3c51d9163881b253e2d06b0ed1e35f1884aaffdfbf65",
+    "output/tech-page-opened.png": "90d30fbdbf4c2b00cbbe7a8bc891bf0f57c2ebf3128d5a8dbdfea903d13fb4e8",
+    "output/tech-research-sent.png": "67286851e50cd37700fdb08bbe607f81d3a5d19070b5e2022646629cd1a950ce",
+    "output/tech-speeded-up.png": "5ed6f2e1677ce304ff454cfcf9c4d70cbb8dddaa7c7b35778b97b397596f32df",
+    "probe.log": "06c266e86579dbbd535237e344ea088d984e6205e87ca95c1c497a92c29388ca"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "task": "CITY-ART-03 current-source runtime acceptance",
+  "sourceHead": "e833f0d6fde2d992ada487a64a595cc8bf38e1bd",
+  "isolatedWorktree": "D:/tmp/ironoath-release-20261205/tmp/city-art03-runtime-20261213-e833f0d6/source-worktree",
+  "sourceSnapshot": {
+    "method": "git worktree add --detach",
+    "trackedFiles": 6357,
+    "currentHeadVerified": true
+  },
+  "build": {
+    "command": "env -u ELECTRON_RUN_AS_NODE WEBMOBILE_LOG=/d/tmp/ironoath-release-20261205/tmp/city-art03-runtime-20261213-e833f0d6/build.actual.log bash scripts/build-webmobile.sh",
+    "workingDirectory": "D:/tmp/ironoath-release-20261205/tmp/city-art03-runtime-20261213-e833f0d6/source-worktree",
+    "scriptExitCode": 0,
+    "cocosRawExitCode": 36,
+    "scriptVerdict": "artifact ready; missing or invalid = 0; profiler overlay disabled",
+    "buildDurationMs": 20395,
+    "artifactFiles": 340,
+    "isolatedIndexSha256": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC",
+    "previousIgnoredWebArtifactPreserved": true,
+    "previousIndexSha256": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC"
+  },
+  "runtime": {
+    "status": "NOT_RUN",
+    "requiredViewports": [
+      "1440x900",
+      "960x600",
+      "960x360"
+    ],
+    "screenshots": [],
+    "reason": "The automatic permission approval review for the scoped headless Chromium verifier did not finish before its deadline on both attempts. No runtime process was launched."
+  },
+  "isolatedVerifier": "D:/tmp/ironoath-release-20261205/tmp/city-art03-runtime-20261213-e833f0d6/verify-city-art03.mjs",
+  "boundaries": {
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "overallVisualAcceptance": "UNACCEPTED"
+  },
+  "complete": false
+}

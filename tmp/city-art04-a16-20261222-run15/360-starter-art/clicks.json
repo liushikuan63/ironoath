@@ -1,0 +1,636 @@
+[
+  {
+    "type": "main_city",
+    "part": "face",
+    "expected": "bld_main_city",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 29
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            471,
+            303
+          ]
+        }
+      ],
+      "frame": 32
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      471,
+      57
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      471,
+      57
+    ],
+    "actual": [
+      471,
+      57
+    ],
+    "after": {
+      "selectedId": "bld_main_city",
+      "title": "主城 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "main_city",
+    "part": "air",
+    "expected": null,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 20
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            436,
+            320
+          ]
+        }
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      436,
+      40
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      436,
+      40
+    ],
+    "actual": [
+      436,
+      40
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "main_city",
+    "part": "body",
+    "expected": "bld_main_city",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 20
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            468,
+            304
+          ]
+        }
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      468,
+      56
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      468,
+      56
+    ],
+    "actual": [
+      468,
+      56
+    ],
+    "after": {
+      "selectedId": "bld_main_city",
+      "title": "主城 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "main_city",
+    "part": "turret",
+    "expected": "bld_main_city",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 18
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            442,
+            291
+          ]
+        }
+      ],
+      "frame": 21
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      442,
+      69
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      442,
+      69
+    ],
+    "actual": [
+      442,
+      69
+    ],
+    "after": {
+      "selectedId": "bld_main_city",
+      "title": "主城 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "main_city",
+    "part": "battlement",
+    "expected": "bld_main_city",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 20
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            495,
+            282
+          ]
+        }
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      495,
+      78
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      495,
+      78
+    ],
+    "actual": [
+      495,
+      78
+    ],
+    "after": {
+      "selectedId": "bld_main_city",
+      "title": "主城 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "main_city",
+    "part": "sky",
+    "expected": null,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            454,
+            308
+          ]
+        }
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      454,
+      52
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      454,
+      52
+    ],
+    "actual": [
+      454,
+      52
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "empty",
+    "part": "plot",
+    "expected": null,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 20
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            406,
+            238
+          ]
+        }
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      406,
+      122
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      406,
+      122
+    ],
+    "actual": [
+      406,
+      122
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "CityWallWest",
+    "part": "decoration",
+    "expected": null,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 19
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            327,
+            96
+          ]
+        }
+      ],
+      "frame": 22
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      327,
+      264
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      327,
+      264
+    ],
+    "actual": [
+      327,
+      264
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "CityWallEast",
+    "part": "decoration",
+    "expected": null,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 18
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            426,
+            72
+          ]
+        }
+      ],
+      "frame": 20
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      426,
+      288
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      426,
+      288
+    ],
+    "actual": [
+      426,
+      288
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "CityWallWestWing",
+    "part": "decoration",
+    "expected": null,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 20
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            300,
+            100
+          ]
+        }
+      ],
+      "frame": 22
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      300,
+      260
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      300,
+      260
+    ],
+    "actual": [
+      300,
+      260
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "CityWallEastWing",
+    "part": "decoration",
+    "expected": null,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 17
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            448,
+            76
+          ]
+        }
+      ],
+      "frame": 19
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      448,
+      284
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      448,
+      284
+    ],
+    "actual": [
+      448,
+      284
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "main_city",
+    "part": "base",
+    "expected": "bld_main_city",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 19
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-21",
+          "ui": [
+            468,
+            257
+          ]
+        }
+      ],
+      "frame": 22
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      468,
+      103
+    ],
+    "actualDiamonds": [
+      "main_city"
+    ],
+    "diamonds": [
+      "main_city"
+    ],
+    "plates": [],
+    "point": [
+      468.48,
+      103.77600000000007
+    ],
+    "actual": [
+      468.4800000000001,
+      103.77600000000007
+    ],
+    "after": {
+      "selectedId": "bld_main_city",
+      "title": "主城 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "main_city",
+    "part": "plate",
+    "expected": "bld_main_city",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 20
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-21",
+          "ui": [
+            468,
+            249
+          ]
+        }
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      468,
+      111
+    ],
+    "actualDiamonds": [
+      "main_city"
+    ],
+    "diamonds": [
+      "main_city"
+    ],
+    "plates": [
+      "main_city"
+    ],
+    "point": [
+      468.48,
+      111.776
+    ],
+    "actual": [
+      468.4800000000001,
+      111.776
+    ],
+    "after": {
+      "selectedId": "bld_main_city",
+      "title": "主城 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  }
+]

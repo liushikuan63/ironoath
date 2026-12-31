@@ -1,0 +1,21 @@
+{
+  "exit": 0,
+  "error": null,
+  "selected": "fixture-main-city",
+  "title": "主城 Lv3",
+  "queue": "队列0/2 详情",
+  "resources": 6,
+  "navItems": 8,
+  "screenshot": {
+    "path": "tmp/city-art06-selected-20261214-run02/city-art06-selected-960x360-main-city.png",
+    "bytes": 515522,
+    "sha256": "11f76d0688e7f7d36c597202ab5e09f3934ea6db2825541856bd75fecae1d5f0"
+  },
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "report": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art06-selected-20261214-run02\\report.actual.json"
+}

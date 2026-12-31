@@ -1,0 +1,237 @@
+{
+  "scope": "Chromium desktop + local Web build + loopback dev only",
+  "origin": "D:\\tmp\\iron-oath-run-20261224\\guide-r01",
+  "jarSha256": "bea8ea293158f04d25a5a53bcb90a178d5498f2e6f80b097f6a2db4deb6cf359",
+  "inputs": {
+    "client/build/web-mobile/assets/main/index.js": "fc55081d5fc33d842215ec9475dc3bc66d8393d56c6b707a4a4bdb550f9e7d27",
+    "tools/lib/cocos-click.mjs": "2705f48382165067a34f18f7cf6b95b66fb6e99210b99f4763a8eef1864c7cf6",
+    "tools/verify-guide-player-runtime.mjs": "362b6fd9150669ef774898ff0ee03ccf78b69f4fdaedf8b472ed217e059f781d",
+    "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+    "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695"
+  },
+  "facts": {
+    "pass": 316,
+    "fail": 0,
+    "backend": "http://127.0.0.1:8499",
+    "account": "temporary dev only",
+    "flow": [
+      "PASS /city/upgrade真实点击获得成功回执",
+      "PASS /city/collect真实点击获得成功回执",
+      "PASS /guide/progress真实点击获得成功回执",
+      "PASS 只升一次后 COMPLETE 必须 HOLD在第1步",
+      "PASS /city/upgrade真实点击获得成功回执",
+      "PASS /city/collect真实点击获得成功回执",
+      "PASS /guide/progress真实点击获得成功回执",
+      "PASS 旧420右上负控确实覆盖第一行领取中心",
+      "PASS 旧布局负控令同一领取判据变红且没有发奖",
+      "PASS /quest/claim真实点击获得成功回执",
+      "PASS /guide/progress真实点击获得成功回执",
+      "PASS /guide/progress真实点击获得成功回执",
+      "PASS 第3步右侧跳过键真实可点且推进第4步",
+      "PASS 浏览器无未捕获页面错误"
+    ],
+    "inspected": [
+      "guide1-normal640.png",
+      "guide2-short.png",
+      "guide3-normal600-paired.png"
+    ]
+  },
+  "readings": [
+    {
+      "name": "PASS guide1-normal640",
+      "default": {
+        "left": 528,
+        "right": 948,
+        "top": 12,
+        "bottom": 162
+      },
+      "actual": {
+        "left": 624,
+        "right": 947.9999999999999,
+        "top": 12,
+        "bottom": 162,
+        "verified": true
+      },
+      "fallback": true,
+      "conflicts": [
+        "BuildingIcon"
+      ]
+    },
+    {
+      "name": "PASS guide1-short",
+      "default": {
+        "left": 928.4,
+        "right": 1666.9,
+        "top": 21.1,
+        "bottom": 284.85
+      },
+      "actual": {
+        "left": 1097.2,
+        "right": 1666.8999999999999,
+        "top": 21.100000000000023,
+        "bottom": 284.85,
+        "verified": true
+      },
+      "fallback": false,
+      "conflicts": [
+        "BuildingIcon"
+      ]
+    },
+    {
+      "name": "PASS guide1-normal600",
+      "default": {
+        "left": 528,
+        "right": 948,
+        "top": 12,
+        "bottom": 162
+      },
+      "actual": {
+        "left": 624,
+        "right": 947.9999999999999,
+        "top": 12,
+        "bottom": 162,
+        "verified": true
+      },
+      "fallback": true,
+      "conflicts": [
+        "BuildingIcon"
+      ]
+    },
+    {
+      "name": "PASS guide3-short-paired",
+      "default": {
+        "left": 928.4,
+        "right": 1666.9,
+        "top": 21.1,
+        "bottom": 284.85
+      },
+      "actual": {
+        "left": 1097.2,
+        "right": 1666.8999999999999,
+        "top": 21.100000000000023,
+        "bottom": 284.85,
+        "verified": true
+      },
+      "fallback": false,
+      "conflicts": [
+        "BuildingIcon"
+      ]
+    },
+    {
+      "name": "PASS guide3-normal600-paired",
+      "default": {
+        "left": 528,
+        "right": 948,
+        "top": 12,
+        "bottom": 162
+      },
+      "actual": {
+        "left": 624,
+        "right": 947.9999999999999,
+        "top": 12,
+        "bottom": 162,
+        "verified": true
+      },
+      "fallback": true,
+      "conflicts": [
+        "BuildingIcon"
+      ]
+    },
+    {
+      "name": "PASS guide3-normal640-paired",
+      "default": {
+        "left": 528,
+        "right": 948,
+        "top": 12,
+        "bottom": 162
+      },
+      "actual": {
+        "left": 624,
+        "right": 947.9999999999999,
+        "top": 12,
+        "bottom": 162,
+        "verified": true
+      },
+      "fallback": true,
+      "conflicts": [
+        "BuildingIcon"
+      ]
+    }
+  ],
+  "artifacts": {
+    "exit.txt": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "output/choice-normal600-hero-0-attributes.png": "4aa8a71802c44978a4ba127f6d30939591ca7ce995fac82680a2e00cda41b425",
+    "output/choice-normal600-hero-0-feature.png": "4aa8a71802c44978a4ba127f6d30939591ca7ce995fac82680a2e00cda41b425",
+    "output/choice-normal600-hero-0-label.png": "4aa8a71802c44978a4ba127f6d30939591ca7ce995fac82680a2e00cda41b425",
+    "output/choice-normal600-hero-0-mainSkill.png": "4aa8a71802c44978a4ba127f6d30939591ca7ce995fac82680a2e00cda41b425",
+    "output/choice-normal600-hero-0-portrait.png": "4aa8a71802c44978a4ba127f6d30939591ca7ce995fac82680a2e00cda41b425",
+    "output/choice-normal600-hero-0-subSkill.png": "4aa8a71802c44978a4ba127f6d30939591ca7ce995fac82680a2e00cda41b425",
+    "output/choice-normal600-hero-1-attributes.png": "4aa8a71802c44978a4ba127f6d30939591ca7ce995fac82680a2e00cda41b425",
+    "output/choice-normal600-hero-1-feature.png": "4aa8a71802c44978a4ba127f6d30939591ca7ce995fac82680a2e00cda41b425",
+    "output/choice-normal600-hero-1-label.png": "4aa8a71802c44978a4ba127f6d30939591ca7ce995fac82680a2e00cda41b425",
+    "output/choice-normal600-hero-1-mainSkill.png": "4aa8a71802c44978a4ba127f6d30939591ca7ce995fac82680a2e00cda41b425",
+    "output/choice-normal600-hero-1-portrait.png": "4aa8a71802c44978a4ba127f6d30939591ca7ce995fac82680a2e00cda41b425",
+    "output/choice-normal600-hero-1-subSkill.png": "539c96de165168d3eecad578009e4f389d9820c7703d2786776ed85acf999d2c",
+    "output/choice-normal600-hero-2-attributes.png": "539c96de165168d3eecad578009e4f389d9820c7703d2786776ed85acf999d2c",
+    "output/choice-normal600-hero-2-feature.png": "539c96de165168d3eecad578009e4f389d9820c7703d2786776ed85acf999d2c",
+    "output/choice-normal600-hero-2-label.png": "539c96de165168d3eecad578009e4f389d9820c7703d2786776ed85acf999d2c",
+    "output/choice-normal600-hero-2-mainSkill.png": "539c96de165168d3eecad578009e4f389d9820c7703d2786776ed85acf999d2c",
+    "output/choice-normal600-hero-2-portrait.png": "539c96de165168d3eecad578009e4f389d9820c7703d2786776ed85acf999d2c",
+    "output/choice-normal600-hero-2-subSkill.png": "539c96de165168d3eecad578009e4f389d9820c7703d2786776ed85acf999d2c",
+    "output/choice-normal600.png": "539c96de165168d3eecad578009e4f389d9820c7703d2786776ed85acf999d2c",
+    "output/choice-normal640-hero-0-attributes.png": "9a7527f9437cd5ba76ffcee544a04475fb513ac346d59307d8d4390835140a96",
+    "output/choice-normal640-hero-0-feature.png": "9a7527f9437cd5ba76ffcee544a04475fb513ac346d59307d8d4390835140a96",
+    "output/choice-normal640-hero-0-label.png": "9a7527f9437cd5ba76ffcee544a04475fb513ac346d59307d8d4390835140a96",
+    "output/choice-normal640-hero-0-mainSkill.png": "9a7527f9437cd5ba76ffcee544a04475fb513ac346d59307d8d4390835140a96",
+    "output/choice-normal640-hero-0-portrait.png": "9a7527f9437cd5ba76ffcee544a04475fb513ac346d59307d8d4390835140a96",
+    "output/choice-normal640-hero-0-subSkill.png": "9a7527f9437cd5ba76ffcee544a04475fb513ac346d59307d8d4390835140a96",
+    "output/choice-normal640-hero-1-attributes.png": "9a7527f9437cd5ba76ffcee544a04475fb513ac346d59307d8d4390835140a96",
+    "output/choice-normal640-hero-1-feature.png": "9a7527f9437cd5ba76ffcee544a04475fb513ac346d59307d8d4390835140a96",
+    "output/choice-normal640-hero-1-label.png": "9a7527f9437cd5ba76ffcee544a04475fb513ac346d59307d8d4390835140a96",
+    "output/choice-normal640-hero-1-mainSkill.png": "9a7527f9437cd5ba76ffcee544a04475fb513ac346d59307d8d4390835140a96",
+    "output/choice-normal640-hero-1-portrait.png": "9a7527f9437cd5ba76ffcee544a04475fb513ac346d59307d8d4390835140a96",
+    "output/choice-normal640-hero-1-subSkill.png": "9a7527f9437cd5ba76ffcee544a04475fb513ac346d59307d8d4390835140a96",
+    "output/choice-normal640-hero-2-attributes.png": "d6e0733e312305aa6f476cca31a22fef287d820d5d71cdbbf581dd14498c672a",
+    "output/choice-normal640-hero-2-feature.png": "d6e0733e312305aa6f476cca31a22fef287d820d5d71cdbbf581dd14498c672a",
+    "output/choice-normal640-hero-2-label.png": "d6e0733e312305aa6f476cca31a22fef287d820d5d71cdbbf581dd14498c672a",
+    "output/choice-normal640-hero-2-mainSkill.png": "d6e0733e312305aa6f476cca31a22fef287d820d5d71cdbbf581dd14498c672a",
+    "output/choice-normal640-hero-2-portrait.png": "d6e0733e312305aa6f476cca31a22fef287d820d5d71cdbbf581dd14498c672a",
+    "output/choice-normal640-hero-2-subSkill.png": "d6e0733e312305aa6f476cca31a22fef287d820d5d71cdbbf581dd14498c672a",
+    "output/choice-normal640.png": "d6e0733e312305aa6f476cca31a22fef287d820d5d71cdbbf581dd14498c672a",
+    "output/choice-real-reopened-normal640.png": "bfe7d26f20ad8f8a66aa46019e28ae2903576fbc4708e142562be67e0295e89a",
+    "output/choice-real-tab-closed-guide-restored.png": "36702df97773f03e3b9419205d601ccf4f6123c9b89a8c6da84c6fe598e6e9fa",
+    "output/choice-short-hero-0-attributes.png": "050a75b9292af8d2b270e34e9f47aa444fc097ddd5756445cefb29badf03ba52",
+    "output/choice-short-hero-0-feature.png": "050a75b9292af8d2b270e34e9f47aa444fc097ddd5756445cefb29badf03ba52",
+    "output/choice-short-hero-0-label.png": "050a75b9292af8d2b270e34e9f47aa444fc097ddd5756445cefb29badf03ba52",
+    "output/choice-short-hero-0-mainSkill.png": "050a75b9292af8d2b270e34e9f47aa444fc097ddd5756445cefb29badf03ba52",
+    "output/choice-short-hero-0-portrait.png": "050a75b9292af8d2b270e34e9f47aa444fc097ddd5756445cefb29badf03ba52",
+    "output/choice-short-hero-0-subSkill.png": "050a75b9292af8d2b270e34e9f47aa444fc097ddd5756445cefb29badf03ba52",
+    "output/choice-short-hero-1-attributes.png": "c56691329e3fce9cd5522c7ea507bef10b7b3a40987502ea495462ce8ad5a162",
+    "output/choice-short-hero-1-feature.png": "168ac65b0badac4be7a028ec6accd96ab57dd05eac9a3a5965d3737d0fedc6b5",
+    "output/choice-short-hero-1-label.png": "141c4249f356dcd0518c1d2c62dc556deeee0a571e1f8ccbb4b71a4f9814ae34",
+    "output/choice-short-hero-1-mainSkill.png": "47bcb93968f1db10c86631ce3de4f481d2a24f2b09b3ca9ef0fb36254688a02a",
+    "output/choice-short-hero-1-portrait.png": "d07567a12172507e378253467cdd211037f9d2448b56c561888fb0ce44316e2b",
+    "output/choice-short-hero-1-subSkill.png": "b932eee85e9bff457651f05337da97fc33fc4640b8a55c20f028ba280220afe4",
+    "output/choice-short-hero-2-attributes.png": "f241f800ce0dbb55e9c2855024e493705f47846db9e240d830dc84e0ad921f67",
+    "output/choice-short-hero-2-feature.png": "f241f800ce0dbb55e9c2855024e493705f47846db9e240d830dc84e0ad921f67",
+    "output/choice-short-hero-2-label.png": "7416d1c250d734f630d0bf5fcdf3799799489a2a0369ea45a65b757a07ad344c",
+    "output/choice-short-hero-2-mainSkill.png": "bc1a6c0dc762bfa3afbaada51db05034d78dfaeefdee350c43e635af7ec7944a",
+    "output/choice-short-hero-2-portrait.png": "2b7b97a5eab051c8c4a8522ade6e33d888c614767903f0b874626e140927ed08",
+    "output/choice-short-hero-2-subSkill.png": "bc1a6c0dc762bfa3afbaada51db05034d78dfaeefdee350c43e635af7ec7944a",
+    "output/choice-short.png": "050a75b9292af8d2b270e34e9f47aa444fc097ddd5756445cefb29badf03ba52",
+    "output/guide-player-results.json": "dd2a55fca66440bd9890d828fbeaa6de6b8688acb893f023a37b234f4e9b3755",
+    "output/guide1-hold-after-one-upgrade.png": "865bb0df2712e367d96303b19df1d06cc814c5d4fb5721cdf06a22ea35d75a48",
+    "output/guide1-normal600.png": "67f34f98e83f28c38f0253649a38d736a52196d2e829122f169b7d20b139ca52",
+    "output/guide1-normal640.png": "73105f9cdb49ac10d2b68f1d7d2070572d2b4c185f7897a96a6f13c51ad45180",
+    "output/guide1-short.png": "2a883272fc26454dd859b73aeac1d44cf95503ea88cd3e7b51d08dc97b3e4ec8",
+    "output/guide2-normal600.png": "9ce06004a36669dfc2503651fc71d81f46d0b91374774810785ec266b451d7d3",
+    "output/guide2-normal640.png": "033bb4429aea94c878e3d032183828c7da7b6ad34efc437caffdce198f6982ee",
+    "output/guide2-short-negative-base.png": "922a20c16da5441c465e04c18cfdf136377c2f9ce142306b8fbe99f8a67f4c4d",
+    "output/guide2-short.png": "922a20c16da5441c465e04c18cfdf136377c2f9ce142306b8fbe99f8a67f4c4d",
+    "output/guide3-normal600-paired.png": "fb2f124a9adbe2d1779f8cd09e06b30eb4818ba28ba64d268ea7e828919ce9ca",
+    "output/guide3-normal640-paired.png": "79981b232af7379cc02dbd46160bd2cc8c5e5202c0f51d80b63ceda91c9ec573",
+    "output/guide3-short-paired.png": "0f213e7d563868f4323395c2395a52f7802e15f0094d42bca8e6c6b56112ec0a",
+    "output/negative-old420-topright.png": "a98e274aa9b499a907992a0054a0a25d5f51053518ddc76bc7e280fa312658d6",
+    "probe.log": "dd0b15f6872a28fed51374cbbfc057a652d4d598061ba07b328ec3e040bf72d7"
+  }
+}

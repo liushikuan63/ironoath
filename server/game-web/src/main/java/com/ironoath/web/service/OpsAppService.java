@@ -331,8 +331,8 @@ public class OpsAppService {
         List<TrackEventStore.CrashRecord> records = store.recentCrashes(capped);
         List<CrashListItem> items = new ArrayList<>(records.size());
         for (TrackEventStore.CrashRecord record : records) {
-            items.add(new CrashListItem(record.traceId(), record.clientVersion(), record.message(),
-                    record.sceneName(), record.clientTs(), record.serverTs(),
+            items.add(new CrashListItem(record.traceId(), TrackEventStore.groupKey(record.clientVersion()),
+                    record.message(), record.sceneName(), record.clientTs(), record.serverTs(),
                     record.stack() == null ? 0 : record.stack().length()));
         }
         return new CrashListResp(store.crashCount(), items.size(), List.copyOf(items));
@@ -341,8 +341,8 @@ public class OpsAppService {
     /** 按 traceId 取一条崩溃的完整记录（含堆栈）。找不到抛 {@link ErrorCode#CRASH_REPORT_NOT_FOUND}。 */
     public CrashDetailResp crashDetail(String traceId) {
         TrackEventStore.CrashRecord record = crashOf(traceId);
-        return new CrashDetailResp(record.traceId(), record.clientVersion(), record.message(),
-                record.sceneName(), record.clientTs(), record.serverTs(), record.stack());
+        return new CrashDetailResp(record.traceId(), TrackEventStore.groupKey(record.clientVersion()),
+                record.message(), record.sceneName(), record.clientTs(), record.serverTs(), record.stack());
     }
 
     /**

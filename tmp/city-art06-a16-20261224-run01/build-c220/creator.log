@@ -1,0 +1,1773 @@
+
+init **** success
+Arguments:
+  D:\Cocos\Creator\3.8.7\CocosCreator.exe: true
+  project: D:\tmp\ironoath-layout-01a28c8e\build-a16\client
+  build: platform=web-mobile;debug=false;showFPS=false;startScene=bdd25b4c-ff73-4d64-953d-e6119fc37fd8
+  force: true
+  dev: false
+  home: C:\Users\Admin\.CocosCreator
+
+[Package] metrics@1.0.0 enable
+[Package] menu@1.0.0 enable
+[Package] profile@1.0.0 enable
+[Package] project@1.0.6 enable
+[Package] messages@1.0.0 enable
+[Package] utils@1.0.0 enable
+[Package] program@1.0.4 enable
+[Package] tester@1.0.0 enable
+[Package] information@1.0.1 enable
+[Package] preferences@1.0.0 enable
+[EditorQuickCompiler]Version information looks good.
+Note, quick compiler does not get launched.
+engine:compile-builtin-engine-success (75ms)
+Load engine in D:\Cocos\Creator\3.8.7\resources\resources\3d\engine
+Register native engine in D:\Cocos\Creator\3.8.7\resources\resources\3d\engine\native
+[Package] engine@1.0.12 enable
+[Package] programming@1.0.0 enable
+[Package] window@1.0.0 enable
+Request namespace: device-list
+[Package] device@1.0.1 enable
+[Package] ui-kit@1.0.1 enable
+[Package] asset-db@1.0.0 enable
+[Package] scene@1.0.3 enable
+[Package] server@1.0.0 enable
+[Package] preview@1.0.1 enable
+Preview import map: {
+  "imports": {
+    "cc": "cce:/internal/x/cc",
+    "cc/env": "cc/editor/populate-internal-constants",
+    "cce.env": "cc/editor/populate-internal-constants",
+    "cc/userland/macro": "./userland/macro"
+  }
+}
+[Package] animator@1.0.0 enable
+[Build] internalRegister pkg(scene) in android platform success!
+[Package] builder@1.3.9 enable
+[Build] internalRegister pkg(scene) in google-play platform success!
+[Build] internalRegister pkg(scene) in ohos platform success!
+[Build] internalRegister pkg(scene) in harmonyos-next platform success!
+[Build] internalRegister pkg(scene) in huawei-agc platform success!
+[Build] internalRegister pkg(scene) in ios platform success!
+[Build] internalRegister pkg(scene) in windows platform success!
+[Build] internalRegister pkg(scene) in mac platform success!
+[Build] internalRegister pkg(scene) in linux platform success!
+[Build] internalRegister pkg(scene) in alipay-mini-game platform success!
+[Build] internalRegister pkg(scene) in taobao-creative-app platform success!
+[Build] internalRegister pkg(scene) in taobao-mini-game platform success!
+[Build] internalRegister pkg(scene) in bytedance-mini-game platform success!
+[Build] internalRegister pkg(scene) in oppo-mini-game platform success!
+[Build] internalRegister pkg(scene) in huawei-quick-game platform success!
+[Build] internalRegister pkg(scene) in migu-mini-game platform success!
+[Build] internalRegister pkg(scene) in honor-mini-game platform success!
+[Build] internalRegister pkg(scene) in vivo-mini-game platform success!
+[Build] internalRegister pkg(scene) in xiaomi-quick-game platform success!
+[Build] internalRegister pkg(scene) in baidu-mini-game platform success!
+[Build] internalRegister pkg(scene) in wechatgame platform success!
+[Build] internalRegister pkg(scene) in wechatprogram platform success!
+[Build] internalRegister pkg(scene) in link-sure platform success!
+[Build] internalRegister pkg(scene) in qtt platform success!
+[Build] internalRegister pkg(scene) in fb-instant-games platform success!
+[Build] internalRegister pkg(scene) in web-desktop platform success!
+[Build] internalRegister pkg(scene) in web-mobile platform success!
+[Build] internalRegister pkg(scene) in cocos-runtime platform success!
+[Build] internalRegister pkg(scene) in online platform success!
+[Build] internalRegister pkg(scene) in xr-meta platform success!
+[Build] internalRegister pkg(scene) in xr-huaweivr platform success!
+[Build] internalRegister pkg(scene) in xr-pico platform success!
+[Build] internalRegister pkg(scene) in xr-rokid platform success!
+[Build] internalRegister pkg(scene) in xr-monado platform success!
+[Build] internalRegister pkg(scene) in xr-spaces platform success!
+[Build] internalRegister pkg(scene) in xr-seed platform success!
+[Build] internalRegister pkg(scene) in ar-android platform success!
+[Build] internalRegister pkg(scene) in ar-ios platform success!
+[Build] internalRegister pkg(scene) in xr-gsxr platform success!
+[Build] internalRegister pkg(scene) in xr-yvr platform success!
+[Build] internalRegister pkg(scene) in xr-htc platform success!
+[Build] internalRegister pkg(scene) in xr-iqiyi platform success!
+[Build] internalRegister pkg(scene) in xr-skyworth platform success!
+[Build] internalRegister pkg(scene) in xr-ffalcon platform success!
+[Build] internalRegister pkg(scene) in xr-nreal platform success!
+[Build] internalRegister pkg(scene) in xr-inmo platform success!
+[Build] internalRegister pkg(scene) in xr-lenovo platform success!
+[Build] internalRegister pkg(scene) in android-hmi platform success!
+[Build-plugin] register pkg scene: 15ms
+Builder PluginManager init: 15ms
+[Package] shortcuts@1.0.1 enable
+[Package] animation-graph@1.0.0 enable
+[Package] about@1.0.0 enable
+[Package] assets@1.0.0 enable
+[Package] console@1.0.0 enable
+[Package] crash-reporter@1.0.0 enable
+[Package] extension@3.1.4 enable
+[Package] feedback@1.0.0 enable
+[Package] hierarchy@1.0.0 enable
+[Package] inspector@1.0.0 enable
+[Package] light-probe@1.0.4 enable
+[Package] lightmap@1.0.4 enable
+[Package] node-library@1.0.1 enable
+[Package] package-asset@1.0.3 enable
+[Package] process@1.0.0 enable
+[Package] reference-image@1.0.0 enable
+[Package] reflection-probe@1.0.4 enable
+[Package] engine-extends@1.0.0 enable
+[Package] adsense-h5g-plugin@1.0.1 enable
+[Build] internalRegister pkg(adsense-h5g-plugin) in android platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in google-play platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in ohos platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in harmonyos-next platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in huawei-agc platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in ios platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in windows platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in mac platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in linux platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in alipay-mini-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in taobao-creative-app platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in taobao-mini-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in bytedance-mini-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in oppo-mini-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in huawei-quick-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in migu-mini-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in honor-mini-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in vivo-mini-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xiaomi-quick-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in baidu-mini-game platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in wechatgame platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in wechatprogram platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in link-sure platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in qtt platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in fb-instant-games platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in web-desktop platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in web-mobile platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in cocos-runtime platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in online platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-meta platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-huaweivr platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-pico platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-rokid platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-monado platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-spaces platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-seed platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in ar-android platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in ar-ios platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-gsxr platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-yvr platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-htc platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-iqiyi platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-skyworth platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-ffalcon platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-nreal platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-inmo platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in xr-lenovo platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in android-hmi platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in web-desktop platform success!
+[Build] internalRegister pkg(adsense-h5g-plugin) in web-mobile platform success!
+[Build-plugin] register pkg adsense-h5g-plugin: 1ms
+[Package] alipay-mini-game@1.0.2 enable
+[Build] internalRegister pkg(alipay-mini-game) in alipay-mini-game platform success!
+[Build-plugin] register pkg alipay-mini-game: 3ms
+[Package] android@1.0.1 enable
+[Build] internalRegister pkg(android) in android platform success!
+[Build] internalRegister pkg(android) in huawei-agc platform success!
+[Build-plugin] register pkg android: 5ms
+[Package] bytedance-mini-game@1.0.3 enable
+[Build] internalRegister pkg(bytedance-mini-game) in bytedance-mini-game platform success!
+[Build-plugin] register pkg bytedance-mini-game: 2ms
+[Package] certificate@1.0.0 enable
+[Package] channel-upload-tools@1.0.0 enable
+[Package] fb-instant-games@1.0.0 enable
+[Build] internalRegister pkg(fb-instant-games) in fb-instant-games platform success!
+[Build-plugin] register pkg fb-instant-games: 3ms
+[Package] google-play@1.0.1 enable
+[Build] internalRegister pkg(google-play) in google-play platform success!
+[Build-plugin] register pkg google-play: 2ms
+[Package] harmonyos-next@1.0.0 enable
+[Build] internalRegister pkg(harmonyos-next) in harmonyos-next platform success!
+[Build-plugin] register pkg harmonyos-next: 3ms
+[Package] honor-mini-game@1.0.0 enable
+[Build] internalRegister pkg(honor-mini-game) in honor-mini-game platform success!
+[Build-plugin] register pkg honor-mini-game: 1ms
+[Package] huawei-agc@1.0.0 enable
+[Build] internalRegister pkg(huawei-agc) in huawei-agc platform success!
+[Build-plugin] register pkg huawei-agc: 2ms
+[Package] huawei-quick-game@1.0.3 enable
+[Build] internalRegister pkg(huawei-quick-game) in huawei-quick-game platform success!
+[Build-plugin] register pkg huawei-quick-game: 3ms
+[Package] ios@1.0.1 enable
+[Build-plugin] register pkg ios: 2ms
+[Package] linux@1.0.0 enable
+平台 linux 不存在，无法添加该平台
+[Package] mac@1.0.0 enable
+[Build-plugin] register pkg mac: 2ms
+[Package] migu-mini-game@1.0.0 enable
+[Build] internalRegister pkg(migu-mini-game) in migu-mini-game platform success!
+[Build-plugin] register pkg migu-mini-game: 1ms
+[Package] native@1.0.2 enable
+[Build] internalRegister pkg(native) in ios platform success!
+[Build] internalRegister pkg(native) in android platform success!
+[Build] internalRegister pkg(native) in huawei-agc platform success!
+[Build] internalRegister pkg(native) in windows platform success!
+[Build] internalRegister pkg(native) in mac platform success!
+[Build] internalRegister pkg(native) in google-play platform success!
+[Build] internalRegister pkg(native) in ohos platform success!
+[Build] internalRegister pkg(native) in harmonyos-next platform success!
+平台 linux 不存在，不支持向该平台注册任何内容
+[Build] internalRegister pkg(native) in xr-huaweivr platform success!
+[Build] internalRegister pkg(native) in xr-meta platform success!
+[Build] internalRegister pkg(native) in xr-pico platform success!
+[Build] internalRegister pkg(native) in xr-rokid platform success!
+[Build] internalRegister pkg(native) in xr-monado platform success!
+[Build] internalRegister pkg(native) in ar-android platform success!
+[Build] internalRegister pkg(native) in ar-ios platform success!
+[Build] internalRegister pkg(native) in xr-spaces platform success!
+[Build] internalRegister pkg(native) in xr-seed platform success!
+[Build] internalRegister pkg(native) in xr-gsxr platform success!
+[Build] internalRegister pkg(native) in xr-yvr platform success!
+[Build] internalRegister pkg(native) in xr-htc platform success!
+[Build] internalRegister pkg(native) in xr-iqiyi platform success!
+[Build] internalRegister pkg(native) in xr-skyworth platform success!
+[Build] internalRegister pkg(native) in xr-ffalcon platform success!
+[Build] internalRegister pkg(native) in xr-nreal platform success!
+[Build] internalRegister pkg(native) in xr-inmo platform success!
+[Build] internalRegister pkg(native) in xr-lenovo platform success!
+[Build-plugin] register pkg native: 3ms
+[Package] ohos@1.0.0 enable
+[Build] internalRegister pkg(ohos) in ohos platform success!
+[Build-plugin] register pkg ohos: 2ms
+[Package] oppo-mini-game@1.0.3 enable
+[Build] internalRegister pkg(oppo-mini-game) in oppo-mini-game platform success!
+[Build-plugin] register pkg oppo-mini-game: 3ms
+[Package] runtime-dev-tools@1.0.0 enable
+[Package] taobao-mini-game@1.0.1 enable
+[Build] internalRegister pkg(taobao-mini-game) in taobao-mini-game platform success!
+[Build-plugin] register pkg taobao-mini-game: 2ms
+[Package] vivo-mini-game@1.0.3 enable
+[Build] internalRegister pkg(vivo-mini-game) in vivo-mini-game platform success!
+[Build-plugin] register pkg vivo-mini-game: 2ms
+[Package] web-desktop@1.0.1 enable
+[Build] internalRegister pkg(web-desktop) in web-desktop platform success!
+[Build-plugin] register pkg web-desktop: 2ms
+[Package] web-mobile@1.0.1 enable
+[Build] internalRegister pkg(web-mobile) in web-mobile platform success!
+[Build-plugin] register pkg web-mobile: 2ms
+[Package] wechatgame@1.0.4 enable
+[Build] internalRegister pkg(wechatgame) in wechatgame platform success!
+[Build-plugin] register pkg wechatgame: 2ms
+[Package] wechatprogram@1.0.2 enable
+平台 wechatprogram 不存在，无法添加该平台
+[Package] windows@1.0.1 enable
+[Build] internalRegister pkg(windows) in windows platform success!
+[Build-plugin] register pkg windows: 2ms
+init builder manager success
+[Package] xiaomi-quick-game@1.0.2 enable
+[Build] internalRegister pkg(xiaomi-quick-game) in xiaomi-quick-game platform success!
+[Build-plugin] register pkg xiaomi-quick-game: 3ms
+[Package] cocos-service@3.0.9 enable
+[Build] internalRegister pkg(cocos-service) in android platform success!
+[Build] internalRegister pkg(cocos-service) in google-play platform success!
+[Build] internalRegister pkg(cocos-service) in ohos platform success!
+[Build] internalRegister pkg(cocos-service) in harmonyos-next platform success!
+[Build] internalRegister pkg(cocos-service) in huawei-agc platform success!
+[Build] internalRegister pkg(cocos-service) in ios platform success!
+[Build] internalRegister pkg(cocos-service) in windows platform success!
+[Build] internalRegister pkg(cocos-service) in mac platform success!
+[Build] internalRegister pkg(cocos-service) in linux platform success!
+[Build] internalRegister pkg(cocos-service) in alipay-mini-game platform success!
+[Build] internalRegister pkg(cocos-service) in taobao-creative-app platform success!
+[Build] internalRegister pkg(cocos-service) in taobao-mini-game platform success!
+[Build] internalRegister pkg(cocos-service) in bytedance-mini-game platform success!
+[Build] internalRegister pkg(cocos-service) in oppo-mini-game platform success!
+[Build] internalRegister pkg(cocos-service) in huawei-quick-game platform success!
+[Build] internalRegister pkg(cocos-service) in migu-mini-game platform success!
+[Build] internalRegister pkg(cocos-service) in honor-mini-game platform success!
+[Build] internalRegister pkg(cocos-service) in vivo-mini-game platform success!
+[Build] internalRegister pkg(cocos-service) in xiaomi-quick-game platform success!
+[Build] internalRegister pkg(cocos-service) in baidu-mini-game platform success!
+[Build] internalRegister pkg(cocos-service) in wechatgame platform success!
+[Build] internalRegister pkg(cocos-service) in wechatprogram platform success!
+[Build] internalRegister pkg(cocos-service) in link-sure platform success!
+[Build] internalRegister pkg(cocos-service) in qtt platform success!
+[Build] internalRegister pkg(cocos-service) in fb-instant-games platform success!
+[Build] internalRegister pkg(cocos-service) in web-desktop platform success!
+[Build] internalRegister pkg(cocos-service) in web-mobile platform success!
+[Build] internalRegister pkg(cocos-service) in cocos-runtime platform success!
+[Build] internalRegister pkg(cocos-service) in online platform success!
+[Build] internalRegister pkg(cocos-service) in xr-meta platform success!
+[Build] internalRegister pkg(cocos-service) in xr-huaweivr platform success!
+[Build] internalRegister pkg(cocos-service) in xr-pico platform success!
+[Build] internalRegister pkg(cocos-service) in xr-rokid platform success!
+[Build] internalRegister pkg(cocos-service) in xr-monado platform success!
+[Build] internalRegister pkg(cocos-service) in xr-spaces platform success!
+[Build] internalRegister pkg(cocos-service) in xr-seed platform success!
+[Build] internalRegister pkg(cocos-service) in ar-android platform success!
+[Build] internalRegister pkg(cocos-service) in ar-ios platform success!
+[Build] internalRegister pkg(cocos-service) in xr-gsxr platform success!
+[Build] internalRegister pkg(cocos-service) in xr-yvr platform success!
+[Build] internalRegister pkg(cocos-service) in xr-htc platform success!
+[Build] internalRegister pkg(cocos-service) in xr-iqiyi platform success!
+[Build] internalRegister pkg(cocos-service) in xr-skyworth platform success!
+[Build] internalRegister pkg(cocos-service) in xr-ffalcon platform success!
+[Build] internalRegister pkg(cocos-service) in xr-nreal platform success!
+[Build] internalRegister pkg(cocos-service) in xr-inmo platform success!
+[Build] internalRegister pkg(cocos-service) in xr-lenovo platform success!
+[Build] internalRegister pkg(cocos-service) in android-hmi platform success!
+[Build-plugin] register pkg cocos-service: 1ms
+[Package] im-plugin@3.0.14 enable
+[Package] placeholder@1.0.0 enable
+Start enter command build with options {"platform":"web-mobile","debug":"false","showFPS":"false","startScene":"bdd25b4c-ff73-4d64-953d-e6119fc37fd8"}
+[[Facet.reload]], before lock, count: 1
+[[Facet.reload]], after lock, count: 1
+[[Facet.reload]], before unlock, count: 1
+[[Facet.reload]], after unlock, count: 1
+auto refresh because script compiled or scene changed
+trackTimeEnd failed! Can not find the track time asset-db:worker-startup-database[internal] start
+trackTimeEnd failed! Can not find the track time asset-db:worker-startup-database[assets] start
+asset-db is ready!
+Check and complete build options {
+  platform: 'web-mobile',
+  debug: 'false',
+  showFPS: 'false',
+  startScene: 'bdd25b4c-ff73-4d64-953d-e6119fc37fd8',
+  outputName: 'web-mobile',
+  taskName: 'web-mobile',
+  buildMode: 'normal'
+}
+构建参数 mainBundleCompressionType (merge_dep) 校验失败,  compression type(undefined) is invalid for this platform!, 将会使用默认值 "merge_dep"
+start preview settings manager
+构建参数 debug ("false") 校验失败, typeof debug should be boolean but get false, 将会使用默认值 false
+2026-12-24 06:48:39 - debug: =================================== build Task (web-mobile) Start ================================
+
+2026-12-24 06:48:39 - debug: Start build task, options:{"platform":"web-mobile","debug":false,"showFPS":"false","startScene":"bdd25b4c-ff73-4d64-953d-e6119fc37fd8","outputName":"web-mobile","taskName":"web-mobile","buildMode":"normal","mainBundleCompressionType":"merge_dep","packages":{"adsense-h5g-plugin":{"enableAdsense":false,"enableTestAd":false},"web-mobile":{"useWebGPU":false,"orientation":"auto","embedWebDebugger":false}},"name":"ironoath-client","server":"","engineModulesConfigKey":"defaultConfig","buildPath":"project://build","mangleProperties":false,"md5Cache":false,"skipCompressTexture":false,"sourceMaps":false,"overwriteProjectSettings":{"includeModules":{"gfx-webgl2":"on","physics":"inherit-project-setting","physics-2d":"inherit-project-setting"},"macroConfig":{"cleanupImageCache":"inherit-project-setting"}},"nativeCodeBundleMode":"both","polyfills":{"asyncFunctions":true},"experimentalEraseModules":false,"startSceneAssetBundle":false,"bundleConfigs":[],"inlineEnum":true,"useBuiltinServer":false,"md5CacheOptions":{"excludes":[],"includes":[],"replaceOnly":[],"handleTemplateMd5Link":true},"mainBundleIsRemote":false,"useSplashScreen":true,"bundleCommonChunk":false,"packAutoAtlas":true,"scenes":[{"url":"db://assets/scenes/Boot.scene","uuid":"bdd25b4c-ff73-4d64-953d-e6119fc37fd8"}],"wasmCompressionMode":false,"binGroupConfig":{"threshold":16,"enable":false},"logDest":"project://temp/builder/log/web-mobile2026-12-24 06-48.log"}
+
+2026-12-24 06:48:39 - debug: Build with Cocos Creator 3.8.7
+
+2026-12-24 06:48:39 - debug: cocos-service:(onBeforeBuild) start..., progress: 0%
+
+2026-12-24 06:48:39 - debug: // ---- build task cocos-service：onBeforeBuild ----
+
+2026-12-24 06:48:39 - debug: // ---- build task cocos-service：onBeforeBuild ---- (2ms)
+
+2026-12-24 06:48:39 - debug: cocos-service:(onBeforeBuild) in 2 ms ✓, progress: 2%
+
+2026-12-24 06:48:39 - debug: scene:(onBeforeBuild) start..., progress: 2%
+
+2026-12-24 06:48:39 - debug: // ---- build task scene：onBeforeBuild ----
+
+2026-12-24 06:48:39 - debug: scene:(onBeforeBuild) in 0 ms ✓, progress: 4%
+
+2026-12-24 06:48:39 - debug: Start lock asset db..., progress: 4%
+
+2026-12-24 06:48:39 - log: Asset DB is paused with build!
+
+2026-12-24 06:48:39 - debug: Query all assets info in project
+
+2026-12-24 06:48:39 - debug: init custom config: keepNodeUuid: false, useCache: true
+
+2026-12-24 06:48:39 - debug: web-mobile:(onAfterInit) start..., progress: 4%
+
+2026-12-24 06:48:39 - debug: // ---- build task web-mobile：onAfterInit ----
+
+2026-12-24 06:48:39 - debug: // ---- build task web-mobile：onAfterInit ---- (1ms)
+
+2026-12-24 06:48:39 - debug: web-mobile:(onAfterInit) in 1 ms ✓, progress: 5%
+
+2026-12-24 06:48:39 - debug: cocos-service:(onAfterInit) start..., progress: 5%
+
+2026-12-24 06:48:39 - debug: // ---- build task cocos-service：onAfterInit ----
+
+2026-12-24 06:48:39 - debug: // ---- build task cocos-service：onAfterInit ---- (2ms)
+
+2026-12-24 06:48:39 - debug: cocos-service:(onAfterInit) in 2 ms ✓, progress: 7%
+
+2026-12-24 06:48:39 - debug: Skip compress image, progress: 0%
+
+2026-12-24 06:48:39 - debug: adsense-h5g-plugin:(onBeforeBundleInit) start..., progress: 7%
+
+2026-12-24 06:48:39 - debug: adsense-h5g-plugin:(onBeforeBundleInit) start..., progress: 0%
+
+2026-12-24 06:48:39 - debug: // ---- build task adsense-h5g-plugin：onBeforeBundleInit ----
+
+2026-12-24 06:48:39 - debug: [adsense-h5g-plugin] remove script success
+
+2026-12-24 06:48:39 - debug: // ---- build task adsense-h5g-plugin：onBeforeBundleInit ---- (2ms)
+
+2026-12-24 06:48:39 - debug(2): adsense-h5g-plugin:(onBeforeBundleInit) in 2 ms ✓, progress: 7%
+
+2026-12-24 06:48:39 - debug(2): Init all bundles start..., progress: 7%
+
+2026-12-24 06:48:39 - debug(2): Num of bundles: 3..., progress: 7%
+
+2026-12-24 06:48:39 - debug(2): web-mobile:(onAfterBundleInit) start..., progress: 7%
+
+2026-12-24 06:48:39 - debug: // ---- build task web-mobile：onAfterBundleInit ----
+
+2026-12-24 06:48:39 - debug: // ---- build task web-mobile：onAfterBundleInit ---- (1ms)
+
+2026-12-24 06:48:39 - debug: web-mobile:(onAfterBundleInit) in 1 ms ✓, progress: 7%
+
+2026-12-24 06:48:39 - debug: web-mobile:(onAfterBundleInit) in 1 ms ✓, progress: 13%
+
+2026-12-24 06:48:39 - debug: 查询 Asset Bundle start, progress: 7%
+
+2026-12-24 06:48:39 - debug: // ---- build task 查询 Asset Bundle ----
+
+2026-12-24 06:48:39 - debug: Init bundle root assets start..., progress: 7%
+
+2026-12-24 06:48:39 - debug: Init bundle root assets start..., progress: 13%
+
+2026-12-24 06:48:39 - debug: Query preload assets/scripts from cc.config.json: 60f7195c-ec2a-45eb-ba94-8955f60e81d0,1c02ae6f-4492-4915-b8f8-7492a3b1e4cd,810e96e4-e456-4468-9b59-f4e8f39732c0,efe8e2a3-eace-427b-b4f1-cb8a937ec77d,e9aa9a3e-5b2b-4ac7-a2c7-073de2b2b24f,8bbdbcdd-5cd4-4100-b6d5-b7c9625b6107,50f4348b-c883-4e2f-8f11-ce233b859fa1,fda095cb-831d-4601-ad94-846013963de8,f92806d7-1768-443f-afe8-12bcde84d0f0,dd3a144d-ab7f-41f0-82b8-2e43a090d496,f0416e68-0200-4b77-a926-4f9d16e494da,970b0598-bcb0-4714-91fb-2e81440dccd8,bcd64cc6-2dd9-43f6-abbe-66318d332032,d930590d-bb92-4cc8-8bd1-23cd027f9edf,a3cd009f-0ab0-420d-9278-b9fdab939bbc,6a2d0734-bd9e-4ddf-946e-caa52498cb75,871c3b6c-7379-419d-bda3-794b239ab90d,ff9b0199-ce04-4cfe-86cc-6c719f08d6e4,de1c2107-70c8-4021-8459-6399f24d01c6,cbf30902-517f-40dc-af90-a550bac27cf1,5c601d96-e4c7-4698-991b-7ee674b11079
+
+2026-12-24 06:48:39 - debug:   Number of all scenes: 1
+
+2026-12-24 06:48:39 - debug:   Number of all scripts: 181
+
+2026-12-24 06:48:39 - debug:   Number of other assets: 625
+
+2026-12-24 06:48:39 - debug: Init bundle root assets success..., progress: 7%
+
+2026-12-24 06:48:39 - debug: Init bundle root assets success..., progress: 13%
+
+2026-12-24 06:48:39 - debug: reload all scripts.
+
+2026-12-24 06:48:39 - log: creating executor ...
+
+2026-12-24 06:48:40 - debug: [[Executor]] reload before lock
+
+2026-12-24 06:48:40 - debug: Set detail map pack:///resolution-detail-map.json: {}
+
+2026-12-24 06:48:40 - groupCollapsed: Invalidate all modules
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\93\93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\93\93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/base" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl2" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-empty" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgpu" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/3d" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/animation" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/skeletal-animation" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/2d" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/rich-text" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/mask" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/graphics" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui-skew" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/affine-transform" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting-2d" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle-2d" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-framework" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-cannon" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-physx" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-ammo" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-builtin" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-framework" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-jsb" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-builtin" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-wasm" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/intersection-2d" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/primitive" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/profiler" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/geometry-renderer" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/audio" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/video" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/xr" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/light-probe" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/terrain" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/webview" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tween" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tiled-map" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/vendor-google" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/spine" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/dragon-bones" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline-post-process" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/legacy-pipeline" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/base" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgl2" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-empty" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/gfx-webgpu" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/3d" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/animation" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/skeletal-animation" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/2d" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/rich-text" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/mask" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/graphics" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui-skew" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/ui" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/affine-transform" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/sorting-2d" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/particle-2d" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-framework" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-cannon" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-physx" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-ammo" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-builtin" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-framework" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-builtin" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-wasm" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/intersection-2d" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/primitive" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/profiler" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/geometry-renderer" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/audio" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/video" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/xr" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/light-probe" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/terrain" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/webview" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tween" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/tiled-map" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/spine" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/dragon-bones" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/custom-pipeline-post-process" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/legacy-pipeline" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/vendor-google" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/cc-fu/physics-2d-box2d-jsb" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js" loaded.
+
+2026-12-24 06:48:40 - debug: Invalidating 'pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js'
+
+2026-12-24 06:48:40 - groupEnd: Invalidate all modules
+
+2026-12-24 06:48:40 - groupCollapsed: Imports all modules
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/93/93ba276ea7b26ffcdc433fab14afc1ed6f05647b.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\6d\6d8fd2b0177941b032ddc0733af48a561fb60657.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\6d\6d8fd2b0177941b032ddc0733af48a561fb60657.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\df\df589ecc9d586e8acb27b319c50617c3c50a52c9.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\df\df589ecc9d586e8acb27b319c50617c3c50a52c9.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\6a\6a5019a719a9014c047e67aa1cf34453ab8392ce.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\6a\6a5019a719a9014c047e67aa1cf34453ab8392ce.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\68\6827a0d53e54a2d5e2224d9ca1cc98595c11e0fd.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\68\6827a0d53e54a2d5e2224d9ca1cc98595c11e0fd.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\05\0548fd17e69f136ea24dd889696ea8bbd60beb28.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\05\0548fd17e69f136ea24dd889696ea8bbd60beb28.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\cb\cbaa86cc23b07e30e10f6b1aa9d89f5cb57784e7.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\cb\cbaa86cc23b07e30e10f6b1aa9d89f5cb57784e7.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\76\7634ebd67e3fbd28cce9bb2054301fe10d64ad8a.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\76\7634ebd67e3fbd28cce9bb2054301fe10d64ad8a.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/6a/6a5019a719a9014c047e67aa1cf34453ab8392ce.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/engine-export-to-editor/cc/editor/populate-internal-constants" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/76/7634ebd67e3fbd28cce9bb2054301fe10d64ad8a.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "cce:/internal/x/engine-export-to-editor/cc/editor/populate-internal-constants" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register BuiltinPipelineSettings
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/cb/cbaa86cc23b07e30e10f6b1aa9d89f5cb57784e7.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/05/0548fd17e69f136ea24dd889696ea8bbd60beb28.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register BuiltinPipelinePassBuilder
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/68/6827a0d53e54a2d5e2224d9ca1cc98595c11e0fd.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register BuiltinDepthOfFieldPass
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/df/df589ecc9d586e8acb27b319c50617c3c50a52c9.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\db\dbb49b15c997967a3827255bfd2eca38c8fd0c80.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\db\dbb49b15c997967a3827255bfd2eca38c8fd0c80.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register DebugViewRuntimeControl
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/db/dbb49b15c997967a3827255bfd2eca38c8fd0c80.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\cb\cb0fec1cce661e795f3e1578ab670327814858e5.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\cb\cb0fec1cce661e795f3e1578ab670327814858e5.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/cb/cb0fec1cce661e795f3e1578ab670327814858e5.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\19\1904dd140ee118b4c2b737f6fbca9aa635045dd7.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\19\1904dd140ee118b4c2b737f6fbca9aa635045dd7.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/19/1904dd140ee118b4c2b737f6fbca9aa635045dd7.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\b3\b3c7fe43c5999cbd3ebfa84dfa73beed360e03f6.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\b3\b3c7fe43c5999cbd3ebfa84dfa73beed360e03f6.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/b3/b3c7fe43c5999cbd3ebfa84dfa73beed360e03f6.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\36\36104d51ddb412842577576273f3d9cbde65b562.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\36\36104d51ddb412842577576273f3d9cbde65b562.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/36/36104d51ddb412842577576273f3d9cbde65b562.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\5c\5c50d3ff1920d540672b9f7198d34e0039f4c6e8.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\5c\5c50d3ff1920d540672b9f7198d34e0039f4c6e8.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/5c/5c50d3ff1920d540672b9f7198d34e0039f4c6e8.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\c4\c439d4c3a7e27afb34aedb35181d845a38408ed1.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\c4\c439d4c3a7e27afb34aedb35181d845a38408ed1.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/c4/c439d4c3a7e27afb34aedb35181d845a38408ed1.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\63\63ec6944d6289b56d2959aa6f83295e10e9e7cfb.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\63\63ec6944d6289b56d2959aa6f83295e10e9e7cfb.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/63/63ec6944d6289b56d2959aa6f83295e10e9e7cfb.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\7b\7b879d24193c5188331aa0f16ae2b3185497f5ce.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\7b\7b879d24193c5188331aa0f16ae2b3185497f5ce.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\44\446c2ceecde576248c4f0a01063f95cb6d655725.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\44\446c2ceecde576248c4f0a01063f95cb6d655725.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f0\f0c8a3b312394507d37a3957445c891035dd4f3b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f0\f0c8a3b312394507d37a3957445c891035dd4f3b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/44/446c2ceecde576248c4f0a01063f95cb6d655725.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/f0/f0c8a3b312394507d37a3957445c891035dd4f3b.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/7b/7b879d24193c5188331aa0f16ae2b3185497f5ce.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f5\f58409f659a32cfb1768691e49305c4ddb34c224.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f5\f58409f659a32cfb1768691e49305c4ddb34c224.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/f5/f58409f659a32cfb1768691e49305c4ddb34c224.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f4\f48fe5071f22bf08f71e45b0c8fa7bc28001c752.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f4\f48fe5071f22bf08f71e45b0c8fa7bc28001c752.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/f4/f48fe5071f22bf08f71e45b0c8fa7bc28001c752.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ef\efc1cbb9698687be51cfb5e15aa05b5cfdea4bfe.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ef\efc1cbb9698687be51cfb5e15aa05b5cfdea4bfe.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/ef/efc1cbb9698687be51cfb5e15aa05b5cfdea4bfe.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\09\09ec810876a3558943c1d6e05eee27f3c0c25845.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\09\09ec810876a3558943c1d6e05eee27f3c0c25845.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/09/09ec810876a3558943c1d6e05eee27f3c0c25845.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\bb\bb74715780ff3eef4914e5f9850cc204de5a6cce.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\bb\bb74715780ff3eef4914e5f9850cc204de5a6cce.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/bb/bb74715780ff3eef4914e5f9850cc204de5a6cce.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\14\14f95f84aab11eddf14e95cfdac454c5df7469e2.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\14\14f95f84aab11eddf14e95cfdac454c5df7469e2.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/14/14f95f84aab11eddf14e95cfdac454c5df7469e2.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1d\1df540371179b098639542112182a76a1878dc8e.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1d\1df540371179b098639542112182a76a1878dc8e.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/1d/1df540371179b098639542112182a76a1878dc8e.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\94\94137cfe527caf8f1c028aa8de465c7e6b160ecd.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\94\94137cfe527caf8f1c028aa8de465c7e6b160ecd.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/94/94137cfe527caf8f1c028aa8de465c7e6b160ecd.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\9e\9ecbfe61d4766a18c4ad28eb0770efaa12cdfd07.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\9e\9ecbfe61d4766a18c4ad28eb0770efaa12cdfd07.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/9e/9ecbfe61d4766a18c4ad28eb0770efaa12cdfd07.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\b9\b994eee16d775b8958bad03f45bc2f54f54e227b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\b9\b994eee16d775b8958bad03f45bc2f54f54e227b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/b9/b994eee16d775b8958bad03f45bc2f54f54e227b.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\bf\bfef22d1342f55d2c51ee4507d76787f74bd974b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\bf\bfef22d1342f55d2c51ee4507d76787f74bd974b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/bf/bfef22d1342f55d2c51ee4507d76787f74bd974b.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\91\91412d16908cc209c20f7b391b172acb4f30566f.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\91\91412d16908cc209c20f7b391b172acb4f30566f.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\31\31da3fd0612da4fc56397d15f5a2d89d016f1514.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\31\31da3fd0612da4fc56397d15f5a2d89d016f1514.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\88\88c18f75ea3e0254bad84c2625402526dd4fea8d.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\88\88c18f75ea3e0254bad84c2625402526dd4fea8d.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/88/88c18f75ea3e0254bad84c2625402526dd4fea8d.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/31/31da3fd0612da4fc56397d15f5a2d89d016f1514.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/91/91412d16908cc209c20f7b391b172acb4f30566f.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\8d\8d54f1f9dd53f8b77cd75e7fc71a3f3f7d5dc77b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\8d\8d54f1f9dd53f8b77cd75e7fc71a3f3f7d5dc77b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/8d/8d54f1f9dd53f8b77cd75e7fc71a3f3f7d5dc77b.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\2a\2a971ddb09310dae9eb6b96a678ef64d8afb5c1d.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\2a\2a971ddb09310dae9eb6b96a678ef64d8afb5c1d.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/2a/2a971ddb09310dae9eb6b96a678ef64d8afb5c1d.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\15\15de689d42b3c26f92d81e86b684015674f10906.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\15\15de689d42b3c26f92d81e86b684015674f10906.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/15/15de689d42b3c26f92d81e86b684015674f10906.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\71\71858ea7cbf5f251976aa0fe3965696c1507cee9.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\71\71858ea7cbf5f251976aa0fe3965696c1507cee9.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/71/71858ea7cbf5f251976aa0fe3965696c1507cee9.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\d6\d624d1ba6e8a5134e6d452fcdf56b30baa83ae4b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\d6\d624d1ba6e8a5134e6d452fcdf56b30baa83ae4b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/d6/d624d1ba6e8a5134e6d452fcdf56b30baa83ae4b.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\13\13a063ca8001c64864626394f6f3869c88588440.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\13\13a063ca8001c64864626394f6f3869c88588440.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/13/13a063ca8001c64864626394f6f3869c88588440.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\20\204e11f467215f22f38fd04b1b14fcc0f64086ca.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\20\204e11f467215f22f38fd04b1b14fcc0f64086ca.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/20/204e11f467215f22f38fd04b1b14fcc0f64086ca.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\35\35ff1831263ef7240818fea88c264b03e4201c44.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\35\35ff1831263ef7240818fea88c264b03e4201c44.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/35/35ff1831263ef7240818fea88c264b03e4201c44.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\3d\3dc960f2e62f1821ff3fc6bd2a8fbb39d89916d6.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\3d\3dc960f2e62f1821ff3fc6bd2a8fbb39d89916d6.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/3d/3dc960f2e62f1821ff3fc6bd2a8fbb39d89916d6.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ff\ff0e1abecb936133ae7718538f8cad72b389f46a.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ff\ff0e1abecb936133ae7718538f8cad72b389f46a.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/ff/ff0e1abecb936133ae7718538f8cad72b389f46a.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\b9\b90080cf71335d5a4bc87a1f842cef5282b1c8a9.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\b9\b90080cf71335d5a4bc87a1f842cef5282b1c8a9.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/b9/b90080cf71335d5a4bc87a1f842cef5282b1c8a9.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\cf\cfe2690c943bd4003127eabd79487cc240e1601a.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\cf\cfe2690c943bd4003127eabd79487cc240e1601a.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/cf/cfe2690c943bd4003127eabd79487cc240e1601a.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\81\81042f7c7ac9e75c0dab96afed9ce2a87ffbe499.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\81\81042f7c7ac9e75c0dab96afed9ce2a87ffbe499.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\5e\5e20b538017236da377fecbae4997a93fc091f25.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\5e\5e20b538017236da377fecbae4997a93fc091f25.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/5e/5e20b538017236da377fecbae4997a93fc091f25.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/81/81042f7c7ac9e75c0dab96afed9ce2a87ffbe499.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\87\871a920a567fb71128dcfece589f2e7034b0ca1b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\87\871a920a567fb71128dcfece589f2e7034b0ca1b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/87/871a920a567fb71128dcfece589f2e7034b0ca1b.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\91\91c41f6014bacf39a8b999abfa8da502910ecb4d.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\91\91c41f6014bacf39a8b999abfa8da502910ecb4d.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/91/91c41f6014bacf39a8b999abfa8da502910ecb4d.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\8a\8a1e12803cc5edf1cd672cfa3b9fc0ab4cbaf6ca.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\8a\8a1e12803cc5edf1cd672cfa3b9fc0ab4cbaf6ca.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/8a/8a1e12803cc5edf1cd672cfa3b9fc0ab4cbaf6ca.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\9b\9b876d164b63f2d2f36f67256402a8b1ac7ebdf7.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\9b\9b876d164b63f2d2f36f67256402a8b1ac7ebdf7.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ed\edc0b50d571b84cf51644eb01ecb3e14cd3bbaf5.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ed\edc0b50d571b84cf51644eb01ecb3e14cd3bbaf5.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/ed/edc0b50d571b84cf51644eb01ecb3e14cd3bbaf5.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/9b/9b876d164b63f2d2f36f67256402a8b1ac7ebdf7.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f9\f9b47294feb3b92bf65fbc24e3a7f32150711c67.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f9\f9b47294feb3b92bf65fbc24e3a7f32150711c67.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/f9/f9b47294feb3b92bf65fbc24e3a7f32150711c67.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\6f\6fe8957289c8cfe23f3983863dbed086329bf6ec.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\6f\6fe8957289c8cfe23f3983863dbed086329bf6ec.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/6f/6fe8957289c8cfe23f3983863dbed086329bf6ec.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\11\110be6f632485dabf46b4930f321632d91c765b1.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\11\110be6f632485dabf46b4930f321632d91c765b1.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/11/110be6f632485dabf46b4930f321632d91c765b1.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ac\ac87e2ade07ff17bda42c021d70b0fe096d6b10a.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ac\ac87e2ade07ff17bda42c021d70b0fe096d6b10a.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/ac/ac87e2ade07ff17bda42c021d70b0fe096d6b10a.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f7\f7fd3bb4a2fa34c9ded7f470b8691d3807764a91.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f7\f7fd3bb4a2fa34c9ded7f470b8691d3807764a91.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/f7/f7fd3bb4a2fa34c9ded7f470b8691d3807764a91.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\51\51b9ed724dcdd4063eead9568fc919fe170683c6.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\51\51b9ed724dcdd4063eead9568fc919fe170683c6.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/51/51b9ed724dcdd4063eead9568fc919fe170683c6.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\59\59b6c2f48cfa6f3311afec53dc13e2fd9ae9814a.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\59\59b6c2f48cfa6f3311afec53dc13e2fd9ae9814a.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/59/59b6c2f48cfa6f3311afec53dc13e2fd9ae9814a.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ee\ee8bda31bd9b8ae94f49dbaba4d7da556d2f5a2f.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ee\ee8bda31bd9b8ae94f49dbaba4d7da556d2f5a2f.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/ee/ee8bda31bd9b8ae94f49dbaba4d7da556d2f5a2f.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\b1\b1ba7792b02e5901ff6a6b22958c8c4ef1481d26.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\b1\b1ba7792b02e5901ff6a6b22958c8c4ef1481d26.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/b1/b1ba7792b02e5901ff6a6b22958c8c4ef1481d26.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\02\02b9d86f10fc8d11efbeed8b01ab4a983754f9e1.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\02\02b9d86f10fc8d11efbeed8b01ab4a983754f9e1.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\13\136d9525436f61933b7c718dcfa55754a4257090.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\13\136d9525436f61933b7c718dcfa55754a4257090.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\24\249e7c13c6a7ee04c4b02a221475f4e6ea2e681a.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\24\249e7c13c6a7ee04c4b02a221475f4e6ea2e681a.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\42\42e2376a714dcb96111c9f84428c0deace77d8e0.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\42\42e2376a714dcb96111c9f84428c0deace77d8e0.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\94\94d56625ead934f649967933b11de4742021a425.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\94\94d56625ead934f649967933b11de4742021a425.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\36\369d7fd46787d0ce5ffde6b952b4fed87a73b6c4.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\36\369d7fd46787d0ce5ffde6b952b4fed87a73b6c4.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\d8\d845ef059402eef1860b3074ece948786e392399.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\d8\d845ef059402eef1860b3074ece948786e392399.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1f\1f281cd07dc6a6a8715914ba385cfc26aca2d58a.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1f\1f281cd07dc6a6a8715914ba385cfc26aca2d58a.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ea\ea41e2c9196b4d76088970abfa45ecab41bb7f58.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ea\ea41e2c9196b4d76088970abfa45ecab41bb7f58.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\14\140bc0f38c896079ca1675cfd7358a29082c027e.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\14\140bc0f38c896079ca1675cfd7358a29082c027e.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1a\1a1b73471c2bc026d28e97ed6f10980826d98f68.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1a\1a1b73471c2bc026d28e97ed6f10980826d98f68.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1b\1b1c43b79643945e7bcb3b055b15e83c7de7ac87.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1b\1b1c43b79643945e7bcb3b055b15e83c7de7ac87.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\24\243789d1d18a03e7f24b07c8d30e7d4ecbf418ec.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\24\243789d1d18a03e7f24b07c8d30e7d4ecbf418ec.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\81\813fde8a34cc9768079efbda81ac900743388f30.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\81\813fde8a34cc9768079efbda81ac900743388f30.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\87\87d28e6fa7b6ff063fa391af6f9556d51c8909a0.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\87\87d28e6fa7b6ff063fa391af6f9556d51c8909a0.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\e3\e3162c9ff3e6024a7549f59c873f0a05463324b4.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\e3\e3162c9ff3e6024a7549f59c873f0a05463324b4.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\16\1684f44ffc327f0c9439702242d4f5eaffe34efc.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\16\1684f44ffc327f0c9439702242d4f5eaffe34efc.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\99\994a59d8757f0bfc468ff2f942810afb7f24a650.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\99\994a59d8757f0bfc468ff2f942810afb7f24a650.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\8b\8bc87ba9bf69926ef8e4ab54b43ec7ebff1672d1.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\8b\8bc87ba9bf69926ef8e4ab54b43ec7ebff1672d1.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\61\61abab6e2714cf2cd368e51d017d6d6d5001a01f.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\61\61abab6e2714cf2cd368e51d017d6d6d5001a01f.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/99/994a59d8757f0bfc468ff2f942810afb7f24a650.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/24/249e7c13c6a7ee04c4b02a221475f4e6ea2e681a.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/36/369d7fd46787d0ce5ffde6b952b4fed87a73b6c4.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/ea/ea41e2c9196b4d76088970abfa45ecab41bb7f58.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/13/136d9525436f61933b7c718dcfa55754a4257090.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/42/42e2376a714dcb96111c9f84428c0deace77d8e0.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/94/94d56625ead934f649967933b11de4742021a425.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/d8/d845ef059402eef1860b3074ece948786e392399.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/1f/1f281cd07dc6a6a8715914ba385cfc26aca2d58a.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/8b/8bc87ba9bf69926ef8e4ab54b43ec7ebff1672d1.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/61/61abab6e2714cf2cd368e51d017d6d6d5001a01f.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/87/87d28e6fa7b6ff063fa391af6f9556d51c8909a0.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/14/140bc0f38c896079ca1675cfd7358a29082c027e.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/1a/1a1b73471c2bc026d28e97ed6f10980826d98f68.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/1b/1b1c43b79643945e7bcb3b055b15e83c7de7ac87.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/24/243789d1d18a03e7f24b07c8d30e7d4ecbf418ec.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/81/813fde8a34cc9768079efbda81ac900743388f30.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/e3/e3162c9ff3e6024a7549f59c873f0a05463324b4.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/16/1684f44ffc327f0c9439702242d4f5eaffe34efc.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/02/02b9d86f10fc8d11efbeed8b01ab4a983754f9e1.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f9\f933e9e9ba5c55a77a8d2b6675e54ec6332ee81d.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f9\f933e9e9ba5c55a77a8d2b6675e54ec6332ee81d.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/f9/f933e9e9ba5c55a77a8d2b6675e54ec6332ee81d.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\b0\b0c69b3f828114ce544d29da34d619800df1fb26.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\b0\b0c69b3f828114ce544d29da34d619800df1fb26.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/b0/b0c69b3f828114ce544d29da34d619800df1fb26.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\49\49859b867e3835c078d3a74bd8a18136c63da268.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\49\49859b867e3835c078d3a74bd8a18136c63da268.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/49/49859b867e3835c078d3a74bd8a18136c63da268.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\2f\2fb9c3d98c08836ec66e19cb5fdfebac16b92004.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\2f\2fb9c3d98c08836ec66e19cb5fdfebac16b92004.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/2f/2fb9c3d98c08836ec66e19cb5fdfebac16b92004.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\71\71797a85aeaa5005658d6a956fd40e268a1c3194.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\71\71797a85aeaa5005658d6a956fd40e268a1c3194.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/71/71797a85aeaa5005658d6a956fd40e268a1c3194.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ff\ff5b1d6fe42a57e242941682a9b74e12a9b83aee.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ff\ff5b1d6fe42a57e242941682a9b74e12a9b83aee.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/ff/ff5b1d6fe42a57e242941682a9b74e12a9b83aee.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\48\48c3b5c5465c13fd14c0485aee2ea7a641af213f.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\48\48c3b5c5465c13fd14c0485aee2ea7a641af213f.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/48/48c3b5c5465c13fd14c0485aee2ea7a641af213f.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f6\f6e560c568770cfaae04d333fea8333acb28a5ab.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f6\f6e560c568770cfaae04d333fea8333acb28a5ab.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/f6/f6e560c568770cfaae04d333fea8333acb28a5ab.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ea\ea37ff5cb6c20ae946611ee792c2db32001ff99d.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ea\ea37ff5cb6c20ae946611ee792c2db32001ff99d.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/ea/ea37ff5cb6c20ae946611ee792c2db32001ff99d.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\11\1106f44d25318941008805501914475a9422709b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\11\1106f44d25318941008805501914475a9422709b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/11/1106f44d25318941008805501914475a9422709b.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\20\2015f6eea6ca71081892a007ccd072eda1cfa14b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\20\2015f6eea6ca71081892a007ccd072eda1cfa14b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/20/2015f6eea6ca71081892a007ccd072eda1cfa14b.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a1\a142e3b145594565e8d76f06fead42a436925941.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a1\a142e3b145594565e8d76f06fead42a436925941.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/a1/a142e3b145594565e8d76f06fead42a436925941.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\33\33fc321f58db8c30232b855101c21cd0ffcdd768.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\33\33fc321f58db8c30232b855101c21cd0ffcdd768.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/33/33fc321f58db8c30232b855101c21cd0ffcdd768.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\79\79a95c89d9fe0e3a98e4ce22206653c30c64a392.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\79\79a95c89d9fe0e3a98e4ce22206653c30c64a392.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\24\24e5655713d819be6cb5d618ee152ec2892076b9.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\24\24e5655713d819be6cb5d618ee152ec2892076b9.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/24/24e5655713d819be6cb5d618ee152ec2892076b9.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/79/79a95c89d9fe0e3a98e4ce22206653c30c64a392.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a2\a2d0801dcfd4f42e80313c5fbedcd44b3ee08ebe.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a2\a2d0801dcfd4f42e80313c5fbedcd44b3ee08ebe.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\61\612b826265b1d556aa616744ede910c6462d6578.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\61\612b826265b1d556aa616744ede910c6462d6578.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/61/612b826265b1d556aa616744ede910c6462d6578.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/a2/a2d0801dcfd4f42e80313c5fbedcd44b3ee08ebe.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ab\abe8af8301090cd542607b33accf610fab13548b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ab\abe8af8301090cd542607b33accf610fab13548b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/ab/abe8af8301090cd542607b33accf610fab13548b.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\bc\bc0f39ef014c2933db5e77767cd317b58b9b10af.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\bc\bc0f39ef014c2933db5e77767cd317b58b9b10af.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/bc/bc0f39ef014c2933db5e77767cd317b58b9b10af.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\16\16903bbed9e84f4c48fca53608fcafcf20c490e6.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\16\16903bbed9e84f4c48fca53608fcafcf20c490e6.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/16/16903bbed9e84f4c48fca53608fcafcf20c490e6.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\0c\0ce2fd3957b60ca08167966005f28d060c0a03ba.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\0c\0ce2fd3957b60ca08167966005f28d060c0a03ba.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/0c/0ce2fd3957b60ca08167966005f28d060c0a03ba.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\c5\c5041fb7bf43638d4fbf878f01bae07c349d1e81.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\c5\c5041fb7bf43638d4fbf878f01bae07c349d1e81.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/c5/c5041fb7bf43638d4fbf878f01bae07c349d1e81.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\01\0179f40ca6617e1463459b11cfc251f241c1b5c0.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\01\0179f40ca6617e1463459b11cfc251f241c1b5c0.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/01/0179f40ca6617e1463459b11cfc251f241c1b5c0.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a6\a6e985078f450361f70d0fa917bf6a33a6bfb9c3.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a6\a6e985078f450361f70d0fa917bf6a33a6bfb9c3.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/a6/a6e985078f450361f70d0fa917bf6a33a6bfb9c3.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a1\a130fc2eccbad65d00c32aebcd5286326627de46.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a1\a130fc2eccbad65d00c32aebcd5286326627de46.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/a1/a130fc2eccbad65d00c32aebcd5286326627de46.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\47\47f3c276ef3e3bd17f79ae084fc3714cfd1b1d08.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\47\47f3c276ef3e3bd17f79ae084fc3714cfd1b1d08.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/47/47f3c276ef3e3bd17f79ae084fc3714cfd1b1d08.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\50\503370584fc15623bfde4f1234a140ebba3b5c4b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\50\503370584fc15623bfde4f1234a140ebba3b5c4b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/50/503370584fc15623bfde4f1234a140ebba3b5c4b.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\68\683bb5fcffa5d4c97f83c70a45f149bfc70e058e.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\68\683bb5fcffa5d4c97f83c70a45f149bfc70e058e.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/68/683bb5fcffa5d4c97f83c70a45f149bfc70e058e.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ad\adabb1010599778ecda0f79403c3f72e2333b15d.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ad\adabb1010599778ecda0f79403c3f72e2333b15d.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/ad/adabb1010599778ecda0f79403c3f72e2333b15d.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\21\217d8da505e07eef180c7e0664707dd4697cc3e1.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\21\217d8da505e07eef180c7e0664707dd4697cc3e1.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/21/217d8da505e07eef180c7e0664707dd4697cc3e1.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\74\744d3a0547ab0815eefe1dd87b74765e7596f1f7.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\74\744d3a0547ab0815eefe1dd87b74765e7596f1f7.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/74/744d3a0547ab0815eefe1dd87b74765e7596f1f7.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\fa\fa09c8057098ef8cd7209e47d14d79e8eb89d3a2.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\fa\fa09c8057098ef8cd7209e47d14d79e8eb89d3a2.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/fa/fa09c8057098ef8cd7209e47d14d79e8eb89d3a2.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\88\889255468070f1da4dbae98dc93ee35d9c42b15d.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\88\889255468070f1da4dbae98dc93ee35d9c42b15d.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/88/889255468070f1da4dbae98dc93ee35d9c42b15d.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\49\49f68c221b8db34ff4eb379b16a6ec6dbf374cbc.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\49\49f68c221b8db34ff4eb379b16a6ec6dbf374cbc.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/49/49f68c221b8db34ff4eb379b16a6ec6dbf374cbc.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f7\f7e82c750a9523bb8348ceb8a2e67791304302ca.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f7\f7e82c750a9523bb8348ceb8a2e67791304302ca.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/f7/f7e82c750a9523bb8348ceb8a2e67791304302ca.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a5\a5ea638d9caf94c6354fcd4eb7e4df03f7b03b56.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a5\a5ea638d9caf94c6354fcd4eb7e4df03f7b03b56.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/a5/a5ea638d9caf94c6354fcd4eb7e4df03f7b03b56.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1c\1c76817a3b1c0419d3fb2a444b2160af4acc4375.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1c\1c76817a3b1c0419d3fb2a444b2160af4acc4375.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/1c/1c76817a3b1c0419d3fb2a444b2160af4acc4375.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\02\02fd6442ccb52ac372ff6821b8f442d81c892159.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\02\02fd6442ccb52ac372ff6821b8f442d81c892159.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/02/02fd6442ccb52ac372ff6821b8f442d81c892159.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\28\28cd612b031f3c9da5e364661876cb77369d8ce3.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\28\28cd612b031f3c9da5e364661876cb77369d8ce3.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/28/28cd612b031f3c9da5e364661876cb77369d8ce3.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\90\903880ac12dc563abef356d90b9e9da661405804.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\90\903880ac12dc563abef356d90b9e9da661405804.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/90/903880ac12dc563abef356d90b9e9da661405804.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\6c\6c373443ab106840ab63b55b111542144a7bf8f5.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\6c\6c373443ab106840ab63b55b111542144a7bf8f5.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/6c/6c373443ab106840ab63b55b111542144a7bf8f5.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\21\210b36b706164f4cda39441618c9e0f5e9e705be.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\21\210b36b706164f4cda39441618c9e0f5e9e705be.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/21/210b36b706164f4cda39441618c9e0f5e9e705be.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\0f\0f45295c7bc7ddad008225299b1bd97b5c5d9f1b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\0f\0f45295c7bc7ddad008225299b1bd97b5c5d9f1b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/0f/0f45295c7bc7ddad008225299b1bd97b5c5d9f1b.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\92\923f8c297db4d41c92a2746fd9c29aa43336fb93.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\92\923f8c297db4d41c92a2746fd9c29aa43336fb93.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/92/923f8c297db4d41c92a2746fd9c29aa43336fb93.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\98\98d5b6c55bd2220ad4a8355e32ff4e529ec1999d.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\98\98d5b6c55bd2220ad4a8355e32ff4e529ec1999d.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/98/98d5b6c55bd2220ad4a8355e32ff4e529ec1999d.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\4f\4ffc0a8a5318842580198ec146a8beffb4ef79c7.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\4f\4ffc0a8a5318842580198ec146a8beffb4ef79c7.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/4f/4ffc0a8a5318842580198ec146a8beffb4ef79c7.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\73\737145e9c7d77d6ba13e48a499680156b5bcee13.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\73\737145e9c7d77d6ba13e48a499680156b5bcee13.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/73/737145e9c7d77d6ba13e48a499680156b5bcee13.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f9\f9ef71f2fee50ca5cd03b4a6d45052482e3980ab.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f9\f9ef71f2fee50ca5cd03b4a6d45052482e3980ab.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/f9/f9ef71f2fee50ca5cd03b4a6d45052482e3980ab.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\9f\9f94f7f3fc9f532024bc733c3f6d5e6178856c91.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\9f\9f94f7f3fc9f532024bc733c3f6d5e6178856c91.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/9f/9f94f7f3fc9f532024bc733c3f6d5e6178856c91.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\5e\5e01c5647afea54a3cb13e5fc947b746aa7191e9.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\5e\5e01c5647afea54a3cb13e5fc947b746aa7191e9.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/5e/5e01c5647afea54a3cb13e5fc947b746aa7191e9.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\02\027bd27b40ae363efa217ee382438a39253bf539.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\02\027bd27b40ae363efa217ee382438a39253bf539.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/02/027bd27b40ae363efa217ee382438a39253bf539.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\42\42f47887803895a5edcb2c38f516d9ebe36ceba0.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\42\42f47887803895a5edcb2c38f516d9ebe36ceba0.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/42/42f47887803895a5edcb2c38f516d9ebe36ceba0.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1f\1f16f1ca240b1f5a44b080305f99ff90a5d51b44.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1f\1f16f1ca240b1f5a44b080305f99ff90a5d51b44.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/1f/1f16f1ca240b1f5a44b080305f99ff90a5d51b44.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\13\132e56e767d325b66f7c45eb1f6aec70d9db21c6.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\13\132e56e767d325b66f7c45eb1f6aec70d9db21c6.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/13/132e56e767d325b66f7c45eb1f6aec70d9db21c6.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\d9\d98a3b6d62d7a11bc7b7d23e00d36bf6b78a238c.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\d9\d98a3b6d62d7a11bc7b7d23e00d36bf6b78a238c.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\9e\9ed40f5cdde5ede73f07986b9b410ceef2c28d4e.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\9e\9ed40f5cdde5ede73f07986b9b410ceef2c28d4e.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\c7\c73139f214ed424f61831b67a70d8faf83538d50.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\c7\c73139f214ed424f61831b67a70d8faf83538d50.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\9f\9f29d4cee2a740acb5a75e3d3bac8a500690e1e7.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\9f\9f29d4cee2a740acb5a75e3d3bac8a500690e1e7.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/c7/c73139f214ed424f61831b67a70d8faf83538d50.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/9f/9f29d4cee2a740acb5a75e3d3bac8a500690e1e7.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/9e/9ed40f5cdde5ede73f07986b9b410ceef2c28d4e.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register ArmyPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/d9/d98a3b6d62d7a11bc7b7d23e00d36bf6b78a238c.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\84\843918c3c61b30b5bbaa980de17a6fc5fa68b1f1.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\84\843918c3c61b30b5bbaa980de17a6fc5fa68b1f1.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/84/843918c3c61b30b5bbaa980de17a6fc5fa68b1f1.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\56\56c070e3602b2f8394ec5b0851fdd2cfdb514da4.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\56\56c070e3602b2f8394ec5b0851fdd2cfdb514da4.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\66\66f0241dca4139f933d70236d71e4a3876f43bb6.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\66\66f0241dca4139f933d70236d71e4a3876f43bb6.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register DialogSizeObserver
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/66/66f0241dca4139f933d70236d71e4a3876f43bb6.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/56/56c070e3602b2f8394ec5b0851fdd2cfdb514da4.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\bd\bd7652060e9a2c00803bdf2a35c234aa6b5e8ffc.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\bd\bd7652060e9a2c00803bdf2a35c234aa6b5e8ffc.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register AvatarFramePanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/bd/bd7652060e9a2c00803bdf2a35c234aa6b5e8ffc.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\9f\9ffdb465b3e773e5595c01cccb8c7ce0e638897a.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\9f\9ffdb465b3e773e5595c01cccb8c7ce0e638897a.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register AwakenPickOverlay
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/9f/9ffdb465b3e773e5595c01cccb8c7ce0e638897a.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a9\a918f9995d5d107cd5d5d7c670cd62f0cbf437ca.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a9\a918f9995d5d107cd5d5d7c670cd62f0cbf437ca.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\3c\3c1ca6173dc193dca573fa443eb7e96d5b9b2aa9.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\3c\3c1ca6173dc193dca573fa443eb7e96d5b9b2aa9.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/3c/3c1ca6173dc193dca573fa443eb7e96d5b9b2aa9.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register BagPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/a9/a918f9995d5d107cd5d5d7c670cd62f0cbf437ca.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ab\ab49645f270be21ec13cddc47365c91eea1d42a4.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ab\ab49645f270be21ec13cddc47365c91eea1d42a4.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register BattlePassPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/ab/ab49645f270be21ec13cddc47365c91eea1d42a4.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\2b\2b9dfb58a4e65ee5fac7605c3563927a74b7e312.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\2b\2b9dfb58a4e65ee5fac7605c3563927a74b7e312.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register BattlePlaybackView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/2b/2b9dfb58a4e65ee5fac7605c3563927a74b7e312.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\3a\3a1a29cd80704aa1d1d56415e04b5ad6c2f97578.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\3a\3a1a29cd80704aa1d1d56415e04b5ad6c2f97578.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register BattleReportPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/3a/3a1a29cd80704aa1d1d56415e04b5ad6c2f97578.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\54\5445a3853bb136f99df36ba069f8e8f4c73c4ce0.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\54\5445a3853bb136f99df36ba069f8e8f4c73c4ce0.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\70\70cf07869c7c9f04d6e5bc8615d118e55da76f9b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\70\70cf07869c7c9f04d6e5bc8615d118e55da76f9b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/70/70cf07869c7c9f04d6e5bc8615d118e55da76f9b.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register CityPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/54/5445a3853bb136f99df36ba069f8e8f4c73c4ce0.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\37\37d3a35de7be6f6fd27481b5b0e9a812d5647a04.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\37\37d3a35de7be6f6fd27481b5b0e9a812d5647a04.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register ComposePickOverlay
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/37/37d3a35de7be6f6fd27481b5b0e9a812d5647a04.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1d\1d6a616742a5e3c523c3f7aa08dd252088c4a112.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\1d\1d6a616742a5e3c523c3f7aa08dd252088c4a112.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register CreditsOverlay
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/1d/1d6a616742a5e3c523c3f7aa08dd252088c4a112.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\e3\e324e7664751cdaaa4f64f627165e9653c649631.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\e3\e324e7664751cdaaa4f64f627165e9653c649631.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register EquipPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/e3/e324e7664751cdaaa4f64f627165e9653c649631.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\01\01cdb16dad4f524b702b4c9b03d3e5ad5faa268a.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\01\01cdb16dad4f524b702b4c9b03d3e5ad5faa268a.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register ExpPickOverlay
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/01/01cdb16dad4f524b702b4c9b03d3e5ad5faa268a.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\7f\7f195e8c408fd6db5001d54ce379ee2fe94aaa73.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\7f\7f195e8c408fd6db5001d54ce379ee2fe94aaa73.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register GachaDisclosureView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/7f/7f195e8c408fd6db5001d54ce379ee2fe94aaa73.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\58\585ba73c5523b49c688481b65c112a25c4d4f4a3.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\58\585ba73c5523b49c688481b65c112a25c4d4f4a3.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register GachaHistoryView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/58/585ba73c5523b49c688481b65c112a25c4d4f4a3.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ea\ea21207be1f6a3aca95a6147c8c010a73d5b7aa3.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\ea\ea21207be1f6a3aca95a6147c8c010a73d5b7aa3.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\61\612caa566c7c44b22f8fc0767bb60da59a572603.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\61\612caa566c7c44b22f8fc0767bb60da59a572603.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\19\19be5dc188ad83da897641847de2b500c3a3cc7b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\19\19be5dc188ad83da897641847de2b500c3a3cc7b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\de\de47add95d7f10e83ce07b946c811cea560dc37d.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\de\de47add95d7f10e83ce07b946c811cea560dc37d.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a2\a224e6676653589193af043583ad6804acaa781e.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\a2\a224e6676653589193af043583ad6804acaa781e.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\88\885c3bed523c5f147b49131b31cdcf90dd9fc1de.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\88\885c3bed523c5f147b49131b31cdcf90dd9fc1de.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\77\7721c8917f8444150559c32cde2991d69a4c776a.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\77\7721c8917f8444150559c32cde2991d69a4c776a.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\6d\6daf8d50a8a9ab66df2aa8f496046fcef3765575.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\6d\6daf8d50a8a9ab66df2aa8f496046fcef3765575.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\3e\3e8df83730ca6e32fd12935b71a37653ed5be8a0.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\3e\3e8df83730ca6e32fd12935b71a37653ed5be8a0.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\b8\b8fb6b52ffc4affbed25ecc2a08718eb1c25293e.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\b8\b8fb6b52ffc4affbed25ecc2a08718eb1c25293e.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\49\49bc3abd16e66557fc8e4928771ff6ce8a25ad4f.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\49\49bc3abd16e66557fc8e4928771ff6ce8a25ad4f.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\8c\8c50bac4239a76e10f005fd8e14a13169459ec59.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\8c\8c50bac4239a76e10f005fd8e14a13169459ec59.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\d3\d3c90373719bdcfb9f08c26832047346d5801222.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\d3\d3c90373719bdcfb9f08c26832047346d5801222.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\98\984fa7c774f055e20d7b7c349e8787a2cf3de647.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\98\984fa7c774f055e20d7b7c349e8787a2cf3de647.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\e1\e1df8ef9d9363d9062d48df643ff573d9a170496.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\e1\e1df8ef9d9363d9062d48df643ff573d9a170496.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\be\be25bb08b49aef48fccb2dd708249b772e36f505.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\be\be25bb08b49aef48fccb2dd708249b772e36f505.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\27\27f50d47da613ac778a9b7b568d7f65fd721c550.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\27\27f50d47da613ac778a9b7b568d7f65fd721c550.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\29\29430c15fa1ed82f1ad16f5417f7a3312a50c0ac.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\29\29430c15fa1ed82f1ad16f5417f7a3312a50c0ac.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\5a\5a193c11acba114fdc3dca1a7e74028f4a81f135.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\5a\5a193c11acba114fdc3dca1a7e74028f4a81f135.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\eb\eb92b29fa195d23164fdd48b1900f1e1babc0b48.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\eb\eb92b29fa195d23164fdd48b1900f1e1babc0b48.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f4\f4cbd3b1be088cf1bc6381ca62f4db31c247df5b.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f4\f4cbd3b1be088cf1bc6381ca62f4db31c247df5b.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\84\84de71fff0bbda01d473c50baec54b3c77631726.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\84\84de71fff0bbda01d473c50baec54b3c77631726.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\74\74cdfdac7c1ef0eb0700c6c97600bce4e83f2951.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\74\74cdfdac7c1ef0eb0700c6c97600bce4e83f2951.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\d0\d008591f4f9790e6264766a5ffe4d096645cca13.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\d0\d008591f4f9790e6264766a5ffe4d096645cca13.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f5\f5bb637cc53a1ca316fdbc43842ea027a49d2be4.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\f5\f5bb637cc53a1ca316fdbc43842ea027a49d2be4.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\be\be348e49f931e6d0c354521808ad836772fdc5bb.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\be\be348e49f931e6d0c354521808ad836772fdc5bb.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register SettingsPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/61/612caa566c7c44b22f8fc0767bb60da59a572603.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register GiftPopupView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/19/19be5dc188ad83da897641847de2b500c3a3cc7b.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/de/de47add95d7f10e83ce07b946c811cea560dc37d.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register TechPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/6d/6daf8d50a8a9ab66df2aa8f496046fcef3765575.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register SkillPickOverlay
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/a2/a224e6676653589193af043583ad6804acaa781e.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register RecruitPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/88/885c3bed523c5f147b49131b31cdcf90dd9fc1de.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register NationPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/b8/b8fb6b52ffc4affbed25ecc2a08718eb1c25293e.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register LineupEditOverlay
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/77/7721c8917f8444150559c32cde2991d69a4c776a.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register SocialCreateOverlay
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/3e/3e8df83730ca6e32fd12935b71a37653ed5be8a0.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register HeroPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/49/49bc3abd16e66557fc8e4928771ff6ce8a25ad4f.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register StagePanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/8c/8c50bac4239a76e10f005fd8e14a13169459ec59.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register QuestPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/d3/d3c90373719bdcfb9f08c26832047346d5801222.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register MailPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/be/be25bb08b49aef48fccb2dd708249b772e36f505.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register GuideView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/e1/e1df8ef9d9363d9062d48df643ff573d9a170496.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register SocialPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/27/27f50d47da613ac778a9b7b568d7f65fd721c550.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register PowerPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/98/984fa7c774f055e20d7b7c349e8787a2cf3de647.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register ShopPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/29/29430c15fa1ed82f1ad16f5417f7a3312a50c0ac.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register LevelRewardPanelView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/eb/eb92b29fa195d23164fdd48b1900f1e1babc0b48.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register TargetSearchView
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/5a/5a193c11acba114fdc3dca1a7e74028f4a81f135.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/84/84de71fff0bbda01d473c50baec54b3c77631726.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/74/74cdfdac7c1ef0eb0700c6c97600bce4e83f2951.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/f4/f4cbd3b1be088cf1bc6381ca62f4db31c247df5b.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/be/be348e49f931e6d0c354521808ad836772fdc5bb.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register WorldMap
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/f5/f5bb637cc53a1ca316fdbc43842ea027a49d2be4.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register PanelNav
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/d0/d008591f4f9790e6264766a5ffe4d096645cca13.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register GameBootstrap
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/ea/ea21207be1f6a3aca95a6147c8c010a73d5b7aa3.js" loaded.
+
+2026-12-24 06:48:40 - debug: D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\6d\6d800258b746d92e06a5c260aeeda318093be7c0.js resolved to D:\tmp\ironoath-layout-01a28c8e\build-a16\client\temp\programming\packer-driver\targets\editor\chunks\6d\6d800258b746d92e06a5c260aeeda318093be7c0.js is not in module cache!
+
+2026-12-24 06:48:40 - debug: [[Executor]] Register MainCity
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/6d/6d800258b746d92e06a5c260aeeda318093be7c0.js" loaded.
+
+2026-12-24 06:48:40 - debug: [[Executor]] Module "pack:///chunks/6d/6d8fd2b0177941b032ddc0733af48a561fb60657.js" loaded.
+
+2026-12-24 06:48:40 - groupEnd: Imports all modules
+
+2026-12-24 06:48:40 - debug: [[Executor]] after unlock
+
+2026-12-24 06:48:40 - debug: Incremental keys: regeneratorRuntime,b2jsb
+
+2026-12-24 06:48:40 - debug: Init bundle share assets start..., progress: 7%
+
+2026-12-24 06:48:40 - debug: Init bundle share assets start..., progress: 13%
+
+2026-12-24 06:48:40 - debug: Init bundle share assets success..., progress: 7%
+
+2026-12-24 06:48:40 - debug: Init bundle share assets success..., progress: 13%
+
+2026-12-24 06:48:40 - debug: handle json group in bundle internal
+
+2026-12-24 06:48:40 - debug: handle json group in bundle internal success
+
+2026-12-24 06:48:40 - debug: handle json group in bundle resources
+
+2026-12-24 06:48:40 - debug: handle json group in bundle main
+
+2026-12-24 06:48:40 - debug: init image compress task 0 in bundle internal
+
+2026-12-24 06:48:40 - debug: handle json group in bundle main success
+
+2026-12-24 06:48:40 - debug: init image compress task 0 in bundle main
+
+2026-12-24 06:48:40 - debug: handle json group in bundle resources success
+
+2026-12-24 06:48:40 - debug: init image compress task 0 in bundle resources
+
+2026-12-24 06:48:40 - debug: // ---- build task 查询 Asset Bundle ---- (936ms)
+
+2026-12-24 06:48:40 - log: run build task 查询 Asset Bundle success in 936 ms√, progress: 12%
+
+2026-12-24 06:48:40 - debug: [Build Memory track]: 查询 Asset Bundle start:402.08MB, end 413.87MB, increase: 11.79MB
+
+2026-12-24 06:48:40 - debug: 查询 Asset Bundle start, progress: 12%
+
+2026-12-24 06:48:40 - debug: // ---- build task 查询 Asset Bundle ----
+
+2026-12-24 06:48:40 - debug: // ---- build task 查询 Asset Bundle ---- (3ms)
+
+2026-12-24 06:48:40 - log: run build task 查询 Asset Bundle success in 3 ms√, progress: 17%
+
+2026-12-24 06:48:40 - debug: [Build Memory track]: 查询 Asset Bundle start:413.91MB, end 414.07MB, increase: 165.70KB
+
+2026-12-24 06:48:40 - debug: 打包脚本 start, progress: 17%
+
+2026-12-24 06:48:40 - debug: // ---- build task 打包脚本 ----
+
+2026-12-24 06:48:41 - log: [buildPolyfillsCommand]enter sub process 45612, 9229, see: chrome://inspect/#devices
+
+[[Facet.reload]], before lock, count: 2
+[[Facet.reload]], after lock, count: 2
+[[Facet.reload]], before unlock, count: 2
+[[Facet.reload]], after unlock, count: 2
+auto refresh because script compiled or scene changed
+2026-12-24 06:48:43 - debug: execute-script-end with buildPolyfillsCommand 2401ms
+
+2026-12-24 06:48:43 - debug: Generate systemJs..., progress: 17%
+
+2026-12-24 06:48:45 - debug: execute-script-end with buildSystemJsCommand 1829ms
+
+2026-12-24 06:48:45 - debug: 构建项目脚本 start..., progress: 17%
+
+2026-12-24 06:48:45 - debug: 构建项目脚本 start..., progress: 13%
+
+2026-12-24 06:48:51 - log: [buildScriptCommand]Number of non-entry chunks: 3
+
+2026-12-24 06:48:51 - debug: execute-script-end with buildScriptCommand 6739ms
+
+2026-12-24 06:48:51 - debug: Copy externalScripts success!
+
+2026-12-24 06:48:51 - debug: 构建项目脚本 in (6751 ms) √, progress: 17%
+
+2026-12-24 06:48:51 - debug: 构建项目脚本 in (6751 ms) √, progress: 13%
+
+2026-12-24 06:48:51 - debug: 构建引擎脚本 start..., progress: 17%
+
+2026-12-24 06:48:51 - debug: mangleProperties is enabled, found engine-mangle-config.json, use it
+
+2026-12-24 06:48:51 - debug: Use cache engine: {link(C:\Users\Admin\AppData\Local\Temp\CocosCreator\3.8.7\builder\engine\a8b900964c29942c5cf0a51011bb19ea)}
+
+2026-12-24 06:48:51 - debug: Use cache, md5String: debug=false,sourceMaps=false,includeModules=["2d","affine-transform","audio","base","custom-pipeline","gfx-webgl","gfx-webgl2","graphics","intersection-2d","mask","physics-2d-box2d","profiler","ui","custom-pipeline-builtin-scripts"],engineVersion="3.8.7",platformType="HTML5",split=false,nativeCodeBundleMode="both",targets=undefined,entry="D:\\Cocos\\Creator\\3.8.7\\resources\\resources\\3d\\engine",noDeprecatedFeatures=undefined,loose=true,assetURLFormat="runtime-resolved",flags={"DEBUG":false,"LOAD_BULLET_MANUALLY":false,"LOAD_SPINE_MANUALLY":false,"WEBGPU":false},preserveType=undefined,wasmCompressionMode=false,enableNamedRegisterForSystemJSModuleFormat=undefined,mangleProperties=false,inlineEnum=true,
+
+2026-12-24 06:48:51 - debug: Use cache, options: {  "entry": "D:\\Cocos\\Creator\\3.8.7\\resources\\resources\\3d\\engine",  "debug": false,  "mangleProperties": false,  "inlineEnum": true,  "sourceMaps": false,  "includeModules": [    "2d",    "affine-transform",    "audio",    "base",    "custom-pipeline",    "gfx-webgl",    "gfx-webgl2",    "graphics",    "intersection-2d",    "mask",    "physics-2d-box2d",    "profiler",    "ui",    "custom-pipeline-builtin-scripts"  ],  "engineVersion": "3.8.7",  "md5Map": [],  "engineName": "cocos-js",  "output": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\build\\web-mobile\\cocos-js",  "platformType": "HTML5",  "useCache": true,  "nativeCodeBundleMode": "both",  "wasmCompressionMode": false,  "split": false,  "assetURLFormat": "runtime-resolved",  "flags": {    "DEBUG": false,    "LOAD_BULLET_MANUALLY": false,    "LOAD_SPINE_MANUALLY": false,    "WEBGPU": false  }}
+
+2026-12-24 06:48:51 - debug: Error: Exit process with code:null, signal:SIGTERM in task build-script    at ChildProcess.<anonymous> (D:\Cocos\Creator\3.8.7\resources\app.asar\builtin\builder\dist\worker\worker-pools\sub-process-manager.ccc:1:2409)    at ChildProcess.emit (node:events:519:28)    at Process.ChildProcess._handle.onexit (node:internal/child_process:294:12)
+
+2026-12-24 06:48:51 - debug: 构建引擎脚本 in (89 ms) √, progress: 17%
+
+2026-12-24 06:48:51 - debug: Copy plugin script ..., progress: 17%
+
+2026-12-24 06:48:51 - debug: Generate import-map..., progress: 17%
+
+2026-12-24 06:48:51 - debug: // ---- build task 打包脚本 ---- (11084ms)
+
+2026-12-24 06:48:51 - log: run build task 打包脚本 success in 11 s√, progress: 22%
+
+2026-12-24 06:48:51 - debug: [Build Memory track]: 打包脚本 start:414.19MB, end 238.64MB, increase: -179760.00KB
+
+2026-12-24 06:48:51 - debug: Build Assets start, progress: 22%
+
+2026-12-24 06:48:51 - debug: // ---- build task Build Assets ----
+
+2026-12-24 06:48:51 - debug: Build bundles..., progress: 22%
+
+2026-12-24 06:48:51 - debug: Pack Images start, progress: 22%
+
+2026-12-24 06:48:51 - debug: Pack Images start, progress: 13%
+
+2026-12-24 06:48:51 - debug: Number of pac assets: 1
+
+2026-12-24 06:48:51 - debug: No pack results
+
+2026-12-24 06:48:51 - debug: Compress image start..., progress: 22%
+
+2026-12-24 06:48:51 - debug: Compress image start..., progress: 13%
+
+2026-12-24 06:48:51 - group: Compress image...
+
+2026-12-24 06:48:51 - debug: sort compress task {}
+
+2026-12-24 06:48:51 - debug: Num of all image compress task 0, really: 0, configTasks: 0
+
+2026-12-24 06:48:51 - debug: No image need to compress
+
+2026-12-24 06:48:51 - groupEnd: Compress image...
+
+2026-12-24 06:48:51 - debug: Compress image success..., progress: 22%
+
+2026-12-24 06:48:51 - debug: Compress image success..., progress: 13%
+
+2026-12-24 06:48:51 - debug: Output asset in bundles start, progress: 22%
+
+2026-12-24 06:48:51 - debug: Output asset in bundles start, progress: 13%
+
+2026-12-24 06:48:51 - debug: Handle all json groups in bundle internal
+
+2026-12-24 06:48:51 - debug: handle json group
+
+2026-12-24 06:48:51 - debug: Handle all json groups in bundle resources
+
+2026-12-24 06:48:51 - debug: handle json group
+
+2026-12-24 06:48:51 - debug: Handle all json groups in bundle main
+
+2026-12-24 06:48:51 - debug: handle json group
+
+2026-12-24 06:48:51 - debug(2): handle single json
+
+2026-12-24 06:48:51 - debug: Json group(0b0f7a282) compile success，json number: 6
+
+2026-12-24 06:48:51 - debug: handle single json
+
+2026-12-24 06:48:52 - debug: Output asset in bundles success, progress: 22%
+
+2026-12-24 06:48:52 - debug: Output asset in bundles success, progress: 13%
+
+2026-12-24 06:48:52 - debug: Output asset in bundles start, progress: 22%
+
+2026-12-24 06:48:52 - debug: Output asset in bundles start, progress: 13%
+
+2026-12-24 06:48:52 - debug: compress config of bundle internal...
+
+2026-12-24 06:48:52 - debug: compress config of bundle internal success
+
+2026-12-24 06:48:52 - debug: compress config of bundle resources...
+
+2026-12-24 06:48:52 - debug: compress config of bundle resources success
+
+2026-12-24 06:48:52 - debug: compress config of bundle main...
+
+2026-12-24 06:48:52 - debug: compress config of bundle main success
+
+2026-12-24 06:48:52 - debug: output config of bundle internal
+
+2026-12-24 06:48:52 - debug: output config of bundle internal success
+
+2026-12-24 06:48:52 - debug: output config of bundle resources
+
+2026-12-24 06:48:52 - debug: output config of bundle resources success
+
+2026-12-24 06:48:52 - debug: output config of bundle main
+
+2026-12-24 06:48:52 - debug: output config of bundle main success
+
+2026-12-24 06:48:52 - debug: Output asset in bundles success, progress: 22%
+
+2026-12-24 06:48:52 - debug: Output asset in bundles success, progress: 13%
+
+2026-12-24 06:48:52 - debug: // ---- build task Build Assets ---- (600ms)
+
+2026-12-24 06:48:52 - log: run build task Build Assets success in 600 ms√, progress: 27%
+
+2026-12-24 06:48:52 - debug: [Build Memory track]: Build Assets start:238.68MB, end 236.67MB, increase: -2062.17KB
+
+2026-12-24 06:48:52 - debug: 整理部分构建选项内数据到 settings.json start, progress: 27%
+
+2026-12-24 06:48:52 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ----
+
+2026-12-24 06:48:52 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ---- (1ms)
+
+2026-12-24 06:48:52 - log: run build task 整理部分构建选项内数据到 settings.json success in 1 ms√, progress: 29%
+
+2026-12-24 06:48:52 - debug: [Build Memory track]: 整理部分构建选项内数据到 settings.json start:236.76MB, end 236.80MB, increase: 42.83KB
+
+2026-12-24 06:48:52 - debug: 填充脚本数据到 settings.json start, progress: 29%
+
+2026-12-24 06:48:52 - debug: // ---- build task 填充脚本数据到 settings.json ----
+
+2026-12-24 06:48:52 - debug: // ---- build task 填充脚本数据到 settings.json ---- (1ms)
+
+2026-12-24 06:48:52 - log: run build task 填充脚本数据到 settings.json success in 1 ms√, progress: 31%
+
+2026-12-24 06:48:52 - debug: [Build Memory track]: 填充脚本数据到 settings.json start:236.85MB, end 236.89MB, increase: 39.20KB
+
+2026-12-24 06:48:52 - debug: 整理部分构建选项内数据到 settings.json start, progress: 31%
+
+2026-12-24 06:48:52 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ----
+
+2026-12-24 06:48:52 - debug: // ---- build task 整理部分构建选项内数据到 settings.json ---- (7ms)
+
+2026-12-24 06:48:52 - log: run build task 整理部分构建选项内数据到 settings.json success in 7 ms√, progress: 32%
+
+2026-12-24 06:48:52 - debug: [Build Memory track]: 整理部分构建选项内数据到 settings.json start:236.93MB, end 237.08MB, increase: 150.54KB
+
+2026-12-24 06:48:52 - debug: web-mobile:(onBeforeCompressSettings) start..., progress: 32%
+
+2026-12-24 06:48:52 - debug: // ---- build task web-mobile：onBeforeCompressSettings ----
+
+2026-12-24 06:48:52 - debug: // ---- build task web-mobile：onBeforeCompressSettings ---- (1ms)
+
+2026-12-24 06:48:52 - debug: web-mobile:(onBeforeCompressSettings) in 1 ms ✓, progress: 34%
+
+2026-12-24 06:48:52 - debug: cocos-service:(onBeforeCompressSettings) start..., progress: 34%
+
+2026-12-24 06:48:52 - debug: // ---- build task cocos-service：onBeforeCompressSettings ----
+
+2026-12-24 06:48:52 - debug: // ---- build task cocos-service：onBeforeCompressSettings ---- (1ms)
+
+2026-12-24 06:48:52 - debug: cocos-service:(onBeforeCompressSettings) in 1 ms ✓, progress: 36%
+
+2026-12-24 06:48:52 - debug: 整理静态模板文件 start, progress: 36%
+
+2026-12-24 06:48:52 - debug: // ---- build task 整理静态模板文件 ----
+
+2026-12-24 06:48:52 - debug: // ---- build task 整理静态模板文件 ---- (44ms)
+
+2026-12-24 06:48:52 - log: run build task 整理静态模板文件 success in 44 ms√, progress: 41%
+
+2026-12-24 06:48:52 - debug: [Build Memory track]: 整理静态模板文件 start:237.29MB, end 239.74MB, increase: 2.45MB
+
+2026-12-24 06:48:52 - debug: cocos-service:(onAfterCompressSettings) start..., progress: 41%
+
+2026-12-24 06:48:52 - debug: // ---- build task cocos-service：onAfterCompressSettings ----
+
+2026-12-24 06:48:52 - debug: // ---- build task cocos-service：onAfterCompressSettings ---- (2ms)
+
+2026-12-24 06:48:52 - debug: cocos-service:(onAfterCompressSettings) in 2 ms ✓, progress: 43%
+
+2026-12-24 06:48:52 - debug: web-mobile:(onBeforeCopyBuildTemplate) start..., progress: 43%
+
+2026-12-24 06:48:52 - debug: // ---- build task web-mobile：onBeforeCopyBuildTemplate ----
+
+2026-12-24 06:48:52 - debug: // ---- build task web-mobile：onBeforeCopyBuildTemplate ---- (31ms)
+
+2026-12-24 06:48:52 - debug: web-mobile:(onBeforeCopyBuildTemplate) in 31 ms ✓, progress: 45%
+
+2026-12-24 06:48:52 - debug: 给所有的资源加上 MD5 后缀 start, progress: 45%
+
+2026-12-24 06:48:52 - debug: // ---- build task 给所有的资源加上 MD5 后缀 ----
+
+2026-12-24 06:48:52 - debug: // ---- build task 给所有的资源加上 MD5 后缀 ---- (7ms)
+
+2026-12-24 06:48:52 - log: run build task 给所有的资源加上 MD5 后缀 success in 7 ms√, progress: 55%
+
+2026-12-24 06:48:52 - debug: [Build Memory track]: 给所有的资源加上 MD5 后缀 start:240.61MB, end 240.65MB, increase: 38.13KB
+
+2026-12-24 06:48:52 - debug: web-mobile:(onAfterBuild) start..., progress: 55%
+
+2026-12-24 06:48:52 - debug: // ---- build task web-mobile：onAfterBuild ----
+
+2026-12-24 06:48:52 - debug: // ---- build task web-mobile：onAfterBuild ---- (1ms)
+
+2026-12-24 06:48:52 - debug: web-mobile:(onAfterBuild) in 1 ms ✓, progress: 56%
+
+2026-12-24 06:48:52 - debug: cocos-service:(onAfterBuild) start..., progress: 56%
+
+2026-12-24 06:48:52 - debug: // ---- build task cocos-service：onAfterBuild ----
+
+2026-12-24 06:48:52 - debug: // ---- build task cocos-service：onAfterBuild ---- (2ms)
+
+2026-12-24 06:48:52 - debug: cocos-service:(onAfterBuild) in 2 ms ✓, progress: 58%
+
+2026-12-24 06:48:52 - debug: adsense-h5g-plugin:(onAfterBuild) start..., progress: 58%
+
+2026-12-24 06:48:52 - debug: // ---- build task adsense-h5g-plugin：onAfterBuild ----
+
+2026-12-24 06:48:52 - debug: // ---- build task adsense-h5g-plugin：onAfterBuild ---- (1ms)
+
+2026-12-24 06:48:52 - debug: adsense-h5g-plugin:(onAfterBuild) in 1 ms ✓, progress: 60%
+
+2026-12-24 06:48:52 - log: Asset DB is resume!
+
+2026-12-24 06:48:52 - debug: builder:build-project-total (12794ms)
+
+2026-12-24 06:48:52 - debug: build task(web-mobile) in 12794!
+
+2026-12-24 06:48:52 - debug: [Build Memory track]: builder:build-project-total start:398.32MB, end 241.16MB, increase: -160933.78KB
+
+2026-12-24 06:48:52 - debug: ================================ build Task (web-mobile) Finished in (12 s)ms ================================

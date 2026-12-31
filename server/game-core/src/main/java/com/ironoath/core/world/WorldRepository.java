@@ -24,6 +24,13 @@ public interface WorldRepository {
 
     // ---------- 玩家城位置 ----------
 
+    /** 重复落位和目标格被其他人占用有不同的处理方式。 */
+    final class CityAlreadyPlacedException extends IllegalStateException {
+        public CityAlreadyPlacedException(String playerId) {
+            super("玩家已落位，不能重复 placeCity：playerId=" + playerId + "。要换位置请用 moveCity");
+        }
+    }
+
     /** 某玩家的世界坐标；未落位返回 empty。 */
     Optional<Coord> cityOf(String playerId);
 
@@ -34,7 +41,7 @@ public interface WorldRepository {
      * 给玩家落位。
      *
      * @return true 表示落位成功；false 表示该坐标已被占用（调用方应向外螺旋找空位）
-     * @throws IllegalStateException 该玩家已经落位。重复落位会在坐标索引里留下第二座指向
+     * @throws CityAlreadyPlacedException 该玩家已经落位。重复落位会在坐标索引里留下第二座指向
      *         同一个人的格，旧的那座就变成"点进去找不到人"的幽灵城；换位置请走 {@link #moveCity}。
      *         （内存版原先不报这个错，是静默造幽灵城的那一侧，2026-09-10 与 Mongo 版对齐）
      */
@@ -57,17 +64,43 @@ public interface WorldRepository {
      */
     boolean moveCity(String playerId, Coord to);
 
-    /**
-     * 全部已落位的玩家城，playerId -> 坐标。
-     *
-     * <p>B08 §8 的目标搜索要在这个池子里按「半径 + 战力圈层 + 非护盾 + 非同盟 + 活跃」筛选，
-     * 其中后四项横跨玩家档案与联盟数据，仓储自己无法独立完成过滤，所以端口只能给全量。
-     *
-     * <p>TODO(B16)：玩家规模上千后这里是热点，应下推成
-     * {@code citiesWithin(Coord center, int radius)}，用空间索引（GeoHash / 网格桶）只捞半径内的。
-     * 现在 512×512 世界、候选池就是活跃玩家数量级，全量扫描可接受。
-     */
+    /** 全部已落位的玩家城。只需周边城市时用 citiesWithin。 */
     Map<String, Coord> allCities();
+
+    /** 半径内所有城的不可变快照，含中心和曼哈顿边界。保留旧仓储的全量读取语义。 */
+    default Map<String, Coord> citiesWithin(Coord center, int radius) {
+        CityRange range = new CityRange(center, radius);
+        Map<String, Coord> result = new java.util.HashMap<>();
+        allCities().forEach((id, coord) -> {
+            if (coord != null && range.contains(coord)) {
+                result.put(id, coord);
+            }
+        });
+        return Map.copyOf(result);
+    }
+
+    /** 两种索引共享相同的闭区间和精确判定。坐标加半径与两轴距离之和可能超过 int。 */
+    record CityRange(Coord center, int radius) {
+        public CityRange {
+            if (center == null || radius < 0) {
+                throw new IllegalArgumentException("中心坐标不能为空，半径不能为负");
+            }
+        }
+
+        public int minX() {
+            return Math.max(0, center.x() - radius);
+        }
+
+        public int maxX() {
+            return (int) Math.min(Integer.MAX_VALUE, (long) center.x() + radius);
+        }
+
+        public boolean contains(Coord coord) {
+            long dx = Math.abs((long) coord.x() - center.x());
+            long dy = Math.abs((long) coord.y() - center.y());
+            return dx + dy <= radius;
+        }
+    }
 
     /** 已落位玩家的即时身份快照；不需要坐标的读取可由存储提供窄投影。 */
     default java.util.Set<String> cityPlayerIds() {

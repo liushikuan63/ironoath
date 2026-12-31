@@ -74,6 +74,89 @@ function crashInput(): CrashInput {
   }
 }
 
+test('B16 换号时分批，同一批只在原玩家回来后重投', async () => {
+  const transport = Object.assign(new FakeTransport(), { playerId: 'first' })
+  const { client } = makeClient(transport)
+  client.track('pay_click')
+  client.track('pay_success', { orderId: 'first-order' })
+  transport.playerId = 'second'
+  client.track('login')
+  client.onBackground()
+  client.tick()
+  await client.settle()
+  assert.deepEqual(transport.batches.map(batch => batch.map(event => event.name)), [['login']])
+  transport.playerId = 'first'
+  client.tick()
+  await client.settle()
+  assert.deepEqual(transport.batches[1]?.map(event => event.name), ['pay_click', 'pay_success'])
+  assert.equal(transport.batches[1]?.[1]?.params.orderId, 'first-order')
+  assert.equal(client.deliveredBatchCount(), 2)
+  assert.equal(client.droppedBatchCount(), 0)
+})
+
+test('B16 旧玩家失败批不堵住新玩家的定时发送和重试', async () => {
+  const transport = Object.assign(new FakeTransport(), { playerId: 'first' })
+  transport.modes = ['refuse', 'refuse', 'ok']
+  const { client, advance } = makeClient(transport)
+  client.track('pay_click')
+  client.onBackground()
+  transport.playerId = 'second'
+  await client.settle()
+  client.track('login')
+  advance(10 * SECOND)
+  client.tick()
+  await client.settle()
+  client.tick()
+  await client.settle()
+  assert.deepEqual(transport.batches.map(batch => batch[0]?.name), ['pay_click', 'login', 'login'])
+  transport.playerId = 'first'
+  client.tick()
+  await client.settle()
+  assert.equal(transport.batches[3]?.[0]?.name, 'pay_click')
+  assert.equal(client.failedBatchCount(), 2)
+  assert.equal(client.deliveredBatchCount(), 2)
+})
+
+test('B16 换号后直接切后台也不发送旧号缓冲，重试仍受全局容量限制', async () => {
+  const transport = Object.assign(new FakeTransport(), { playerId: 'first' })
+  const { client } = makeClient(transport)
+  for (const player of ['second', 'third', 'fourth']) {
+    client.track('pay_success', { orderId: transport.playerId })
+    transport.playerId = player
+    client.onBackground()
+  }
+  assert.equal(transport.batches.length, 0)
+  assert.equal(client.droppedBatchCount(), 1)
+  transport.playerId = 'third'
+  client.tick()
+  await client.settle()
+  assert.equal(transport.batches[0]?.[0]?.params.orderId, 'third')
+  assert.equal(transport.droppedReports[0], 1)
+})
+
+test('B16 换号缓冲溢出后并发发送只报一次增量，失败会补报', async () => {
+  for (const first of ['ok', 'refuse', 'throw'] as const) {
+    const transport = Object.assign(new FakeTransport(), { playerId: 'first' })
+    transport.modes = [first, 'ok']
+    const { client } = makeClient(transport)
+    for (const player of ['second', 'third', 'fourth']) {
+      client.track('login')
+      transport.playerId = player
+    }
+    client.track('login')
+    client.onBackground()
+    client.track('pay_click')
+    client.onBackground()
+    await client.settle()
+    client.track('pay_success')
+    client.onBackground()
+    await client.settle()
+    const total = client.droppedBatchCount()
+    assert.equal(total, first === 'ok' ? 1 : 2)
+    assert.deepEqual(transport.droppedReports, [1, 0, first === 'ok' ? 0 : total])
+  }
+})
+
 test('禁止项：攒满 10 条才发一次请求，前 9 条一个请求都不发', async () => {
   const transport = new FakeTransport()
   const { client } = makeClient(transport)

@@ -5,6 +5,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.function.LongSupplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,8 +30,7 @@ import com.ironoath.web.pay.MinorPaymentPolicy;
  * <p><b>三态照抄支付的纪律</b>：不知道 ⇒ 放行 + WARN（合规项没生效不是一条安静的默认值）、
  * 成年 ⇒ 放行、确认未成年 ⇒ 按窗口判。把"不知道"折叠成"未成年"会把整服拦在门外。
  *
- * <p><b>时间从参数进来</b>：登录那头传 `timeService.serverNow()`，用例里传固定时刻 ——
- * 否则这个类的用例就得"跑在 20:30 才绿"，而那种用例没人会去跑。
+ * <p><b>时间从参数进来</b>：登录传入 {@code timeService::serverNow}，查完年龄后取时刻。单测也可以传入固定值。
  */
 @Component
 public class MinorPlayGate {
@@ -53,14 +53,20 @@ public class MinorPlayGate {
      * @param now 服务端时刻（由调用方注入，便于用例固定时刻）
      */
     public void requirePlayable(String playerId, long now) {
+        requirePlayable(playerId, () -> now);
+    }
+
+    /** 年龄查询可能跨过开放或关闭时刻。查询后再读一次时钟，校验和登录存档共用该时刻。 */
+    public long requirePlayable(String playerId, LongSupplier serverNow) {
         Boolean minor = ageSource.minorFlagOf(playerId);
+        long now = serverNow.getAsLong();
         if (minor == null) {
             LOG.warn("未成年时长限制未生效：账号 {} 拿不到年龄（实名认证未接入），本次放行。"
                     + "接上实名之前，这条合规项只在测试里成立", playerId);
-            return;
+            return now;
         }
         if (!minor) {
-            return;
+            return now;
         }
         Set<String> holidays = new LinkedHashSet<>();
         for (HolidayCfg row : configs.all(HolidayCfg.class)) {
@@ -70,7 +76,7 @@ public class MinorPlayGate {
                 configs.longParam("MINOR_PLAY_WINDOW_START_HOUR"),
                 configs.longParam("MINOR_PLAY_WINDOW_END_HOUR"));
         if (verdict.allowed()) {
-            return;
+            return now;
         }
         String next = ZonedDateTime.ofInstant(Instant.ofEpochMilli(verdict.nextAllowedAt()), DayKey.CALENDAR_ZONE)
                 .format(FRIENDLY);

@@ -1,12 +1,16 @@
 package com.ironoath.web;
 
 import com.ironoath.common.BizException;
+import com.ironoath.battle.HeroSnapshot;
 import com.ironoath.common.ErrorCode;
+import com.ironoath.common.json.JsonUtils;
+import com.ironoath.common.time.DayKey;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.MapmonsterCfg;
 import com.ironoath.core.army.ArmyRepository;
 import com.ironoath.core.army.ArmyState;
 import com.ironoath.core.city.CityRepository;
+import com.ironoath.core.hero.HeroRoster;
 import com.ironoath.core.march.March;
 import com.ironoath.core.march.MarchDueQueue;
 import com.ironoath.core.march.MarchRepository;
@@ -25,11 +29,13 @@ import com.ironoath.web.service.PowerRefreshService;
 import com.ironoath.web.service.StaminaService;
 import com.ironoath.web.battle.BattleReport;
 import com.ironoath.web.battle.BattleReportStore;
+import com.ironoath.web.battle.HeroBattleMapper;
 import com.ironoath.web.dto.generated.BattleReportBrief;
 import com.ironoath.web.dto.generated.BattleReportListResp;
 import com.ironoath.web.dto.generated.BattleReportResp;
 import com.ironoath.web.dto.generated.RoundView;
 import com.ironoath.web.service.WorldAppService;
+import com.ironoath.web.web.GlobalExceptionHandler;
 import com.ironoath.web.store.memory.InMemoryArmyStore;
 import com.ironoath.web.store.memory.InMemoryCityStore;
 import com.ironoath.web.store.memory.InMemoryGachaLogStore;
@@ -44,16 +50,25 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
 
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * 职责：B09 §1 野怪讨伐的端到端验证 —— 胜利结算、战损摊回各阶级、每日上限、体力闸门。
@@ -70,13 +85,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * 那样夹具要么造一支千万级的军队（慢且溢出风险），要么用例变成「必败」。
  * 放在中心就能稳定遇到 LV1~LV2 的小怪，用例的意图（验证结算链路）才不会被数值规模淹没。
  */
-@SpringBootTest
+@SpringBootTest(properties = "ironoath.expose-detail=false")
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 class MonsterHuntEndpointTest {
 
     @Autowired private com.ironoath.core.event.GameEventBus questBus;
 
 
+    @Autowired private MockMvc mockMvc;
     @Autowired private ConfigRegistry configs;
     @Autowired private PlayerInitService playerInitService;
     @Autowired private MarchAppService marchAppService;
@@ -85,8 +102,12 @@ class MonsterHuntEndpointTest {
 
     @Autowired private PlayerRepository players;
     @Autowired private CityRepository cities;
+    @Autowired private com.ironoath.web.service.CityAppService cityAppService;
     @Autowired private com.ironoath.core.bag.InventoryRepository inventories;
     @Autowired private ArmyRepository armies;
+    @Autowired private com.ironoath.web.social.SocialStore social;
+    @Autowired private com.ironoath.web.service.ArmyAppService armyAppService;
+    @Autowired private com.ironoath.web.battle.BattleRulesAssembler battleRules;
     @Autowired private com.ironoath.core.hero.HeroRepository heroes;
     @Autowired private WorldRepository world;
     @Autowired private MarchRepository marches;
@@ -97,6 +118,7 @@ class MonsterHuntEndpointTest {
     @Autowired private com.ironoath.web.battle.MonsterBattleService monsters;
     @Autowired private com.ironoath.web.season.SeasonRulesAssembler seasons;
     @Autowired private BattleReportStore battleReports;
+    @Autowired private HeroBattleMapper heroMapper;
     @Autowired private com.ironoath.web.quest.QuestAppService quests;
     @Autowired private com.ironoath.web.quest.QuestProgressStore questStore;
     @Autowired private com.ironoath.web.quest.QuestRulesAssembler questRules;
@@ -104,6 +126,7 @@ class MonsterHuntEndpointTest {
 
     @BeforeEach
     void resetStores() {
+        social.clear();
         ((InMemoryPlayerStore) players).clear();
         ((InMemoryCityStore) cities).clear();
         ((InMemoryInventoryStore) inventories).clear();
@@ -155,6 +178,45 @@ class MonsterHuntEndpointTest {
         assertThat(after.totalUnits()).as("压倒性兵力下应当有幸存者").isPositive();
     }
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(longs = {0, 1})
+    @DisplayName("满院与余一床打野：到达结算后的实损、入院与战报一致")
+    void occupiedHospitalHunt(long vacant) {
+        Hunter hunter = readyHunter(401, 270);
+        giveTroops(hunter.playerId, Map.of(hunter.unitId, 8L));
+        String id = sendAttack(hunter);
+        cityAppService.list(hunter.playerId);
+        var hospital = BattleHospitalFixture.prepare(hunter.playerId, vacant, cities, armies, armyAppService);
+        arriveAndProcess(id);
+
+        assertThat(marches.findById(id)).as("全军覆没后行军已清理").isEmpty();
+        assertThat(armies.findByPlayerId(hunter.playerId).orElseThrow().totalTroops()).isZero();
+        hospital.checkAdmission(armies);
+        hospital.checkReport(battleReportService, hunter.playerId, true, 8L,
+                com.ironoath.battle.BattleType.PVE, battleRules);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(longs = {0, 1})
+    @DisplayName("野怪战斗回执按兵阶分摊最终死亡和伤兵，溢出已包含在死亡内")
+    void occupiedHospitalOutcome(long vacant) {
+        Hunter hunter = readyHunter(401, 270);
+        giveTroops(hunter.playerId, Map.of("unit_infantry_t1", 4L, "unit_infantry_t2", 4L));
+        String id = sendAttack(hunter);
+        cityAppService.list(hunter.playerId);
+        var hospital = BattleHospitalFixture.prepare(hunter.playerId, vacant, cities, armies, armyAppService);
+        var march = marches.findById(id).orElseThrow();
+        var outcome = monsters.resolve(march, System.currentTimeMillis(), Map.of(hunter.playerId, 8L));
+
+        hospital.checkAdmission(armies);
+        assertThat(outcome.overflowDead()).isPositive().isEqualTo(outcome.result().atkOverflowDead());
+        assertThat(outcome.woundedByUnitId().values().stream().mapToLong(Long::longValue).sum()).isEqualTo(vacant);
+        assertThat(outcome.deadByUnitId().values().stream().mapToLong(Long::longValue).sum())
+                .isEqualTo(outcome.result().atkDead());
+        outcome.lossesByUnitId().forEach((unit, count) -> assertThat(count).isEqualTo(
+                outcome.deadByUnitId().getOrDefault(unit, 0L) + outcome.woundedByUnitId().getOrDefault(unit, 0L)));
+    }
+
     @Test
     @DisplayName("战损按各阶级现有数量比例摊回，不会全扣在某一个阶级头上")
     void lossesAreSpreadAcrossTiersNotDumpedOnOne() {
@@ -204,12 +266,12 @@ class MonsterHuntEndpointTest {
     }
 
     @Test
-    @DisplayName("B09 验收3：每日次数耗尽后出征即被拒，文案明确说「明日重置」而不是静默失败")
-    void dailyLimitIsAnnouncedAtDispatchTime() {
+    @DisplayName("B09 验收3：每日次数耗尽后出征即被拒，文案明确给出北京时间的下一次重置时刻")
+    void dailyLimitIsAnnouncedAtDispatchTime() throws Exception {
         Hunter hunter = readyHunter();
         giveTroops(hunter.playerId, Map.of("unit_infantry_t1", 5000L));
         long limit = configs.longParam("MONSTER_HUNT_DAILY_LIMIT");
-        String dayKey = com.ironoath.common.time.DayKey.of(System.currentTimeMillis());
+        String dayKey = DayKey.of(System.currentTimeMillis());
         for (int i = 0; i < limit; i++) {
             assertThat(dailyCounter.tryConsume("monster_hunt", hunter.playerId, dayKey, limit)).isTrue();
         }
@@ -217,9 +279,58 @@ class MonsterHuntEndpointTest {
         // 出征时就拒，而不是等队伍飞几十分钟站到野怪面前才说 —— 那时玩家什么也做不了
         assertThatThrownBy(() -> sendAttack(hunter))
                 .isInstanceOf(BizException.class)
-                .hasMessageContaining("明日")
+                .hasMessageContaining("北京时间 04:00 重置")
                 .extracting(e -> ((BizException) e).errorCode())
                 .isEqualTo(ErrorCode.RATE_LIMITED);
+
+        // 经过出征控制器和响应脱敏，客户端只依赖公开的 msg。
+        var request = new MarchReq(newRequestId(), hunter.monsterCoord.x(), hunter.monsterCoord.y(),
+                List.of(new MarchUnit("unit_infantry_t1", 5000L)), List.of(), MarchAction.ATTACK);
+        var response = mockMvc.perform(post("/world/march").header("X-Player-Id", hunter.playerId)
+                        .contentType(MediaType.APPLICATION_JSON).content(JsonUtils.toJson(request)))
+                .andExpect(status().isOk()).andReturn().getResponse();
+        var body = JsonUtils.readTree(response.getContentAsString(StandardCharsets.UTF_8));
+        assertThat(body.path("code").asInt()).isEqualTo(ErrorCode.RATE_LIMITED.code());
+        assertThat(body.path("msg").asText())
+                .matches("今日讨伐次数已用完（" + limit + " 次），(今日|明日)北京时间 04:00 重置");
+        assertThat(body.path("detail").isNull()).isTrue();
+        assertThat(dailyCounter.used("monster_hunt", hunter.playerId, dayKey)).isEqualTo(limit);
+    }
+
+    @Test
+    @DisplayName("讨伐限额按北京时间 04:00 切日，预检和抵达都提示下一次重置而不展示计数键")
+    void dailyLimitNamesTheNextBeijingReset() {
+        Hunter hunter = readyHunter();
+        giveTroops(hunter.playerId, Map.of("unit_infantry_t1", 5000L));
+        March march = marches.findById(sendAttack(hunter)).orElseThrow();
+        long limit = configs.longParam("MONSTER_HUNT_DAILY_LIMIT");
+        long reset = Instant.parse("2026-12-31T20:00:00Z").toEpochMilli();
+        for (long now : List.of(reset - 1, reset)) {
+            for (long i = 0; i < limit; i++) {
+                assertThat(dailyCounter.tryConsume("monster_hunt", hunter.playerId, DayKey.of(now), limit)).isTrue();
+            }
+            String expected = "今日讨伐次数已用完（" + limit + " 次），"
+                    + (now < reset ? "今日" : "明日") + "北京时间 04:00 重置";
+            var handler = new GlobalExceptionHandler();
+            BizException precheck = catchThrowableOfType(
+                    () -> monsters.precheck(hunter.playerId, march.targetId(), now), BizException.class);
+            BizException arrival = catchThrowableOfType(
+                    () -> monsters.resolve(march, now, Map.of(hunter.playerId, 1L)), BizException.class);
+            for (BizException failure : List.of(precheck, arrival)) {
+                assertThat(failure.errorCode()).isEqualTo(ErrorCode.RATE_LIMITED);
+                assertThat(handler.handleBiz(failure).withoutDetail().msg()).isEqualTo(expected);
+            }
+            assertThat(dailyCounter.used("monster_hunt", hunter.playerId, DayKey.of(now))).isEqualTo(limit);
+        }
+    }
+
+    @Test
+    @DisplayName("同为限流码的普通异常仍只公开通用消息")
+    void unrelatedRateLimitDetailStaysPrivate() {
+        var other = new BizException(ErrorCode.RATE_LIMITED, "diagnostic-only");
+        var result = new GlobalExceptionHandler().handleBiz(other).withoutDetail();
+        assertThat(result.msg()).isEqualTo(ErrorCode.RATE_LIMITED.msg());
+        assertThat(result.detail()).isNull();
     }
 
     @Test
@@ -305,6 +416,33 @@ class MonsterHuntEndpointTest {
     }
 
     // ---------- 战报 ----------
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.NullAndEmptySource
+    @DisplayName("副一留空时出征、快照和战斗保留副二站位，讨伐战报只列参战武将")
+    void sparseMarchKeepsSlotsUntilHuntReport(String vacancy) {
+        Hunter hunter = readyHunter();
+        String main = "hero_ssr_01";
+        String deputy = "hero_ssr_02";
+        var roster = new HeroRoster();
+        roster.obtain(main);
+        roster.obtain(deputy);
+        assertThat(heroes.insertIfAbsent(hunter.playerId, roster)).isTrue();
+        giveTroops(hunter.playerId, Map.of(hunter.unitId, hunter.overwhelming));
+        MarchReq request = new MarchReq(newRequestId(), hunter.monsterCoord.x(), hunter.monsterCoord.y(),
+                List.of(new MarchUnit(hunter.unitId, hunter.overwhelming)),
+                Arrays.asList(main, vacancy, deputy), MarchAction.ATTACK);
+        var view = marchAppService.send(hunter.playerId, request).march();
+        assertThat(view.heroes()).containsExactly(main, "", deputy);
+        March saved = marches.findById(view.marchId()).orElseThrow();
+        March restored = March.fromSnapshot(saved.snapshot());
+        assertThat(restored.heroes()).isEqualTo(view.heroes());
+        assertThat(heroMapper.snapshotsForMarch(restored)).extracting(HeroSnapshot::slot).containsExactly(0, 2);
+
+        arriveAndProcess(view.marchId());
+        assertThat(battleReports.reportsOf(hunter.playerId)).singleElement().satisfies(report ->
+                assertThat(report.attackerHeroIds()).containsExactly(main, deputy));
+    }
 
     @Test
     @DisplayName("讨伐产生一份可回放的战报：列表给摘要、详情给逐回合数据，seed 与内核算出的一致")
@@ -676,4 +814,26 @@ class MonsterHuntEndpointTest {
         assertThat(players.findByPlayerId(first.playerId).orElseThrow().resource("GOLD").current()).isEqualTo(before+first.monster.dropGold());
     }
 
+    @Test
+    @DisplayName("讨伐抵达时按已完成治疗腾出的床位收治")
+    void dueTreatmentAtMonsterArrival() {
+        Hunter hunter = readyHunter(401, 270);
+        giveTroops(hunter.playerId, Map.of(hunter.unitId, 8L));
+        String march = sendAttack(hunter);
+        cityAppService.list(hunter.playerId);
+        var hospital = BattleHospitalFixture.prepare(hunter.playerId, 0L, cities, armies, armyAppService);
+        String hospitalHelp = hospital.dueTreatmentWithHelp(players, armies, armyAppService, social);
+        arriveAndProcess(march);
+
+        var brief = battleReportService.list(hunter.playerId).reports().get(0);
+        var result = battleReportService.open(hunter.playerId, brief.reportId()).result();
+        assertThat(result.attackerDead()).isEqualTo(2L);
+        assertThat(result.attackerWounded()).isEqualTo(6L);
+        assertThat(result.attackerOverflowDead()).isZero();
+        var army = armies.findByPlayerId(hunter.playerId).orElseThrow();
+        assertThat(army.totalTroops()).isEqualTo(hospital.occupied());
+        assertThat(army.totalWounded()).isEqualTo(6L);
+        assertThat(army.treatFinishAt()).isNull();
+        assertThat(social.helpRequest(hospitalHelp)).as("归队后应撤回本批求助").isEmpty();
+    }
 }

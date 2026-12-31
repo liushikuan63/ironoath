@@ -1,0 +1,7 @@
+{
+  "attempt": 1,
+  "purpose": "prepare an isolated current-camera visual regression harness",
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: assert(source.includes(\"row.id === 'bld_d347bd68_barracks'\")) at file:///D:/tmp/ironoath-release-20261205/tmp/city-art07-current-camera-20261217/prepare-current-camera.mjs:218:1",
+  "outcome": "preparation-only failure; no Cocos browser run started; existing build/profile manifests were generated and run01/run02 remain empty",
+  "cause": "source assertion used row.id while archived harness uses item.id in rowStatus lookup"
+}

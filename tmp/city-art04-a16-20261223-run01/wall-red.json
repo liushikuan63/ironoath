@@ -1,0 +1,1238 @@
+{
+  "exit": 1,
+  "passed": 0,
+  "total": 12,
+  "baseline": "D:/tmp/ironoath-release-20261205/tmp/city-art08-a16-20261223-run02",
+  "candidate": "D:/tmp/ironoath-release-20261205/tmp/city-art08-a16-20261223-run02",
+  "sprite": "CityWallEastWing",
+  "texture": "client/assets/resources/ui/generated/city/city-wall-band-v1.png",
+  "uuid": "57ebd198-89f3-457f-a732-a9bf8fb80df5",
+  "sha256": "2e30c6e74aef8376d567e48c63b069c0775f7e59ef8a2971c0b5bc0c192337ee",
+  "method": "Native PNG, max absolute channel difference >2. Half-pixel AA margin. Screen XYWH, half-open row ranges. Y-prime = 0.2126R + 0.7152G + 0.0722B. End column vs left neighbor and both source estimates at y in [195,258). Interior MAE pairs are against the 472 and 551 crops respectively.",
+  "cases": [
+    {
+      "folder": "360-north-art",
+      "pass": false,
+      "errors": [
+        "Candidate crop is not [551,0,120,310]",
+        "No change inside the east wing",
+        "Wall end did not change from light to dark",
+        "Interior pixels disagree with the crop shift"
+      ],
+      "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+      "sha256": [
+        "fdfd7208254ba6151cfcecfd17221fcc7e09b17457213dec1cfb45e131ef7fc0",
+        "fdfd7208254ba6151cfcecfd17221fcc7e09b17457213dec1cfb45e131ef7fc0"
+      ],
+      "bounds": [
+        443.6739,
+        272.544,
+        9.1417,
+        23.616
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          472,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 452,
+        "yRange": [
+          287,
+          292
+        ],
+        "sourceX": [
+          587.36,
+          666.36
+        ],
+        "sourceMean": [
+          74.56,
+          19.04
+        ],
+        "interior": {
+          "samples": 35,
+          "oldMAE": [
+            3.22,
+            27.47
+          ],
+          "newMAE": [
+            3.22,
+            27.47
+          ]
+        },
+        "old": {
+          "end": 79.71,
+          "left": 51.46,
+          "values": [
+            80.82,
+            65.76,
+            98.11,
+            94.9,
+            58.98
+          ]
+        },
+        "current": {
+          "end": 79.71,
+          "left": 51.46,
+          "values": [
+            80.82,
+            65.76,
+            98.11,
+            94.9,
+            58.98
+          ]
+        },
+        "drop": 0,
+        "oldLight": true,
+        "newDark": false,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "360-starter-art",
+      "pass": false,
+      "errors": [
+        "Candidate crop is not [551,0,120,310]",
+        "No change inside the east wing",
+        "Wall end did not change from light to dark",
+        "Interior pixels disagree with the crop shift"
+      ],
+      "fixture": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+      "sha256": [
+        "32c746cc3f99a8da8f8837bb65d652710fb2505b294b3f86572d2e12835d5030",
+        "32c746cc3f99a8da8f8837bb65d652710fb2505b294b3f86572d2e12835d5030"
+      ],
+      "bounds": [
+        443.6739,
+        272.544,
+        9.1417,
+        23.616
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          472,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 452,
+        "yRange": [
+          287,
+          292
+        ],
+        "sourceX": [
+          587.36,
+          666.36
+        ],
+        "sourceMean": [
+          74.56,
+          19.04
+        ],
+        "interior": {
+          "samples": 35,
+          "oldMAE": [
+            3.22,
+            27.47
+          ],
+          "newMAE": [
+            3.22,
+            27.47
+          ]
+        },
+        "old": {
+          "end": 79.71,
+          "left": 51.46,
+          "values": [
+            80.82,
+            65.76,
+            98.11,
+            94.9,
+            58.98
+          ]
+        },
+        "current": {
+          "end": 79.71,
+          "left": 51.46,
+          "values": [
+            80.82,
+            65.76,
+            98.11,
+            94.9,
+            58.98
+          ]
+        },
+        "drop": 0,
+        "oldLight": true,
+        "newDark": false,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "360-mixed-wing",
+      "pass": false,
+      "errors": [
+        "Candidate crop is not [551,0,120,310]",
+        "No change inside the east wing",
+        "Wall end did not change from light to dark",
+        "Interior pixels disagree with the crop shift"
+      ],
+      "fixture": "5e1ce807342632b85092ac1a1784bfac8e2f6ffe2e0201aadf684097e3560fad",
+      "sha256": [
+        "9f89cd90d96ec4ad15f863f0353f65c907fe85c9e45571bba2e0ecd2a11f0a72",
+        "9f89cd90d96ec4ad15f863f0353f65c907fe85c9e45571bba2e0ecd2a11f0a72"
+      ],
+      "bounds": [
+        443.6739,
+        272.544,
+        9.1417,
+        23.616
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          472,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 452,
+        "yRange": [
+          287,
+          292
+        ],
+        "sourceX": [
+          587.36,
+          666.36
+        ],
+        "sourceMean": [
+          74.56,
+          19.04
+        ],
+        "interior": {
+          "samples": 35,
+          "oldMAE": [
+            3.22,
+            27.47
+          ],
+          "newMAE": [
+            3.22,
+            27.47
+          ]
+        },
+        "old": {
+          "end": 79.71,
+          "left": 51.46,
+          "values": [
+            80.82,
+            65.76,
+            98.11,
+            94.9,
+            58.98
+          ]
+        },
+        "current": {
+          "end": 79.71,
+          "left": 51.46,
+          "values": [
+            80.82,
+            65.76,
+            98.11,
+            94.9,
+            58.98
+          ]
+        },
+        "drop": 0,
+        "oldLight": true,
+        "newDark": false,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "360-south-wing",
+      "pass": false,
+      "errors": [
+        "Candidate crop is not [551,0,120,310]",
+        "No change inside the east wing",
+        "Wall end did not change from light to dark",
+        "Interior pixels disagree with the crop shift"
+      ],
+      "fixture": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+      "sha256": [
+        "80db517d7e6e48f7e96bdfd914bdf9d99bb7fb0b5f269feec28ff22d17ce3af5",
+        "80db517d7e6e48f7e96bdfd914bdf9d99bb7fb0b5f269feec28ff22d17ce3af5"
+      ],
+      "bounds": [
+        443.6739,
+        272.544,
+        9.1417,
+        23.616
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          472,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 452,
+        "yRange": [
+          287,
+          292
+        ],
+        "sourceX": [
+          587.36,
+          666.36
+        ],
+        "sourceMean": [
+          74.56,
+          19.04
+        ],
+        "interior": {
+          "samples": 35,
+          "oldMAE": [
+            3.22,
+            27.47
+          ],
+          "newMAE": [
+            3.22,
+            27.47
+          ]
+        },
+        "old": {
+          "end": 79.71,
+          "left": 51.46,
+          "values": [
+            80.82,
+            65.76,
+            98.11,
+            94.9,
+            58.98
+          ]
+        },
+        "current": {
+          "end": 79.71,
+          "left": 51.46,
+          "values": [
+            80.82,
+            65.76,
+            98.11,
+            94.9,
+            58.98
+          ]
+        },
+        "drop": 0,
+        "oldLight": true,
+        "newDark": false,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "540-north-art",
+      "pass": false,
+      "errors": [
+        "Candidate crop is not [551,0,120,310]",
+        "No change inside the east wing",
+        "Wall end did not change from light to dark",
+        "Interior pixels disagree with the crop shift"
+      ],
+      "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+      "sha256": [
+        "185fabf1db7db4464f7b38e3364b5279a8ffaa047737d38e0b244d756a68ead7",
+        "185fabf1db7db4464f7b38e3364b5279a8ffaa047737d38e0b244d756a68ead7"
+      ],
+      "bounds": [
+        422.4837,
+        422.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          472,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          446,
+          454
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            1.73,
+            27.91
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "drop": 0,
+        "oldLight": true,
+        "newDark": false,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "540-starter-art",
+      "pass": false,
+      "errors": [
+        "Candidate crop is not [551,0,120,310]",
+        "No change inside the east wing",
+        "Wall end did not change from light to dark",
+        "Interior pixels disagree with the crop shift"
+      ],
+      "fixture": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+      "sha256": [
+        "cb7aa48409644825e4496ba9ac2bffb1539eed591af4e8b9ce101b3121e51945",
+        "cb7aa48409644825e4496ba9ac2bffb1539eed591af4e8b9ce101b3121e51945"
+      ],
+      "bounds": [
+        422.4837,
+        422.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          472,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          446,
+          454
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            1.73,
+            27.91
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "drop": 0,
+        "oldLight": true,
+        "newDark": false,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "540-mixed-wing",
+      "pass": false,
+      "errors": [
+        "Candidate crop is not [551,0,120,310]",
+        "No change inside the east wing",
+        "Wall end did not change from light to dark",
+        "Interior pixels disagree with the crop shift"
+      ],
+      "fixture": "5e1ce807342632b85092ac1a1784bfac8e2f6ffe2e0201aadf684097e3560fad",
+      "sha256": [
+        "e1ae7c1bb1b5d2aa5cfa3a273d5c36797f3c7d42068038078e0ef516ddc802f9",
+        "e1ae7c1bb1b5d2aa5cfa3a273d5c36797f3c7d42068038078e0ef516ddc802f9"
+      ],
+      "bounds": [
+        422.4837,
+        422.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          472,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          446,
+          454
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            1.73,
+            27.91
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "drop": 0,
+        "oldLight": true,
+        "newDark": false,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "540-south-wing",
+      "pass": false,
+      "errors": [
+        "Candidate crop is not [551,0,120,310]",
+        "No change inside the east wing",
+        "Wall end did not change from light to dark",
+        "Interior pixels disagree with the crop shift"
+      ],
+      "fixture": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+      "sha256": [
+        "5c3cbeb55dcbd03d89d4b617dc5e46773aaa0992d4f457a8dc565ee5924453ad",
+        "5c3cbeb55dcbd03d89d4b617dc5e46773aaa0992d4f457a8dc565ee5924453ad"
+      ],
+      "bounds": [
+        422.4837,
+        422.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          472,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          446,
+          454
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            1.73,
+            27.91
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "drop": 0,
+        "oldLight": true,
+        "newDark": false,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "600-north-art",
+      "pass": false,
+      "errors": [
+        "Candidate crop is not [551,0,120,310]",
+        "No change inside the east wing",
+        "Wall end did not change from light to dark",
+        "Interior pixels disagree with the crop shift"
+      ],
+      "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+      "sha256": [
+        "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+        "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af"
+      ],
+      "bounds": [
+        422.4837,
+        465.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          472,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          489,
+          497
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            1.73,
+            27.91
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "drop": 0,
+        "oldLight": true,
+        "newDark": false,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "600-starter-art",
+      "pass": false,
+      "errors": [
+        "Candidate crop is not [551,0,120,310]",
+        "No change inside the east wing",
+        "Wall end did not change from light to dark",
+        "Interior pixels disagree with the crop shift"
+      ],
+      "fixture": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+      "sha256": [
+        "e69dd479c9a8090735146322f023c42a1cafff8738b1235f1df330fac7f66289",
+        "e69dd479c9a8090735146322f023c42a1cafff8738b1235f1df330fac7f66289"
+      ],
+      "bounds": [
+        422.4837,
+        465.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          472,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          489,
+          497
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            1.73,
+            27.91
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "drop": 0,
+        "oldLight": true,
+        "newDark": false,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "600-mixed-wing",
+      "pass": false,
+      "errors": [
+        "Candidate crop is not [551,0,120,310]",
+        "No change inside the east wing",
+        "Wall end did not change from light to dark",
+        "Interior pixels disagree with the crop shift"
+      ],
+      "fixture": "5e1ce807342632b85092ac1a1784bfac8e2f6ffe2e0201aadf684097e3560fad",
+      "sha256": [
+        "524689fe72d67d03bd80aaccbb773a22784515c2ab445a2d8c44bbe4876d87a5",
+        "524689fe72d67d03bd80aaccbb773a22784515c2ab445a2d8c44bbe4876d87a5"
+      ],
+      "bounds": [
+        422.4837,
+        465.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          472,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          489,
+          497
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            1.73,
+            27.91
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "drop": 0,
+        "oldLight": true,
+        "newDark": false,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    },
+    {
+      "folder": "600-south-wing",
+      "pass": false,
+      "errors": [
+        "Candidate crop is not [551,0,120,310]",
+        "No change inside the east wing",
+        "Wall end did not change from light to dark",
+        "Interior pixels disagree with the crop shift"
+      ],
+      "fixture": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+      "sha256": [
+        "ce9ca01c97104851672138f9b5c9f2f6d994f970df787005f69079c988eb9a7e",
+        "ce9ca01c97104851672138f9b5c9f2f6d994f970df787005f69079c988eb9a7e"
+      ],
+      "bounds": [
+        422.4837,
+        465.528,
+        14.4743,
+        37.392
+      ],
+      "crops": [
+        [
+          472,
+          0,
+          120,
+          310
+        ],
+        [
+          472,
+          0,
+          120,
+          310
+        ]
+      ],
+      "pixels": {
+        "inside": 0,
+        "edge": 0,
+        "outside": 0,
+        "peakOutside": 0,
+        "firstOutside": null
+      },
+      "post": {
+        "x": 436,
+        "yRange": [
+          489,
+          497
+        ],
+        "sourceX": [
+          587.7,
+          666.7
+        ],
+        "sourceMean": [
+          76.85,
+          20.88
+        ],
+        "interior": {
+          "samples": 104,
+          "oldMAE": [
+            1.73,
+            27.91
+          ],
+          "newMAE": [
+            1.73,
+            27.91
+          ]
+        },
+        "old": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "current": {
+          "end": 74.32,
+          "left": 58.46,
+          "values": [
+            49.34,
+            61.26,
+            49.92,
+            103.19,
+            105.47,
+            90.47,
+            43.26,
+            91.62
+          ]
+        },
+        "drop": 0,
+        "oldLight": true,
+        "newDark": false,
+        "oldRejectedAsDark": true
+      },
+      "negative": {
+        "oldCropRejected": true,
+        "oldPixelsRejected": true
+      }
+    }
+  ]
+}

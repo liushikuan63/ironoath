@@ -1,0 +1,1546 @@
+{
+  "units": "source px for roads and paving, screen px for labels and wall clearance",
+  "roadRadii": [
+    32,
+    7
+  ],
+  "maxSamplingError": 0.125,
+  "alphaThreshold": 128,
+  "plateStepSourcePx": 0.25,
+  "controls": {
+    "west": {
+      "name": "oldWest",
+      "samples": 122011,
+      "closest": "siege_workshop.plate",
+      "screenGap": -1.5842,
+      "hits": 779,
+      "halfDiagonal": 0.0554
+    },
+    "academy": {
+      "margin": -5.6037,
+      "road": 0,
+      "at": [
+        605.2908,
+        742.0534
+      ]
+    },
+    "keep": {
+      "margin": -32,
+      "road": 0,
+      "at": [
+        880,
+        342
+      ]
+    },
+    "east": {
+      "margin": -26.1452,
+      "road": 0,
+      "at": [
+        574.6736,
+        755.5727
+      ]
+    }
+  },
+  "frames": [
+    {
+      "id": "600-north",
+      "labels": {
+        "count": 15,
+        "name": 11.0833,
+        "level": 9.5
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.0021,
+          "road": 3,
+          "at": [
+            656.0901,
+            637.5385
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "siege_workshop.plate",
+          "screenGap": 4.8112,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 37.5022,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3806,
+      "intrusions": []
+    },
+    {
+      "id": "540-north",
+      "labels": {
+        "count": 15,
+        "name": 11.0833,
+        "level": 9.5
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.0021,
+          "road": 3,
+          "at": [
+            656.0901,
+            637.5385
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "siege_workshop.plate",
+          "screenGap": 4.8112,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 20.5022,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3767,
+      "intrusions": []
+    },
+    {
+      "id": "483-north",
+      "labels": {
+        "count": 15,
+        "name": 9.7903,
+        "level": 8.3917
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.0016,
+          "road": 3,
+          "at": [
+            656.0901,
+            637.5385
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "siege_workshop.plate",
+          "screenGap": 4.2495,
+          "hits": 0,
+          "halfDiagonal": 0.0753
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 5.6269,
+          "hits": 0,
+          "halfDiagonal": 0.0753
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3767,
+      "intrusions": []
+    },
+    {
+      "id": "480-north",
+      "labels": {
+        "count": 15,
+        "name": 9.7222,
+        "level": 8.3333
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.0017,
+          "road": 3,
+          "at": [
+            656.0901,
+            637.5385
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "siege_workshop.plate",
+          "screenGap": 4.2203,
+          "hits": 0,
+          "halfDiagonal": 0.0748
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 4.3703,
+          "hits": 0,
+          "halfDiagonal": 0.0748
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3767,
+      "intrusions": []
+    },
+    {
+      "id": "361-north",
+      "labels": {
+        "count": 15,
+        "name": 9.0292,
+        "level": 8.0259
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.1261,
+          "road": 3,
+          "at": [
+            656.3275,
+            637.6154
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "siege_workshop.plate",
+          "screenGap": 3.0481,
+          "hits": 0,
+          "halfDiagonal": 0.054
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 4.3144,
+          "hits": 0,
+          "halfDiagonal": 0.054
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3767,
+      "intrusions": []
+    },
+    {
+      "id": "360-north",
+      "labels": {
+        "count": 15,
+        "name": 9,
+        "level": 8
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.1263,
+          "road": 3,
+          "at": [
+            656.3275,
+            637.6154
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "siege_workshop.plate",
+          "screenGap": 3.0386,
+          "hits": 0,
+          "halfDiagonal": 0.0539
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 4.1066,
+          "hits": 0,
+          "halfDiagonal": 0.0539
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3767,
+      "intrusions": []
+    },
+    {
+      "id": "641-south",
+      "labels": {
+        "count": 15,
+        "name": 11.0833,
+        "level": 9.5
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "embassy",
+          "margin": 1.409,
+          "road": 2,
+          "at": [
+            337.6449,
+            479.215
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "drill_ground.icon",
+          "screenGap": 36.7086,
+          "hits": 0,
+          "halfDiagonal": 0.0911
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "lumber_camp.icon",
+          "screenGap": 23.24,
+          "hits": 0,
+          "halfDiagonal": 0.0911
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.4182,
+      "intrusions": []
+    },
+    {
+      "id": "600-south",
+      "labels": {
+        "count": 15,
+        "name": 11.0833,
+        "level": 9.5
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.1874,
+          "road": 6,
+          "at": [
+            1167.2197,
+            475.1711
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "warehouse.plate",
+          "screenGap": 33.9952,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "lumber_camp.icon",
+          "screenGap": 21.7536,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.4182,
+      "intrusions": []
+    },
+    {
+      "id": "540-south",
+      "labels": {
+        "count": 15,
+        "name": 11.0833,
+        "level": 9.5
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.1874,
+          "road": 6,
+          "at": [
+            1167.2197,
+            475.1711
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "warehouse.plate",
+          "screenGap": 33.9952,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 20.5022,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.4182,
+      "intrusions": []
+    },
+    {
+      "id": "463-south",
+      "labels": {
+        "count": 15,
+        "name": 9.3366,
+        "level": 8.0028
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.188,
+          "road": 6,
+          "at": [
+            1167.2197,
+            475.1711
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "warehouse.plate",
+          "screenGap": 28.6369,
+          "hits": 0,
+          "halfDiagonal": 0.0718
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 4.9163,
+          "hits": 0,
+          "halfDiagonal": 0.0718
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.4182,
+      "intrusions": []
+    },
+    {
+      "id": "462-south",
+      "labels": {
+        "count": 15,
+        "name": 11.975,
+        "level": 10.6444
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "embassy",
+          "margin": 1.1931,
+          "road": 1,
+          "at": [
+            255.4381,
+            332.4848
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "drill_ground.plate",
+          "screenGap": 27.8999,
+          "hits": 0,
+          "halfDiagonal": 0.0717
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 4.8308,
+          "hits": 0,
+          "halfDiagonal": 0.0717
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.4182,
+      "intrusions": []
+    },
+    {
+      "id": "444-south",
+      "labels": {
+        "count": 15,
+        "name": 11.45,
+        "level": 10.1778
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "embassy",
+          "margin": 1.1928,
+          "road": 1,
+          "at": [
+            255.4381,
+            332.4848
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "drill_ground.plate",
+          "screenGap": 26.6774,
+          "hits": 0,
+          "halfDiagonal": 0.0685
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 5.2912,
+          "hits": 0,
+          "halfDiagonal": 0.0685
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.4182,
+      "intrusions": []
+    },
+    {
+      "id": "361-south",
+      "labels": {
+        "count": 15,
+        "name": 9.0292,
+        "level": 8.0259
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.2507,
+          "road": 6,
+          "at": [
+            1167.7126,
+            475.2529
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "drill_ground.plate",
+          "screenGap": 21.0362,
+          "hits": 0,
+          "halfDiagonal": 0.054
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 4.3144,
+          "hits": 0,
+          "halfDiagonal": 0.054
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.4182,
+      "intrusions": []
+    },
+    {
+      "id": "360-south",
+      "labels": {
+        "count": 15,
+        "name": 9,
+        "level": 8
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.2529,
+          "road": 6,
+          "at": [
+            1167.7126,
+            475.2529
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "drill_ground.plate",
+          "screenGap": 20.9687,
+          "hits": 0,
+          "halfDiagonal": 0.0539
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 4.1066,
+          "hits": 0,
+          "halfDiagonal": 0.0539
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.4182,
+      "intrusions": []
+    },
+    {
+      "id": "600-mixed",
+      "labels": {
+        "count": 15,
+        "name": 11.0833,
+        "level": 9.5
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "archery_range",
+          "margin": 1.1874,
+          "road": 6,
+          "at": [
+            1167.2197,
+            475.1711
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "warehouse.plate",
+          "screenGap": 8.4592,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 37.5022,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3972,
+      "intrusions": []
+    },
+    {
+      "id": "540-mixed",
+      "labels": {
+        "count": 15,
+        "name": 11.0833,
+        "level": 9.5
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "archery_range",
+          "margin": 1.1874,
+          "road": 6,
+          "at": [
+            1167.2197,
+            475.1711
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "warehouse.plate",
+          "screenGap": 8.4592,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 20.5022,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3972,
+      "intrusions": []
+    },
+    {
+      "id": "484-mixed",
+      "labels": {
+        "count": 15,
+        "name": 9.813,
+        "level": 8.4111
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "archery_range",
+          "margin": 1.1883,
+          "road": 6,
+          "at": [
+            1167.2197,
+            475.1711
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "warehouse.plate",
+          "screenGap": 7.4902,
+          "hits": 0,
+          "halfDiagonal": 0.0755
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 5.7124,
+          "hits": 0,
+          "halfDiagonal": 0.0755
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3972,
+      "intrusions": []
+    },
+    {
+      "id": "483-mixed",
+      "labels": {
+        "count": 15,
+        "name": 9.7903,
+        "level": 8.3917
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "archery_range",
+          "margin": 1.1875,
+          "road": 6,
+          "at": [
+            1167.2197,
+            475.1711
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "warehouse.plate",
+          "screenGap": 7.4715,
+          "hits": 0,
+          "halfDiagonal": 0.0753
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 5.6269,
+          "hits": 0,
+          "halfDiagonal": 0.0753
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3972,
+      "intrusions": []
+    },
+    {
+      "id": "390-mixed",
+      "labels": {
+        "count": 15,
+        "name": 9.875,
+        "level": 8.7778
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "siege_workshop",
+          "margin": 1.0322,
+          "road": 0,
+          "at": [
+            585.6409,
+            750.73
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "warehouse.plate",
+          "screenGap": 5.8626,
+          "hits": 0,
+          "halfDiagonal": 0.0591
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 4.6726,
+          "hits": 0,
+          "halfDiagonal": 0.0591
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3972,
+      "intrusions": []
+    },
+    {
+      "id": "360-mixed",
+      "labels": {
+        "count": 15,
+        "name": 9,
+        "level": 8
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "siege_workshop",
+          "margin": 1.0313,
+          "road": 0,
+          "at": [
+            585.6409,
+            750.73
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "warehouse.plate",
+          "screenGap": 5.3426,
+          "hits": 0,
+          "halfDiagonal": 0.0539
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 4.1066,
+          "hits": 0,
+          "halfDiagonal": 0.0539
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3972,
+      "intrusions": []
+    },
+    {
+      "id": "600-partial",
+      "labels": {
+        "count": 8,
+        "name": 11.0833,
+        "level": 9.5
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "lumber_camp",
+          "margin": 1.237,
+          "road": 2,
+          "at": [
+            430.2262,
+            454.3766
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "DetailBuildButton",
+          "screenGap": 42.9757,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 37.5022,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        }
+      ],
+      "blocked": [],
+      "sampled": 286920,
+      "maxHalfDiagonal": 0.3806,
+      "intrusions": []
+    },
+    {
+      "id": "540-partial",
+      "labels": {
+        "count": 8,
+        "name": 11.0833,
+        "level": 9.5
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "lumber_camp",
+          "margin": 1.237,
+          "road": 2,
+          "at": [
+            430.2262,
+            454.3766
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "DetailBuildButton",
+          "screenGap": 42.9757,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 20.5022,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        }
+      ],
+      "blocked": [],
+      "sampled": 286920,
+      "maxHalfDiagonal": 0.3405,
+      "intrusions": []
+    },
+    {
+      "id": "360-partial",
+      "labels": {
+        "count": 8,
+        "name": 9,
+        "level": 8
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "lumber_camp",
+          "margin": 1.4596,
+          "road": 2,
+          "at": [
+            429.2552,
+            454.6138
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "NavBar",
+          "screenGap": 28.1546,
+          "hits": 0,
+          "halfDiagonal": 0.0539
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 4.1066,
+          "hits": 0,
+          "halfDiagonal": 0.0539
+        }
+      ],
+      "blocked": [],
+      "sampled": 286920,
+      "maxHalfDiagonal": 0.3405,
+      "intrusions": []
+    },
+    {
+      "id": "360-swap",
+      "labels": {
+        "count": 15,
+        "name": 9,
+        "level": 8
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.1263,
+          "road": 3,
+          "at": [
+            656.3275,
+            637.6154
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "siege_workshop.plate",
+          "screenGap": 3.0386,
+          "hits": 0,
+          "halfDiagonal": 0.0539
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 4.1066,
+          "hits": 0,
+          "halfDiagonal": 0.0539
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3767,
+      "intrusions": []
+    },
+    {
+      "id": "600-swap",
+      "labels": {
+        "count": 15,
+        "name": 11.0833,
+        "level": 9.5
+      },
+      "projectionError": 0,
+      "margins": {
+        "foot": {
+          "name": "p11",
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "margin": 1.0021,
+          "road": 3,
+          "at": [
+            656.0901,
+            637.5385
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "margin": 1.0979,
+          "road": 0,
+          "at": [
+            563.4777,
+            760.5163
+          ]
+        }
+      },
+      "walls": [
+        {
+          "name": "CityWallWest",
+          "samples": 112155,
+          "closest": "siege_workshop.plate",
+          "screenGap": 4.8112,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        },
+        {
+          "name": "CityWallEast",
+          "samples": 108875,
+          "closest": "NavBar",
+          "screenGap": 37.5022,
+          "hits": 0,
+          "halfDiagonal": 0.0853
+        }
+      ],
+      "blocked": [],
+      "sampled": 460363,
+      "maxHalfDiagonal": 0.3806,
+      "intrusions": []
+    }
+  ]
+}

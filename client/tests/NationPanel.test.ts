@@ -106,7 +106,8 @@ test('无国家：同时给「创建」与「可加入列表」两条路，其�
   assert.equal(view.candidates.length, 1)
   assert.equal(view.candidates[0]?.name, '北伐营')
   assert.equal(view.candidates[0]?.enabled, true, '能不能加入由服务端判（冷却/名额），客户端不预判')
-  assert.notEqual(view.candidatesNotice, null)
+  assert.equal(view.candidatesNotice, '下面是本服现有的国家（不是全部）。')
+  assert.equal(view.candidates[0]?.actionText, '申请加入')
   for (const key of ['leave', 'disband', 'spend'] as const) {
     assert.equal(view[key].enabled, false, `${key} 在无国家时必须灰`)
     assert.equal(view[key].reason, '你还不在任何国家里', `${key} 灰了要写明为什么`)
@@ -117,10 +118,14 @@ test('无国家：同时给「创建」与「可加入列表」两条路，其�
   assert.equal(inNation.found.reason, '你已经在一个国家里')
 })
 
-test('可加入列表为空：说一句"本服还没有国家"，不是一片空白', () => {
-  const view = buildNationPanel(input())
-  assert.equal(view.candidates.length, 0)
-  assert.match(String(view.candidatesNotice), /还没有国家/)
+test('国家榜候选为空时只说明当前列表，保留创建入口和读取失败提示', () => {
+  for (const notice of [null, '暂时无法读取排行榜']) {
+    const view = buildNationPanel(input({ notice }))
+    assert.equal(view.candidates.length, 0)
+    assert.equal(view.candidatesNotice, '暂无候选国家，请稍后再查看。')
+    assert.equal(view.found.enabled, true)
+    assert.equal(view.notice, notice)
+  }
 })
 
 test('有国家：概况逐字段等于服务端下发值，客户端不重算', () => {
@@ -792,3 +797,18 @@ test('历史已结束战事仍可看，下一王城窗口开放时宣战入口�
   assert.equal(buildWarSection(null).windowOpen, null)
 })
 
+
+
+test('国家科技复用个人科技的未知学派和效果回退，原始编号与研究权限保留', () => {
+  const source = techRow({ techId: 'nation_tech_future', name: '服务端国家科技名',
+    school: 'FUTURE_INTERNAL_SCHOOL' as never, effectAttr: 'FUTURE_INTERNAL_EFFECT' as never,
+    canResearch: false, blockedReason: 'NOT_OFFICER' })
+  const row = buildNationTechSection(techResp({ techs: [source] })).rows[0]
+  assert.equal(row?.key, 'nation_tech_future')
+  assert.equal(row?.titleText, '服务端国家科技名 · 未知学派')
+  assert.equal(row?.effectText, '未知科技效果 +4%/级')
+  assert.equal(row?.enabled, false)
+  assert.equal(row?.reason, '你没有研究国家科技的权限')
+  assert.doesNotMatch(`${row?.titleText} ${row?.effectText}`, /FUTURE_INTERNAL/)
+  assert.equal(source.school, 'FUTURE_INTERNAL_SCHOOL')
+})

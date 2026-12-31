@@ -154,6 +154,17 @@ export class GachaDisclosureView extends Component {
     this.onClose?.()
   }
 
+  /** 清理尚未挂载或已经显示的内容，不再触发用户关闭回调。 */
+  resetSession(): void {
+    this.node.active = false
+    this.pending = null
+    this.disclosure = null
+    if (this.titleLabel) this.titleLabel.string = ''
+    if (this.footerLabel) this.footerLabel.string = ''
+    if (this.disclosureLabel) this.disclosureLabel.string = ''
+    for (const row of this.rowNodes) row.active = false
+  }
+
   private addLabel(parent: Node, name: string, x: number, y: number, color: Color, fontSize: number): Label {
     const node = new Node(name)
     node.layer = parent.layer

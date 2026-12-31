@@ -1,0 +1,72 @@
+{
+  "task": "CITY-ART-03 current-source actual-viewport review",
+  "sourceHead": "e833f0d6fde2d992ada487a64a595cc8bf38e1bd",
+  "contract": "art-src/内城场景美术_VibeCoding规格.md:185",
+  "build": {
+    "workingDirectory": "D:/tmp/ironoath-release-20261205/tmp/city-art03-runtime-20261213-e833f0d6/source-worktree",
+    "command": "env -u ELECTRON_RUN_AS_NODE WEBMOBILE_LOG=/d/tmp/ironoath-release-20261205/tmp/city-art03-runtime-20261213-e833f0d6/build.actual.log bash scripts/build-webmobile.sh",
+    "wrapperExitCode": 0,
+    "cocosRawExitCode": 36,
+    "wrapperVerdict": "artifact ready; missing or invalid = 0; profiler overlay disabled",
+    "buildDurationMs": 20395,
+    "artifactFiles": 340,
+    "artifactManifestSha256": "57fc81bd23ea29452a198a5d0cad8443746ff61d83f8c205a6fadba295bad189",
+    "oldPrimaryWorktreeArtifactPreserved": true,
+    "buildLogSha256": "EA44DF21E08B2E8D27B91E2405E1D02D01ACA9A53AF416AF8D86375F4D4B054B"
+  },
+  "runtime": {
+    "command": "node tmp/city-art03-runtime-20261213-e833f0d6/verify-city-art03.mjs",
+    "workingDirectory": "D:/tmp/ironoath-release-20261205/tmp/city-art03-runtime-20261213-e833f0d6/source-worktree",
+    "exitCode": 0,
+    "fixture": "local HTTP/WS in-memory fixture; five existing registered grid anchors; realBackendReached=false",
+    "previewOrigin": "http://127.0.0.1:54080",
+    "viewports": ["1440x900", "960x600", "960x360"],
+    "report": "tmp/city-art03-runtime-20261213-e833f0d6/browser/browser-report.actual.json",
+    "reportExit": 0,
+    "artifactManifestStableDuringRun": true,
+    "blockedRequests": 0,
+    "failedRequests": 0,
+    "unexpectedFixturePaths": ["/army/list", "/hero/list", "/bag/list", "/resource/detail", "/stage/list", "/stamina", "/social/summary", "/player/power", "/quest/list", "/social/reddot"],
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "cleanup": "Playwright browser and local preview server closed in verifier finally block"
+  },
+  "screenshots": {
+    "1440x900": {"path": "tmp/city-art03-runtime-20261213-e833f0d6/browser/city-art03-1440x900.png", "bytes": 2242279, "sha256": "9545cd2f6bb36c196f9e1c49298d3257b4eeb7825d8962a7a4af063a47cabc90"},
+    "960x600": {"path": "tmp/city-art03-runtime-20261213-e833f0d6/browser/city-art03-960x600.png", "bytes": 1125286, "sha256": "b243bf835471b097826e5401a3080198f5c04715bcb9b4ea0932be1214dcc066"},
+    "960x360": {"path": "tmp/city-art03-runtime-20261213-e833f0d6/browser/city-art03-960x360.png", "bytes": 655636, "sha256": "65b0b74c8431fed1a94e1b0836a3e03de2daef8feb5144816214de09bbe1a384"}
+  },
+  "visualReview": {
+    "reviewedOriginalPngs": true,
+    "result": "FAIL",
+    "observations": [
+      "1440x900: main keep and warehouse are identifiable; academy-like name badge is visible without a clearly identifiable matching building; barracks and farm are not identifiable in the captured viewport.",
+      "960x600: the same key structures are absent or visually unidentifiable; active Cocos nodes and nonempty labels do not establish viewport visibility.",
+      "960x360: the keep is reduced and close to the top HUD, warehouse remains visible, academy-like badge is visible, and a lower structure is partly hidden by the bottom navigation; barracks is not identifiable.",
+      "The required distinction of all five buildings and the grounding/light-direction checks are not demonstrated."
+    ],
+    "limitation": "The verifier's activeInHierarchy assertions are structural only; report records no screen-space bounds or pixel visibility oracle. Unexpected fixture paths were withheld with code 19001, so this is isolated layout evidence, not a full-client acceptance run."
+  },
+  "boundaries": {
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "productSourceChanged": false,
+    "overallVisualAcceptance": "UNACCEPTED",
+    "complete": false
+  },
+  "closeoutValidation": {
+    "dateLocal": "2026-12-14",
+    "commands": [
+      {"command": "node scripts/check-checklist-table.js 收口清单.md", "exitCode": 0},
+      {"command": "node scripts/check-checklist-append-only.js 收口清单.md", "exitCode": 0, "result": "all 5929 nonempty HEAD lines retained"},
+      {"command": "node scripts/check-new-table-rows.js 验收矩阵.md 上线检查清单.md 待完善收口_VibeCoding开发包.md CC开发全流程.md DSH线台账_2026-10-19.md 客户端发送口缺口清单.md", "exitCode": 0, "result": "six documents; zero new or rewritten table rows at validation time"},
+      {"command": "node --test scripts/check-new-table-rows.test.mjs", "exitCode": 0, "passed": 10, "failed": 0, "skipped": 0, "environment": "TEMP/TMP/TMPDIR redirected to writable session scratch C:/Users/Admin/.codex/visualizations/2026/12/12/01a267e7-3609-79f1-bc30-9f79fc27f216/check-new-table-rows-fixtures"}
+    ],
+    "failedAttempts": [
+      "Two runs with default os.tmpdir() exited 1 (0/10 pass): fixture Git initialization could not create .git/HEAD under C:/Users/Admin/AppData/Local/Temp.",
+      "An initial scratch redirection setup exited 1 (0/10 pass) because the PowerShell directory-creation parameter was invalid; the missing temp directory caused ENOENT before fixture setup. Recreated with a valid PowerShell path parameter; subsequent redirected run passed 10/10."
+    ]
+  },
+  "finishedAtUtc": "2026-12-13T12:46:52.680Z"
+}

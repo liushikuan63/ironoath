@@ -1,0 +1,684 @@
+{
+  "base": "tmp/city-art05-a16-20261223-run01",
+  "columns": [
+    "scenario",
+    "responseCode",
+    "queueBefore",
+    "queueAfter",
+    "WOOD",
+    "STONE",
+    "IRON",
+    "GRAIN",
+    "GOLD",
+    "STAMINA"
+  ],
+  "runs": [
+    {
+      "height": 360,
+      "report": "360/city-art-05-report.actual.json",
+      "baseline": "5e69426edc322a1b128d53228569c1602f3d5ce94f50cd223ac9a694365af6bd",
+      "changes": [
+        [
+          "build",
+          0,
+          0,
+          1,
+          -700,
+          -300,
+          -300,
+          -200,
+          0,
+          0
+        ],
+        [
+          "cancel-build",
+          0,
+          1,
+          0,
+          420,
+          180,
+          180,
+          120,
+          0,
+          0
+        ],
+        [
+          "upgrade",
+          0,
+          0,
+          1,
+          -800,
+          -400,
+          -200,
+          0,
+          0,
+          0
+        ],
+        [
+          "cancel-upgrade",
+          0,
+          1,
+          0,
+          480,
+          240,
+          120,
+          0,
+          0,
+          0
+        ],
+        [
+          "build-rejected",
+          3006,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "upgrade-rejected",
+          3006,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "collect-rejected",
+          3004,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "collect",
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "clock": [
+        {
+          "label": "stable-first",
+          "screenshot": "clock-stable-first.png",
+          "frame": 233,
+          "shown": 43,
+          "pct": 2,
+          "remaining": 44654,
+          "displayRange": [
+            43,
+            43
+          ],
+          "networkRange": [
+            43,
+            43
+          ],
+          "progressRange": [
+            2,
+            2
+          ],
+          "viewMinusLaterGlobalMs": -3,
+          "requestMs": 2,
+          "drawMs": 3,
+          "uiFloor": 43,
+          "apiCeil": 45
+        },
+        {
+          "label": "stable-second",
+          "screenshot": "clock-stable-second.png",
+          "frame": 353,
+          "shown": 41,
+          "pct": 7,
+          "remaining": 42704,
+          "displayRange": [
+            41,
+            41
+          ],
+          "networkRange": [
+            41,
+            41
+          ],
+          "progressRange": [
+            7,
+            7
+          ],
+          "viewMinusLaterGlobalMs": -3,
+          "requestMs": 3,
+          "drawMs": 3,
+          "uiFloor": 41,
+          "apiCeil": 43
+        },
+        {
+          "label": "barracks-first",
+          "screenshot": "clock-barracks-first.png",
+          "frame": 473,
+          "shown": 39,
+          "pct": 2,
+          "remaining": 39866,
+          "displayRange": [
+            39,
+            39
+          ],
+          "networkRange": [
+            39,
+            39
+          ],
+          "progressRange": [
+            2,
+            2
+          ],
+          "viewMinusLaterGlobalMs": -2,
+          "requestMs": 3,
+          "drawMs": 3,
+          "uiFloor": 39,
+          "apiCeil": 40
+        },
+        {
+          "label": "barracks-second",
+          "screenshot": "clock-barracks-second.png",
+          "frame": 593,
+          "shown": 37,
+          "pct": 7,
+          "remaining": 38139,
+          "displayRange": [
+            37,
+            37
+          ],
+          "networkRange": [
+            37,
+            37
+          ],
+          "progressRange": [
+            7,
+            7
+          ],
+          "viewMinusLaterGlobalMs": -2,
+          "requestMs": 2,
+          "drawMs": 3,
+          "uiFloor": 37,
+          "apiCeil": 39
+        }
+      ],
+      "counts": {
+        "states": 19,
+        "images": 37,
+        "cityClicks": 25,
+        "dismissals": 5,
+        "drags": 4,
+        "writes": 8,
+        "rejected": 3,
+        "http": 137,
+        "fallbackGets": 60,
+        "clock": 4,
+        "rejectedClockControls": 4
+      }
+    },
+    {
+      "height": 540,
+      "report": "540/city-art-05-report.actual.json",
+      "baseline": "0f02e3a40a35ea193ea36f3bae9f45427463f3a9e70a496020cfa67cbeafb502",
+      "changes": [
+        [
+          "build",
+          0,
+          0,
+          1,
+          -700,
+          -300,
+          -300,
+          -200,
+          0,
+          0
+        ],
+        [
+          "cancel-build",
+          0,
+          1,
+          0,
+          420,
+          180,
+          180,
+          120,
+          0,
+          0
+        ],
+        [
+          "upgrade",
+          0,
+          0,
+          1,
+          -800,
+          -400,
+          -200,
+          0,
+          0,
+          0
+        ],
+        [
+          "cancel-upgrade",
+          0,
+          1,
+          0,
+          480,
+          240,
+          120,
+          0,
+          0,
+          0
+        ],
+        [
+          "build-rejected",
+          3006,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "upgrade-rejected",
+          3006,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "collect-rejected",
+          3004,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "collect",
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "clock": [
+        {
+          "label": "stable-first",
+          "screenshot": "clock-stable-first.png",
+          "frame": 192,
+          "shown": 44,
+          "pct": 1,
+          "remaining": 44626,
+          "displayRange": [
+            44,
+            44
+          ],
+          "networkRange": [
+            44,
+            44
+          ],
+          "progressRange": [
+            1,
+            1
+          ],
+          "viewMinusLaterGlobalMs": -1,
+          "requestMs": 6,
+          "drawMs": 3,
+          "uiFloor": 44,
+          "apiCeil": 45
+        },
+        {
+          "label": "stable-second",
+          "screenshot": "clock-stable-second.png",
+          "frame": 311,
+          "shown": 42,
+          "pct": 5,
+          "remaining": 43313,
+          "displayRange": [
+            42,
+            42
+          ],
+          "networkRange": [
+            42,
+            42
+          ],
+          "progressRange": [
+            5,
+            5
+          ],
+          "viewMinusLaterGlobalMs": -1,
+          "requestMs": 3,
+          "drawMs": 3,
+          "uiFloor": 42,
+          "apiCeil": 44
+        },
+        {
+          "label": "barracks-first",
+          "screenshot": "clock-barracks-first.png",
+          "frame": 424,
+          "shown": 39,
+          "pct": 1,
+          "remaining": 39807,
+          "displayRange": [
+            39,
+            39
+          ],
+          "networkRange": [
+            39,
+            39
+          ],
+          "progressRange": [
+            1,
+            1
+          ],
+          "viewMinusLaterGlobalMs": -1,
+          "requestMs": 4,
+          "drawMs": 3,
+          "uiFloor": 39,
+          "apiCeil": 40
+        },
+        {
+          "label": "barracks-second",
+          "screenshot": "clock-barracks-second.png",
+          "frame": 543,
+          "shown": 37,
+          "pct": 6,
+          "remaining": 38372,
+          "displayRange": [
+            37,
+            37
+          ],
+          "networkRange": [
+            37,
+            37
+          ],
+          "progressRange": [
+            6,
+            6
+          ],
+          "viewMinusLaterGlobalMs": -1,
+          "requestMs": 3,
+          "drawMs": 3,
+          "uiFloor": 37,
+          "apiCeil": 39
+        }
+      ],
+      "counts": {
+        "states": 19,
+        "images": 37,
+        "cityClicks": 25,
+        "dismissals": 5,
+        "drags": 4,
+        "writes": 8,
+        "rejected": 3,
+        "http": 137,
+        "fallbackGets": 60,
+        "clock": 4,
+        "rejectedClockControls": 4
+      }
+    },
+    {
+      "height": 600,
+      "report": "600/city-art-05-report.actual.json",
+      "baseline": "b34d71189baa2db87f5b344a8fea040ab5dec18c3cf3b804acb731ae462a0902",
+      "changes": [
+        [
+          "build",
+          0,
+          0,
+          1,
+          -700,
+          -300,
+          -300,
+          -200,
+          0,
+          0
+        ],
+        [
+          "cancel-build",
+          0,
+          1,
+          0,
+          420,
+          180,
+          180,
+          120,
+          0,
+          0
+        ],
+        [
+          "upgrade",
+          0,
+          0,
+          1,
+          -800,
+          -400,
+          -200,
+          0,
+          0,
+          0
+        ],
+        [
+          "cancel-upgrade",
+          0,
+          1,
+          0,
+          480,
+          240,
+          120,
+          0,
+          0,
+          0
+        ],
+        [
+          "build-rejected",
+          3006,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "upgrade-rejected",
+          3006,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "collect-rejected",
+          3004,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "collect",
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "clock": [
+        {
+          "label": "stable-first",
+          "screenshot": "clock-stable-first.png",
+          "frame": 208,
+          "shown": 44,
+          "pct": 1,
+          "remaining": 44535,
+          "displayRange": [
+            44,
+            44
+          ],
+          "networkRange": [
+            44,
+            44
+          ],
+          "progressRange": [
+            1,
+            1
+          ],
+          "viewMinusLaterGlobalMs": -1,
+          "requestMs": 3,
+          "drawMs": 3,
+          "uiFloor": 44,
+          "apiCeil": 45
+        },
+        {
+          "label": "stable-second",
+          "screenshot": "clock-stable-second.png",
+          "frame": 326,
+          "shown": 42,
+          "pct": 5,
+          "remaining": 43353,
+          "displayRange": [
+            42,
+            42
+          ],
+          "networkRange": [
+            42,
+            42
+          ],
+          "progressRange": [
+            5,
+            5
+          ],
+          "viewMinusLaterGlobalMs": -1,
+          "requestMs": 3,
+          "drawMs": 3,
+          "uiFloor": 42,
+          "apiCeil": 44
+        },
+        {
+          "label": "barracks-first",
+          "screenshot": "clock-barracks-first.png",
+          "frame": 440,
+          "shown": 39,
+          "pct": 0,
+          "remaining": 39790,
+          "displayRange": [
+            39,
+            39
+          ],
+          "networkRange": [
+            39,
+            39
+          ],
+          "progressRange": [
+            0,
+            0
+          ],
+          "viewMinusLaterGlobalMs": -1,
+          "requestMs": 4,
+          "drawMs": 3,
+          "uiFloor": 39,
+          "apiCeil": 40
+        },
+        {
+          "label": "barracks-second",
+          "screenshot": "clock-barracks-second.png",
+          "frame": 558,
+          "shown": 37,
+          "pct": 5,
+          "remaining": 38624,
+          "displayRange": [
+            37,
+            37
+          ],
+          "networkRange": [
+            37,
+            37
+          ],
+          "progressRange": [
+            5,
+            5
+          ],
+          "viewMinusLaterGlobalMs": -1,
+          "requestMs": 3,
+          "drawMs": 2,
+          "uiFloor": 37,
+          "apiCeil": 39
+        }
+      ],
+      "counts": {
+        "states": 19,
+        "images": 37,
+        "cityClicks": 25,
+        "dismissals": 5,
+        "drags": 4,
+        "writes": 8,
+        "rejected": 3,
+        "http": 137,
+        "fallbackGets": 60,
+        "clock": 4,
+        "rejectedClockControls": 4
+      }
+    }
+  ],
+  "totals": {
+    "states": 57,
+    "images": 111,
+    "cityClicks": 75,
+    "dismissals": 15,
+    "drags": 12,
+    "writes": 24,
+    "rejected": 9,
+    "http": 411,
+    "fallbackGets": 180,
+    "clock": 12,
+    "rejectedClockControls": 12
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "task": "CITY-ART-03 #2757 manual visual review",
+  "sourceHead": "23fa8a3b200c071092ac38b8570e2fc19bf15acb",
+  "builtHead": "e833f0d6fde2d992ada487a64a595cc8bf38e1bd",
+  "runExitCode": 0,
+  "viewport": "960x360",
+  "zoom": 1.0,
+  "findings": [
+    {
+      "result": "identifiable",
+      "building": "main_city"
+    },
+    {
+      "result": "identifiable",
+      "building": "barracks"
+    },
+    {
+      "result": "identifiable",
+      "building": "warehouse"
+    },
+    {
+      "result": "partially occluded by right-side 资源教学 button",
+      "building": "academy"
+    },
+    {
+      "result": "identifiable",
+      "building": "farm"
+    }
+  ],
+  "acceptance": {
+    "overallVisual": "FAIL",
+    "CITY_ART_03": "FAIL",
+    "CITY_ART_06": "NOT_TESTED",
+    "projectComplete": false
+  }
+}

@@ -1,0 +1,310 @@
+[
+  {
+    "type": "archery_range",
+    "part": "base",
+    "expected": "bld_d347bd68_archery_range",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 30
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-25",
+          "ui": [
+            201,
+            228
+          ]
+        }
+      ],
+      "frame": 34
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      201,
+      372
+    ],
+    "actualDiamonds": [
+      "archery_range"
+    ],
+    "diamonds": [
+      "archery_range"
+    ],
+    "plates": [],
+    "point": [
+      201.83999999999997,
+      372.5039999999999
+    ],
+    "actual": [
+      201.83999999999997,
+      372.5039999999999
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_archery_range",
+      "title": "箭场 Lv1",
+      "visible": true,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "archery_range",
+    "part": "plate",
+    "expected": "bld_d347bd68_archery_range",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 18
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-25",
+          "ui": [
+            179,
+            185
+          ]
+        }
+      ],
+      "frame": 21
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      179,
+      415
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [
+      "archery_range"
+    ],
+    "point": [
+      179.03949999999998,
+      415.57050000000004
+    ],
+    "actual": [
+      179.03949999999998,
+      415.57050000000004
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_archery_range",
+      "title": "箭场 Lv1",
+      "visible": true,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "archery_range",
+    "part": "inner-foot",
+    "expected": "bld_d347bd68_archery_range",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-25",
+          "ui": [
+            201,
+            226
+          ]
+        }
+      ],
+      "frame": 25
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      201,
+      374
+    ],
+    "actualDiamonds": [
+      "archery_range"
+    ],
+    "diamonds": [
+      "archery_range"
+    ],
+    "plates": [],
+    "point": [
+      201.83999999999997,
+      374.5039999999999
+    ],
+    "actual": [
+      201.83999999999997,
+      374.5039999999999
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_archery_range",
+      "title": "箭场 Lv1",
+      "visible": true,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "wall",
+    "part": "base",
+    "expected": "bld_d347bd68_wall",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-32",
+          "ui": [
+            217,
+            202
+          ]
+        }
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      217,
+      398
+    ],
+    "actualDiamonds": [
+      "wall"
+    ],
+    "diamonds": [
+      "wall"
+    ],
+    "plates": [],
+    "point": [
+      217.344,
+      398.03999999999996
+    ],
+    "actual": [
+      217.344,
+      398.03999999999996
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_wall",
+      "title": "城墙 Lv1",
+      "visible": true,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "wall",
+    "part": "plate",
+    "expected": "bld_d347bd68_wall",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-32",
+          "ui": [
+            247,
+            190
+          ]
+        }
+      ],
+      "frame": 25
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      247,
+      410
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [
+      "wall"
+    ],
+    "point": [
+      247.74349999999998,
+      410.7065
+    ],
+    "actual": [
+      247.74349999999998,
+      410.7065
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_wall",
+      "title": "城墙 Lv1",
+      "visible": true,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "type": "wall",
+    "part": "inner-foot",
+    "expected": "bld_d347bd68_wall",
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 20
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-32",
+          "ui": [
+            217,
+            200
+          ]
+        }
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.95,
+    "observed": [
+      217,
+      400
+    ],
+    "actualDiamonds": [
+      "wall"
+    ],
+    "diamonds": [
+      "wall"
+    ],
+    "plates": [],
+    "point": [
+      217.344,
+      400.03999999999996
+    ],
+    "actual": [
+      217.344,
+      400.03999999999996
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_wall",
+      "title": "城墙 Lv1",
+      "visible": true,
+      "zoom": 0.95,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  }
+]

@@ -1,0 +1,308 @@
+{
+  "units": "screen px",
+  "frames": [
+    {
+      "id": "600-north",
+      "zoom": 0.95,
+      "clearance": {
+        "towerGap": 99.7037,
+        "opening": 72.96,
+        "gate": 37.08,
+        "buildings": 36.681
+      },
+      "clicks": 30,
+      "sha256": "1cd1591add6aee150b68dd02a7052adbad4b250eb66add4e0f5a9cc9dd90a485"
+    },
+    {
+      "id": "540-north",
+      "zoom": 0.95,
+      "clearance": {
+        "towerGap": 99.7037,
+        "opening": 72.96,
+        "gate": 20.08,
+        "buildings": 19.681
+      },
+      "clicks": 30,
+      "sha256": "c7f4160f1a3f8ec0cc8836de3e878da7326a81dd80287f08a8cd2f9829f7eeb0"
+    },
+    {
+      "id": "483-north",
+      "zoom": 0.8392,
+      "clearance": {
+        "towerGap": 88.0716,
+        "opening": 64.448,
+        "gate": 5.254,
+        "buildings": 4.901
+      },
+      "clicks": 30,
+      "sha256": "70057f0924c9dce81712dbee758e99ff9d2f0253d3661db368b57bb8234024fb"
+    },
+    {
+      "id": "480-north",
+      "zoom": 0.8333,
+      "clearance": {
+        "towerGap": 87.4594,
+        "opening": 64,
+        "gate": 4,
+        "buildings": 3.65
+      },
+      "clicks": 30,
+      "sha256": "62c9ffc5ead42bebf14bcca095266836d52f0eadefa957b824d0c61c493731cc"
+    },
+    {
+      "id": "361-north",
+      "zoom": 0.6019,
+      "clearance": {
+        "towerGap": 63.1748,
+        "opening": 46.2293,
+        "gate": 4.0469,
+        "buildings": 3.794
+      },
+      "clicks": 30,
+      "sha256": "b1abf7def4820efb0b3fe1867128f402dc576cf1fa0bbbc56fe29269ad6dd9a1"
+    },
+    {
+      "id": "360-north",
+      "zoom": 0.6,
+      "clearance": {
+        "towerGap": 62.9707,
+        "opening": 46.08,
+        "gate": 3.84,
+        "buildings": 3.588
+      },
+      "clicks": 30,
+      "sha256": "69390c1d11183483f0ee86ebf8d562b1c05dff930b7ae25a4ada7da09c8a230e"
+    },
+    {
+      "id": "641-south",
+      "zoom": 0.95,
+      "clearance": {
+        "towerGap": 106.5167,
+        "opening": 77.9456,
+        "gate": 43.7138,
+        "buildings": 46.696
+      },
+      "clicks": 30,
+      "sha256": "d3070c95e07503cab208b290e936cc6cd1f7de17dd93fab90c8c78872afe1814"
+    },
+    {
+      "id": "600-south",
+      "zoom": 0.95,
+      "clearance": {
+        "towerGap": 99.7037,
+        "opening": 72.96,
+        "gate": 37.08,
+        "buildings": 38.505
+      },
+      "clicks": 30,
+      "sha256": "09642b8853e2cf753fce33ab05096a35559d2099a9411b1655eabc84ec4cf9cf"
+    },
+    {
+      "id": "540-south",
+      "zoom": 0.95,
+      "clearance": {
+        "towerGap": 99.7037,
+        "opening": 72.96,
+        "gate": 20.08,
+        "buildings": 21.505
+      },
+      "clicks": 30,
+      "sha256": "3d98e6cb181b0d86a86b773e50bfd5c7ec0b5491faef6d543184733a3d259145"
+    },
+    {
+      "id": "463-south",
+      "zoom": 0.8003,
+      "clearance": {
+        "towerGap": 83.9901,
+        "opening": 61.4613,
+        "gate": 4.5607,
+        "buildings": 5.761
+      },
+      "clicks": 30,
+      "sha256": "bf1dcf55ab30d4a1cc54418d03220e8b3a027274da182f71751607e98db89621"
+    },
+    {
+      "id": "462-south",
+      "zoom": 0.7983,
+      "clearance": {
+        "towerGap": 83.7861,
+        "opening": 61.312,
+        "gate": 4.476,
+        "buildings": 5.674
+      },
+      "clicks": 30,
+      "sha256": "0f58f6be6ed7f62c363661abde42e53295dbdf67b50f0f5919bc013d61258b84"
+    },
+    {
+      "id": "444-south",
+      "zoom": 0.7633,
+      "clearance": {
+        "towerGap": 80.1128,
+        "opening": 58.624,
+        "gate": 4.952,
+        "buildings": 6.097
+      },
+      "clicks": 30,
+      "sha256": "b58e3e837ae7a404d23601068ce8092156d01909f05acc0696354b77541a9ae0"
+    },
+    {
+      "id": "361-south",
+      "zoom": 0.6019,
+      "clearance": {
+        "towerGap": 63.1748,
+        "opening": 46.2293,
+        "gate": 4.0469,
+        "buildings": 4.949
+      },
+      "clicks": 30,
+      "sha256": "4deaee513c88362522e696d40facb6705cab997328fd1d4ff18bb789106f144d"
+    },
+    {
+      "id": "360-south",
+      "zoom": 0.6,
+      "clearance": {
+        "towerGap": 62.9707,
+        "opening": 46.08,
+        "gate": 3.84,
+        "buildings": 4.74
+      },
+      "clicks": 30,
+      "sha256": "6f0f0ce9e161e0ebccbdd690721d7ddcfc558d908ac74e4c0209ef51217a2eed"
+    },
+    {
+      "id": "600-mixed",
+      "zoom": 0.95,
+      "clearance": {
+        "towerGap": 99.7037,
+        "opening": 72.96,
+        "gate": 37.08,
+        "buildings": 36.681
+      },
+      "clicks": 30,
+      "sha256": "c4b84ffdbce0030061c823de374a05c8171ae3687db03ec0f867846dd5701664"
+    },
+    {
+      "id": "540-mixed",
+      "zoom": 0.95,
+      "clearance": {
+        "towerGap": 99.7037,
+        "opening": 72.96,
+        "gate": 20.08,
+        "buildings": 19.681
+      },
+      "clicks": 30,
+      "sha256": "b1c347075b188ef3e1445db1b15a8aeb6a77c07850c15b94db1fcefb73021c3c"
+    },
+    {
+      "id": "484-mixed",
+      "zoom": 0.8411,
+      "clearance": {
+        "towerGap": 88.2756,
+        "opening": 64.5973,
+        "gate": 5.3387,
+        "buildings": 4.986
+      },
+      "clicks": 30,
+      "sha256": "205d391c71e3ac0522236fa8f7c1764f822f834824ae7e534ff7ed49d4fc3a98"
+    },
+    {
+      "id": "483-mixed",
+      "zoom": 0.8392,
+      "clearance": {
+        "towerGap": 88.0716,
+        "opening": 64.448,
+        "gate": 5.254,
+        "buildings": 4.901
+      },
+      "clicks": 30,
+      "sha256": "4100e0135d29bd2455c5979942c6e8d3e7283962830105c05ac4e48e57fb5a80"
+    },
+    {
+      "id": "390-mixed",
+      "zoom": 0.6583,
+      "clearance": {
+        "towerGap": 69.0929,
+        "opening": 50.56,
+        "gate": 4.38,
+        "buildings": 6.737
+      },
+      "clicks": 30,
+      "sha256": "3c9c0c32fc6cdad4582c56c0d49b8776ae608213442026f26a6e0449729c73b2"
+    },
+    {
+      "id": "360-mixed",
+      "zoom": 0.6,
+      "clearance": {
+        "towerGap": 62.9707,
+        "opening": 46.08,
+        "gate": 3.84,
+        "buildings": 5.988
+      },
+      "clicks": 30,
+      "sha256": "e70e7a2604bb3fa16e1930cf09a1a56902c38f3a7e4d4582b6eb263ac29d11e3"
+    },
+    {
+      "id": "600-partial",
+      "zoom": 0.95,
+      "clearance": {
+        "towerGap": 99.7037,
+        "opening": 72.96,
+        "gate": 37.08,
+        "buildings": 175.457
+      },
+      "clicks": 16,
+      "sha256": "dffe317f0246032bb865b9c6c36e67d67bd0ed7f8b2072d85848a749542e69dc"
+    },
+    {
+      "id": "540-partial",
+      "zoom": 0.95,
+      "clearance": {
+        "towerGap": 99.7037,
+        "opening": 72.96,
+        "gate": 20.08,
+        "buildings": 154.657
+      },
+      "clicks": 16,
+      "sha256": "5ae05b6c46467c912c410856dfd3b73e3ddfcc2d853cd061d07b28dec9fd6952"
+    },
+    {
+      "id": "360-partial",
+      "zoom": 0.6,
+      "clearance": {
+        "towerGap": 62.9707,
+        "opening": 46.08,
+        "gate": 3.84,
+        "buildings": 88.836
+      },
+      "clicks": 16,
+      "sha256": "6c3fd0597b054dd5d6f86df622d9102266fd784036ecb4ca1e0ec97f7f166643"
+    },
+    {
+      "id": "360-swap",
+      "zoom": 0.6,
+      "clearance": {
+        "towerGap": 62.9707,
+        "opening": 46.08,
+        "gate": 3.84,
+        "buildings": 3.588
+      },
+      "clicks": 30,
+      "sha256": "8d117c07f3158ef9700a7f4e51244c58252bc043dfc10bdb5738fcbbbad11931"
+    },
+    {
+      "id": "600-swap",
+      "zoom": 0.95,
+      "clearance": {
+        "towerGap": 99.7037,
+        "opening": 72.96,
+        "gate": 37.08,
+        "buildings": 36.681
+      },
+      "clicks": 30,
+      "sha256": "9a64c0309c3a5e254e94f2969357f43e480d37cdf0785c3052fad433d91d43a9"
+    }
+  ],
+  "events": 708,
+  "dismissals": 468,
+  "homes": 8
+}

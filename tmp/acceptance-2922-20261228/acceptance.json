@@ -1,0 +1,244 @@
+{
+  "issue": 2922,
+  "title": "B14 无账榜出窗清理与跨季结算互斥",
+  "parent": "21728c571f45e7857ab3527cc4a10c23c4a4b123",
+  "owner": "01a2b98f-1457-73e3-abf4-218012d894ee",
+  "turn": "01a2b98f-14ea-73d1-a46d-c70583f51466",
+  "time": "2026-12-28T06:27:54+08:00",
+  "production": "POST /season/settle 先取结算锁再逐人取锁，按受理的赛季时间轴清理超期无账榜和快照，独立保留当季和最近两季有账申诉记录。",
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": "3ee3a9e4e8f52cb977a716e75928b8a15090f3f012602ca557e8557098619f20",
+    "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": "aa14e1e1a80cfcfd8d5d8a77fae5c25d25697da1fe6141e9b80858b2ce237c8a",
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonRulesAssembler.java": "cc48be3b4339039900e661a3af692e045deeba1ac0372babc4fae9d691d4cac1"
+  },
+  "independent": {
+    "path": "client/temp/qa-01a2b905/2918-snapshot/cluster",
+    "receipt": "58347e01355cad5388f4193695f23eac4f9563921b38021d436cd14a6b10354e",
+    "files": {
+      "source.json": "7482c84a8604a2da738b3d089f435c5291a4148811b18bbd86bf82b09a7d57d6",
+      "candidate.json": "c90a1e313d13f25493ab58c07b50bf0b2c5735d57c05d050e16ae38628c86a70",
+      "candidate.patch": "4f4b07b2c46fd3b4d20e998ae6d7efbce2eea85d13546817266665cfd1d9d37b",
+      "patch.json": "8a3f673e8debfcf009dfb7874b241b183a0390c9664aa3e17c6124e484a6ed23",
+      "red/junit-result.json": "92d705a8cfd92eb3940512ca9915e3dd3fb2642a2ad8883549b54a3f26f16a56",
+      "green/junit-result.json": "df6b318e2bbf6824cb149bd2e167bf778ceb0a121aa68e76e317181744035852",
+      "green/input.json": "7aadfa10f96ae0a27ff81066a8058f1038dd5f962d76f547656a0a73272b1ccb",
+      "green/compiled.json": "a197f2daa58dbf5e75a517a48ed10dfba18f117577656f10e7bf5cd2136e26b6",
+      "http/receipt.json": "089c7e5fb78fc5b190c261a0221f508382412e0cb160635bd1b6b736a63b7fde",
+      "http/SharedArchive.java": "f83f0a524061f1e00fcf5eca570d43fc55e6648517fe0f1814d2e6bcf3303ed3",
+      "http/pair01/result.json": "7c6acbbe19995bdaf6bd836db9fb9fe01c771219efdc3794c9a4bb11e20a515f",
+      "http/pair01/fourth-http500": "40510175845988f13f6162ed8526f0b09f73384467fa855e1e79b44a56562a58",
+      "http/pair01/old.http": "8335ae55caecadfb978c0e063da532ebb82d1e8df1b779315c2aa23123e3329f",
+      "http/pair01/fourth.http": "46a6492a5d22d4367aedf453727ed680c9ddeef9a3a90d886efbe6514b4595d9"
+    },
+    "sources": {
+      "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": {
+        "before": "d085417560b1d1546bf274bab7e3931c7d2c305ab96e5f0d5362b7c924f1cb3a",
+        "candidate": "3ee3a9e4e8f52cb977a716e75928b8a15090f3f012602ca557e8557098619f20",
+        "readback": "3ee3a9e4e8f52cb977a716e75928b8a15090f3f012602ca557e8557098619f20"
+      },
+      "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": {
+        "before": "cda7ef6e3d41bd14263dc417445c5ec00a2e6af45859090e2d67ea223a8893c6",
+        "candidate": "aa14e1e1a80cfcfd8d5d8a77fae5c25d25697da1fe6141e9b80858b2ce237c8a",
+        "readback": "aa14e1e1a80cfcfd8d5d8a77fae5c25d25697da1fe6141e9b80858b2ce237c8a"
+      },
+      "server/game-web/src/main/java/com/ironoath/web/season/SeasonRulesAssembler.java": {
+        "before": "82c284e387a91493b62f115ec2c7bebf4a41ddc47ca29bae36317884eb9da3ad",
+        "candidate": "cc48be3b4339039900e661a3af692e045deeba1ac0372babc4fae9d691d4cac1",
+        "readback": "cc48be3b4339039900e661a3af692e045deeba1ac0372babc4fae9d691d4cac1"
+      }
+    },
+    "configChecked": 48,
+    "red": {
+      "exit": 1,
+      "sha": "8acaef8afc45cf43380be6870a804857f7bdbb81755dec7067bd7d26291cca2c",
+      "time": "2026-12-28T05:53:58+08:00",
+      "elapsedSeconds": 5.114,
+      "counts": {
+        "found": 1,
+        "skipped": 0,
+        "started": 1,
+        "aborted": 0,
+        "successful": 0,
+        "failed": 1
+      },
+      "summary": [
+        "=> org.opentest4j.AssertionFailedError: [正在建账的季不能按无账季清理]"
+      ]
+    },
+    "junit": {
+      "exit": 0,
+      "sha": "8562e0b3b9e3068dee488f142e5f152e31f795022c51fb64fe527dfe72ac29b7",
+      "time": "2026-12-28T05:56:09+08:00",
+      "elapsedSeconds": 8.794,
+      "counts": {
+        "found": 52,
+        "skipped": 0,
+        "started": 52,
+        "aborted": 0,
+        "successful": 52,
+        "failed": 0
+      },
+      "summary": []
+    },
+    "http": {
+      "suite": "df6b318e2bbf6824cb149bd2e167bf778ceb0a121aa68e76e317181744035852",
+      "receipt": "7c6acbbe19995bdaf6bd836db9fb9fe01c771219efdc3794c9a4bb11e20a515f",
+      "pids": [
+        76916,
+        76656
+      ],
+      "runtime": "2 JVM, Mongo and Redisson, different season anchors. First season holds lock between snapshot and insert.",
+      "fourth": [
+        [
+          500,
+          1000
+        ],
+        [
+          200,
+          0
+        ],
+        [
+          200,
+          1002
+        ]
+      ],
+      "fourthTimeoutMs": 3129,
+      "fourthRetrySameRequest": "9faa9f47-9b91-4777-a16e-2eeb98431009",
+      "occupancy": [
+        0,
+        1
+      ],
+      "oldSeason": [
+        "ledger",
+        "board",
+        "snapshot",
+        "daily"
+      ],
+      "before": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "after": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "score": 900,
+      "gold": 5000,
+      "walletIncrement": 10,
+      "wallet": 1000,
+      "overflowMail": 4990,
+      "messages": 1,
+      "retryGold": 0,
+      "containersClosed": true
+    },
+    "isolatedHead": "2f298a6467c07b62e6e480a3cb55bed0b6cc4022",
+    "scope": "Local synthetic only. 3 files after #2918. Apply this cumulative patch instead of partial versions in 2918-snapshot."
+  },
+  "integration": {
+    "parent": "21728c571f45e7857ab3527cc4a10c23c4a4b123",
+    "sources": {
+      "server/game-core/src/main/java/com/ironoath/core/idempotency/IdempotencyStore.java": "efdbd9cd41949d5a9a058213d298669fd8868e29301c9f67e0f0c41af05b9ffa",
+      "server/game-core/src/main/java/com/ironoath/core/social/Alliance.java": "4bdd4da9e93af16e76a0ccaac1f9e684c0e22fd9d2c8ca5c195090d30e017138",
+      "server/game-web/src/main/java/com/ironoath/web/activity/ActivityAppService.java": "bd9eca6f6a2bc17822a865a1c3a3f5db5c7186202f1e6799ac1a45b547e66516",
+      "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "0bc1b8a0de9a04a0e5631938f8f3a736c8536ad1c91c6d39629a54da5edd350e",
+      "server/game-web/src/main/java/com/ironoath/web/controller/AllianceController.java": "638a7117bf816464c38a60701af04c8d91f6121504abbd9f79ccc5daf999497f",
+      "server/game-web/src/main/java/com/ironoath/web/controller/OpsController.java": "30b37cb20a0ed7b175be61f395cee2039840116d787c762cda693bd3be95e349",
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/AllianceSyncResp.java": "ac04dbe2962dbf91972826a7a33ecb7ec16fc6797aa27af85a6e6f8487386b72",
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/CrashDetailResp.java": "a460a90839b7097410d0b0e626c80c26d8391a8f449996f951130edf2d22a83c",
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/CrashListItem.java": "9a2e83f63397aa9ba92dce79dd75a645fe16930f33fb4862aeae4045902a0bfc",
+      "server/game-web/src/main/java/com/ironoath/web/equip/EquipAppService.java": "ad1de61f74bb9bdbeea5dd82a9314b09fddc560a24e43f69702c8280c88c7f1f",
+      "server/game-web/src/main/java/com/ironoath/web/filter/TraceIdFilter.java": "42e32cb2096b45aa61624ce4b010d5bb13a71ed7ea2f1e8b3e965707901931ee",
+      "server/game-web/src/main/java/com/ironoath/web/guide/GuideAppService.java": "98d03c0b9b49026c74d8cbc5ef25da41feb292484d675168b04871e97102c421",
+      "server/game-web/src/main/java/com/ironoath/web/levelreward/LevelRewardAppService.java": "c857bdb9a9dd779e7e46043e9cd2c99859b31ee081b2f3da8ce7942245f1917e",
+      "server/game-web/src/main/java/com/ironoath/web/mail/MailAppService.java": "2be3db0ecfad39aafcb26e52f393ab7ae5372724a41740da3d314f6a1aecc73b",
+      "server/game-web/src/main/java/com/ironoath/web/notice/NoticeService.java": "6c7c89669f192c544a57d940b8dfd302f904ed84620dd45ee2e5e54414b250f6",
+      "server/game-web/src/main/java/com/ironoath/web/pay/PaidClaimsAppService.java": "1302a72def8f2e22cac9a18545db9f1b2080d4b432669dd9c64091075c9716d3",
+      "server/game-web/src/main/java/com/ironoath/web/quest/QuestAppService.java": "36fb8d8f88e301118e6dba59e85bc58df20834b28e41b8035164afb4ca2e23c7",
+      "server/game-web/src/main/java/com/ironoath/web/season/SeasonLedgerStore.java": "7a289d120319cab6cae179da904fa4b377cde94bde55153dd3208c004ea1e3de",
+      "server/game-web/src/main/java/com/ironoath/web/season/SeasonRulesAssembler.java": "cc48be3b4339039900e661a3af692e045deeba1ac0372babc4fae9d691d4cac1",
+      "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": "3ee3a9e4e8f52cb977a716e75928b8a15090f3f012602ca557e8557098619f20",
+      "server/game-web/src/main/java/com/ironoath/web/service/ArmyAppService.java": "06fe702f4c483712a0ccca50727167c2f6116bd64312f450a3dfc570889e59b6",
+      "server/game-web/src/main/java/com/ironoath/web/service/BagAppService.java": "918c0cfa630a78300869593bea376697302280c86808bd805fd3bcd661aeef1d",
+      "server/game-web/src/main/java/com/ironoath/web/service/CapitalMigrationService.java": "1da83215d992d1d6a059f260d7ad45b80c22be2da745703a64c6524aaa67a797",
+      "server/game-web/src/main/java/com/ironoath/web/service/CityAppService.java": "19a48cea1f19f208f02e9fdf3208a4f9223726cf4076cc2a028247ee6bd84011",
+      "server/game-web/src/main/java/com/ironoath/web/service/ExileAppService.java": "07aa05b75b1d879533bdf2906bced5513769e84112e95b0711e7652f916054a8",
+      "server/game-web/src/main/java/com/ironoath/web/service/GachaAppService.java": "5e5b033555a0ad53cfceeb50505719601d9fac4673bf7d69ed4e581ce46e920f",
+      "server/game-web/src/main/java/com/ironoath/web/service/HeroAppService.java": "4e2ad9c40c176f77719d4f3318b14963acf438e370458a636e6fd71f61a2dfef",
+      "server/game-web/src/main/java/com/ironoath/web/service/MarchAppService.java": "e6005a7f28c03f0fd803fc62595570dfe1df84104fbe4de6964c22625d7f315b",
+      "server/game-web/src/main/java/com/ironoath/web/service/NationAppService.java": "619c11906a480bdcccc207c6acbef2e9a49ee20926d22df3c73c77954ccfddb1",
+      "server/game-web/src/main/java/com/ironoath/web/service/OpsAppService.java": "c1ef24e0f2ae8dc4a2a98f805c3193991fce3f31d03ea139547b3e10227814d7",
+      "server/game-web/src/main/java/com/ironoath/web/service/PayAppService.java": "b434b0dc5d0c4943ea552f1975079895255c78e013e8f0c11ab91826ddb55d4f",
+      "server/game-web/src/main/java/com/ironoath/web/service/PlayerInitService.java": "7b7375fcfdf4166daa6314ea828df6286205886c5f3c2933d170fbb7fd8a0444",
+      "server/game-web/src/main/java/com/ironoath/web/service/ShopAppService.java": "572410c588f94b9b2414f0af73b2debeeb2130fd7b19ce145492ce55fb119903",
+      "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "403348feeb98db431548230bd849551c0e0f78867866e6d34675e181644b0512",
+      "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": "9a721b4535461411c48037d34a7aead9c600dda1568e1da2936872c33c48bb91",
+      "server/game-web/src/main/java/com/ironoath/web/service/StaminaService.java": "98d169b4f67a8f93e852766f4ee2e2aa1d59f0fe7812f1d663bf3bb6e02d4406",
+      "server/game-web/src/main/java/com/ironoath/web/service/WarAppService.java": "0e67b94d77aa614dc5367ce9d4d758fe33ad119ff410a76f74571a2dcb7dbe33",
+      "server/game-web/src/main/java/com/ironoath/web/social/AllianceMemberSync.java": "e8d356dc24a979fbc4299a64b3faeff53c607b9afebee85b6e130398fbd7ecad",
+      "server/game-web/src/main/java/com/ironoath/web/social/SocialStore.java": "b9a18fb8b795809f9f9020973a9e1064fd58478c6e40dc457609248d2233afa9",
+      "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryIdempotencyStore.java": "cfb6193fed428d976f827e59e5d60296e19d062001753f9db7e3827016a6efa7",
+      "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemorySocialStore.java": "81cdb165a8d6c4590c646ed3c3468f3663ef48f58b0073f9344bd5504cea0535",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/AllianceDocument.java": "061b7a9634e02db05ec5ac509ecc01f04cdc75ec1aeb7b1ee2e3dbebfb3a22d6",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoIdempotencyStore.java": "b40ed6c3f5530682d99d25bcba34c18de463aa4722e9fad37b6e80b224dfdf75",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoSeasonLedger.java": "6dadfeb47a2ae643ead17179f90cfd5702e68137cdb7d8d4c3e5ecfd9990d58d",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoSocialStore.java": "22856a3e9144b4874aa1374ba15057ba8589a4066a37dd82838ff11ff983b23f",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/RequestIdDocument.java": "3b0cf962826b8233f813d498eca697037c5519475bea22860e5134213aab5e3b",
+      "server/game-web/src/main/java/com/ironoath/web/tech/TechAppService.java": "367717c0969f11adfc2b30566e9ede2afd7736b73a10739cdf2e5770d0771b04",
+      "server/game-web/src/main/java/com/ironoath/web/web/CrashResponseBudget.java": "e7323913ea0282daa68676d1afbb6e73d4eb59ba99ddff11a97a8f0d7d00d8cc",
+      "server/game-web/src/main/java/com/ironoath/web/web/ResultBodyAdvice.java": "e7f07ea912268d6b556bf3e3db5f21cf53579d1fcac43a793d1505f84c1145c0",
+      "server/game-web/src/test/java/com/ironoath/web/SeasonRulesAssemblerTest.java": "eb820f02ff4dcb1edf98cd26e4773763159be6577539080feb61bbb3092602c1",
+      "server/game-web/src/test/java/com/ironoath/web/SeasonSettleAuthTest.java": "6ea1d973d0f53061c4386195798a8333d042334ee0c9996d76002159834ca13c",
+      "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": "aa14e1e1a80cfcfd8d5d8a77fae5c25d25697da1fe6141e9b80858b2ce237c8a",
+      "server/game-web/src/test/java/com/ironoath/web/SeasonStatusTest.java": "074d20389ed0a4ac06e9041ce5111cb1f6d948d60b0f4a3d378a0fd3334e6b32",
+      "server/game-web/src/test/java/com/ironoath/web/store/SeasonBoardStoreEquivalenceTest.java": "5d0418261743bfa058f325090c6b83a4439727cb1398fe1ce83ebac119778358",
+      "server/game-web/src/test/java/com/ironoath/web/store/SeasonLedgerStoreEquivalenceTest.java": "f630811d577f07d036e66e5be01d0736fabed816a0db3d063c80313f74a8f0df",
+      "server/game-web/src/test/java/com/ironoath/web/store/SeasonScopedIncrementRecoveryTest.java": "d672dcbb75a73451f349bd0f08aec97d8b97f9d8b26ae65a8b378547ff4f28bb",
+      "server/game-web/src/test/java/com/ironoath/web/store/SeasonScopedIncrementTest.java": "5295ef3d79c478446f1b79c3783906b7f5ef99443b27a1fea7684b2bb3079f49",
+      "server/game-web/src/test/java/com/ironoath/web/store/TestMongo.java": "af952504cb0e46827cd292e07e946dd7b23b92e4735d69e2be81c6c1cd0d9912"
+    },
+    "selected": [
+      "SeasonRulesAssemblerTest",
+      "SeasonStatusTest",
+      "SeasonSettleAuthTest",
+      "store.SeasonBoardStoreEquivalenceTest",
+      "store.SeasonLedgerStoreEquivalenceTest",
+      "store.SeasonScopedIncrementTest",
+      "store.SeasonScopedIncrementRecoveryTest"
+    ],
+    "inputs": "1ac5db091e3aa26e45ac77789447340c2708f9f35b1149c72e2ae1e5b4ebcbb4",
+    "verifiedClasses": 1604,
+    "results": {
+      "javac-result": {
+        "exit": 0,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "time": "2026-12-28T06:26:57+08:00",
+        "summary": []
+      },
+      "junit-result": {
+        "exit": 0,
+        "log": "29ec2c725c683d5589849256d2e45a3a22746bd3b68d0144d07ae70e2315d632",
+        "time": "2026-12-28T06:27:04+08:00",
+        "summary": [
+          "[        69 tests found           ]",
+          "[         0 tests skipped         ]",
+          "[        69 tests started         ]",
+          "[         0 tests aborted         ]",
+          "[        69 tests successful      ]",
+          "[         0 tests failed          ]"
+        ]
+      },
+      "closed": {
+        "container": "f5fdfa30f53688b623e3781b8b07e3fe928b57db5193c50e9c541aa6d82be6cf",
+        "exit": 0,
+        "time": "2026-12-28T06:27:04+08:00"
+      }
+    },
+    "scope": "只编译候选三件并联验相邻七类。隔离 52 例和共享 Redis 双 JVM 回执均按源码及哈希复核。"
+  },
+  "summary": "首红为并发建账时分数 900 的快照被清。核对三份候选源码和 48 份配置后复用隔离 52/52、双 JVM 共享 Redis 与 Mongo HTTP。当前联验七类 69/69，零跳过。",
+  "remaining": "仅本机合成。永久缺档与历届荣耀待裁。异锁后端、配置或时钟回退、清理后迟到上报和畸形结算数值待核。"
+}

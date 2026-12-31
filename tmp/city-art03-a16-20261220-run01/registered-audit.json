@@ -1,0 +1,711 @@
+{
+  "source": "city-base-v2.png, 1536x1024",
+  "units": "source pixels, excluding lane half-width",
+  "radii": [
+    32,
+    7
+  ],
+  "maxSamplingError": 0.125,
+  "negativeControls": {
+    "academy": {
+      "margin": -5.6037,
+      "road": 0,
+      "at": [
+        605.2908,
+        742.0534
+      ]
+    },
+    "keep": {
+      "margin": -32,
+      "road": 0,
+      "at": [
+        880,
+        342
+      ]
+    },
+    "eastWall": {
+      "margin": -26.1452,
+      "road": 0,
+      "at": [
+        574.6736,
+        755.5727
+      ]
+    }
+  },
+  "clicks": 318,
+  "summaries": [
+    {
+      "id": "540-north",
+      "zoom": 0.95,
+      "buildings": 15,
+      "clicks": 30,
+      "requests": 21,
+      "fallbacks": 7,
+      "sha256": "8e65701c036482d25b63f4793048e5691ac5140bbed7db9f115ba2ff4e8e0531",
+      "nearestByKind": {
+        "foot": {
+          "name": "p11",
+          "rect": [
+            307.2,
+            443.648,
+            89.088,
+            43.008
+          ],
+          "angle": 0,
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "drill_ground",
+          "xy": [
+            2,
+            3
+          ],
+          "margin": 1.2257,
+          "road": 6,
+          "at": [
+            1265.0754,
+            491.3959
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "rect": [
+            643.584,
+            815.36,
+            104.448,
+            41.7792
+          ],
+          "angle": 8,
+          "margin": 5.2401,
+          "road": 0,
+          "at": [
+            579.7003,
+            753.3531
+          ]
+        }
+      }
+    },
+    {
+      "id": "540-south",
+      "zoom": 0.95,
+      "buildings": 15,
+      "clicks": 30,
+      "requests": 22,
+      "fallbacks": 7,
+      "sha256": "31e1184be10b3cb100b90f299781567a9e830dc5d27bfe5d3977289ab7de7c36",
+      "nearestByKind": {
+        "foot": {
+          "name": "p11",
+          "rect": [
+            307.2,
+            443.648,
+            89.088,
+            43.008
+          ],
+          "angle": 0,
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "hospital",
+          "xy": [
+            5,
+            1
+          ],
+          "margin": 1.0739,
+          "road": 4,
+          "at": [
+            938.2488,
+            654.3779
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "rect": [
+            643.584,
+            815.36,
+            104.448,
+            41.7792
+          ],
+          "angle": 8,
+          "margin": 5.2401,
+          "road": 0,
+          "at": [
+            579.7003,
+            753.3531
+          ]
+        }
+      }
+    },
+    {
+      "id": "540-mixed",
+      "zoom": 0.95,
+      "buildings": 15,
+      "clicks": 30,
+      "requests": 22,
+      "fallbacks": 7,
+      "sha256": "2e7e4345851e2979be1ddb66af75ecb75b64e8ef710d79d860d34e58da18e336",
+      "nearestByKind": {
+        "foot": {
+          "name": "p11",
+          "rect": [
+            307.2,
+            443.648,
+            89.088,
+            43.008
+          ],
+          "angle": 0,
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "archery_range",
+          "xy": [
+            3,
+            1
+          ],
+          "margin": 1.1874,
+          "road": 6,
+          "at": [
+            1167.2197,
+            475.1711
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "rect": [
+            643.584,
+            815.36,
+            104.448,
+            41.7792
+          ],
+          "angle": 8,
+          "margin": 5.2401,
+          "road": 0,
+          "at": [
+            579.7003,
+            753.3531
+          ]
+        }
+      }
+    },
+    {
+      "id": "540-partial",
+      "zoom": 0.95,
+      "buildings": 8,
+      "clicks": 16,
+      "requests": 22,
+      "fallbacks": 7,
+      "sha256": "e81ccad6460a3a1d8f352d0bca68c7c42d79d15044a052d24f386cffa8939be2",
+      "nearestByKind": {
+        "foot": {
+          "name": "p11",
+          "rect": [
+            307.2,
+            443.648,
+            89.088,
+            43.008
+          ],
+          "angle": 0,
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "lumber_camp",
+          "xy": [
+            2,
+            0
+          ],
+          "margin": 1.237,
+          "road": 2,
+          "at": [
+            430.2262,
+            454.3766
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "rect": [
+            643.584,
+            815.36,
+            104.448,
+            41.7792
+          ],
+          "angle": 8,
+          "margin": 5.2401,
+          "road": 0,
+          "at": [
+            579.7003,
+            753.3531
+          ]
+        }
+      }
+    },
+    {
+      "id": "600-north",
+      "zoom": 0.95,
+      "buildings": 15,
+      "clicks": 30,
+      "requests": 21,
+      "fallbacks": 7,
+      "sha256": "cfc50a73e8f8c55f2fc668963710476d363b920d05b80fb696658ccf5d35b96f",
+      "nearestByKind": {
+        "foot": {
+          "name": "p11",
+          "rect": [
+            307.2,
+            443.648,
+            89.088,
+            43.008
+          ],
+          "angle": 0,
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "lumber_camp",
+          "xy": [
+            2,
+            0
+          ],
+          "margin": 1.237,
+          "road": 2,
+          "at": [
+            430.2262,
+            454.3766
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "rect": [
+            643.584,
+            815.36,
+            104.448,
+            41.7792
+          ],
+          "angle": 8,
+          "margin": 5.2401,
+          "road": 0,
+          "at": [
+            579.7003,
+            753.3531
+          ]
+        }
+      }
+    },
+    {
+      "id": "600-south",
+      "zoom": 0.95,
+      "buildings": 15,
+      "clicks": 30,
+      "requests": 22,
+      "fallbacks": 7,
+      "sha256": "03916375242de02bab9654f47f2e68af5a6ed8edf4fd4680d6b9a0dbafa59a2c",
+      "nearestByKind": {
+        "foot": {
+          "name": "p11",
+          "rect": [
+            307.2,
+            443.648,
+            89.088,
+            43.008
+          ],
+          "angle": 0,
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "xy": [
+            3,
+            1
+          ],
+          "margin": 1.1874,
+          "road": 6,
+          "at": [
+            1167.2197,
+            475.1711
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "rect": [
+            643.584,
+            815.36,
+            104.448,
+            41.7792
+          ],
+          "angle": 8,
+          "margin": 5.2401,
+          "road": 0,
+          "at": [
+            579.7003,
+            753.3531
+          ]
+        }
+      }
+    },
+    {
+      "id": "600-mixed",
+      "zoom": 0.95,
+      "buildings": 15,
+      "clicks": 30,
+      "requests": 22,
+      "fallbacks": 7,
+      "sha256": "fff0cfdc0b362671c9d250f27484a24f97dbd01c5e513564a0e7743d615a9a07",
+      "nearestByKind": {
+        "foot": {
+          "name": "p11",
+          "rect": [
+            307.2,
+            443.648,
+            89.088,
+            43.008
+          ],
+          "angle": 0,
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "archery_range",
+          "xy": [
+            3,
+            1
+          ],
+          "margin": 1.1874,
+          "road": 6,
+          "at": [
+            1167.2197,
+            475.1711
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "rect": [
+            643.584,
+            815.36,
+            104.448,
+            41.7792
+          ],
+          "angle": 8,
+          "margin": 5.2401,
+          "road": 0,
+          "at": [
+            579.7003,
+            753.3531
+          ]
+        }
+      }
+    },
+    {
+      "id": "600-partial",
+      "zoom": 0.95,
+      "buildings": 8,
+      "clicks": 16,
+      "requests": 22,
+      "fallbacks": 7,
+      "sha256": "35030831a4ed9406e31b8016e1b954cd6a7009dca34bf368f6e28fdb6e9a355d",
+      "nearestByKind": {
+        "foot": {
+          "name": "p11",
+          "rect": [
+            307.2,
+            443.648,
+            89.088,
+            43.008
+          ],
+          "angle": 0,
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "lumber_camp",
+          "xy": [
+            2,
+            0
+          ],
+          "margin": 1.237,
+          "road": 2,
+          "at": [
+            430.2262,
+            454.3766
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "rect": [
+            643.584,
+            815.36,
+            104.448,
+            41.7792
+          ],
+          "angle": 8,
+          "margin": 5.2401,
+          "road": 0,
+          "at": [
+            579.7003,
+            753.3531
+          ]
+        }
+      }
+    },
+    {
+      "id": "360-north",
+      "zoom": 0.6,
+      "buildings": 15,
+      "clicks": 30,
+      "requests": 21,
+      "fallbacks": 7,
+      "sha256": "d9d42af9e28064a4e078e3b59b0833a15f10b61e60e33642b933c582f783b18b",
+      "nearestByKind": {
+        "foot": {
+          "name": "p11",
+          "rect": [
+            307.2,
+            443.648,
+            89.088,
+            43.008
+          ],
+          "angle": 0,
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "lumber_camp",
+          "xy": [
+            2,
+            0
+          ],
+          "margin": 1.2373,
+          "road": 2,
+          "at": [
+            430.2262,
+            454.3766
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "rect": [
+            643.584,
+            815.36,
+            104.448,
+            41.7792
+          ],
+          "angle": 8,
+          "margin": 5.2401,
+          "road": 0,
+          "at": [
+            579.7003,
+            753.3531
+          ]
+        }
+      }
+    },
+    {
+      "id": "360-south",
+      "zoom": 0.6,
+      "buildings": 15,
+      "clicks": 30,
+      "requests": 22,
+      "fallbacks": 7,
+      "sha256": "68be609b1ca42e2535a53d4fc255b4d75a8bf36bcef0a6c01ece8e8a18cb7845",
+      "nearestByKind": {
+        "foot": {
+          "name": "p11",
+          "rect": [
+            307.2,
+            443.648,
+            89.088,
+            43.008
+          ],
+          "angle": 0,
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "academy",
+          "xy": [
+            3,
+            1
+          ],
+          "margin": 1.1875,
+          "road": 6,
+          "at": [
+            1167.2197,
+            475.1711
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "rect": [
+            643.584,
+            815.36,
+            104.448,
+            41.7792
+          ],
+          "angle": 8,
+          "margin": 5.2401,
+          "road": 0,
+          "at": [
+            579.7003,
+            753.3531
+          ]
+        }
+      }
+    },
+    {
+      "id": "360-mixed",
+      "zoom": 0.6,
+      "buildings": 15,
+      "clicks": 30,
+      "requests": 22,
+      "fallbacks": 7,
+      "sha256": "21ceadca5a33f5ce1eb5ea9ec7580aa3e025dd8a17539817d7e166be4b594ac8",
+      "nearestByKind": {
+        "foot": {
+          "name": "p11",
+          "rect": [
+            307.2,
+            443.648,
+            89.088,
+            43.008
+          ],
+          "angle": 0,
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "archery_range",
+          "xy": [
+            3,
+            1
+          ],
+          "margin": 1.1875,
+          "road": 6,
+          "at": [
+            1167.2197,
+            475.1711
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "rect": [
+            643.584,
+            815.36,
+            104.448,
+            41.7792
+          ],
+          "angle": 8,
+          "margin": 5.2401,
+          "road": 0,
+          "at": [
+            579.7003,
+            753.3531
+          ]
+        }
+      }
+    },
+    {
+      "id": "360-partial",
+      "zoom": 0.6,
+      "buildings": 8,
+      "clicks": 16,
+      "requests": 22,
+      "fallbacks": 7,
+      "sha256": "9fec7f9178e40b27609e684b8843824d2b5c9e40325939bec3502396a62bd485",
+      "nearestByKind": {
+        "foot": {
+          "name": "p11",
+          "rect": [
+            307.2,
+            443.648,
+            89.088,
+            43.008
+          ],
+          "angle": 0,
+          "margin": 1.1658,
+          "road": 2,
+          "at": [
+            354,
+            473
+          ]
+        },
+        "plate": {
+          "name": "lumber_camp",
+          "xy": [
+            2,
+            0
+          ],
+          "margin": 1.2373,
+          "road": 2,
+          "at": [
+            430.2262,
+            454.3766
+          ]
+        },
+        "wall": {
+          "name": "CityWallEast",
+          "rect": [
+            643.584,
+            815.36,
+            104.448,
+            41.7792
+          ],
+          "angle": 8,
+          "margin": 5.2401,
+          "road": 0,
+          "at": [
+            579.7003,
+            753.3531
+          ]
+        }
+      }
+    }
+  ],
+  "warnings": []
+}

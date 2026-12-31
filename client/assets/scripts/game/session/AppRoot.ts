@@ -28,7 +28,7 @@ import type { Store } from '../store/Store'
 import type { TimeSync } from '../../core/TimeSync'
 import type { OfflineReportView, PowerDetailResp, StaminaBuyResp, StaminaResp } from '../../net/generated/Protocol'
 import type {
-  CityHarvestLearningResp, CityCancelResp, CityCollectResp, CityListResp, SpeedUpSource,
+  BuildingView, CityHarvestLearningResp, CityCancelResp, CityCollectResp, CityListResp, SpeedUpSource,
 } from '../../net/generated/CityProtocol'
 import type { ArmyListResp } from '../../net/generated/ArmyProtocol'
 import type { BagListResp, OpenBatchResp, ResourceDetailResp } from '../../net/generated/BagProtocol'
@@ -40,18 +40,21 @@ import type {
   SocialEventView, SocialSummaryResp,
 } from '../../net/generated/SocialProtocol'
 import {
-  ackablePrivateEventIds, buildChatPanel, chatFailureText, chatKey, chatPageCount,
+  ackablePrivateEventIds, buildChatPanel, chatContentPerPage, chatFailureText, chatKey, chatPageCount,
   CHAT_FETCH_OLDER, CHAT_LOCAL_HISTORY_FALLBACK_MAX, CHAT_PAGE_ROWS, mergeChatHistory,
 } from '../social/ChatPanel'
 import type { ChatPanelData } from '../social/ChatPanel'
 import { buildRankBoard, buildRankSnapshotView } from '../power/RankBoard'
 import { buildStaminaBoard } from '../stage/StaminaBoard'
+import { restrictionText } from '../stage/StagePanel'
 import {
-  adjustRallyNumber, buildCompose, marchUnitsOf, rallyFormBlocked, rallyFormOf, rallyNumbersOf,
-  rallySwitchBlocked, rallyTakesNumbers, rememberMarch, repeatBlockedReason, setPick,
+  adjustRallyNumber, buildCompose, buildComposeHeroes, marchUnitsOf, rallyFormBlocked, rallyFormOf, rallyNumbersOf,
+  rallySwitchBlocked, rallyTakesNumbers, rememberMarch, repeatBlockedReason, repeatConfirmation, setPick,
+  setComposePrimaryHero, toggleComposeHero,
 } from '../world/MarchCompose'
 import type {
-  ComposeView, MarchSpec, RallyField, RallyForm, RallyNumberRow, RallyScope, RallyScopeRow,
+  ComposeHeroesView, ComposeView, MarchSpec, RallyField, RallyForm, RallyNumberRow, RallyScope, RallyScopeRow,
+  RepeatMarchConfirmationView,
 } from '../world/MarchCompose'
 import type { RankBoardView, RankSnapshotView, RankTabKey } from '../power/RankBoard'
 import type { RankListResp } from '../../net/generated/RankProtocol'
@@ -80,13 +83,14 @@ import { buildLineupEdit, lineupBody } from '../hero/LineupEdit'
 import type { LineupEditView, LineupSlot } from '../hero/LineupEdit'
 import { EMPTY_PERMISSIONS, gate, withPermissionScope, withoutNationPermissions } from '../social/PermissionGates'
 import type { PermissionState } from '../social/PermissionGates'
-import { buildCreateForm, createEntries } from '../social/SocialCreate'
+import { buildCreateForm, createEntries, withDisbandCountdown } from '../social/SocialCreate'
 import type { CreateEntry, CreateForm, CreateScope } from '../social/SocialCreate'
-import { buildDiscovery, canApply, EMPTY_DISCOVERY } from '../social/AllianceDiscovery'
+import { buildDiscovery, canApply, EMPTY_DISCOVERY, markAllianceUnavailable } from '../social/AllianceDiscovery'
 import { buildSquadDiscovery, canJoin, EMPTY_SQUAD_DISCOVERY } from '../social/SquadDiscovery'
 import type { DiscoveryView } from '../social/AllianceDiscovery'
 import type { SquadListView } from '../social/SquadDiscovery'
-import { buildApplications, EMPTY_APPLICATIONS } from '../social/AllianceApplications'
+import { socialPlayerName } from '../social/SocialPanel'
+import { buildApplications, EMPTY_APPLICATIONS, withoutApplication } from '../social/AllianceApplications'
 import type { ApplicationView } from '../social/AllianceApplications'
 
 import type { ExitAction, ExitKey, ExitScope } from '../social/SocialExit'
@@ -110,7 +114,7 @@ import type { NationPolicyRoundView, WarCooldownsResp, WarStatusResp } from '../
 import { buildPolicyPanel } from '../nation/NationPolicyPanel'
 import type { PolicyPanel } from '../nation/NationPolicyPanel'
 import { gameBus } from '../../core/EventBus'
-import type { MarchUnit, SearchTargetsResp } from '../../net/generated/WorldProtocol'
+import type { MarchResp, SearchTargetsResp } from '../../net/generated/WorldProtocol'
 import { worldModel } from '../world/WorldContext'
 import { selectedVisibleMonster, selectedVisibleResource } from '../world/WorldViewModel'
 import { applyResourceNames, resourceName } from '../ui/ResourceNames'
@@ -153,7 +157,8 @@ import { buildAvatarFramePanel, wearBodyOf, wearResultText } from '../avatar/Ava
 import type { AvatarFramePanelView } from '../avatar/AvatarFramePanel'
 import type { AvatarFrameListResp } from '../../net/generated/Protocol'
 import type { BattlePassStatusResp, BattlePassTrack } from '../../net/generated/BattlePassProtocol'
-import type { RallyListResp } from '../../net/generated/SocialProtocol'
+import { buildRallyRow } from '../social/RallyPanel'
+import type { RallyListResp, RallyResp } from '../../net/generated/SocialProtocol'
 import { buildBattlePassPanel, claimBodyOf, claimResultText } from '../battlePass/BattlePassPanel'
 // 等级奖励（收口清单 #829）。`claimBodyOf` / `claimResultText` 与战令那两个同名，所以带域前缀引入 ——
 // 同名不同物是本仓反复出现过的形状（两个 remainTextOf 一个给词一个给空串），不给别名就会静默覆盖。
@@ -193,6 +198,8 @@ export interface MarchComposeView {
   readonly targetName: string
   readonly coordText: string
   readonly compose: ComposeView
+  /** 本次有序武将草稿，旧表现层可渐进接入。 */
+  readonly heroes?: ComposeHeroesView
   /** 提交失败/成功后的提示行；没有时为 null */
   readonly notice: string | null
   /** 正在提交（面板据此禁用确认键，防双击发两份） */
@@ -263,7 +270,7 @@ export interface PanelTargets {
   cityHarvestLearning?(resp: CityHarvestLearningResp): void
   cityCollect?(resp: CityCollectResp): void
   /** 体力详情弹层（B09 §5）。视图模型已经算好文案与置灰，表现层只负责画。 */
-  staminaDetail?(view: StaminaDetailView): void
+  staminaDetail?(view: StaminaDetailView, receipt?: string): void
   /** 一次取消建造的即时回执（退回来多少，照服务端给的数念）。 */
   cityCancelled?(resp: CityCancelResp): void
   /**
@@ -272,15 +279,19 @@ export interface PanelTargets {
    */
   army?(resp: ArmyListResp, offsetMs: number, trainMemory: TrainMemory | null): void
   autoRefill?(view: AutoRefillConfirmationView | null): void
+  repeatMarch?(view: RepeatMarchConfirmationView | null): void
   hero?(resp: HeroListResp): void
   resources?(resp: ResourceDetailResp): void
   bag?(resp: BagListResp): void
+  /** 登录开始即撤下库存、旧回执和依赖它的选择器。 */
+  bagReset?(): void
   stage?(resp: StageListResp): void
   /**
    * 体力那一屏（画在关卡面板表头下面）。`gold` 由本层从资源明细里取来 ——
    * 场景层不参与"够不够"的算账，它只把 `StaminaBoard` 给的字画出来。
    */
   stamina?(resp: StaminaResp, gold: number | null): void
+  staminaStatus?(status: 'refreshing' | 'failed'): void
   /** 一次购买的回执（到账 / 扣币 / 今日已购）。画在关卡面板那条摘要带上。 */
   staminaBought?(resp: StaminaBuyResp): void
   /**
@@ -326,6 +337,7 @@ export interface PanelTargets {
   /** 一次购买的结果（由 `GiftPayFlow` 判定；面板只显示）。 */
   payResult?(view: PayView): void
   power?(resp: PowerDetailResp): void
+  powerReset?(): void
   targets?(resp: SearchTargetsResp): void
   /**
    * 出征编成（B25-S1 首次出征入口）。整块视图由编排层组装：目标是谁、可带哪些兵、够不够提交，
@@ -346,11 +358,15 @@ export interface PanelTargets {
    * 研究页（V03-a-S1）。入口在内城「学院」：学院等级就是科技的前置，
    * 玩家问"我这学院能研究什么"的地方就在那儿。
    */
-  tech?(view: TechPanelView): void
+  tech?(view: TechPanelView, reveal: boolean): void
+  /** 登录切换时立即清空实际研究面板，避免旧账号行与回执短暂留屏。 */
+  techReset?(): void
   /**
    * 装备实例页（V03-b-S1）。入口在武将页：装备穿在武将身上，需要它的人就在那一页。
    */
   equip?(view: EquipPanelView): void
+  /** 登录开始时隐藏旧账号的装备行，避免把旧实例号交给新账号。 */
+  equipReset?(): void
   /**
    * 升级喂道具的弹层（V03-d）。**每次都带一份完整视图**：加减之后编排层会重发一次，
    * 视图不认识计数规则（夹取/全 0 能不能发都在纯逻辑里）。
@@ -376,6 +392,7 @@ export interface PanelTargets {
    * 表现层只画不判 —— 判"够不够"的数全在 `game/gacha/GachaPanel.ts`，而那些数全来自服务端。
    */
   gacha?(view: GachaPanelView): void
+  gachaReset?(): void
   /**
    * 编队编辑弹层（`POST /hero/lineup` 的唯一入口）。整块视图由编排层组装：
    * 三槽现在站着谁、正在选哪一槽、名单里谁灰、能不能保存 —— 视图只画。
@@ -393,6 +410,8 @@ export interface PanelTargets {
   socialCreate?(form: CreateForm | null): void
   /** 退出/解散里"已按下第一下"的那一行（null = 没有）。视图只改字，不发请求。 */
   socialExit?(armed: ExitKey | null): void
+  /** 原组织的行在新摘要交付之前也不得继续响应。 */
+  socialMembershipReset?(scope: ExitScope): void
   /** 转让里"已按下第一下"的那个成员（null = 没有）。 */
   socialTransfer?(armed: { scope: ExitScope, memberId: string } | null): void
   /** 可申请联盟那一屏（B26 S6）：行与那句总量说明都由纯逻辑算好。 */
@@ -414,21 +433,24 @@ export interface PanelTargets {
   /** 入盟申请那一屏（B26 S8）：**只有能审核的人才拿得到这一份**，画不画由有没有行决定。 */
   allianceApplications?(view: ApplicationView): void
 
-  /**
-   * 合规公示那一屏（B06 §6「原文呈现」）。**没有这个回调时按钮不会发请求**：
-   * 公示面板此前是一个从没被挂载过的组件 —— 它的组装函数吃配置行，而客户端只有类型没有数据。
-   */
+  /** 合规公示原文只属于当前登录和当前选中的池。 */
   gachaDisclosure?(view: GachaDisclosure): void
+  gachaDisclosureClosed?(): void
 
   /**
    * 抽取记录那一屏（B15 §三 合规三件套的第三件：最近 N 次可查）。
    * 与 `gachaDisclosure` 分开两个口：一个是事前告知，一个是事后可查，合成一个会让两种失败分不开。
    */
   gachaHistory?(view: GachaHistoryView): void
+  gachaHistoryClosed?(): void
   /**
    * 任务面板（B12 §1）。**行里带 {@code heroChoices}**：首日那条主线送将任务是三选一，
    * 界面必须先让玩家选一个再领（服务端刻意不替玩家默认挑）。
    */
+  /** 常驻任务面板也承载活动与签到，重新登录时一并清除。 */
+  questReset?(): void
+  /** 登录成功且资源名称已就绪，允许面板按当前页签重新取数。 */
+  questReady?(): void
   /** 任务列表到货。**scope 是客户端自己请求的那一族**（响应里不重复它，见 `QuestScope.ts`）。 */
   quest?(resp: QuestListResp, scope: QuestScope): void
   /** 服务端任务领取回执，成功一次只递一次；实际额度及邮箱说明均取响应。 */
@@ -458,20 +480,29 @@ export interface PanelTargets {
   /** 「自上次登录以来」那一屏（B25-S3）。条目为空时编排层不会调它 —— 一个空面板比不弹更糟。 */
   offlineReport?(view: OfflineReportPopup): void
   /** 汇总里点了一条：跳到那一页（key 与 PanelNav 的 key 一致）。 */
-  offlineJump?(key: string): void
+  offlineJump?(key: string, buildingSource?: string): void
   /** 商店面板（B24 S-b）。整块视图由编排层组装好递过来。 */
   shop?(view: ShopView): void
+  /** 旧行不可再兑换。仅同币种补读时保留翻页位置。 */
+  shopReset?(keepPage: boolean): void
+  shopReadFailed?(): void
   monthlyCards?(view: MonthlyShopView): void
   /** 外观面板（B24 块③）。同形：整块视图由编排层组装好递过来。 */
   avatarFrames?(view: AvatarFramesView): void
   /** 战令面板（B24 S-d-e）：原始响应 + 上一次领取的结果。 */
   battlePass?(data: BattlePassPanelData): void
+  /** 登录开始即撤下战令状态、领取资格和提示。 */
+  battlePassReset?(): void
   /** 等级奖励面板（收口清单 #829）：同形 —— 原始响应 + 上一次领取的结果，判定全在服务端那一份里。 */
   levelReward?(data: LevelRewardPanelData): void
   /** 集结面板（V02-S1）。 */
   rallies?(data: RallyPanelData): void
+  /** 登录交替时清掉已展示和未挂载的两份列表及回放。 */
+  reportsReset?(): void
+  reportReplayLoading?(): void
   /** 一场的完整战果 + 回放参数。回放怎么演由 {@code playbackOptionsOf} 装配，本类不算。 */
   reportReplay?(resp: BattleReportResp): void
+  reportReplayFailed?(): void
   /**
    * 一键领取的回执单独递一次：它要落在「刚才那一下」的结果行上，
    * 而不是等下一次列表拉取（列表拉回来的是"领完之后"的样子，玩家看不到自己领到了什么）。
@@ -492,6 +523,9 @@ export interface PanelTargets {
   loginBlocked?(message: string): void
   /** 家坐标（登录、进世界、迁城之后）。场景用它接「回城」按钮。 */
   home?(x: number, y: number): void
+  memberAttack?(event: SocialEventView | null): void
+  showAttackMap?(): boolean
+  focusAttack?(x: number, y: number): boolean
   /** 加速道具目标选择器。回调由场景层在选择后触发一次。 */
   speedupTargetChoice?(options: readonly SpeedupChoice[], onPick: (targetId: string) => void): void
   /** 军队那一行的「队列」菜单（B26 S15）：选项与"点了做什么"都由编排层给，面板只画与回抛 */
@@ -549,8 +583,27 @@ interface NationReadContext {
   readonly capitalRevision: number
 }
 
+interface TechPageIntent {
+  readonly owner: string | null
+  readonly session: number
+  readonly version: number
+  readonly sceneVersion: number
+}
+
 /** 埋点出口。只要一个 `track`，为的是单测能塞一个数组进来，而不是塞整个 TrackClient。 */export interface Tracker {
   track(name: string, params?: Record<string, string>): void
+}
+
+const BUILDING_HISTORY_PREFIX = 'ironoath.track.buildings.v1.'
+
+interface BuildingFinishHistory {
+  readonly since: number
+  readonly reported: Set<string>
+}
+
+interface BuildingHistoryStorage {
+  getItem(key: string): string | null
+  setItem(key: string, value: string): void
 }
 
 export class AppRoot {
@@ -566,11 +619,15 @@ export class AppRoot {
   private warnedNoTracker = false
   /** 联盟成员 diff 的游标。由服务端每次返回的 version 推进，绝不自己加一。 */
   private memberVersion = 0
+  private memberAllianceId: string | null = null
   private allianceMembers: AllianceMember[] = []
   private helpRequests: HelpRequestView[] = []
 
   /** 二级选择器的最近一次权威响应；不参与任何数值判断。 */
   private cityResp: CityListResp | null = null
+  private stageResp: StageListResp | null = null
+  private stageRead = 0
+  private stageChoice = 0
   /**
    * 服务端下发的「本地聊天历史留多少条」上限。
    *
@@ -581,23 +638,49 @@ export class AppRoot {
    */
   private chatHistoryCap: number = CHAT_LOCAL_HISTORY_FALLBACK_MAX
   private armyResp: ArmyListResp | null = null
+  private armyRead = 0
+  private heroRead = 0
+  private bagReadVersion = 0
+  private bagPickVersion = 0
+  /** 打开邮箱和写后刷新共用序号，旧列表不能把已读或已领取的邮件画回原状。 */
+  private mailReadVersion = 0
+  /** 领奖后整份替换活动列表和红点树。两者也能独立刷新，分别淘汰各自的旧响应。 */
+  private activityReadVersion = 0
+  private reddotReadVersion = 0
+  /** 任务、活动与签到共用登录就绪标记。登录失败后 playerId 仍可能保留旧值。 */
+  private questOwner: string | null = null
   /** QUEST权威刷新使此前发出的其他族响应过期；同族只接受最后一次请求。 */
   private questGeneration: object = {}
   private readonly questRequestTokens = new Map<QuestScope, object>()
   /** 商店：当前页签与最近一次兑换的临时提示。货架来自 /shop/list 的响应，不缓存计算 */
   private shopTab: ShopCurrency = 'GOLD'
+  private shopOwner: string | null = null
   private shopResp: ShopListResp | null = null
   private shopNotice: string | null = null
   private monthlyShop = false
   private monthlyResp: CardStatusResp | null = null
   private monthlyBusy = false
   private shopEpoch = 0
+  /** 同页正常重读会推进 shopEpoch，但只有重新打开页签才撤销这次兑换的提示。 */
+  private shopTabVersion = 0
+  /** 登录失败时 Store 仍保留上次的玩家，战报只在本次登录成功后开放。 */
+  private reportsReady = false
+  /** 同页重选只刷新列表，重登时两种读取一起作废。 */
+  private reportListEpoch = 0
+  private reportDetailEpoch = 0
   /** 外观：最近一次框列表与上一次操作的结果。拥有/佩戴两位都取自响应，本地不改。 */
+  private frameOwner: string | null = null
+  private frameRead = 0
+  private frameWrite: Promise<void> | null = null
   private frameResp: AvatarFrameListResp | null = null
   private frameNotice: string | null = null
   /** 预览头像上那个字用的昵称（登录时玩家填的那个） */
   private nickName = ''
   /** 集结：最近一次列表与上一次动作的结果（临时提示）。 */
+  private rallyOwner: string | null = null
+  private rallyRead = 0
+  private failedRallyFirstRead: number | null = null
+  private readonly leavingRallies = new Set<string>()
   private rallyResp: RallyListResp | null = null
   private rallyNotice: string | null = null
   /** 正在为哪一支集结编队；null = 普通出征的编成。**加入集结必须带兵力**（服务端要锁兵）。 */
@@ -618,13 +701,17 @@ export class AppRoot {
   /** 战令：最近一次状态与上一次领取的结果（临时提示）。**进度两位都取自响应，本地不改**。 */
   private battlePassResp: BattlePassStatusResp | null = null
   private battlePassNotice: string | null = null
+  private battlePassReadVersion = 0
   /** 等级奖励（收口清单 #829）：**已领/待领/未达三位全部取自服务端，本地一位都不改**。 */
+  private levelRewardReadVersion = 0
   private levelRewardResp: LevelRewardListResp | null = null
   private levelRewardNotice: string | null = null
-  /** 服务端给的边界与阈值（init 响应里那一块）；登录失败时为 null。 */
-  private offlineConfig: OfflineReportView | null = null
-  /** 已经给玩家看过的那一批明细的指纹：同一批不再弹（明细变了 = 指纹变了，会再弹一次）。 */
-  private offlineShownFingerprint: string | null = null
+  /** 每个玩家只保留最近展示的一批。切回原账号时也能识别重复明细。 */
+  private readonly offlineShown = new Map<string, string>()
+  private readonly buildingHistories = new Map<string, BuildingFinishHistory>()
+  private readonly reportedStageLosses = new Set<string>()
+  private readonly sweepsInFlight = new Set<string>()
+  private readonly buildingHistoryStorage: BuildingHistoryStorage | null
   /**
    * 客户端记住的「上一次成功训练」，自动续训要续的就是这一批（B25-S2d）。
    * 只在内存里：换设备后没有它，玩家重新训一批即可 —— 与「上一次出征」同一条口径（裁决②(a)）。
@@ -634,6 +721,8 @@ export class AppRoot {
   private lastMarchOwner: string | null = null
   private refillSession = 0
   private refillLoginPending = false
+  // 重登失败时 Store 会保留旧 playerId。关卡只接受当前轮成功登录的身份。
+  private stageOwner: string | null = null
   private readonly refillInFlightOwners = new Set<string>()
   private refillIntent: {
     owner: string
@@ -647,10 +736,36 @@ export class AppRoot {
   private composeTarget: { id: string; name: string; x: number; y: number; kind?: 'MONSTER' | 'RESOURCE' } | null = null
   /** 编成的勾选表（unitId → 数量）。**由本层持有**：面板重画时不能丢，也不该由表现层记 */
   private composePicks: Record<string, number> = {}
+  private composeHeroes: string[] = []
+  /** 慢加入入口在取消、新目标和登录开始时失效。 */
+  private composeOpenVersion = 0
   private composeNotice: string | null = null
   private composeSubmitting = false
   /** 最后一次**成功**出征的参数（裁决②(a)）；「再次出征」重发它 */
   private lastMarch: MarchSpec | null = null
+  /** 普通出征和再次出征共享，登录不会释放尚未结束的旧账号请求。 */
+  private readonly marchInFlightOwners = new Set<string>()
+  /** 研究面板关闭、重开或切账号后，先前的异步读取与回执都失效。 */
+  private techPageVersion = 0
+  private techPageOpen = false
+  /** 场景销毁会阻止该场景中的成功写入继续触发科技、背包和资源回读。 */
+  private techSceneVersion = 0
+  private techSceneDestroyed = false
+  /** 同账号的较新科技列表请求取代较早结果；当前打开意图随最新读取保留。 */
+  private techReadVersion = 0
+  private marchIntent: {
+    owner: string
+    session: number
+    target: NonNullable<AppRoot['composeTarget']>
+    unresolved: boolean
+    completed: boolean
+  } | null = null
+  private repeatIntent: {
+    owner: string
+    session: number
+    spec: MarchSpec
+    view: RepeatMarchConfirmationView
+  } | null = null
   private heroResp: HeroListResp | null = null
 
   // ---------- 排行榜状态（B23 §一 3） ----------
@@ -678,6 +793,9 @@ export class AppRoot {
 
   /** 当前页签。默认停在「明细」：那是这个页面原本的内容，四类榜是新加的邻居 */
   private rankTab: RankTabKey = 'DETAIL'
+  private powerOwner: string | null = null
+  private powerRead = 0
+  private rankRead = 0
   /** 最近一次 `/rank/list` 的响应。**只有当前页签那一张**（切页签就换掉，不缓存多张 —— 榜是会变的） */
   private rankResp: RankListResp | null = null
   /**
@@ -685,8 +803,6 @@ export class AppRoot {
    * —— 契约明写"不许出现第二个日切轴"（2026-09-22 接上，此前这一格是"有口没读"）。
    */
   private rankSnapshot: RankSnapshotView | null = null
-  /** 请求的页码。由服务端回显的 `page` 推进，**不自己加一**（出界时服务端会夹到最后一页） */
-  private rankPage = 1
   /** 拉榜失败的可读原因（限流/断网）；成功一次或切页签后清空 */
   private rankNotice: string | null = null
   /** 最近一次 `/season/status` 的响应与失败原因（V04-S1）。与榜同一条纪律：失败不清空上一次的 */
@@ -695,7 +811,9 @@ export class AppRoot {
   /** 最近一次 `/tech/list` 的响应与失败原因（V03-a-S1）。同样：失败只加一行理由，不清空 */
   private techResp: TechListView | null = null
   private techNotice: string | null = null
-  /** 最近一次 `/equip/instances` 的响应与失败原因（V03-b-S1）。同样：失败只加一行理由，不清空 */
+  private equipOwner: string | null = null
+  private equipRead = 0
+  /** 仅在同一登录内保留上次完整清单。失败不能用半份新清单替换它。 */
   private equipResp: EquipInstanceListView | null = null
   private equipNotice: string | null = null
   /** 换装目标（V03-d 第一批）：从武将行进装备库时带上的那个武将；null = 只读浏览 */
@@ -720,21 +838,36 @@ export class AppRoot {
   private permissions: PermissionState = EMPTY_PERMISSIONS
   private permissionsLoaded = false
   /** 正在飞的那一次权限拉取（并发调用共享同一份，见 loadSocialGates） */
-  private gatesFlight: Promise<void> | null = null
+  private gatesFlight: { session: number; callers: Array<() => boolean>; promise: Promise<void> } | null = null
   /** 创建小队/联盟的门槛与消耗（B26 S2），一份回两个层级；没读到就是 null（行上写「读取中」） */
   private createPolicy: SocialCreatePolicyResp | null = null
+  private checkedDisbandDeadline: number | null = null
   /** 创建表单开着时的输入态（null = 没开）。打字只改这里，一条请求都不发。 */
   private creating: { scope: CreateScope, name: string, tag: string } | null = null
   /** 退出/解散里已经按下第一下的那一行（第二下才真发请求，见 `SocialExit` 的那条不对称）。 */
   private armedExit: ExitKey | null = null
+  /** 以请求自身作标记。退队再入同一队也不能让旧请求复活或解除新请求的保护。 */
+  private readonly membershipWrites = new Map<ExitScope, symbol>()
+  /** 成员操作可以并发。按层级撤销整批旧请求，不能用当前组织 ID 判断离开后又回来的情况。 */
+  private readonly membershipRevision: Record<ExitScope, number> = { squad: 0, alliance: 0 }
   /** 转让里已经按下第一下的那个成员（B26 S4，同样两下才算数）。 */
   private armedTransfer: { scope: ExitScope, memberId: string } | null = null
   /** 可申请联盟那一屏（B26 S6）。只在"没有联盟"的时候拉，入盟的人不需要看别人家。 */
   private discovery: DiscoveryView = EMPTY_DISCOVERY
   /** 可加入小队那一屏（B26 S7）。同样只在没有小队的时候拉。 */
   private squadDiscoveryView: SquadListView = EMPTY_SQUAD_DISCOVERY
+  private discoveryRead = 0
+  private socialOwner: string | null = null
+  private joiningSquad = false
+  private readonly applyingAlliances = new Set<string>()
+  /** 已入盟拒绝没有附摘要，只有此后发起的摘要查询才能重新开放申请。 */
+  private joinedAtSocialRead: number | null = null
   /** 入盟申请名单（B26 S8）。没权限时恒为空 —— 这一段根本不该出现。 */
   private applications: ApplicationView = EMPTY_APPLICATIONS
+  // 一次决策使在途读失效，换盟或失权才同时撤销其他人的在途决策。
+  private applicationRead = 0
+  private reviewEpoch = 0
+  private readonly reviewingApplicants = new Set<string>()
 
   /** 玩家是否真进过社交页（决定两份发现型列表拉不拉，见 loadSocialDiscovery）。 */
   private socialVisited = false
@@ -745,7 +878,14 @@ export class AppRoot {
   private resourceResp: ResourceDetailResp | null = null
   /** 最近一次 `/stamina`：买不买得动由它决定，买完之后服务端回的那一份立刻覆盖它 */
   private staminaResp: StaminaResp | null = null
+  // 登录、结算和下一次资源读取都会使旧请求失效，防止迟到的金币余额重新放行购买。
+  private balanceVersion = 0
+  private staminaRead = 0
+  private buyingStamina = false
   /** 抽卡面板：选中哪个池、上一次抽取的结果、上一次失败的理由 */
+  private gachaRead = 0
+  private gachaBusy = false
+  private gachaNeedsPools = false
   private gachaPoolId: string | null = null
   private gachaLast: GachaDrawResp | null = null
   private gachaNotice: string | null = null
@@ -762,6 +902,10 @@ export class AppRoot {
   private noticeEpoch = 0
   private gachaHistory: GachaHistoryView | null = null
   private gachaHistoryPage = 0
+  private gachaHistoryEpoch = 0
+  // 从点击到关窗都记住请求的池。切走再切回同一池也不能恢复旧请求。
+  private disclosureEpoch = 0
+  private disclosurePoolId: string | null = null
 
   // ---------- 国家状态（V13-S1 · B13） ----------
 
@@ -814,11 +958,15 @@ export class AppRoot {
    * 而视图只会重画、不该发请求。
    */
   private chatPage = 0
+  /** 重开、换会话或回翻都撤销在途的翻页。 */
+  private chatRead = 0
   /**
    * 服务端说"还有更早的"（`/chat/list` 的 `hasMore`）。V15 之前这一位**下发了但客户端零读取** ——
    * 于是历史消息在面板里没有入口。现在它决定最旧那一页的「更早」键还亮不亮。
    */
-  private chatHasMoreOlder = false
+  private readonly chatMore = new Set<string>()
+  /** 首包很短时也先交付。后续页从实际展示过的行数接着算。 */
+  private chatFirstRows = 0
   /** 已学到的昵称（打开过会话就从消息里学到）。会话列表没有它时只能显示事件标题 */
   private readonly chatPeerNames = new Map<string, string>()
   /**
@@ -826,6 +974,11 @@ export class AppRoot {
    * 分开存两份就会出现"推送加过、离线又加一遍"的重复计数。
    */
   private unreadEvents: SocialEventView[] = []
+  private attackNotice: SocialEventView | null = null
+  private socialVisit = 0
+  private visitingEvent: string | null = null
+  private worldRead = 0
+  private socialRead = 0
   /** 上一次聊天失败的可读原因（限流/没资格）。成功一次或切频道后清空 */
   private chatNotice: string | null = null
   /** 成功发送的计数：面板靠它决定"这一次该把输入框清空了"（失败时不清，玩家要能重试） */
@@ -847,6 +1000,7 @@ export class AppRoot {
     timeSync: TimeSync
     targets?: PanelTargets
     tracker?: Tracker | null
+    buildingHistoryStorage?: BuildingHistoryStorage | null
   }) {
     this.api = deps.api
     this.session = deps.session
@@ -854,6 +1008,7 @@ export class AppRoot {
     this.timeSync = deps.timeSync
     this.targets = deps.targets ?? {}
     this.tracker = deps.tracker ?? null
+    this.buildingHistoryStorage = deps.buildingHistoryStorage ?? null
   }
 
   /**
@@ -885,15 +1040,161 @@ export class AppRoot {
    */
   async start(deviceId: string, nickName: string, wxCode: string | null = null): Promise<boolean> {
     this.refillSession++
+    this.equipOwner = null
+    this.equipResp = null
+    this.equipNotice = null
+    this.equipTarget = null
+    this.targets.equipReset?.()
+    this.shopOwner = null
+    // 即使同号重登，也必须撤掉旧行和闭包里的操作资格，不能沿用 Store 残留的身份。
+    this.rallyOwner = null
+    this.leavingRallies.clear()
+    this.rallyRead++
+    this.rallyNotice = null
+    if (this.rallyResp !== null) {
+      const { serverNow } = this.rallyResp
+      this.rallyResp = null
+      this.targets.rallies?.({ source: { rallies: [], serverNow }, myPlayerId: '', notice: null })
+    }
+    this.frameOwner = null
+    this.frameRead++
+    this.frameWrite = null
+    this.frameNotice = null
+    if (this.frameResp !== null) {
+      this.frameResp = null
+      this.targets.avatarFrames?.({ ...buildAvatarFramePanel(null), notice: null })
+    }
+    // 登录失败仍可能留有旧 playerId。同号重登也撤销明细、榜单和已绘制的名次。
+    this.powerOwner = null
+    this.powerRead++
+    this.rankRead++
+    this.rankTab = 'DETAIL'
+    this.rankResp = null
+    this.rankSnapshot = null
+    this.rankNotice = null
+    this.seasonResp = null
+    this.seasonNotice = null
+    this.store.patch({ power: null })
+    this.targets.powerReset?.()
+    this.questOwner = null
+    this.questRequestTokens.clear()
+    this.targets.questReset?.()
+    // 同一道具可同时出现在两个账号里。新库存尚未读到或读取失败时，旧选择也不能继续用。
+    this.bagResp = null
+    this.bagPickVersion++
+    this.expPick = null
+    this.awakenPick = null
+    this.skillPick = null
+    this.composePick = null
+    this.targets.bagReset?.()
+    // 领取资格和到账提示都来自原账号，重新登录时立即撤销，不能等新列表回来。
+    this.levelRewardResp = null
+    this.levelRewardNotice = null
+    this.battlePassReadVersion++
+    this.battlePassResp = null
+    this.battlePassNotice = null
+    this.targets.battlePassReset?.()
+    this.stageOwner = null
+    this.reportedStageLosses.clear()
+    this.invalidateApplications()
+    if (this.createPolicy !== null || this.permissionsLoaded || this.permissions !== EMPTY_PERMISSIONS) {
+      this.createPolicy = null
+      this.checkedDisbandDeadline = null
+      this.creating = null
+      this.permissions = EMPTY_PERMISSIONS
+      this.permissionsLoaded = false
+      this.publishCreateGates()
+    }
+    this.reportsReady = false
+    this.reportListEpoch++
+    this.reportDetailEpoch++
+    this.targets.reportsReset?.()
+    this.shopEpoch++
+    this.monthlyBusy = false
+    this.monthlyResp = null
+    this.invalidateShelf(false)
+    this.shopNotice = null
+    this.balanceVersion++
+    this.staminaRead++
+    this.staminaResp = null
+    this.resourceResp = null
+    this.buyingStamina = false
+    this.cityResp = null
+    this.invalidateArmy()
+    this.stageResp = null
+    this.stageRead++
+    this.visitingEvent = null
+    this.cancelSocialVisit()
+    this.worldRead++
+    this.socialRead++
+    // 同一会话键可由不同账号复用，登录开始即作废旧回包并移除已绘制的历史。
+    const hadChat = this.socialOwner !== null
+    this.socialOwner = null
+    this.chatRead++
+    this.chatHistory.clear()
+    this.chatPeerNames.clear()
+    this.chatHistoryCap = CHAT_LOCAL_HISTORY_FALLBACK_MAX
+    this.chatChannel = 'WORLD'
+    this.chatPeerId = null
+    this.chatPage = 0
+    this.chatMore.clear()
+    this.chatFirstRows = 0
+    this.chatNotice = null
+    this.chatSentSeq = 0
+    this.resetMembership('squad')
+    this.resetMembership('alliance')
+    this.myFriends = []
+    this.friendsLoaded = false
+    this.myBlocked = []
+    this.myBlockedNames = new Map()
+    this.blocksLoaded = false
+    this.joiningSquad = false
+    this.applyingAlliances.clear()
+    this.joinedAtSocialRead = null
+    this.invalidateAllianceDiscovery()
+    this.invalidateSquadDiscovery()
+    this.unreadEvents = []
+    if (hadChat) this.deliverChat()
+    this.lastSocialSummary = null
+    this.clearMemberSync()
+    this.clearAttackNotice()
+    this.techPageVersion++
+    this.techPageOpen = false
+    this.techReadVersion++
+    this.techResp = null
+    this.techNotice = null
+    this.targets.techReset?.()
+    // 池标识可能相同，限额、上次抽取与选择都属于原登录。
+    this.gachaResp = null
+    this.gachaLast = null
+    this.gachaNotice = null
+    this.gachaPoolId = null
+    this.gachaBusy = false
+    this.gachaNeedsPools = false
+    this.targets.gachaReset?.()
+    this.closeGachaProbability()
+    this.closeGachaHistory()
+    this.api.beginSession()
     this.invalidateNationReads()
     const loginSession = this.refillSession
     this.refillLoginPending = true
     this.refillIntent = null
     this.targets.autoRefill?.(null)
+    this.repeatIntent = null
+    this.targets.repeatMarch?.(null)
+    this.marchIntent = null
     const hadCompose = this.composeTarget !== null || this.composeSubmitting
     this.composeSubmitting = false
     this.composeTarget = null
     this.composePicks = {}
+    this.composeHeroes = []
+    this.heroResp = null
+    this.composeOpenVersion++
+    this.composeRallyId = null
+    this.composeRally = false
+    this.composeScout = false
+    this.composeRallyScope = 'SQUAD'
+    this.rallyForm = null
     this.composeNotice = null
     if (hadCompose) this.deliverCompose()
     this.nickName = nickName
@@ -908,13 +1209,23 @@ export class AppRoot {
       }
       return false
     }
+    this.reportsReady = true
+    this.equipOwner = outcome.data.playerId
+    this.stageOwner = outcome.data.playerId
+    this.questOwner = outcome.data.playerId
+    this.powerOwner = outcome.data.playerId
+    this.shopOwner = outcome.data.playerId
+    this.rallyOwner = outcome.data.playerId
+    this.socialOwner = outcome.data.playerId
+    this.frameOwner = outcome.data.playerId
     this.track(TRACK_EVENTS.login, {
       playerId: outcome.data.playerId,
       mainLevel: trackParam(this.store.getState().cityLevel),
     })
     // 边界与阈值随登录一起下发（B25-S3）：previousLoginAt 是"自上次登录以来"的起点，
     // 而 profile.lastLoginAt 此刻已被推进成现在 —— 两者差一个"永远是 0 秒"的 bug
-    this.offlineConfig = outcome.data.offlineReport ?? null
+    const offlineConfig = outcome.data.offlineReport ?? null
+    this.openBuildingHistory(outcome.data.playerId, offlineConfig?.previousLoginAt ?? outcome.data.serverNow)
     // 队列参数与离线汇总同源同刻：都在 init 这一次响应里，且都必须早于任何一次提示
     this.targets.hintTuning?.(outcome.data.toast ?? null)
     // 资源中文名同理：**在 init 这一次响应里一次给全**（服务端读 resource 表递过来），
@@ -928,12 +1239,14 @@ export class AppRoot {
     // 续训默认批数独立于资源名；滚动升级缺少资源名字段时也必须接收它，
     // 缺少批数字段则回到最小值，不能继承此前会话的默认设置。
     applyAutoTrainDefaultBatches(outcome.data.autoTrainDefaultBatches ?? 1)
+    this.targets.questReady?.()
     await this.prefetch('city', 'army', 'hero', 'bag', 'resources', 'stage', 'stamina', 'social', 'power',
       'world', 'quest', 'reddot')
     // 首屏拉齐之后再弹「自上次登录以来」（B25-S3）：它要读城市/社交那两份已到的数据，
     // 早于首屏弹会少条目 —— 而少条目正是这个功能最容易骗人的地方
-    await this.deliverOfflineReport()
-    return true
+    if (loginSession !== this.refillSession) return false
+    await this.deliverOfflineReport(loginSession, outcome.data.playerId, offlineConfig, outcome.data.serverNow)
+    return loginSession === this.refillSession
   }
 
   /**
@@ -946,23 +1259,24 @@ export class AppRoot {
    * 几分钟内切号重连的人不该为一份不会弹的汇总多打一次接口。拉不到就不列那一条
    * （留痕但不上报错），因为把登录后的第一屏变成错误弹窗，比少说一场仗糟得多。
    */
-  private async deliverOfflineReport(): Promise<void> {
-    const boundary = this.offlineConfig
+  private async deliverOfflineReport(loginSession: number, playerId: string,
+                                     boundary: OfflineReportView | null, serverNow: number): Promise<void> {
     if (boundary === null || boundary.previousLoginAt === null) {
       return   // 新号（或老服务端）：没有「上一次」可言，这一屏没有起点
     }
-    const idleMinutes = Math.floor((this.timeSync.serverNow() - boundary.previousLoginAt) / 60_000)
-    if (idleMinutes < boundary.minIdleMinutes) {
+    // 本次 init 的时间是下次登录的起点。首屏预拉期间跨到点的明细归下一个窗口。
+    const idleMinutes = Math.floor((serverNow - boundary.previousLoginAt) / 60_000)
+    if (serverNow <= boundary.previousLoginAt || idleMinutes < boundary.minIdleMinutes) {
       return   // 离得太近：连战报都不拉，免得为一份不会弹的汇总多打一次接口
     }
     let reports: readonly BattleReportBrief[] = []
     const outcome = await this.api.battleReports()
+    if (loginSession !== this.refillSession) return
     if (outcome.kind === 'ok') {
       reports = outcome.data.reports
     } else {
       console.warn('[offline] 战报拉不到，这一屏会少一条明细', outcome.kind)
     }
-    const serverNow = this.timeSync.serverNow()
     const items = buildOfflineItems({
       offlineReport: boundary,
       serverNow,
@@ -971,12 +1285,12 @@ export class AppRoot {
       reports,
       events: this.unreadEvents,
     })
-    const gate = offlineReportGate(boundary, items, serverNow, this.offlineShownFingerprint)
-    if (!gate.show) {
+    const gate = offlineReportGate(boundary, items, serverNow, this.offlineShown.get(playerId) ?? null)
+    if (!gate.show || gate.fingerprint === null) {
       console.log(`[offline] 这一屏不弹：${gate.reason ?? ''}`)
       return
     }
-    this.offlineShownFingerprint = gate.fingerprint
+    this.offlineShown.set(playerId, gate.fingerprint)
     this.track(TRACK_EVENTS.offlineReport, { items: trackParam(items.length) })
     this.targets.offlineReport?.({ items })
   }
@@ -987,9 +1301,13 @@ export class AppRoot {
    * <p>跳转由场景层执行（导航条在那边），这里只把意图转出去并记一次 ——
    * 看板据此能回答"哪一类汇总最常被点开"，那正是这个功能值不值得继续投的方向。
    */
-  offlineReportJump(jump: string): void {
+  offlineReportJump(item: OfflineItem | string): void {
+    const jump = typeof item === 'string' ? item : item.jump
+    // 资源行也回城。只有唯一一笔建筑完成可定位，多座保留汇总入口。
+    const source = typeof item !== 'string' && item.key === 'buildings' && item.sourceIds?.length === 1
+      ? item.sourceIds[0] : undefined
     this.track(TRACK_EVENTS.offlineReportJump, { target: jump })
-    this.targets.offlineJump?.(jump)
+    this.targets.offlineJump?.(jump, source)
   }
 
   /**
@@ -1013,73 +1331,163 @@ export class AppRoot {
 
   /** 逐个面板拉取。单个失败只让那个面板显示原因，不牵连其它面板。 */
   async refresh(...keys: PanelKey[]): Promise<void> {
-    if (keys.includes('world')) {
+    if ((keys.includes('stage') || keys.includes('stamina')) && !this.stageReady()) return
+    const session = this.refillSession
+    const worldRead = keys.includes('world') ? ++this.worldRead : null
+    if (worldRead !== null) {
       // 回城和战损会改变可出征数量；地图入口不能继续拿上一次练兵时的快照编成。
       // 先失效旧快照，读取失败时仍由既有编成守卫阻止使用旧兵力；首屏并发预拉不走这里。
-      this.armyResp = null
+      this.invalidateArmy()
       if (!keys.includes('army')) {
         await this.refreshOne('army')
       }
     }
     for (const key of keys) {
+      if (session !== this.refillSession) return
+      if (key === 'world' && worldRead !== this.worldRead) continue
       await this.refreshOne(key)
     }
   }
 
-  private async refreshOne(key: PanelKey): Promise<void> {
+  /** 战损和回城都会改变可用兵力。在展示结算、等待其他面板之前撤销旧选择和在途读。 */
+  private invalidateArmy(): void {
+    this.armyRead++
+    this.armyResp = null
+    this.stageChoice++
+  }
+
+  /** 面板、集结补读和出征查回共用同一份兵力，只允许最新请求更新或报错。 */
+  private async refreshArmy(current: () => boolean, onFailure?: (result: NetOutcome<ArmyListResp>) => void): Promise<void> {
+    const session = this.refillSession
+    const read = ++this.armyRead
+    const result = await this.api.armyList()
+    if (read !== this.armyRead || session !== this.refillSession || !current()) return
+    if (result.kind !== 'ok') {
+      onFailure?.(result)
+      return
+    }
+    this.armyResp = result.data
+    this.targets.army?.(result.data, this.timeSync.offsetMs(), this.lastTrain)
+  }
+
+  private async refreshOne(key: PanelKey, current: () => boolean = () => true): Promise<void> {
+    if (!current()) return
     const offsetMs = this.timeSync.offsetMs()
     switch (key) {
-      case 'city':
-        this.deliver('city', await this.api.cityList(), r => {
+      case 'city': {
+        if (this.refillLoginPending) return
+        const session = this.refillSession
+        const isCurrent = () => current() && session === this.refillSession
+        const city = await this.api.cityList()
+        if (!isCurrent()) return
+        this.deliver('city', city, r => {
           this.cityResp = r
+          this.trackBuildingFinishes(r.buildings, r.serverNow)
           this.targets.city?.(r, offsetMs)
         })
-        if (this.targets.cityHarvestLearning !== undefined)
-          this.deliver('city', await this.api.cityHarvestLearning(), r => this.targets.cityHarvestLearning?.(r))
+        if (this.targets.cityHarvestLearning !== undefined && isCurrent()) {
+          const learning = await this.api.cityHarvestLearning()
+          if (!isCurrent()) return
+          this.deliver('city', learning, r => this.targets.cityHarvestLearning?.(r))
+        }
         return
+      }
       case 'army':
-        this.deliver('army', await this.api.armyList(), r => {
-          this.armyResp = r
-          this.targets.army?.(r, offsetMs, this.lastTrain)
-        })
-        return
-      case 'hero':
-        this.deliver('hero', await this.api.heroList(), r => {
+        return this.refreshArmy(current, failure => this.say('army', failure))
+      case 'hero': {
+        const owner = this.playerId
+        const session = this.refillSession
+        const read = ++this.heroRead
+        const outcome = await this.api.heroList()
+        if (read !== this.heroRead || !current() || owner !== this.playerId || session !== this.refillSession) return
+        this.deliver('hero', outcome, r => {
           this.heroResp = r
           this.targets.hero?.(r)
+          if (this.composeTarget !== null) this.deliverCompose()
         })
         return
-      case 'bag':
-        this.deliver('bag', await this.api.bagList(), r => {
+      }
+      case 'bag': {
+        if (this.refillLoginPending) return
+        const session = this.refillSession
+        const version = ++this.bagReadVersion
+        const outcome = await this.api.bagList()
+        if (!current() || session !== this.refillSession || version !== this.bagReadVersion) return
+        this.deliver('bag', outcome, r => {
           // 存一份给升级弹层用（V03-d）：它按 effectKind 筛候选，不额外发请求
           this.bagResp = r
+          // 库存减少时同步收紧选择。之后补货也不自动恢复已失效的数量。
+          if (this.expPick !== null) {
+            const rows = expPickRows(r.items, this.expPick.picks)
+            this.expPick.picks = Object.fromEntries(rows.map(row => [row.itemId, row.picked]))
+            this.deliverExpPick()
+          }
+          if (this.awakenPick !== null) this.deliverAwakenPick()
+          if (this.skillPick !== null) this.deliverSkillPick()
           this.targets.bag?.(r)
+          if (this.gachaResp && !this.gachaBusy) this.deliverGacha()
         })
         return
-      case 'resources':
-        this.deliver('resources', await this.api.resourceDetail(), r => {
+      }
+      case 'resources': {
+        const version = ++this.balanceVersion
+        const outcome = await this.api.resourceDetail()
+        if (!current() || version !== this.balanceVersion) return
+        this.deliver('resources', outcome, r => {
           // 存一份给抽卡面板比余额（按资源计价的池）：与 bagResp 同一条做法，不额外发请求
           this.resourceResp = r
           this.targets.resources?.(r)
+          if (this.gachaResp && !this.gachaBusy) this.deliverGacha()
         })
         return
-      case 'stage':
-        this.deliver('stage', await this.api.stageList(), r => this.targets.stage?.(r))
-        return
-      case 'stamina':
-        // `GET /stamina` 是个会写库的读（惰性恢复与容量随主城等级变化都在这里推进），
-        // 所以它必须与 `/stage/list` 分开拉：关卡列表只带 current，不带 cap / 价格 / 今日已购。
-        this.deliver('stamina', await this.api.staminaView(), r => {
-          this.staminaResp = r
-          this.targets.stamina?.(r, this.goldBalance())
+      }
+      case 'stage': {
+        const read = ++this.stageRead
+        this.stageResp = null
+        const outcome = await this.api.stageList()
+        if (!current() || read !== this.stageRead) return
+        // PLAYER_NOT_FOUND 的 detail 含内部玩家标识。只把服务端公开文案送到关卡摘要。
+        if (outcome.kind === 'biz' && outcome.code === 2000) {
+          this.say('stage', outcome, outcome.msg)
+          return
+        }
+        this.deliver('stage', outcome, r => {
+          this.stageResp = r
+          this.targets.stage?.(r)
         })
         return
+      }
+      case 'stamina': {
+        // /stage/list 只带 current，体力上限、恢复时间、下次买价要由 /stamina 刷新。
+        const read = ++this.staminaRead
+        const outcome = await this.api.staminaView()
+        if (!current() || read !== this.staminaRead) return
+        if (outcome.kind !== 'ok') {
+          if (this.staminaResp === null) this.targets.staminaStatus?.('failed')
+          else this.targets.stamina?.(this.staminaResp, this.goldBalance())
+          this.say('stamina', outcome)
+          return
+        }
+        this.showStamina(outcome.data)
+        return
+      }
       case 'social': {
-        const summary = await this.api.socialSummary()
+        if (!this.socialReady()) return
+        // 受击与已读都刷新同一份摘要。旧响应不得恢复已读事件或盖掉新提醒。
+        const read = ++this.socialRead
+        const callerCurrent = current
+        current = () => read === this.socialRead && callerCurrent()
+        const summary = await this.api.socialSummary(current)
+        if (!current()) return
         if (summary.kind !== 'ok') {
           this.say('social', summary)
           return
         }
+        // 成员同步、互助和列表都可能慢回，已入盟或入队的摘要一到就撤下旧入口。
+        this.acceptSocialSummary(summary.data)
+        if (this.joinedAtSocialRead !== null && read > this.joinedAtSocialRead) this.joinedAtSocialRead = null
+        if (summary.data.alliance !== null) this.invalidateAllianceDiscovery()
+        if (summary.data.squad !== null) this.invalidateSquadDiscovery()
         const degraded: string[] = []
         // 成员走 diff 通道（B10 验收 10）：首次 version=0 拿全量，之后带上服务端给的版本号
         // 只取变化的那几个。每次全量拉 150 人既是浪费，也让"谁刚刚变了"这件事看不出来。
@@ -1088,10 +1496,14 @@ export class AppRoot {
         // 「本来就没有」而不是「暂时拉不到」。当成可重试的降级，玩家每次刷新都会看到一句
         // 永远等不到结果的话，而这一次请求每次刷新也白发。摘要里的 alliance 为 null
         // 就是权威答案 —— 判定仍在服务端，客户端只是不再对一个已知为空的状态发起查询。
-        if (summary.data.alliance === null) {
+        const allianceId = summary.data.alliance?.id ?? null
+        if (this.memberAllianceId !== allianceId) {
           this.clearMemberSync()
-        } else {
+          this.memberAllianceId = allianceId
+        }
+        if (allianceId !== null) {
           const sync = await this.api.allianceSync({ version: this.memberVersion, wantMembers: true })
+          if (!current()) return
           if (sync.kind === 'ok') {
             this.applyMemberDiff(sync.data)
           } else {
@@ -1100,6 +1512,7 @@ export class AppRoot {
         }
         // 互助列表与徽标由服务端同一次遍历给出，客户端只转手，不自己数
         const help = await this.api.socialHelpList()
+        if (!current()) return
         if (help.kind === 'ok') {
           this.helpRequests = help.data.requests
         } else {
@@ -1111,41 +1524,44 @@ export class AppRoot {
         // 同一份摘要也是聊天页签的未读账本（不另发一次请求）：两处读同一份数据，
         // 就不会出现"事件页签说 3 条、聊天徽标说 2 条"
         this.unreadEvents = summary.data.events
-        this.lastSocialSummary = summary.data
         // 两份发现型列表（可申请联盟 B26 S6 / 可加入小队 B26 S7）都**不在这里拉**：
         // 这一支是首屏预取批次的一员，而「没队又没盟」恰好是新号的默认状态 ——
         // 挂在这里等于给每一个新玩家的首屏多加两条他还没点开的请求（实测：那条预算门从 14 变 15）。
         // 只在玩家真进过社交页之后，才跟着社交页一起刷（与上面的权限门同一条纪律）。
+        // 降职后的刷新必须先确认权限，再决定是否读取申请。首屏仍不额外预取。
         if (this.socialVisited) {
-          await this.loadSocialDiscovery()
+          await this.loadSocialDiscovery(current, true)
+          if (!current()) return
         } else {
           this.deliverDiscovery(EMPTY_DISCOVERY, EMPTY_SQUAD_DISCOVERY)
+          if (this.permissionsLoaded) {
+            await this.loadSocialGates(current)
+            if (!current()) return
+          }
         }
         this.targets.social?.(summary.data, this.helpRequests, this.allianceMembers, offsetMs)
         this.deliverChat()
-        // 权限两份：只在**玩家真进过社交页之后**才跟着社交页一起刷。
-        // 放进首屏预拉会挤那 3 秒可交互预算（与邮件/商店/外观同一条纪律）；
-        // 而一旦拉过，之后的每次 `refresh('social')`（踢人、捐献、退盟之后）都顺手刷新 ——
-        // 职位变了权限就变了，缓存会让"刚刚被降职的人还能看到能点的按钮"。
-        if (this.permissionsLoaded) {
-          await this.loadSocialGates()
-        }
         if (degraded.length > 0) {
           this.targets.error?.('social', `${degraded.join('、')}，稍后会自动重试`)
         }
         return
       }
-      case 'power':
-        this.deliver('power', await this.api.playerPower(), r => this.targets.power?.(r))
-        // 榜单与明细同一个面板：打开战力页时，顺手把当前页签（若是一张榜）拉回来。
-        // 明细页签不需要请求 —— 但那时也不该显示上一次留下的榜，所以照发一次视图（空榜）
-        await this.loadRankIfBoard()
+      case 'power': {
+        if (!this.powerReady()) return
+        const read = ++this.powerRead
+        const rank = this.rankRead
+        const result = await this.api.playerPower()
+        if (read !== this.powerRead || !current() || !this.powerReady()) return
+        this.deliver('power', result, r => this.targets.power?.(r))
+        // 等明细时玩家已切签或翻页，那次操作自己供数，不能再抢一次刷新。
+        if (rank === this.rankRead && read === this.powerRead) await this.loadRankIfBoard()
         return
+      }
       case 'tech':
-        await this.loadTech()
+        await this.loadTech(undefined, false, current)
         return
       case 'equip':
-        await this.loadEquip()
+        await this.loadEquip(current)
         return
       case 'quest':
         // 任务列表**按族下发**：服务端一次全发 76 行 ⇒ 响应体 28513B ⇒
@@ -1159,80 +1575,134 @@ export class AppRoot {
         await this.refreshQuestScope('QUEST')
         return
       case 'reports': {
+        if (!this.reportsReady) return
         // 战报与敌情同一次刷新一起拉（B26 S19）：它们是同一块面板的两个页签，
         // 分两次进就会让玩家切页签时看到「读取中」
+        const epoch = ++this.reportListEpoch
         const [battles, scouts] = await Promise.all([this.api.battleReports(), this.api.scoutReports()])
-        this.deliver('reports', battles, r => this.targets.reports?.(r, this.timeSync.serverNow()))
-        this.deliver('reports', scouts, r => this.targets.scoutIntel?.(r, this.timeSync.serverNow()))
+        if (epoch !== this.reportListEpoch) return
+        // 列表的到期时间与该快照的服务端时刻配对，避免平滑对时的偏差跨过整天边界。
+        this.deliver('reports', battles, r => this.targets.reports?.(r, r.serverNow))
+        this.deliver('reports', scouts, r => this.targets.scoutIntel?.(r, r.serverNow))
         return
       }
       case 'shop': {
-        const epoch = this.shopEpoch
         if (this.monthlyShop) {
+          const epoch = this.shopEpoch
           const outcome = await this.api.monthlyCardStatus()
           if (!this.monthlyShop || epoch !== this.shopEpoch) return
           this.deliver('shop', outcome, r => { this.monthlyResp = r; this.deliverShop() })
         } else {
+          if (!this.shopReady()) return
+          // 同一币种重开也会并发读货架。新读取发出后，旧余额、限购和错误都不能再交付。
+          const epoch = ++this.shopEpoch
           const outcome = await this.api.shopList(this.shopTab)
-          if (this.monthlyShop || epoch !== this.shopEpoch) return
+          if (!this.shopReady() || this.monthlyShop || epoch !== this.shopEpoch) return
+          // 已撤销的行不能拿来表示加载失败。只让当前请求提示玩家重新读货架。
+          if (outcome.kind !== 'ok') this.targets.shopReadFailed?.()
           this.deliver('shop', outcome, r => { this.shopResp = r; this.deliverShop() })
         }
         return
       }
-      case 'gacha':
-        this.deliver('gacha', await this.api.gachaPools(), r => {
-          this.gachaResp = r
-          this.deliverGacha()
-        })
+      case 'gacha': {
+        if (this.refillLoginPending) return
+        const active = this.inventorySession()
+        const read = ++this.gachaRead
+        const outcome = await this.api.gachaPools()
+        if (!active() || !current() || read !== this.gachaRead) return
+        if (outcome.kind !== 'ok') {
+          this.say('gacha', outcome, '卡池暂时无法刷新，请重新打开招募')
+          if (this.gachaNeedsPools) this.deliverGacha()
+          return
+        }
+        this.gachaResp = outcome.data
+        // 刷新也可能移除选中池或改变默认池，抽取期间暂不重画也要撤销旧公示。
+        if (this.disclosurePoolId !== null && this.disclosurePoolId !== this.selectedGachaPool()) {
+          this.closeGachaProbability()
+        }
+        this.gachaNeedsPools = false
+        if (!this.gachaBusy) this.deliverGacha()
         return
+      }
       case 'rallies':
-        this.deliver('rallies', await this.api.rallyList(), r => {
-          this.rallyResp = r
-          this.deliverRallies()
-        })
-        return
-      case 'battlePass':
-        this.deliver('battlePass', await this.api.battlePassStatus(), r => {
+        return this.refreshRallies(current)
+      case 'battlePass': {
+        if (this.refillLoginPending) return
+        const session = this.refillSession
+        const version = ++this.battlePassReadVersion
+        const outcome = await this.api.battlePassStatus()
+        if (!current() || session !== this.refillSession || version !== this.battlePassReadVersion) return
+        this.deliver('battlePass', outcome, r => {
           this.battlePassResp = r
           this.deliverBattlePass()
         })
         return
-      case 'levelReward':
+      }
+      case 'levelReward': {
         // 打开时才拉（不进首屏批次）：40 行是面板自己的数据，玩家没点开就等于白发一次请求。
         // 每次打开都重拉 —— 「刚升的那两级能不能领」必须以服务端为准，缓存会让它迟到。
-        this.deliver('levelReward', await this.api.levelRewardList(), r => {
+        const session = this.refillSession
+        const version = ++this.levelRewardReadVersion
+        const result = await this.api.levelRewardList()
+        if (!current() || session !== this.refillSession || version !== this.levelRewardReadVersion) return
+        this.deliver('levelReward', result, r => {
           this.levelRewardResp = r
           this.deliverLevelReward()
         })
         return
-      case 'avatarFrames':
-        this.deliver('avatarFrames', await this.api.playerFrames(), r => {
+      }
+      case 'avatarFrames': {
+        if (!this.framesReady()) return
+        // 佩戴回执也带完整快照。重进页等它落定再读，多次重进只保留最后一次。
+        const read = ++this.frameRead
+        if (this.frameWrite !== null) await this.frameWrite
+        if (read !== this.frameRead || !this.framesReady()) return
+        const result = await this.api.playerFrames()
+        if (read !== this.frameRead || !this.framesReady()) return
+        this.deliver('avatarFrames', result, r => {
+          if (this.frameNotice !== null && this.frameNotice !== wearResultText(r.frames)) this.frameNotice = null
           this.frameResp = r
           this.deliverAvatarFrames()
         })
         return
-      case 'mail':
-        this.deliver('mail', await this.api.mailList(),
-          r => this.targets.mail?.(r, this.timeSync.serverNow()))
+      }
+      case 'mail': {
+        const session = this.refillSession
+        const version = ++this.mailReadVersion
+        const result = await this.api.mailList()
+        if (session !== this.refillSession || version !== this.mailReadVersion) return
+        this.deliver('mail', result, r => this.targets.mail?.(r, this.timeSync.serverNow()))
         return
-      case 'activity':
-        // 用响应自带的 serverNow 而不是本地时钟：剩余时间是这两个服务端时刻相减（铁律 5）
-        this.deliver('activity', await this.api.activityList(),
-          r => this.targets.activity?.(r, r.serverNow))
+      }
+      case 'activity': {
+        const owner = this.questOwner
+        if (owner === null || owner !== this.playerId) return
+        const session = this.refillSession
+        const version = ++this.activityReadVersion
+        const result = await this.api.activityList()
+        if (!current() || session !== this.refillSession || owner !== this.playerId
+            || version !== this.activityReadVersion) return
+        // 剩余时间用响应自带的 serverNow 和窗口结束时刻相减（铁律 5）。
+        this.deliver('activity', result, r => this.targets.activity?.(r, r.serverNow))
         return
+      }
       case 'guide':
         // 引导只在登录后拉一次（它是"新号前 5 分钟"的东西，不该每次切面板都发一遍请求）
         this.deliver('guide', await this.api.guideScript(), r => this.targets.guide?.(r))
         return
-      case 'reddot':
-        this.deliver('reddot', await this.api.socialReddot(), r => {
+      case 'reddot': {
+        const session = this.refillSession
+        const version = ++this.reddotReadVersion
+        const result = await this.api.socialReddot(() => current() && version === this.reddotReadVersion)
+        if (!current() || session !== this.refillSession || version !== this.reddotReadVersion) return
+        this.deliver('reddot', result, r => {
           this.reddot.applyServer(r.nodes)
           this.targets.reddot?.(this.reddot)
         })
         return
+      }
       case 'world':
-        this.deliver('world', await this.api.enterWorld(),
-          r => this.targets.home?.(r.home.x, r.home.y))
+        await this.loadWorld(current)
     }
   }
 
@@ -1244,6 +1714,7 @@ export class AppRoot {
    */
   private clearMemberSync(): void {
     this.memberVersion = 0
+    this.memberAllianceId = null
     this.allianceMembers = []
   }
 
@@ -1255,15 +1726,26 @@ export class AppRoot {
    * "某人早就退盟了却一直挂在列表里"或"新成员永远进不来"，而两边都有日志、都没报错。
    */
   private applyMemberDiff(resp: AllianceSyncResp): void {
-    if (resp.changedMembers.length > 0 || resp.removedMemberIds.length > 0) {
+    // 旧档或历史淘汰后，服务端用当前全员回退；快照外的旧成员也要一并清除。
+    if (!resp.unchanged && resp.changedMembers.length === resp.memberCount) {
+      this.allianceMembers = resp.changedMembers.slice()
+    } else if (resp.changedMembers.length > 0 || resp.removedMemberIds.length > 0) {
       const byId = new Map(this.allianceMembers.map(m => [m.id, m]))
       for (const id of resp.removedMemberIds) {
         byId.delete(id)
       }
-      for (const member of resp.changedMembers) {
-        byId.set(member.id, member)
+      const positions = resp.changedMemberPositions
+      if (positions?.length === resp.changedMembers.length) {
+        // 先摘下全部变更行，再按服务端给出的最终位置从前往后插入。重入者也会移到新位置。
+        for (const member of resp.changedMembers) byId.delete(member.id)
+        const members = Array.from(byId.values())
+        resp.changedMembers.forEach((member, index) => members.splice(positions[index] ?? members.length, 0, member))
+        this.allianceMembers = members
+      } else {
+        // 兼容旧服未携带位置的响应。
+        for (const member of resp.changedMembers) byId.set(member.id, member)
+        this.allianceMembers = Array.from(byId.values())
       }
-            this.allianceMembers = Array.from(byId.values())
     }
     this.memberVersion = resp.version
   }
@@ -1315,10 +1797,12 @@ export class AppRoot {
       this.rejectNeeds('army', pickUnavailable('加速道具'))
       return Promise.resolve()
     }
+    const current = this.inventorySession()
     this.targets.treatSpeedupChoice(options, picked => {
+      if (!current()) return
       this.track(TRACK_EVENTS.speedupUsed, { target: unitId, source: 'TRAIN', itemId: picked.itemId })
       void this.write('army', this.api.armySpeedUp({ unitId, seconds: null, itemId: picked.itemId }),
-        ['army', 'bag', 'reddot'])
+        ['army', 'bag', 'reddot'], undefined, this.inventorySession())
     })
     return Promise.resolve()
   }
@@ -1357,7 +1841,7 @@ export class AppRoot {
    */
   armyTreatSpeedUp(itemId: string): Promise<void> {
     this.track(TRACK_EVENTS.speedupUsed, { target: 'hospital', source: 'TREAT' })
-    return this.write('army', this.api.armyTreatSpeedUp({ itemId }), ['army', 'bag', 'reddot'])
+    return this.write('army', this.api.armyTreatSpeedUp({ itemId }), ['army', 'bag', 'reddot'], undefined, this.inventorySession())
   }
 
   /**
@@ -1387,7 +1871,9 @@ export class AppRoot {
       this.rejectNeeds('army', pickUnavailable('加速道具'))
       return
     }
+    const current = this.inventorySession()
     this.targets.treatSpeedupChoice(options, (picked) => {
+      if (!current()) return
       void this.armyTreatSpeedUp(picked.itemId)
     })
   }
@@ -1399,44 +1885,118 @@ export class AppRoot {
   openChestBatch(itemId: string, count: number): Promise<void> {
     const capped = Math.max(1, Math.min(100, Math.floor(count)))
     this.track(TRACK_EVENTS.itemUse, { itemId, batch: trackParam(capped) })
-    return this.write('bag', this.api.itemOpenBatch({ itemId, count: capped }), ['bag', 'reddot'])
+    return this.write('bag', this.api.itemOpenBatch({ itemId, count: capped }),
+      ['bag', 'reddot'], undefined, this.inventorySession())
   }
 
-  /**
-   * 打开体力详情（B09 §5）：拉 `/stamina`，把读数翻成弹层要画的那一帧。
-   *
-   * <p>金币余额取自**资源条那一份**（`cityResp`）—— 它只用来决定买体力按钮置不置灰，
-   * 真正能不能买仍然由服务端裁定（铁律 2）。
-   */
-  openStaminaDetail(): Promise<void> {
+  /** 主城和关卡共用读数，购买前校验与弹层看到的价格、体力一致。 */
+  async openStaminaDetail(): Promise<void> {
+    if (!this.stageReady()) return
     this.track(TRACK_EVENTS.staminaView)
-    return this.write('city', this.api.staminaView(), [], r => {
-      this.targets.staminaDetail?.(buildStaminaDetail(r, this.goldOf()))
-    })
+    const session = this.refillSession
+    if (this.goldBalance() === null) await this.refresh('resources')
+    if (session !== this.refillSession) return
+    const read = ++this.staminaRead
+    const outcome = await this.api.staminaView()
+    if (read !== this.staminaRead) return
+    if (outcome.kind !== 'ok') {
+      if (this.staminaResp === null) this.targets.staminaStatus?.('failed')
+      this.say('city', outcome)
+      return
+    }
+    this.showStamina(outcome.data)
+    this.targets.staminaDetail?.(this.staminaDetailView(outcome.data))
   }
 
-  /**
-   * 买一次体力（`POST /stamina/buy`）。
-   *
-   * <p>**不叠二次确认**：价格就印在按钮上、弹层本身就是确认面，再叠一层只是噪音
-   * （与"解散组织"那类不可逆且没把代价写在按钮上的动作不同）。
-   * 买完**重新拉一次详情**再画：次数、下一次价格、余额都会变，靠本地推算会与服务端分家。
-   */
-
-  /** 当前金币（资源条那一份；读不到就当 0 —— 那只会让按钮置灰，不会让判定失真）。 */
-  private goldOf(): number {
-    return this.cityResp?.resources?.GOLD?.current ?? 0
+  private staminaDetailView(resp: StaminaResp): StaminaDetailView {
+    const gold = this.goldBalance()
+    if (gold !== null) return buildStaminaDetail(resp, gold)
+    return { ...buildStaminaDetail(resp, 0), buyEnabled: false, noteText: '金币余额暂未读到' }
   }
 
-  /** 顶栏的「一键收割」= `buildingId: null`，由服务端裁定收哪些；具体行则收那一格。 */
+  private showStamina(resp: StaminaResp): void {
+    this.staminaResp = resp
+    this.targets.stamina?.(resp, this.goldBalance())
+  }
+
+  /** 先撤掉结算前的读数，立即关窗也不能把旧体力或金币当成新余额。 */
+  private invalidateBalances(): void {
+    this.balanceVersion++
+    this.staminaRead++
+    this.resourceResp = null
+    this.staminaResp = null
+    this.targets.staminaStatus?.('refreshing')
+  }
+
+  /** 登录成功先记本机观察起点。即使这次首屏失败，下次也有机会补回最近一次完成。 */
+  private openBuildingHistory(playerId: string, since: number): void {
+    if (this.tracker === null || !Number.isSafeInteger(since) || this.buildingHistories.has(playerId)) return
+    const key = BUILDING_HISTORY_PREFIX + playerId
+    try {
+      const raw = this.buildingHistoryStorage?.getItem(key)
+      if (raw) {
+        const saved = JSON.parse(raw)
+        if (Number.isSafeInteger(saved?.since) && saved.since > 0 && saved.since <= since
+          && Array.isArray(saved.reported) && saved.reported.every((id: unknown) => typeof id === 'string')) {
+          this.buildingHistories.set(playerId, { since: saved.since, reported: new Set(saved.reported) })
+          return
+        }
+      }
+    } catch {
+      // 受限存储和损坏数据不能阻塞进入内城。
+    }
+    const history = { since, reported: new Set<string>() }
+    this.buildingHistories.set(playerId, history)
+    this.saveBuildingHistory(playerId, history)
+  }
+
+  private saveBuildingHistory(playerId: string, history: BuildingFinishHistory): void {
+    try {
+      this.buildingHistoryStorage?.setItem(BUILDING_HISTORY_PREFIX + playerId,
+        // Creator 3.8.7 的 Web 构建把 Set 展开编译为 [].concat(set)，写成 [{}] 会让重登丢失去重记录。
+        JSON.stringify({ since: history.since, reported: Array.from(history.reported) }))
+    } catch {
+      // 存储不可用时仍按当前运行期内的事实去重。
+    }
+  }
+
+  /** 列表只认实际完成时刻。旧版明确收割的清单也能证明完成，预计结束时间不能。 */
+  private trackBuildingFinishes(buildings: readonly BuildingView[], serverNow: number, collected = false): void {
+    const playerId = this.playerId
+    if (playerId === null || this.refillLoginPending || !Number.isSafeInteger(serverNow)) return
+    const history = this.buildingHistories.get(playerId)
+    if (history === undefined) return
+    const before = history.reported.size
+    for (const { id, configId, level, lastFinishedAt } of buildings) {
+      if (!id || !configId || !Number.isSafeInteger(level) || level <= 0) continue
+      if (lastFinishedAt == null) {
+        if (!collected) continue
+      } else if (!Number.isSafeInteger(lastFinishedAt) || lastFinishedAt <= history.since || lastFinishedAt > serverNow) {
+        continue
+      }
+      // 对齐服务端 building:<实例>:<等级>，保留低等级晚于高等级到达的情况。
+      const fact = id + ':' + level
+      if (history.reported.has(fact)) continue
+      history.reported.add(fact)
+      // 与开始升级按配置归组。上次登录只限定观察范围，无法还原离线秒数。
+      this.track(TRACK_EVENTS.buildingUpgradeFinish, {
+        buildingId: configId, level: trackParam(level), offlineSec: trackParam(null),
+      })
+    }
+    if (history.reported.size !== before) this.saveBuildingHistory(playerId, history)
+  }
+
   collect(buildingId: string | null): Promise<void> {
+    if (this.refillLoginPending) return Promise.resolve()
     this.track(TRACK_EVENTS.gatherCollect, { buildingId: trackParam(buildingId), all: trackParam(buildingId === null) })
+    const session = this.refillSession
     return this.write('city', this.api.cityCollect({ buildingId }),
       ['city', 'resources', 'reddot'], r => {
+        this.trackBuildingFinishes(r.collected, r.serverNow, true)
         this.targets.cityCollect?.(r)
         const message = collectMessage(r)
         if (message !== null) this.targets.hint?.(message.text)
-      })
+      }, () => session === this.refillSession && !this.refillLoginPending)
   }
 
   /**
@@ -1447,6 +2007,8 @@ export class AppRoot {
    * 并让下次进场重新初始化世界。放在编排层而不是视图里，是因为它改的是会话级状态。
    */
   leaveWorld(): void {
+    this.worldRead++
+    this.cancelSocialVisit()
     // 埋点是门禁要求的（`check-track-coverage`：每个面板动作都要有上报点），
     // 也确实有读法：它是"世界地图这一屏的会话有多长"的唯一信号（与 march_send 分开，别让它冲淡出征率）
     this.track(TRACK_EVENTS.worldLeave)
@@ -1454,9 +2016,8 @@ export class AppRoot {
   }
 
   /**
-   * 取消一格建造。按钮只在服务端说"这一格在升级"时才存在（`BuildingRow.upgrading`），
-   * 所以这里不再自己判一遍该不该让按 —— 但**列表还没到手时不能放行**，
-   * 那等于把一次读侧故障变成一次注定失败的写请求。
+   * 取消一格正在升级或已暂停的建造，与服务端 `BuildingInstance.isUpgrading` 口径一致。
+   * 列表还没到手时不能放行，避免把一次读侧故障变成一次注定失败的写请求。
    */
   cancelBuild(buildingId: string): Promise<void> {
     const row = this.cityResp?.buildings.find((b) => b.id === buildingId)
@@ -1464,7 +2025,7 @@ export class AppRoot {
       this.rejectNeeds('city', '这一格的状态还没读到，稍后再试')
       return Promise.resolve()
     }
-    if (row.status !== 'UPGRADING') {
+    if (row.status !== 'UPGRADING' && row.status !== 'PAUSED') {
       this.rejectNeeds('city', '这一格现在没有在建，不用取消')
       return Promise.resolve()
     }
@@ -1513,7 +2074,7 @@ export class AppRoot {
    */
   heroStarUp(heroId: string): Promise<void> {
     this.track(TRACK_EVENTS.heroStarUp, { heroId: trackParam(heroId) })
-    return this.write('hero', this.api.heroStarUp({ heroId }), ['hero', 'bag'])
+    return this.write('hero', this.api.heroStarUp({ heroId }), ['hero', 'bag'], undefined, this.inventorySession())
   }
 
   // ---------- 军队 ----------
@@ -1665,9 +2226,15 @@ export class AppRoot {
 
   // ---------- 背包 ----------
 
+  /** 回调可能被选择器持有到下次登录。原会话在退避、回执与补拉三个阶段都必须仍有效。 */
+  private inventorySession(): () => boolean {
+    const session = this.refillSession
+    return () => session === this.refillSession && !this.refillLoginPending
+  }
+
   /**
-   * 使用道具。加速类（`needsTarget`）先要一个目标选择器，而它还没有 ——
-   * 明说比替玩家挑一个目标好：猜错目标消耗掉的是真金白银买来的道具，且不会有任何报错。
+   * 使用道具。建造与训练加速先由玩家选目标。研究加速按服务端 effectKind
+   * 识别，使用单例研究队列并发送空 targetId，兼容旧调用者留下的目标参数。
    *
    * <p>宝箱类走另一条路：服务端对宝箱的 `/item/use` **直接拒绝**并写明"请走 /item/openBatch"
    * （它的产出可能是道具或武将碎片，不是资源），所以这一按过去只会拿到一句报错。
@@ -1688,13 +2255,17 @@ export class AppRoot {
         this.rejectNeeds('bag', pickUnavailable('开几个'))
         return Promise.resolve()
       }
+      const current = this.inventorySession()
       this.targets.chestOpenChoice(options, (picked) => {
+        if (!current()) return
         void this.openChest(itemId, picked === 'all'
           ? Math.min(held.count, batchCap) : Number(picked))
       })
       return Promise.resolve()
     }
-    if (needsTarget && targetId === null) {
+    // 研究一次一队列，按当前背包效果兼容旧调用者的目标参数。
+    const researchSpeedup = held?.effectKind === 'REDUCE_RESEARCH_SECONDS'
+    if (needsTarget && !researchSpeedup && targetId === null) {
       this.track(TRACK_EVENTS.itemUse, { itemId, blocked: 'picker' })
       const options = buildSpeedupChoices(this.cityResp, this.armyResp)
       if (options.length === 0) {
@@ -1705,14 +2276,18 @@ export class AppRoot {
         this.rejectNeeds('bag', pickUnavailable('加速的队列'))
         return Promise.resolve()
       }
+      const current = this.inventorySession()
       this.targets.speedupTargetChoice(options, (picked) => {
+        if (!current()) return
         void this.useItem(itemId, false, picked)
       })
       return Promise.resolve()
     }
     this.track(TRACK_EVENTS.itemUse, { itemId, blocked: 'false' })
-    return this.write('bag', this.api.itemUse({ itemId, count: 1, targetId }),
-      ['bag', 'city', 'army', 'reddot'])
+    const refresh: PanelKey[] = ['bag', 'city', 'army', 'resources', 'reddot']
+    if (researchSpeedup) refresh.push('tech')
+    return this.write('bag', this.api.itemUse({ itemId, count: 1,
+      targetId: researchSpeedup ? null : targetId }), refresh, undefined, this.inventorySession())
   }
 
   /**
@@ -1726,23 +2301,43 @@ export class AppRoot {
     this.track(TRACK_EVENTS.chestOpen, { itemId, count: trackParam(count) })
     return this.write('bag', this.api.itemOpenBatch({ itemId, count }),
       ['bag', 'resources', 'hero', 'reddot'],
-      (resp) => this.targets.chestOpened?.(resp))
+      (resp) => this.targets.chestOpened?.(resp), this.inventorySession())
   }
 
   // ---------- 关卡 ----------
 
-  /** 先选一套已编成的阵容，再把当前全部可用兵力交给服务端裁定。 */
+  private stageReady(): boolean {
+    return this.stageOwner !== null && this.stageOwner === this.playerId
+  }
+
+  /** 选择器与请求共用同一份合规兵力。关卡、阵容或军队更新后必须重新确认。 */
   challenge(stageId: string): void {
-    const options = buildLineupChoices(this.heroResp, this.armyResp)
+    if (!this.stageReady()) return
+    const picker = ++this.stageChoice
+    const { stageResp, heroResp, armyResp } = this
+    const restriction = stageResp?.stages?.find(entry => entry.stageId === stageId)?.unitRestriction
+    const options = buildLineupChoices(heroResp, armyResp, restriction)
     if (options.length === 0) {
       this.track(TRACK_EVENTS.battleStart, { battleType: 'stage', stageId, blocked: 'lineup_empty' })
       this.rejectNeeds('stage', '没有已编成的阵容，请先在武将面板设置主将')
       return
     }
+    if (restriction === undefined) {
+      this.track(TRACK_EVENTS.battleStart, { battleType: 'stage', stageId, blocked: 'stage_unavailable' })
+      this.rejectNeeds('stage', '关卡信息尚未就绪，请刷新关卡列表后重试')
+      return
+    }
+    if (armyResp === null) {
+      this.track(TRACK_EVENTS.battleStart, { battleType: 'stage', stageId, blocked: 'army_unavailable' })
+      this.rejectNeeds('stage', '军队信息尚未就绪，请稍后再试')
+      return
+    }
     const withTroops = options.filter((option) => option.units.length > 0)
     if (withTroops.length === 0) {
       this.track(TRACK_EVENTS.battleStart, { battleType: 'stage', stageId, blocked: 'troops_empty' })
-      this.rejectNeeds('stage', '没有可出战兵力，请先训练士兵')
+      const limit = restrictionText(restriction)
+      this.rejectNeeds('stage', limit === null ? '没有可出战兵力，请先训练士兵'
+        : '本关' + limit + '，没有符合条件的兵力')
       return
     }
     if (this.targets.lineupChoice === undefined) {
@@ -1752,7 +2347,14 @@ export class AppRoot {
     }
     this.track(TRACK_EVENTS.battleStart, { battleType: 'stage', stageId, blocked: 'lineup_picker' })
     this.targets.lineupChoice(withTroops, (choice) => {
-      void this.submitChallenge(stageId, choice)
+      if (picker !== this.stageChoice || !this.stageReady()) return
+      this.stageChoice++
+      if (this.stageResp !== stageResp || this.heroResp !== heroResp || this.armyResp !== armyResp) {
+        this.rejectNeeds('stage', '关卡或出战信息已更新，请重新选择阵容')
+        return
+      }
+      const currentChoice = withTroops.find((option) => option.id === choice.id)
+      if (currentChoice !== undefined) void this.submitChallenge(stageId, currentChoice)
     })
   }
 
@@ -1764,18 +2366,62 @@ export class AppRoot {
       units: String(choice.units.length),
       blocked: 'false',
     })
+    const session = this.refillSession
     return this.write('stage', this.api.stageChallenge({
       stageId,
       units: Array.from(choice.units),
       heroes: Array.from(choice.heroes),
-    }), ['stage', 'army', 'hero'], (resp) => this.targets.challengeResult?.(resp))
+    }), ['resources', 'stamina', 'stage', 'army', 'hero'], resp => {
+      this.invalidateArmy()
+      this.invalidateBalances()
+      this.trackStageLoss('stage', stageId, resp)
+      this.targets.challengeResult?.(resp)
+    }, () => session === this.refillSession && this.stageReady())
   }
 
-  /** ×10 只发**一个** `count=10` 的请求（B09 验收 9：一次请求做完一件事，弱网下不会只成一半）。 */
-  sweep(stageId: string, count: number): Promise<void> {
-    this.track(TRACK_EVENTS.battleStart, { battleType: 'sweep', stageId, count: trackParam(count) })
-    return this.write('stage', this.api.stageSweep({ stageId, count }), ['stage'],
-      (resp) => this.targets.sweepResult?.(resp, count))
+  /** B09 验收 9：×10 只发一次 count=10，同一按钮连点也不另开请求号。 */
+  async sweep(stageId: string, count: number): Promise<void> {
+    if (!this.stageReady()) return
+    const session = this.refillSession
+    // 旧登录的回执只能释放自己的请求，其他关卡或次数仍可独立操作。
+    const key = `${session}:${count}:${stageId}`
+    if (this.sweepsInFlight.has(key)) return
+    this.sweepsInFlight.add(key)
+    try {
+      this.track(TRACK_EVENTS.battleStart, { battleType: 'sweep', stageId, count: trackParam(count) })
+      const outcome = await this.api.stageSweep({ stageId, count })
+      if (session !== this.refillSession || !this.stageReady()) return
+      if (outcome.kind === 'biz' && outcome.code !== 1002) {
+        this.say('stage', outcome)
+        return
+      }
+      // 同键重投可能只收到 1002。撤掉战前快照，查回现状，战果只能取本次回执。
+      // 金币回读期间也不能让迟到的关卡或军队响应恢复战前选择。
+      this.invalidateArmy()
+      this.stageRead++
+      this.stageResp = null
+      this.invalidateBalances()
+      if (outcome.kind === 'ok') {
+        for (const battle of outcome.data.results) this.trackStageLoss('sweep', stageId, battle)
+        this.targets.sweepResult?.(outcome.data, count)
+      } else {
+        this.say('stage', outcome, '扫荡结果暂未确认，请核对体力和关卡进度后再操作')
+      }
+      if (session === this.refillSession && this.stageReady()) {
+        await this.refresh('resources', 'stamina', 'stage', 'army')
+      }
+    } finally {
+      this.sweepsInFlight.delete(key)
+    }
+  }
+
+  /** 按本次登录收到的战报去重。旧服没有胜负标记，平局与战败都可能是零星。 */
+  private trackStageLoss(battleType: 'stage' | 'sweep', stageId: string,
+                         battle: Pick<ChallengeStageResp, 'reportId' | 'defeated'>): void {
+    if (battle.defeated !== true || !battle.reportId || this.reportedStageLosses.has(battle.reportId)) return
+    this.reportedStageLosses.add(battle.reportId)
+    // 回执没有双方参战战力，按埋点缺值约定留空。
+    this.track(TRACK_EVENTS.battleLost, { battleType, stageId, powerRatio: trackParam(null) })
   }
 
   // ---------- 体力（B09 §5） ----------
@@ -1786,24 +2432,56 @@ export class AppRoot {
    * 「到账 0、金币照扣、溢出永久损失」，协议注释点名要客户端先提示）；② 买完把响应里
    * 的 {@code granted / costGold / boughtToday} 照实念出来，不自己算。
    */
-  buyStamina(): Promise<void> {
+  async buyStamina(panel: 'city' | 'stage' = 'stage'): Promise<void> {
+    if (this.buyingStamina || !this.stageReady()) return
     const resp = this.staminaResp
     if (resp === null) {
-      // 「还没读到」与「买不了」是两件事：把读侧故障写成玩家没金币，他会去做一件不必要的事
-      this.rejectNeeds('stage', '体力信息还没读到，稍后再试')
-      return Promise.resolve()
+      this.rejectNeeds(panel, '体力信息还没读到，稍后再试')
+      return
     }
     const board = buildStaminaBoard(resp, this.goldBalance())
     if (board.buyBlocked) {
-      this.rejectNeeds('stage', board.buyBlockedReason ?? '现在买不了')
-      return Promise.resolve()
+      this.rejectNeeds(panel, board.buyBlockedReason ?? '现在买不了')
+      return
     }
     this.track(TRACK_EVENTS.staminaBuy, { priceGold: trackParam(resp.buyCostGold) })
-    return this.write('stage', this.api.staminaBuy({ times: 1 }), ['stamina', 'resources', 'stage'],
-      (outcome) => this.targets.staminaBought?.(outcome))
+    const session = this.refillSession
+    const current = () => session === this.refillSession
+    this.buyingStamina = true
+    try {
+      const result = await this.api.staminaBuy({ times: 1 })
+      if (!current()) return
+      if (result.kind !== 'ok') {
+        this.say(panel, result)
+        // 主城的底层消息条被详情遮住，借用回执通道只更新仍打开的弹层。
+        if (panel === 'city' && this.staminaResp !== null) {
+          this.targets.staminaDetail?.(this.staminaDetailView(this.staminaResp), AppRoot.reason(result))
+        }
+        return
+      }
+      this.invalidateBalances()
+      const bought = result.data
+      this.showStamina(bought.stamina)
+      const receipt = `到账 ${bought.granted} 体力 · 扣 ${bought.costGold} 金币`
+      if (panel === 'city') {
+        const pending = { ...this.staminaDetailView(bought.stamina), noteText: '金币余额更新中' }
+        this.targets.staminaDetail?.(pending, receipt)
+      } else {
+        this.targets.staminaBought?.(bought)
+      }
+      await this.refreshOne('resources', current)
+      await this.refreshOne('stamina', current)
+      if (!current()) return
+      if (panel === 'city' && this.staminaResp !== null) {
+        this.targets.staminaDetail?.(this.staminaDetailView(this.staminaResp), receipt)
+        await this.refresh('city')
+      }
+      if (current()) await this.refresh('stage')
+    } finally {
+      if (current()) this.buyingStamina = false
+    }
   }
 
-  /** 金币余额：资源明细里那一行。读不到返回 null，<b>不当 0 用</b>（那会把有钱的玩家灰掉）。 */
   private goldBalance(): number | null {
     // `?? []` 与 `gachaBalances` 同一条：协议类型写着 resources 必有，但一份缺字段的响应
     // 不该把整个体力那条炸掉（实测：桩里给的是 entries 时这里直接 TypeError）
@@ -1832,6 +2510,7 @@ export class AppRoot {
    * 有守卫盯着）⇒ 玩家切到别的页签时那一族才拉；拉到过就留在面板里（切回去不用重拉）。
    */
   async refreshQuestScope(scope: QuestScope): Promise<void> {
+    if (this.questOwner === null || this.questOwner !== this.playerId) return
     const token = {}
     const generation = this.questGeneration
     const session = this.refillSession
@@ -1848,14 +2527,19 @@ export class AppRoot {
   }
 
   claimQuest(questId: string, heroChoice: string | null): Promise<void> {
+    const owner = this.questOwner
+    if (owner === null || owner !== this.playerId) return Promise.resolve()
+    // 同号重登也要截断旧回执。成功后等待武将列表时仍可能重登，收尾补拉要再次核对。
+    const session = this.refillSession
+    const current = () => session === this.refillSession && owner === this.playerId
     this.track(TRACK_EVENTS.questClaim, {
       questId,
       needsChoice: trackParam(heroChoice !== null),
       heroId: trackParam(heroChoice),
     })
     return this.write('quest', this.api.questClaim({ questId, heroChoice }), ['hero'],
-      resp => this.targets.questClaimed?.(resp))
-      .finally(() => this.refresh('quest', 'resources', 'reddot'))
+      resp => this.targets.questClaimed?.(resp), current)
+      .finally(() => current() ? this.refresh('quest', 'resources', 'reddot') : undefined)
   }
 
   // ---------- 新手引导（B18） ----------
@@ -1894,10 +2578,20 @@ export class AppRoot {
    * 并把回执单独递一次给结果行 —— 只重拉的话玩家看到的是"列表变灰了"，
    * 而不是"我刚才领到了什么"，而后者才是他来这一趟想知道的。
    */
-  claimAllMail(): Promise<void> {
+  async claimAllMail(): Promise<void> {
+    const session = this.refillSession
     this.track(TRACK_EVENTS.mailClaimAll)
-    return this.write('mail', this.api.mailClaimAll({}), ['mail'],
-      r => this.targets.mailClaimed?.(r))
+    const outcome = await this.api.mailClaimAll({})
+    if (session !== this.refillSession) return
+    if (outcome.kind === 'ok') {
+      this.targets.mailClaimed?.(outcome.data)
+    } else {
+      this.say('mail', outcome)
+      // 首次领取已入账但回包丢失时，浏览器同键重发可能只交付 1002。
+      // 查回权威列表，不重发领取，也不从附件推算一份成功回执。
+      if (outcome.kind !== 'biz' || outcome.code !== 1002) return
+    }
+    if (session === this.refillSession) await this.refresh('mail')
   }
 
   /**
@@ -1930,15 +2624,17 @@ export class AppRoot {
     return this.refresh('shop')
   }
   async claimMonthlyCard(productId: string | null): Promise<void> {
-    if (this.monthlyBusy) return
+    if (this.monthlyBusy || this.refillLoginPending) return
     const row = this.monthlyResp === null ? undefined : buildMonthlyCardPanel(this.monthlyResp).rows.find(r => r.productId === productId)
     const body = row === undefined ? null : monthlyClaimBody(row)
     if (row === undefined || body === null) { this.rejectNeeds('shop', row?.statusText ?? '月卡信息尚未加载，请刷新后再试'); return }
     this.track(TRACK_EVENTS.monthlyCardClaim, { productId: productId ?? '' })
     this.monthlyBusy = true
+    const session = this.refillSession
     const epoch = this.shopEpoch
     try {
       const outcome = await this.api.claimMonthlyCard(body)
+      if (session !== this.refillSession) return
       if (outcome.kind === 'ok') {
         if (this.monthlyShop && this.shopEpoch === epoch) this.shopNotice = monthlyClaimResultText(outcome.data, row)
       } else {
@@ -1953,28 +2649,47 @@ export class AppRoot {
       if (this.monthlyShop && this.shopEpoch === epoch) this.deliverShop()
       // 未知响应也只重读；服务端接受的稳定回执会恢复游标，绝不自动POST重试。
       await this.refresh('shop', 'resources', 'bag', 'city')
-    } finally { this.monthlyBusy = false }
+    } finally {
+      if (session === this.refillSession) this.monthlyBusy = false
+    }
   }
   async buyMonthlyCard(productId: string): Promise<void> {
-    if (this.monthlyBusy) return
+    if (this.monthlyBusy || this.refillLoginPending) return
     const row = this.monthlyResp === null ? undefined : buildMonthlyCardPanel(this.monthlyResp).rows.find(r => r.productId === productId)
     if (row === undefined || monthlyPurchaseId(row) === null) { this.rejectNeeds('shop', '这张月卡当前不提供购买'); return }
     this.monthlyBusy = true
+    const session = this.refillSession
     const epoch = this.shopEpoch
     try {
       const result = await this.purchaseProduct(productId, (name, params) => this.tracker?.track(name, params))
+      if (session !== this.refillSession || result === null) return
       if (this.monthlyShop && this.shopEpoch === epoch) {
         this.shopNotice = [result.title, result.detail, result.minorNotice].filter(Boolean).join('；')
         this.deliverShop()
       }
       await this.refresh('shop', 'resources', 'bag', 'city')
     }
-    finally { this.monthlyBusy = false }
+    finally {
+      if (session === this.refillSession) this.monthlyBusy = false
+    }
+  }
+
+  private shopReady(): boolean {
+    // 登录被拒时 Store 可能仍有旧 playerId，只有当前轮登录成功才可发请求。
+    return this.shopOwner !== null && this.shopOwner === this.playerId
+  }
+
+  private invalidateShelf(keepPage: boolean): void {
+    this.shopResp = null
+    this.targets.shopReset?.(keepPage)
   }
 
   openShopTab(currency: ShopCurrency): Promise<void> {
+    if (!this.shopReady()) return Promise.resolve()
+    if (this.monthlyShop || this.shopTab !== currency) this.invalidateShelf(false)
     this.monthlyShop = false
     this.shopEpoch++
+    this.shopTabVersion++
     this.shopTab = currency
     this.shopNotice = null
     this.track(TRACK_EVENTS.shopTab, { currency })
@@ -1987,28 +2702,85 @@ export class AppRoot {
    * <p><b>不能兑换的那一行不发请求</b>：服务端已经把原因（等级/限购/余额/不在盟里）算好了，
    * 直接说给玩家听比发一次注定被拒的请求好；真发了也会被同一套规则拒。
    *
-   * <p>成功后重拉**四样**：货架（限购与余额变了）、背包（拿到了道具）、资源（金币页会扣金币）、
-   * 红点（部分货品的获得会点亮对应入口）。
+   * <p>同一登录会话成功后补读背包、资源和红点。仍在原币种时才补读余额与限购，
+   * 上一次打开货架的提示不能跟到新页。
    */
-  buyShopRow(rowId: string): Promise<void> {
+  async buyShopRow(rowId: string): Promise<void> {
     const resp = this.shopResp
-    if (resp === null) {
-      this.rejectNeeds('shop', '货架还没拉回来，稍后再试')
-      return Promise.resolve()
-    }
+    if (!this.shopReady() || this.monthlyShop || resp === null || resp.currency !== this.shopTab) return
     const view = buildShopPanel(resp, this.shopTab)
     const body = buyBodyOf(view, rowId)
     if (body === null) {
       const row = view.rows.find((candidate) => candidate.rowId === rowId)
       this.rejectNeeds('shop', row === undefined ? '这一行不在货架上了' : shopRowStateText(row))
-      return Promise.resolve()
+      return
     }
     const name = view.rows.find((candidate) => candidate.rowId === rowId)?.name ?? ''
+    const session = this.refillSession
+    const tab = this.shopTabVersion
     this.track(TRACK_EVENTS.shopBuy, { currency: body.currency, rowId })
-    return this.write('shop', this.api.shopBuy(body), ['shop', 'bag', 'resources', 'reddot'], r => {
-      // 花费与余额都取服务端回执：本地那份表可能已经过期（热更），自己乘出来的数字会和实际扣的对不上
-      this.shopNotice = buyResultText(name, r.spent)
+    const outcome = await this.api.shopBuy(body)
+    if (session !== this.refillSession || !this.shopReady()) return
+
+    // 离开再回来仍要更新同币种余额，但上一页的提示和错误不能跟过来。
+    const sameCurrency = !this.monthlyShop && this.shopTab === body.currency
+    const samePage = sameCurrency && tab === this.shopTabVersion
+    if (outcome.kind !== 'ok') {
+      if (samePage) this.say('shop', outcome)
+      return
+    }
+    if (samePage) this.shopNotice = buyResultText(name, outcome.data.spent)
+    // 同号切签不影响到账。只有仍在原币种才补读货架，避免挤掉新页的在途请求。
+    const keys: PanelKey[] = ['bag', 'resources', 'reddot']
+    if (sameCurrency) {
+      // 回执已改变限购。补读等待或失败时不能继续按兑换前的资格发请求。
+      this.invalidateShelf(true)
+      keys.unshift('shop')
+    }
+    await this.refresh(...keys)
+  }
+
+  private rallyReady(): boolean {
+    return !this.refillLoginPending && this.rallyOwner !== null && this.rallyOwner === this.playerId
+  }
+
+  /** 同签和重开只补本次首读的网络失败。发起新读、重登或收到单队回执都会推进序号，旧失败随即失效。 */
+  async retryRallyList(): Promise<void> {
+    if (this.failedRallyFirstRead !== this.rallyRead) return
+    await this.refresh('rallies')
+  }
+
+  /** 进页与编成补读共用顺序。作废的成功和失败都不能影响较新的名单。 */
+  private async refreshRallies(current: () => boolean): Promise<void> {
+    if (!this.rallyReady() || !current()) return
+    const read = ++this.rallyRead
+    const outcome = await this.api.rallyList()
+    if (read !== this.rallyRead || !this.rallyReady() || !current()) return
+    if (outcome.kind === 'network' && this.rallyResp === null) this.failedRallyFirstRead = read
+    this.deliver('rallies', outcome, data => {
+      // 服务端列举后逐队惰性结算，返回的行可能已经出发或取消。
+      this.rallyResp = { ...data, rallies: data.rallies.filter(row => row.status === 'PREPARING') }
+      this.deliverRallies()
     })
+  }
+
+  /** 单队回执先撤销所有更早的读。保留原行序，补读失败也能正确显示人数和按钮。 */
+  private applyRallyReceipt({ rally, serverNow }: RallyResp, notice: string): void {
+    this.rallyRead++
+    const rows = [...(this.rallyResp?.rallies ?? [])]
+    const index = rows.findIndex(row => row.rallyId === rally.rallyId)
+    if (rally.status !== 'PREPARING') {
+      if (index >= 0) rows.splice(index, 1)
+    } else if (index < 0) rows.push(rally)
+    else rows[index] = rally
+    this.rallyResp = { rallies: rows, serverNow }
+    this.rallyNotice = notice
+    this.deliverRallies()
+  }
+
+  private joinableRally(rallyId: string) {
+    const row = this.rallyResp?.rallies.find(it => it.rallyId === rallyId)
+    return row && this.rallyReady() && buildRallyRow(row, this.playerId!).action === 'join' ? row : null
   }
 
   /** 组装并递一次集结视图。 */
@@ -2025,91 +2797,73 @@ export class AppRoot {
   }
 
   /**
-   * 交上去：把编好的队伍作为**加入集结的承诺兵力**（服务端按这份锁兵）。
-   *
-   * <p>与出征只差三处：路径不同、带 `rallyId`、武将位留空（集结的武将位按加入顺序抢，
-   * 那一点由服务端判，客户端不预占）。
-   */
-  private async confirmRallyJoin(rallyId: string, units: readonly MarchUnit[]): Promise<void> {
-    this.composeSubmitting = true
-    this.composeNotice = null
-    this.deliverCompose()
-    this.track(TRACK_EVENTS.rallyJoin, {
-      rallyId,
-      troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
-    })
-    const troops = units.map((unit) => ({ unitId: unit.unitId, count: unit.count }))
-    const outcome = await this.api.rallyJoin({ rallyId, troops, heroes: null })
-    this.composeSubmitting = false
-    this.composeRallyId = null
-    if (outcome.kind === 'ok') {
-      // 回执里就是这一支的最新样子：先就地并进本地列表并立刻重画（玩家这一刻要看到"我加进去了"），
-      // 再在后台跟服务端对一次齐 —— 只依赖那次网络往返的话，提示行要等它回来才出现
-      this.rallyResp = {
-        rallies: this.replaceRally(outcome.data.rally),
-        serverNow: outcome.data.serverNow,
-      }
-      this.rallyNotice = '已加入集结：承诺的兵力已锁定'
-      this.composeTarget = null
-      this.composePicks = {}
-      this.composeNotice = '已加入集结'
-      this.deliverCompose()
-      this.deliverRallies()
-      void this.refresh('rallies')
-      return
-    }
-    this.composeNotice = outcome.kind === 'biz'
-      ? (outcome.detail ?? outcome.msg)
-      : AppRoot.reason(outcome)
-    this.say('rallies', outcome)
-    this.deliverCompose()
-  }
-
-  /**
    * 为「加入集结」编队：复用出征那套编成面板（同一个 `composeTarget` 与同一份勾选表）。
    *
    * <p><b>为什么加入要先编队</b>：`/rally/join` 要带 `troops`（服务端要按这份承诺锁兵），
    * 所以"点一下加入"在协议上根本不成立 —— 那是另一支队伍的兵力构成，不能空手加入。
    */
   async beginRallyCompose(rallyId: string): Promise<void> {
-    const rally = this.rallyResp?.rallies.find((it) => it.rallyId === rallyId) ?? null
-    if (rally === null) {
-      this.rejectNeeds('rallies', '这一支集结已经结束了')
+    if (!this.rallyReady()) return
+    const version = ++this.composeOpenVersion
+    const owner = this.playerId
+    const session = this.refillSession
+    const current = (): boolean => version === this.composeOpenVersion
+      && owner === this.playerId && session === this.refillSession && !this.refillLoginPending
+    if (!current()) return
+    const rejectJoin = () => this.rejectNeeds('rallies', this.rallyResp?.rallies.some(it => it.rallyId === rallyId)
+      ? '这一支集结当前无法加入，请查看最新名单' : '这一支集结已经结束了')
+    if (this.joinableRally(rallyId) === null) {
+      rejectJoin()
       return
     }
-    // 编成面板要军队列表才画得出来。玩家可能是**先点集结、还没进过军队面板**才来加入的，
-    // 那一刻 armyResp 还是 null —— 少了这一句，点「加入」什么都不弹（探针首跑抓到的真缺陷）
+    this.cancelRepeatMarch(true)
+    this.marchIntent = null
+    this.clearComposeDraft()
+    this.deliverCompose()
     if (this.armyResp === null) {
-      await this.refresh('army')
+      await this.refreshArmy(current, failure => {
+        this.say('army', failure)
+        this.rejectNeeds('rallies', '军队信息尚未就绪，请稍后再试')
+      })
+      if (this.armyResp === null) return
+    }
+    if (!current()) return
+    const rally = this.joinableRally(rallyId)
+    if (rally === null) {
+      rejectJoin()
+      return
     }
     this.composeRallyId = rallyId
     this.composeTarget = { id: rallyId, name: '集结目标', x: rally.targetCoord.x, y: rally.targetCoord.y }
-    this.composeNotice = null
     this.deliverCompose()
   }
 
   /** 退出一支集结（自己走，队伍还在）。 */
   quitRally(rallyId: string): Promise<void> {
-    this.track(TRACK_EVENTS.rallyQuit, { rallyId })
-    return this.write('rallies', this.api.rallyQuit({ rallyId, troops: [], heroes: null }), ['rallies'], r => {
-      this.rallyResp = { rallies: r.rally ? this.replaceRally(r.rally) : (this.rallyResp?.rallies ?? []), serverNow: r.serverNow }
-      this.rallyNotice = '已退出集结'
-    })
+    return this.leaveRally(rallyId, 'quit')
   }
 
   /** 发起人取消整支集结（与退出分开：这一下会退掉所有人承诺的兵）。 */
   cancelRally(rallyId: string): Promise<void> {
-    this.track(TRACK_EVENTS.rallyCancel, { rallyId })
-    return this.write('rallies', this.api.rallyCancel({ rallyId }), ['rallies'], () => {
-      this.rallyNotice = '已取消集结（大家承诺的兵已退回）'
-    })
+    return this.leaveRally(rallyId, 'cancel')
   }
 
-  /** 把服务端回执里的那一支替换进本地列表（退出之后它可能就不在列表里了）。 */
-  private replaceRally(updated: RallyListResp['rallies'][number]): RallyListResp['rallies'] {
-    const current = this.rallyResp?.rallies ?? []
-    const others = current.filter((it) => it.rallyId !== updated.rallyId)
-    return [...others, updated]
+  private async leaveRally(rallyId: string, action: 'quit' | 'cancel'): Promise<void> {
+    if (!this.rallyReady() || !this.rallyResp?.rallies.some(it => it.rallyId === rallyId)) return
+    const session = this.refillSession
+    if (this.leavingRallies.has(rallyId)) return
+    this.leavingRallies.add(rallyId)
+    try {
+      const cancel = action === 'cancel'
+      this.track(cancel ? TRACK_EVENTS.rallyCancel : TRACK_EVENTS.rallyQuit, { rallyId })
+      const request = cancel ? this.api.rallyCancel({ rallyId }) : this.api.rallyQuit({ rallyId, troops: [], heroes: null })
+      await this.write('rallies', request, ['rallies'], data => {
+        this.applyRallyReceipt(data, cancel ? '已取消集结（大家承诺的兵已退回）' : '已退出集结')
+      }, () => session === this.refillSession && this.rallyReady())
+    } finally {
+      // 同号重登后同一队可能已有新操作，旧请求不得解除它的保护。
+      if (session === this.refillSession) this.leavingRallies.delete(rallyId)
+    }
   }
 
   /** 组装并递一次战令视图（窗口由视图按实测高度现算，这里只递原始响应与提示行）。 */
@@ -2132,6 +2886,8 @@ export class AppRoot {
    * 奖励进的是那两个地方，不刷会让玩家在背包里看不见刚到的东西。
    */
   claimBattlePassTier(tier: number, track: BattlePassTrack): Promise<void> {
+    if (this.refillLoginPending) return Promise.resolve()
+    const session = this.refillSession
     const resp = this.battlePassResp
     if (resp === null) {
       this.rejectNeeds('battlePass', '战令进度还没拉回来，稍后再试')
@@ -2148,11 +2904,21 @@ export class AppRoot {
     }
     this.track(TRACK_EVENTS.battlePassClaim, { tier: String(tier), track })
     return this.write('battlePass', this.api.battlePassClaim(body), ['bag', 'resources'], r => {
-      // 回执里的 status 就是领取之后的全量状态：直接落进缓存并重画，不再多发一次 GET
+      // 双线可并发领取。若另一份同季快照已经确认了本次领取，保留它及其提示，
+      // 避免迟到的单线快照把另一条线重新点亮。两份响应的 serverNow 可以相同。
+      const current = this.battlePassResp
+      if (current !== null && current !== resp) {
+        if (current.seasonId !== resp.seasonId && r.status.seasonId === resp.seasonId) return
+        const confirmed = current.seasonId === r.status.seasonId
+          ? current.tiers.find(item => item.tier === tier) : undefined
+        if (track === 'PAID' ? confirmed?.paidClaimed : confirmed?.freeClaimed) return
+      }
+      // 领取回执带全量状态。此前在途的列表无论成功还是失败，都不能再改写面板。
+      this.battlePassReadVersion++
       this.battlePassResp = r.status
       this.battlePassNotice = claimResultText(r.reward)
       this.deliverBattlePass()
-    })
+    }, () => session === this.refillSession && !this.refillLoginPending)
   }
 
   /** 组装并递一次等级奖励视图（窗口由视图按实测高度现算，这里只递原始响应与提示行）。 */
@@ -2174,7 +2940,7 @@ export class AppRoot {
    * 战令那条路能省一次 GET 是因为它的回执自带全量状态，这里省不了。
    * 「已领」这一位由服务端那份列表翻，客户端不本地改（改了就会出现"界面说领过而服务端说没有"）。
    */
-  claimLevelReward(level: number): Promise<void> {
+  async claimLevelReward(level: number): Promise<void> {
     const resp = this.levelRewardResp
     if (resp === null) {
       this.rejectNeeds('levelReward', '等级奖励还没拉回来，稍后再试')
@@ -2187,11 +2953,23 @@ export class AppRoot {
       this.rejectNeeds('levelReward', '这一级现在还领不了 —— 要么主城还没升到这一级，要么已经领过了')
       return Promise.resolve()
     }
+    const session = this.refillSession
     this.track(TRACK_EVENTS.levelRewardClaim, { level: String(level) })
-    return this.write('levelReward', this.api.levelRewardClaim(body),
-      ['bag', 'resources', 'levelReward', 'reddot'], r => {
-        this.levelRewardNotice = levelRewardClaimResultText(r)
-      })
+    const outcome = await this.api.levelRewardClaim(body)
+    if (session !== this.refillSession) return
+    if (outcome.kind === 'ok') {
+      this.levelRewardNotice = levelRewardClaimResultText(outcome.data)
+    } else {
+      this.say('levelReward', outcome)
+      // 丢包、重复请求或已领都可能意味着已到账。只核对状态，不从预览奖励拼回执。
+      if (outcome.kind === 'biz' && outcome.code !== 1002 && outcome.code !== 3016) return
+      this.levelRewardNotice = null
+    }
+    if (session === this.refillSession) await this.refresh('bag', 'resources', 'levelReward', 'reddot')
+  }
+
+  private framesReady(): boolean {
+    return this.frameOwner !== null && this.frameOwner === this.playerId
   }
 
   /** 组装并递一次外观视图。`notice` 是**上一次操作的结果**，进面板时一并带上（面板只画一次）。 */
@@ -2217,6 +2995,7 @@ export class AppRoot {
    * 客户端一处都不在本地翻状态 —— 本地翻法在「服务端拒了但界面已经翻过去了」时会骗人。
    */
   wearFrame(frameId: string | null): Promise<void> {
+    if (!this.framesReady() || this.frameWrite !== null) return Promise.resolve()
     const resp = this.frameResp
     if (resp === null) {
       this.rejectNeeds('avatarFrames', '外观列表还没拉回来，稍后再试')
@@ -2233,13 +3012,20 @@ export class AppRoot {
         : '这一枚还没有拿到 —— 先在商店里兑换')
       return Promise.resolve()
     }
+    // 行可能已经由另一份回执切到“卸下”。旧佩戴意图不能反向发出 null。
+    if (body.frameId !== frameId) return Promise.resolve()
+    const session = this.refillSession
+    this.frameRead++
     this.track(TRACK_EVENTS.frameWear, { frameId: frameId ?? 'none' })
-    return this.write('avatarFrames', this.api.wearFrame(body), [], r => {
+    this.frameWrite = this.write('avatarFrames', this.api.wearFrame(body), [], r => {
       // 回执就是操作之后的完整列表：直接落进缓存并重画，不再多发一次 GET
       this.frameResp = { frames: r.frames, serverNow: r.serverNow }
       this.frameNotice = wearResultText(r.frames)
       this.deliverAvatarFrames()
+    }, () => session === this.refillSession && this.framesReady()).finally(() => {
+      if (session === this.refillSession) this.frameWrite = null
     })
+    return this.frameWrite
   }
 
   /**
@@ -2247,26 +3033,42 @@ export class AppRoot {
    * 成功后也不重拉列表 —— 列表刚刚拉过，而重拉会把玩家正看着的那一屏换掉。
    */
   async openReport(reportId: string): Promise<void> {
-    this.deliver('reports', await this.api.battleReport(reportId),
-      r => this.targets.reportReplay?.(r))
+    if (!this.reportsReady) return
+    const epoch = ++this.reportDetailEpoch
+    this.targets.reportReplayLoading?.()
+    const response = await this.api.battleReport(reportId)
+    if (epoch !== this.reportDetailEpoch) return
+    if (response.kind !== 'ok') this.targets.reportReplayFailed?.()
+    this.deliver('reports', response, r => this.targets.reportReplay?.(r))
+  }
+
+  dismissReport(): void {
+    this.reportDetailEpoch++
   }
 
   readMail(mailId: string): Promise<void> {
+    const session = this.refillSession
     this.track(TRACK_EVENTS.mailRead, { mailId })
-    return this.write('mail', this.api.mailRead({ mailId }), ['mail'])
+    // 领取不改变未读。标已读成功后另取服务端红点树，不能根据可见行消点。
+    return this.write('mail', this.api.mailRead({ mailId }), ['mail', 'reddot'],
+      undefined, () => session === this.refillSession)
   }
 
   // ---------- 活动（B17） ----------
 
   /**
-   * 领一次活动奖励。成功后重拉列表（那一行要变成「本轮已领取」），
-   * 并把回执单独递一次给结果行 —— 与一键领邮件同一条：玩家想知道的是「我刚才领到了什么」。
+   * 只向发起领取的会话递交回执。丢包后重试被拒也可能已经到账，
+   * 同一会话始终补拉三处，切号后连补拉也要跳过，避免以新身份发请求。
    */
   claimActivity(activityId: string): Promise<void> {
+    const owner = this.questOwner
+    if (owner === null || owner !== this.playerId) return Promise.resolve()
+    const session = this.refillSession
+    const isCurrent = () => session === this.refillSession && owner === this.playerId
     this.track(TRACK_EVENTS.activityClaim, { activityId })
     return this.write('activity', this.api.activityClaim(claimActivityReq(activityId)), [],
-      r => this.targets.activityClaimed?.(r))
-      .finally(() => this.refresh('activity', 'resources', 'reddot'))
+      r => this.targets.activityClaimed?.(r), isCurrent)
+      .finally(() => isCurrent() ? this.refresh('activity', 'resources', 'reddot') : undefined)
   }
 
   // ---------- 社交 ----------
@@ -2294,21 +3096,33 @@ export class AppRoot {
    * <p>权限两份都到齐才把 `loaded` 置 true：只拿到一半就放开按钮，等于拿缺的那一半去猜。
    * 失败时保持原样并说一句"暂时拉不到"—— 灰着的按钮比一个点了会被拒的按钮诚实。
    */
-  loadSocialGates(): Promise<void> {
-    if (this.gatesFlight !== null) {
-      return this.gatesFlight
+  loadSocialGates(current: () => boolean = () => true): Promise<void> {
+    if (!current() || this.refillLoginPending) return Promise.resolve()
+    const previous = this.gatesFlight
+    if (previous !== null && previous.session === this.refillSession
+      && previous.callers.some(isCurrent => isCurrent())) {
+      previous.callers.push(current)
+      return previous.promise
     }
     this.permissionsLoaded = true
-    this.gatesFlight = this.pullSocialGates().finally(() => {
-      this.gatesFlight = null
+    // 并发调用各有生存期。取消编成后，仍在等待的公共社交页继续接收同会话政策。
+    const flight = { session: this.refillSession, callers: [current], promise: Promise.resolve() }
+    flight.promise = this.pullSocialGates(() =>
+      this.gatesFlight === flight && flight.callers.some(isCurrent => isCurrent())).finally(() => {
+      if (this.gatesFlight === flight) this.gatesFlight = null
     })
-    return this.gatesFlight
+    this.gatesFlight = flight
+    return flight.promise
   }
 
-  private async pullSocialGates(): Promise<void> {    const [squad, alliance, create, rally] = await Promise.all([
+  private async pullSocialGates(current: () => boolean): Promise<void> {
+    const owner = this.playerId
+    const session = this.refillSession
+    const [squad, alliance, create, rally] = await Promise.all([
       this.api.socialPermissions('SQUAD'), this.api.socialPermissions('ALLIANCE'),
       this.api.socialCreatePolicy(), this.api.rallyPolicy(),
     ])
+    if (!current() || owner !== this.playerId || session !== this.refillSession) return
     let state = EMPTY_PERMISSIONS
     if (squad.kind === 'ok') {
       state = withPermissionScope(state, 'SQUAD', squad.data.permissions, squad.data.role, false)
@@ -2322,7 +3136,15 @@ export class AppRoot {
       this.say('social', alliance)
     }
     if (create.kind === 'ok') {
-      this.createPolicy = create.data
+      const policy = create.data
+      const until = policy.disbandProtectedUntil
+      // 同一到期时刻刚核过，服务端仍在保护期内时沿用其原因，避免时钟偏差触发每秒重读。
+      if (until && until === this.checkedDisbandDeadline) {
+        this.createPolicy = { ...policy, disbandProtectedUntil: null }
+      } else {
+        this.checkedDisbandDeadline = null
+        this.createPolicy = until ? withDisbandCountdown(policy, this.timeSync.remainingMs(until)) : policy
+      }
     } else {
       this.say('social', create)
     }
@@ -2335,12 +3157,43 @@ export class AppRoot {
     } else {
       this.say('social', rally)
     }
+    const transfer = this.armedTransfer?.scope
+    const disband = this.armedExit?.action === 'disband' ? this.armedExit.scope : null
+    if ((transfer && !gate(state, transfer === 'squad' ? 'SQUAD' : 'ALLIANCE', 'TRANSFER_LEADER').allowed)
+      || (disband && !gate(state, disband === 'squad' ? 'SQUAD' : 'ALLIANCE',
+        disband === 'squad' ? 'DISBAND_SQUAD' : 'DISBAND_ALLIANCE').allowed)) {
+      this.cancelSocialConfirmation()
+    }
     this.permissions = state
+    if (!this.canReviewApplications()) this.invalidateApplications()
+    this.publishCreateGates()
+    // 编成面板可能正停在联盟层等那两个数：政策晚到也要立刻补上那一屏
+    this.deliverCompose()
+  }
+
+  /** 仅社交页可见时逐秒更新。到点仍保持禁用，创建资格由下一份服务端政策决定。 */
+  tickDisbandProtection(): Promise<void> | void {
+    const policy = this.createPolicy
+    const until = policy?.disbandProtectedUntil
+    if (!policy || !until || this.refillLoginPending || policy.alliance.canCreate) return
+    const remaining = this.timeSync.remainingMs(until)
+    if (remaining > 0) {
+      this.createPolicy = withDisbandCountdown(policy, remaining)
+      this.publishCreateGates()
+      return
+    }
+    // 到点只重读一次。并发刷新沿用同一请求，断网时保留重进页的提示。
+    this.checkedDisbandDeadline = until
+    this.createPolicy = { ...policy, disbandProtectedUntil: null,
+      alliance: { ...policy.alliance, reason: '请重新打开社交页查看创建条件' } }
+    this.publishCreateGates()
+    return this.loadSocialGates()
+  }
+
+  private publishCreateGates(): void {
     this.targets.socialGates?.(this.permissions, createEntries(this.createPolicy,
       this.createBalance('squad'), this.createBalance('alliance')))
     this.deliverSocialCreate()
-    // 编成面板可能正停在联盟层等那两个数：政策晚到也要立刻补上那一屏
-    this.deliverCompose()
   }
 
   /**
@@ -2401,6 +3254,67 @@ export class AppRoot {
       })
   }
 
+  /** 切页、离开面板、换行或换登录都撤销第一按。已发出的请求另按组织归属处理。 */
+  cancelSocialConfirmation(): void {
+    if (this.armedExit !== null) {
+      this.armedExit = null
+      this.targets.socialExit?.(null)
+    }
+    if (this.armedTransfer !== null) {
+      this.armedTransfer = null
+      this.targets.socialTransfer?.(null)
+    }
+  }
+
+  private memberCommandCurrent(scope: ExitScope): () => boolean {
+    const revision = this.membershipRevision[scope]
+    return () => this.membershipRevision[scope] === revision && this.socialReady()
+  }
+
+  private resetMembership(scope: ExitScope): void {
+    this.membershipRevision[scope]++
+    // 同一账号离开再加入，即使组织 ID 相同，也不能沿用旧频道的内容和游标。
+    const channel = scope === 'alliance' ? 'ALLIANCE' : 'SQUAD'
+    this.chatHistory.delete(channel)
+    this.chatMore.delete(channel)
+    if (this.chatChannel === channel) {
+      this.chatRead++
+      this.chatNotice = null
+      this.resetChatFirstPage()
+      this.deliverChat()
+    }
+    this.membershipWrites.delete(scope)
+    this.targets.socialMembershipReset?.(scope)
+    if (this.armedExit?.scope === scope || this.armedTransfer?.scope === scope) {
+      this.cancelSocialConfirmation()
+    }
+  }
+
+  private async changeMembership(scope: ExitScope, action: ExitAction | 'transfer',
+      send: (current: () => boolean) => Promise<NetOutcome<SocialSummaryResp>>): Promise<void> {
+    const token = Symbol()
+    this.membershipWrites.set(scope, token)
+    const current = () => this.membershipWrites.get(scope) === token && this.socialReady()
+    try {
+      const result = await send(current)
+      if (!current()) return
+      if (result.kind !== 'ok') {
+        this.say('social', result)
+        return
+      }
+      // 成功退队本身会撤销令牌，仍须补拉。另一层级可能刚换过组织，不用旧回执覆盖它。
+      if (action === 'transfer') {
+        if (scope === 'alliance') this.invalidateAlliancePermissions()
+        else this.invalidateSquadPermissions()
+      } else if (this.lastSocialSummary !== null) {
+        this.acceptSocialSummary({ ...this.lastSocialSummary, [scope]: result.data[scope] })
+      }
+      await this.refresh('social', 'reddot')
+    } finally {
+      if (this.membershipWrites.get(scope) === token) this.membershipWrites.delete(scope)
+    }
+  }
+
   /**
    * 按下「退出 / 解散」：第一下只把那一行改成"确认…"，第二下才真发请求（B26 S3）。
    *
@@ -2408,22 +3322,21 @@ export class AppRoot {
    * 不该为此在服务端请求里多塞一个参数。换一行按就等于重新数第一下。
    */
   requestExit(scope: ExitScope, action: ExitAction): Promise<void> {
+    if (!this.socialReady() || this.membershipWrites.has(scope)) return Promise.resolve()
     const armed = this.armedExit
     if (armed === null || armed.scope !== scope || armed.action !== action) {
+      this.cancelSocialConfirmation()
       this.armedExit = { scope, action }
       this.targets.socialExit?.(this.armedExit)
       return Promise.resolve()
     }
-    this.armedExit = null
-    this.targets.socialExit?.(null)
+    this.cancelSocialConfirmation()
     this.track(action === 'leave' ? TRACK_EVENTS.socialLeave : TRACK_EVENTS.socialDisband, {
       scope: trackParam(scope === 'squad' ? 'SQUAD' : 'ALLIANCE'),
     })
-    const call = scope === 'squad'
-      ? (action === 'leave' ? this.api.squadLeave({}) : this.api.squadDisband({}))
-      : (action === 'leave' ? this.api.allianceLeave({}) : this.api.allianceDisband({}))
-    // 'social' 那一路顺手重拉三道门：退了队权限就该空掉，解散之后连"未加入"那一行都要换字
-    return this.write('social', call, ['social', 'reddot'])
+    return this.changeMembership(scope, action, current => scope === 'squad'
+      ? (action === 'leave' ? this.api.squadLeave({}, current) : this.api.squadDisband({}, current))
+      : (action === 'leave' ? this.api.allianceLeave({}, current) : this.api.allianceDisband({}, current)))
   }
 
   /**
@@ -2431,23 +3344,22 @@ export class AppRoot {
    * 想反悔就得求新队长把人换回来，所以它和那两条一样不可逆。
    */
   requestTransfer(scope: ExitScope, memberId: string): Promise<void> {
+    if (!this.socialReady() || this.membershipWrites.has(scope)) return Promise.resolve()
     const armed = this.armedTransfer
     if (armed === null || armed.scope !== scope || armed.memberId !== memberId) {
+      this.cancelSocialConfirmation()
       this.armedTransfer = { scope, memberId }
       this.targets.socialTransfer?.(this.armedTransfer)
       return Promise.resolve()
     }
-    this.armedTransfer = null
-    this.targets.socialTransfer?.(null)
+    this.cancelSocialConfirmation()
     this.track(TRACK_EVENTS.socialTransfer, {
       scope: trackParam(scope === 'squad' ? 'SQUAD' : 'ALLIANCE'),
       memberId: trackParam(memberId),
     })
-    return this.write('social',
-      scope === 'squad'
-        ? this.api.squadTransfer({ memberId })
-        : this.api.allianceTransfer({ memberId }),
-      ['social', 'reddot'])
+    return this.changeMembership(scope, 'transfer', current => scope === 'squad'
+      ? this.api.squadTransfer({ memberId }, current)
+      : this.api.allianceTransfer({ memberId }, current))
   }
 
   /**
@@ -2463,8 +3375,9 @@ export class AppRoot {
    * 拉可申请联盟列表（B26 S6）。读不到就写「读取中」，不把空表当成"没有联盟可加"——
    * 那是两件事：前者过一会儿会自己好，后者会让人放弃找队。
    */
-  private async loadAllianceDiscovery(): Promise<void> {
+  private async loadAllianceDiscovery(current: () => boolean = () => true): Promise<void> {
     const outcome = await this.api.allianceList()
+    if (!current()) return
     if (outcome.kind === 'ok') {
       this.discovery = buildDiscovery(outcome.data)
       return
@@ -2473,10 +3386,24 @@ export class AppRoot {
     this.discovery = buildDiscovery(null)
   }
 
-  /**
-   * 拉可加入小队列表（B26 S7）。与联盟那一条同样的分工：读不到写「读取中」，
-   * 不把空表当成「没人建队」。
-   */
+  private socialReady(): boolean {
+    return this.socialOwner !== null && this.socialOwner === this.playerId && !this.refillLoginPending
+  }
+
+  private invalidateAllianceDiscovery(): void {
+    this.discoveryRead++
+    if (this.discovery === EMPTY_DISCOVERY) return
+    this.discovery = EMPTY_DISCOVERY
+    this.targets.allianceDiscovery?.(this.discovery)
+  }
+
+  private invalidateSquadDiscovery(): void {
+    this.discoveryRead++
+    if (this.squadDiscoveryView === EMPTY_SQUAD_DISCOVERY) return
+    this.squadDiscoveryView = EMPTY_SQUAD_DISCOVERY
+    this.targets.squadDiscovery?.(this.squadDiscoveryView)
+  }
+
   /**
    * 拉那两份发现型列表（B26 S6 + S7），由「玩家打开社交页」触发。
    *
@@ -2484,33 +3411,44 @@ export class AppRoot {
    * 摘要说 squad / alliance 为 null 就是权威答案，只拉缺的那一份 —— 已经有队的人
    * 一次请求都不该为别人家的名单发。
    */
-  async loadSocialDiscovery(): Promise<void> {
+  async loadSocialDiscovery(current: () => boolean = () => true, refreshGates = false): Promise<void> {
+    if (!current()) return
     this.socialVisited = true
+    if (!this.socialReady()) return
+    // 进页与社交刷新共用顺序。权限、联盟列表也可能慢回，必须在第一次等待前取号。
+    // 单独进页只替换发现列表，不能取消刷新方尚未投递的社交摘要和聊天徽标。
+    const read = ++this.discoveryRead
+    const callerCurrent = current
+    current = () => read === this.discoveryRead && this.socialReady() && callerCurrent()
     // 门要先于名单：社交页打开时 loadSocialGates 与这一条是并发跑的，权限还没回来就把
     // APPROVE_APPLICATION 判成"不能"，结果是那一问一次都不发、而屏上安静得像"没人申过"。
     // 实测踩过：探针 G 相六条全红，而三条"不该出现"的断言反而全绿 —— 那是空转，不是通过。
-    if (!this.permissions.loaded) {
-      await this.loadSocialGates()
+    if (refreshGates || !this.permissions.loaded || this.gatesFlight !== null) {
+      await this.loadSocialGates(current)
+      if (!current()) return
     }
     const summary = this.lastSocialSummary
     if (summary === null) {
       // 摘要还没落地（首屏还在飞）：先记下"玩家进来了"，等这一轮刷完自然带上
       return
     }
-    if (summary.alliance === null) {
-      await this.loadAllianceDiscovery()
+    if (summary.alliance === null && this.joinedAtSocialRead === null) {
+      await this.loadAllianceDiscovery(current)
+      if (!current()) return
     } else {
       this.discovery = EMPTY_DISCOVERY
     }
     if (summary.squad === null) {
-      await this.loadSquadDiscovery()
+      await this.loadSquadDiscovery(current)
+      if (!current()) return
     } else {
       this.squadDiscoveryView = EMPTY_SQUAD_DISCOVERY
     }
     // 入盟申请（B26 S8）：能不能审由服务端那份权限码说，客户端不自己按职位推。
     // 没有这一问的时候 `/alliance/review` 是玩家永远打不到的端点 —— 名单读不出来，批谁？
-    if (gate(this.permissions, 'ALLIANCE', 'APPROVE_APPLICATION').allowed) {
-      await this.loadApplications()
+    if (this.canReviewApplications()) {
+      await this.loadApplications(current)
+      if (!current()) return
     } else {
       this.applications = EMPTY_APPLICATIONS
     }
@@ -2523,20 +3461,69 @@ export class AppRoot {
    * 拉本盟待审申请（B26 S8）。读不到写「读取中」，不把空表当成"没人申" ——
    * 盟主据此决定要不要去喊人，写错一句就会让人去做一件本来不必要的事。
    */
-  private async loadApplications(): Promise<void> {
+  private async loadApplications(current: () => boolean = () => true): Promise<void> {
+    const read = ++this.applicationRead
     const outcome = await this.api.allianceApplications()
+    if (!current() || read !== this.applicationRead || !this.canReviewApplications()) return
     if (outcome.kind === 'ok') {
       this.applications = buildApplications(outcome.data)
       return
     }
     this.say('social', outcome)
+    // 权限或归属已撤销时，旧决定也不能再补读。普通暂时失败保留读取提示。
+    if (outcome.kind === 'biz' && (outcome.code === 10010 || outcome.code === 10040)) {
+      this.invalidateAlliancePermissions()
+      return
+    }
     this.applications = buildApplications(null)
   }
 
-  /**
-   * 审核一条申请（B26 S8）。批准与拒绝都是真动作，一按就发：不做"两下才算数"，
-   那套只留给不可逆的组织去留（退盟 / 解散 / 转让）。
-   */
+  private acceptSocialSummary(summary: SocialSummaryResp): void {
+    const changed = this.lastSocialSummary?.alliance?.id !== summary.alliance?.id
+    if (this.lastSocialSummary?.squad?.id !== summary.squad?.id) {
+      this.resetMembership('squad')
+      this.invalidateSquadPermissions()
+    }
+    if (changed) this.resetMembership('alliance')
+    this.lastSocialSummary = summary
+    if (changed) this.invalidateAlliancePermissions()
+  }
+
+  private canReviewApplications(): boolean {
+    return this.socialReady() && this.lastSocialSummary?.alliance != null
+      && gate(this.permissions, 'ALLIANCE', 'APPROVE_APPLICATION').allowed
+  }
+
+  private invalidateSquadPermissions(): void {
+    // 退队或交出队长后，即使摘要补读失败，旧授权也不能恢复管理键。
+    this.gatesFlight = null
+    this.permissions = withPermissionScope(this.permissions, 'SQUAD', [], null, this.permissions.loaded)
+    if (this.permissionsLoaded) this.publishCreateGates()
+  }
+
+  private invalidateAlliancePermissions(): void {
+    // 已经在路上的旧盟授权也不能再合并给新盟的读者。
+    this.gatesFlight = null
+    this.permissions = withPermissionScope(this.permissions, 'ALLIANCE', [], null, false)
+    this.invalidateApplications()
+    if (this.permissionsLoaded) this.publishCreateGates()
+  }
+
+  private invalidateApplications(): void {
+    this.applicationRead++
+    this.reviewEpoch++
+    this.reviewingApplicants.clear()
+    if (this.applications === EMPTY_APPLICATIONS) return
+    this.applications = EMPTY_APPLICATIONS
+    this.targets.allianceApplications?.(this.applications)
+  }
+
+  private removeApplication(applicantId: string): void {
+    this.applicationRead++
+    this.applications = withoutApplication(this.applications, applicantId)
+    this.targets.allianceApplications?.(this.applications)
+  }
+
   /**
    * 研究一级联盟科技（B26 S9）。一次一级、扣的是全盟公账，所以带幂等键；
    * 灰态（到上限 / 资金不够 / 职位不够）由服务端那两条结论决定，客户端只在"这一行现在能发"时发。
@@ -2551,22 +3538,59 @@ export class AppRoot {
    * 任命联盟成员（B26 S11）。职位能不能给、压不压得下去都由服务端裁决
    * （表里的 SET_ROLE 位 + `Alliance.setRole` 的域内规则），客户端只负责把这一枪发出去。
    */
-  setAllianceRole(memberId: string, role: AllianceRole): Promise<void> {
+  async setAllianceRole(memberId: string, role: AllianceRole): Promise<void> {
+    const current = this.memberCommandCurrent('alliance')
+    if (!current()) return
     this.track(TRACK_EVENTS.allianceSetRole, {
       memberId: trackParam(memberId),
       role: trackParam(role),
     })
-    return this.write('social', this.api.allianceSetRole({ memberId, role }),
-      ['social', 'reddot'])
+    const result = await this.api.allianceSetRole({ memberId, role }, current)
+    if (!current()) return
+    if (result.kind !== 'ok') {
+      this.say('social', result)
+      return
+    }
+    // 摘要可能首次告知已经换盟，仍须完整展示新组织。只有原盟的后续红点补读应随之撤销。
+    await this.refreshOne('social')
+    await this.refreshOne('reddot', current)
   }
 
-  reviewApplication(applicantId: string, approve: boolean): Promise<void> {
-    this.track(TRACK_EVENTS.allianceReview, {
-      applicantId: trackParam(applicantId),
-      approve: trackParam(approve ? 'yes' : 'no'),
-    })
-    return this.write('social', this.api.allianceReview({ applicantId, approve }),
-      ['social', 'reddot'])
+  /** 批准和拒绝消费同一份申请。只允许处理本盟当前名单中的人。 */
+  async reviewApplication(applicantId: string, approve: boolean): Promise<void> {
+    if (!this.canReviewApplications() || this.reviewingApplicants.has(applicantId)
+      || !this.applications.rows.some(row => row.id === applicantId)) return
+    const epoch = this.reviewEpoch
+    this.reviewingApplicants.add(applicantId)
+    try {
+      this.track(TRACK_EVENTS.allianceReview, {
+        applicantId: trackParam(applicantId),
+        approve: trackParam(approve ? 'yes' : 'no'),
+      })
+      const result = await this.api.allianceReview({ applicantId, approve })
+      if (epoch !== this.reviewEpoch || !this.canReviewApplications()) return
+      if (result.kind !== 'ok') {
+        // 服务端先移除申请再校验对方归属和容量。权限错误则整份名单都不再可信。
+        if (result.kind === 'biz') {
+          if (result.code === 10040 || result.code === 10010) this.invalidateAlliancePermissions()
+          if (result.code === 10021 || result.code === 10011 || result.code === 10012) {
+            this.removeApplication(applicantId)
+          }
+          if (result.code === 10021) {
+            // social 的错误通道只记诊断，详情可能含申请人 ID。玩家只收一次明确的提示。
+            const message = '申请不存在或已处理'
+            this.receipt(message)
+            return this.say('social', result, message)
+          }
+          if (result.code === 10011) return this.say('social', result, '申请人已加入其他联盟')
+        }
+        return this.say('social', result)
+      }
+      this.removeApplication(applicantId)
+      await this.refresh('social', 'reddot')
+    } finally {
+      if (epoch === this.reviewEpoch) this.reviewingApplicants.delete(applicantId)
+    }
   }
 
   private deliverDiscovery(alliance: DiscoveryView, squad: SquadListView): void {
@@ -2574,8 +3598,9 @@ export class AppRoot {
     this.targets.squadDiscovery?.(squad)
   }
 
-  private async loadSquadDiscovery(): Promise<void> {
+  private async loadSquadDiscovery(current: () => boolean): Promise<void> {
     const outcome = await this.api.squadList()
+    if (!current()) return
     if (outcome.kind === 'ok') {
       this.squadDiscoveryView = buildSquadDiscovery(outcome.data)
       return
@@ -2588,24 +3613,58 @@ export class AppRoot {
    * 加入某一支小队（B26 S7）。满不满由服务端那个布尔决定，客户端只判断
    * 「这一行现在能不能发」；进了队之后能不能用，是摘要里那一份 squad 说话。
    */
-  joinSquad(squadId: string): Promise<void> {
-    if (!canJoin(this.squadDiscoveryView, squadId)) {
-      return Promise.resolve()
+  async joinSquad(squadId: string): Promise<void> {
+    if (!this.socialReady() || this.joiningSquad || this.lastSocialSummary?.squad !== null
+      || !canJoin(this.squadDiscoveryView, squadId)) return
+    const session = this.refillSession
+    const current = () => session === this.refillSession && this.socialReady()
+    // 一个玩家只能在一支小队。相同操作的网络重试由传输层沿用原请求号。
+    this.joiningSquad = true
+    try {
+      this.track(TRACK_EVENTS.squadJoin, { squadId: trackParam(squadId) })
+      await this.write('social', this.api.squadJoin({ squadId }), ['social', 'reddot'], summary => {
+        // 成功回执本身就是摘要。即使随后的补读失败，也不能再凭入队前的名单发请求。
+        this.acceptSocialSummary(summary)
+        this.invalidateSquadDiscovery()
+      }, current)
+    } finally {
+      if (session === this.refillSession) this.joiningSquad = false
     }
-    this.track(TRACK_EVENTS.squadJoin, { squadId: trackParam(squadId) })
-    return this.write('social', this.api.squadJoin({ squadId }), ['social', 'reddot'])
   }
 
   /**
    * 申请加入某个联盟（B26 S6）。灰态（已满 / 已申请）由服务端那两个布尔决定，
    * 客户端只在"这一行现在能点"时发请求；其余判断（是否还在人数上限内）由服务端裁决。
    */
-  applyToAlliance(allianceId: string): Promise<void> {
-    if (!canApply(this.discovery, allianceId)) {
-      return Promise.resolve()
+  async applyToAlliance(allianceId: string): Promise<void> {
+    if (!this.socialReady() || this.lastSocialSummary?.alliance !== null || this.joinedAtSocialRead !== null
+      || this.applyingAlliances.has(allianceId) || !canApply(this.discovery, allianceId)) return
+    const session = this.refillSession
+    // 玩家可同时向多个联盟申请。只合并同一登录、同一目标的未决操作。
+    this.applyingAlliances.add(allianceId)
+    try {
+      this.track(TRACK_EVENTS.allianceApply, { allianceId: trackParam(allianceId) })
+      const result = await this.api.allianceApply({ allianceId })
+      if (session !== this.refillSession || !this.socialReady()) return
+      const code = result.kind === 'biz' ? result.code : null
+      if (code === 10011 || (result.kind === 'ok' && result.data.alliance !== null)) {
+        this.joinedAtSocialRead = this.socialRead
+        this.invalidateAllianceDiscovery()
+      } else if (result.kind === 'ok' || code === 10022 || code === 10012) {
+        // 申请成功时通常仍未入盟。先更新目标行并作废在途旧名单，补读失败也不能再发。
+        // 通用幂等冲突不证明已申请，只有明确的业务结论才能改变行状态。
+        this.discoveryRead++
+        this.discovery = markAllianceUnavailable(this.discovery, allianceId, code === 10012 ? 'full' : 'applied')
+        this.targets.allianceDiscovery?.(this.discovery)
+      }
+      if (result.kind !== 'ok') {
+        this.say('social', result)
+        return
+      }
+      if (session === this.refillSession && this.socialReady()) await this.refresh('social', 'reddot')
+    } finally {
+      if (session === this.refillSession) this.applyingAlliances.delete(allianceId)
     }
-    this.track(TRACK_EVENTS.allianceApply, { allianceId: trackParam(allianceId) })
-    return this.write('social', this.api.allianceApply({ allianceId }), ['social', 'reddot'])
   }
 
   /** 表单没开着就不发视图（开着才画，避免每次刷新都弹人一脸表单）。 */
@@ -2639,20 +3698,108 @@ export class AppRoot {
 
   /** 踢人必须知道从哪个组织踢：View 的两个页签共用一个行内回调，分流由调用方给 `from`。 */
   kick(memberId: string, from: 'squad' | 'alliance'): Promise<void> {
+    const current = this.memberCommandCurrent(from)
+    if (!current()) return Promise.resolve()
     this.track(TRACK_EVENTS.memberKick, { memberId, from })
-    return this.write('social',
-      from === 'squad' ? this.api.squadKick({ memberId }) : this.api.allianceKick({ memberId }),
-      ['social'])
+    const call = from === 'squad'
+      ? this.api.squadKick({ memberId }, current) : this.api.allianceKick({ memberId }, current)
+    return this.write('social', call, ['social'], undefined, current)
+  }
+
+  /** 只让本次进场更新镜头。后到的预拉不能覆盖支援地点。 */
+  private async loadWorld(current: () => boolean): Promise<boolean> {
+    const read = this.worldRead
+    const result = await this.api.enterWorld()
+    if (read !== this.worldRead || !current()) return false
+    this.deliver('world', result, r => this.targets.home?.(r.home.x, r.home.y))
+    return result.kind === 'ok'
+  }
+
+  cancelSocialVisit(): void {
+    if (this.visitingEvent !== null) {
+      this.track(TRACK_EVENTS.socialAttackVisit, { kind: 'cancel' })
+    }
+    this.socialVisit++
+    this.visitingEvent = null
+  }
+
+  private clearAttackNotice(): void {
+    if (!this.attackNotice) return
+    this.attackNotice = null
+    this.targets.memberAttack?.(null)
+  }
+
+  /** 推送和事件页共用入口。支援过期由点击时的服务端判定。 */
+  async openSocialEvent(eventId: string): Promise<void> {
+    if (this.refillLoginPending || this.visitingEvent === eventId) return
+    const cached = this.attackNotice?.eventId === eventId ? this.attackNotice
+      : this.unreadEvents.find(event => event.eventId === eventId)
+    if (!cached || cached.expired) return
+    if (cached.type !== 'MEMBER_ATTACKED') return this.ackEvents([eventId])
+
+    if (this.visitingEvent !== null) this.cancelSocialVisit()
+    this.track(TRACK_EVENTS.socialAttackVisit, { kind: 'open' })
+    const visit = ++this.socialVisit
+    this.visitingEvent = eventId
+    const current = () => visit === this.socialVisit
+    try {
+      const result = await this.api.socialSummary()
+      if (!current()) return
+      if (result.kind !== 'ok') {
+        this.say('social', result)
+        this.targets.hint?.('暂时无法确认支援地点，请稍后重试')
+        return
+      }
+      const event = result.data.events.find(item => item.eventId === eventId)
+      if (this.attackNotice?.eventId === eventId) this.clearAttackNotice()
+      if (!isActiveAttack(event)) {
+        this.visitingEvent = null
+        this.targets.hint?.('该支援地点已失效')
+        await this.refresh('social', 'reddot')
+        return
+      }
+      if (!this.targets.showAttackMap?.()) return
+      // 和普通地图入口一样先补兵力，再由行军列表建立地图并记住真正的回城位置。
+      const read = ++this.worldRead
+      const inMap = () => current() && read === this.worldRead
+      this.invalidateArmy()
+      await this.refreshOne('army', inMap)
+      if (!inMap()) return
+      if (!await this.loadWorld(inMap)) {
+        if (inMap()) this.targets.hint?.('地图加载失败，请稍后重试')
+        return
+      }
+      if (inMap() && this.targets.focusAttack?.(event.coord.x, event.coord.y)) {
+        this.visitingEvent = null
+        await this.ackEvents([eventId])
+      }
+    } finally {
+      if (current()) this.visitingEvent = null
+    }
   }
 
   /** 事件已读（红点与离线补偿都挂在这本账上）。 */
-  ackEvents(eventIds: readonly string[]): Promise<void> {
+  ackEvents(eventIds: readonly string[], current?: () => boolean): Promise<void> {
     this.track(TRACK_EVENTS.eventsAck, { kind: 'ack', count: trackParam(eventIds.length) })
-    return this.write('social', this.api.socialAckEvents({ eventIds: [...eventIds] }),
-      ['social', 'reddot'])
+    return this.write('social', this.api.socialAckEvents({ eventIds: [...eventIds] }, current),
+      ['social', 'reddot'], undefined, current)
   }
 
   // ---------- 聊天（B22 §一 1） ----------
+
+  /** 名单属于本次登录。频道请求还要检查会话对象与组织版本，包括退避后的重试。 */
+  private chatLoginCurrent(): () => boolean {
+    const session = this.refillSession
+    return () => session === this.refillSession && this.socialReady()
+  }
+
+  private chatChannelCurrent(): () => boolean {
+    const channel = this.chatChannel
+    const peer = this.chatPeerId
+    const current = channel === 'ALLIANCE' ? this.memberCommandCurrent('alliance')
+      : channel === 'SQUAD' ? this.memberCommandCurrent('squad') : this.chatLoginCurrent()
+    return () => current() && this.chatChannel === channel && this.chatPeerId === peer
+  }
 
   /**
    * 进聊天页签：拉当前这条会话/频道的历史。
@@ -2662,7 +3809,7 @@ export class AppRoot {
    * 不带正文（C23 的刻意设计），正文同样得从这里拉。
    */
   async openChat(): Promise<void> {
-    await this.loadChat(this.chatChannel, this.chatPeerId)
+    await this.loadChat()
   }
 
   /**
@@ -2670,10 +3817,11 @@ export class AppRoot {
    * 留着上一个对象就等于在联盟频道里悄悄带着别人的 id 发消息。
    */
   async selectChatChannel(channel: ChatChannel): Promise<void> {
+    if (!this.socialReady()) return
     this.chatChannel = channel
     this.chatPeerId = null
     this.chatNotice = null
-    await this.loadChat(channel, null)
+    await this.loadChat()
   }
 
   /**
@@ -2684,13 +3832,17 @@ export class AppRoot {
    * 而红点亮着、计数为零正是这条的典型症状。
    */
   async openConversation(peerId: string): Promise<void> {
+    if (!this.socialReady()) return
     this.chatChannel = 'PRIVATE'
     this.chatPeerId = peerId
     this.chatNotice = null
-    await this.loadChat('PRIVATE', peerId)
+    const current = this.chatChannelCurrent()
+    const delivered = await this.loadChat()
+    // 失败、同一对象重开或切页时，旧读没有把消息交给玩家，不能代为消账。
+    if (delivered !== this.chatRead || !current()) return
     const eventIds = ackablePrivateEventIds(this.unreadEvents, peerId)
     if (eventIds.length > 0) {
-      await this.ackEvents(eventIds)
+      await this.ackEvents(eventIds, current)
     }
   }
 
@@ -2705,11 +3857,15 @@ export class AppRoot {
     if (content === '' || (this.chatChannel === 'PRIVATE' && this.chatPeerId === null)) {
       return
     }
+    if (!this.socialReady()) return
+    const current = this.chatChannelCurrent()
+    const key = chatKey(this.chatChannel, this.chatPeerId)
     const outcome = await this.api.chatSend({
       channel: this.chatChannel,
       content,
       toPlayerId: this.chatChannel === 'PRIVATE' ? this.chatPeerId : null,
-    })
+    }, current)
+    if (!current()) return
     if (outcome.kind !== 'ok') {
       this.chatNotice = outcome.kind === 'biz'
         ? chatFailureText(outcome.code, outcome.detail, outcome.msg)
@@ -2720,7 +3876,7 @@ export class AppRoot {
       this.deliverChat()
       return
     }
-    const key = chatKey(this.chatChannel, this.chatPeerId)
+    this.chatRead++
     // 用服务端回执里的那条消息，而不是本地拼一条：id 与时刻都是权威的，
     // 本地拼的那条会在下一次拉取时与本尊撞成两条
     this.chatHistory.set(key,
@@ -2729,7 +3885,7 @@ export class AppRoot {
     this.chatSentSeq += 1
     // **发完一条回到最新那一页**：停在"更早"那一页时，自己刚发的话落在最新页上，
     // 屏上什么都不动 —— 玩家会以为没发出去（这正是 V15 之前那个 slice(-5) 在补的坑）
-    this.chatPage = 0
+    this.resetChatFirstPage()
     this.deliverChat()
   }
 
@@ -2745,10 +3901,17 @@ export class AppRoot {
    */
   bindPush(): () => void {
     const offPush = gameBus.on('serverPush', (push) => {
-      if (push.type !== 'PRIVATE_MESSAGE') {
-        return
+      if (push.type === 'PRIVATE_MESSAGE') {
+        this.absorbPrivateEvent(push.data)
+      } else if (push.type === 'MEMBER_ATTACKED' && isActiveAttack(push.data)) {
+        const event = push.data
+        if (this.refillLoginPending || this.attackNotice?.eventId === event.eventId
+            || this.unreadEvents.some(item => item.eventId === event.eventId)) return
+        this.attackNotice = event
+        this.unreadEvents = [...this.unreadEvents, event]
+        this.targets.memberAttack?.(event)
+        void this.refresh('social', 'reddot')
       }
-      this.absorbPrivateEvent(push.data)
     })
     const offReconnected = gameBus.on('netReconnected', () => {
       // 断线期间的推送全丢了，B01 要求走 HTTP 补拉。不补拉的话未读账会一直缺一块，
@@ -2758,6 +3921,8 @@ export class AppRoot {
     return () => {
       offPush()
       offReconnected()
+      this.cancelSocialVisit()
+      this.clearAttackNotice()
     }
   }
 
@@ -2782,41 +3947,15 @@ export class AppRoot {
   }
 
   /** 拉一段历史并并进本地缓存。`PRIVATE` 且没有对象时只画会话列表，不发请求。 */
-  private async loadChat(channel: ChatChannel, peerId: string | null): Promise<void> {
+  private async loadChat(): Promise<number | null> {
+    if (!this.socialReady()) return null
+    this.resetChatFirstPage()
     this.deliverChat()
-    if (channel === 'PRIVATE' && peerId === null) {
-      return
+    if (this.chatChannel === 'PRIVATE' && this.chatPeerId === null) {
+      this.chatRead++
+      return null
     }
-    const outcome = await this.api.chatList({
-      channel,
-      toPlayerId: channel === 'PRIVATE' ? peerId : null,
-      beforeMessageId: null,
-      // 请求里的 limit **照旧发**：服务端会夹到同一个表值（发大了也越不过去），
-      // 所以这里用兜底值无害 —— 真正必须用服务端那份的是**本地缓存上限**（上面那几处）。
-      limit: this.chatHistoryCap,
-    })
-    if (outcome.kind !== 'ok') {
-      // 没资格看这个频道（未入盟看联盟频道）走的就是这一支：服务端的 detail
-      // 比一句"加载失败"有用得多，直接摆在提示行上
-      this.chatNotice = outcome.kind === 'biz'
-        ? chatFailureText(outcome.code, outcome.detail, outcome.msg)
-        : AppRoot.reason(outcome)
-      this.say('chat', outcome)
-      this.deliverChat()
-      return
-    }
-    const key = chatKey(channel, peerId)
-    // 服务端下发的本地历史上限：本地缓存留多少条**没有服务端兜底**（请求里的 limit 有），
-    // 所以这一处必须用服务端那份 —— 客户端写死一份的话，表一改它就静默留着旧上限。
-    this.chatHistoryCap = outcome.data.historyCap
-    this.chatHistory.set(key,
-      mergeChatHistory(this.chatHistory.get(key) ?? [], outcome.data.messages, this.chatHistoryCap))
-    // 打开/切频道/换会话一律回到最新那一页，并把服务端的 `hasMore` 收下来（V15）
-    this.chatPage = 0
-    this.chatHasMoreOlder = outcome.data.hasMore
-    this.learnPeerNames(outcome.data.messages)
-    this.chatNotice = null
-    this.deliverChat()
+    return this.readChatPage(0)
   }
 
   /** 从拉到的人消息里学昵称。会话列表在没学到之前只能显示事件标题（「X 给你发来一条私信」）。 */
@@ -2830,12 +3969,17 @@ export class AppRoot {
 
   // ---------- 排行榜（B23 §一 3） ----------
 
+  private powerReady(): boolean {
+    return this.powerOwner !== null && this.powerOwner === this.playerId
+  }
+
   /**
    * 切页签。点「明细」不发请求（那一页由 `/player/power` 供数），点四类榜才拉 `/rank/list`。
    *
    * <p>**页码回到第 1 页**：换了一张榜还停在第 5 页，会让玩家看到某个榜的第 5 页却说不出为什么。
    */
   async openRankTab(key: RankTabKey): Promise<void> {
+    if (!this.powerReady()) return
     if (key === 'SEASON') {
       // 赛季页不是一张榜：混进 rank_view 会让"玩家看哪张榜"那一栏多出一个假榜
       this.track(TRACK_EVENTS.seasonView)
@@ -2843,10 +3987,13 @@ export class AppRoot {
       // 榜的关注度只有这里能答（明细页是原本就有的页面，不算"看榜"这个动作）
       this.track(TRACK_EVENTS.rankView, { type: trackParam(key) })
     }
+    if (key !== this.rankTab) {
+      this.rankResp = null
+      this.rankSnapshot = null
+    }
     this.rankTab = key
-    this.rankPage = 1
     this.rankNotice = null
-    await this.loadRankIfBoard()
+    await this.loadRankIfBoard(1)
   }
 
   /**
@@ -2869,8 +4016,7 @@ export class AppRoot {
     if (this.rankResp === null || !this.rankResp.hasMore) {
       return
     }
-    this.rankPage = this.rankResp.page + 1
-    await this.loadRankIfBoard()
+    await this.loadRankIfBoard(this.rankResp.page + 1)
   }
 
   /** 上一页。第 1 页时什么都不做（面板也会把按钮画灰）。 */
@@ -2878,8 +4024,7 @@ export class AppRoot {
     if (this.rankResp === null || this.rankResp.page <= 1) {
       return
     }
-    this.rankPage = this.rankResp.page - 1
-    await this.loadRankIfBoard()
+    await this.loadRankIfBoard(this.rankResp.page - 1)
   }
 
   /**
@@ -2888,29 +4033,36 @@ export class AppRoot {
    * <p>失败时把服务端的理由原样放进 notice 那一行（限流/断网）：榜拉不到不该清空面板 ——
    * 清空会让玩家以为"榜没了"，而实际只是这一次没拉到。
    */
-  private async loadRankIfBoard(): Promise<void> {
-    if (this.rankTab === 'DETAIL') {
-      this.rankResp = null
-      this.rankSnapshot = null
+  private async loadRankIfBoard(page = this.rankResp?.page ?? 1): Promise<void> {
+    if (!this.powerReady()) return
+    const read = ++this.rankRead
+    const tab = this.rankTab
+    const current = () => read === this.rankRead && this.powerReady()
+    if (tab === 'DETAIL') {
       this.deliverRank()
       return
     }
-    if (this.rankTab === 'SEASON') {
-      // 赛季页与榜无关：手里那份榜响应属于别的页签，留着会在赛季页签下画出一张榜
-      this.rankResp = null
-      this.rankSnapshot = null
-      await this.loadSeason()
-      this.deliverRank()
+    if (tab === 'SEASON') {
+      await this.loadSeason(current)
+      if (current()) this.deliverRank()
       return
     }
-    const outcome = await this.api.rankList(this.rankTab, this.rankPage, AppRoot.RANK_SCREEN_ROWS)
+    const outcome = await this.api.rankList(tab, page, AppRoot.RANK_SCREEN_ROWS)
+    if (!current()) return
     if (outcome.kind === 'ok') {
-      this.rankResp = outcome.data
+      // 只按本榜回传的日切键取快照。两份一起替换，等待时翻页仍从屏上的页码出发。
+      const list = outcome.data
+      if (list.type !== tab) {
+        this.deliverRank()
+        return
+      }
+      const snapshot = await this.api.rankSnapshot(tab, list.dayKey)
+      if (!current()) return
+      this.rankResp = list
       this.rankNotice = null
-      // 快照：用**服务端下发的 dayKey** 去查（客户端自己算日期就是第二条日切轴）。
-      // 拉不到不算错误 —— 快照是"申诉时间线"，拉不到就不显示那一块，不打断榜本身。
-      const snapshot = await this.api.rankSnapshot(this.rankTab, outcome.data.dayKey)
-      this.rankSnapshot = snapshot.kind === 'ok' ? buildRankSnapshotView(snapshot.data) : null
+      // 快照缺失不阻断榜本身，也不沿用上一页的名次。
+      this.rankSnapshot = snapshot.kind === 'ok' && snapshot.data.type === tab && snapshot.data.dayKey === list.dayKey
+        ? buildRankSnapshotView(snapshot.data) : null
     } else {
       // 榜拉不到时把服务端给的**理由**原样放上提示行（业务拒绝看 detail，网络失败看 reason）。
       // 不自己编一句"加载失败"：限流与断网的下一步动作完全不同（等一会儿 / 检查网络）
@@ -2919,7 +4071,7 @@ export class AppRoot {
         : AppRoot.reason(outcome)
       this.say('rank', outcome)
     }
-    this.deliverRank()
+    if (current()) this.deliverRank()
   }
 
   /**
@@ -2927,8 +4079,9 @@ export class AppRoot {
    * **不清空手里那一份**：赛季阶段不会因为一次限流就变成"不存在"，
    * 清空会让玩家以为赛季没了（与榜同一条纪律）。
    */
-  private async loadSeason(): Promise<void> {
+  private async loadSeason(current: () => boolean): Promise<void> {
     const outcome = await this.api.seasonStatus()
+    if (!current()) return
     if (outcome.kind === 'ok') {
       this.seasonResp = outcome.data
       this.seasonNotice = null
@@ -2958,8 +4111,24 @@ export class AppRoot {
    * 队列剩余时间会走，复用上一次的值会显示一个过期的「还剩 N 分」。
    */
   async openTech(): Promise<void> {
+    this.techPageVersion++
+    this.techPageOpen = true
+    const intent = this.captureTechPageIntent()
     this.track(TRACK_EVENTS.techView)
-    await this.loadTech()
+    await this.loadTech(intent, true)
+  }
+
+  /** 关闭入口使页面当前意图失效，防止飞行中的读取或写入回执重新打开旧状态。 */
+  closeTech(): void {
+    this.techPageOpen = false
+    this.techPageVersion++
+  }
+
+  /** 场景销毁与玩家手动关闭不同，之后完成的写入不再启动任何研究页回读。 */
+  destroyTechScene(): void {
+    this.techSceneDestroyed = true
+    this.techSceneVersion++
+    this.closeTech()
   }
 
   /**
@@ -2968,8 +4137,18 @@ export class AppRoot {
    * <p>失败时把服务端的理由原样放到说明行，**不清空手里那份**：研究进度不会因为一次限流就消失
    * （与榜/赛季同一条纪律）。"能不能研究"的判定全部来自响应，本方法不自己判一遍。
    */
-  private async loadTech(): Promise<void> {
+  private async loadTech(intent?: TechPageIntent, reveal = false,
+                         current: () => boolean = () => true): Promise<void> {
+    if (this.techSceneDestroyed || !current()) return
+    const owner = this.playerId
+    const session = this.refillSession
+    const sceneVersion = this.techSceneVersion
+    const pageIntent = intent ?? (this.techPageOpen ? this.captureTechPageIntent() : undefined)
+    const version = ++this.techReadVersion
     const outcome = await this.api.techList()
+    if (!current() || owner !== this.playerId || session !== this.refillSession
+        || sceneVersion !== this.techSceneVersion || version !== this.techReadVersion) return
+    if (intent !== undefined && !this.isCurrentTechPage(intent)) return
     if (outcome.kind === 'ok') {
       this.techResp = outcome.data
       this.techNotice = null
@@ -2979,15 +4158,17 @@ export class AppRoot {
         : AppRoot.reason(outcome)
       this.say('tech', outcome)
     }
-    this.deliverTech()
+    const canDeliver = pageIntent === undefined || this.isCurrentTechPage(pageIntent)
+    if (canDeliver) this.deliverTech(reveal || (intent === undefined && pageIntent !== undefined))
   }
 
   /**
    * 组装并递一次科技面板。**纯重递、不发请求** —— 被拒的说明要走这条路
    * （`showNeedsInPanel`），一次拒绝不该变成一次读放大。
    */
-  private deliverTech(): void {
-    this.targets.tech?.(buildTechPanel(this.techResp, this.techNotice))
+  private deliverTech(reveal = false): void {
+    // 背包使用研究令也要更新科技数据，显示意图只由打开学院的入口携带。
+    this.targets.tech?.(buildTechPanel(this.techResp, this.techNotice), reveal)
   }
 
   /**
@@ -2997,7 +4178,9 @@ export class AppRoot {
    * 灰着的行点下去只换来一个报错，那是本仓库反复在抓的"界面画了但动作是死的"。
    * 判定本身仍在服务端（它会再校验一遍队列 / 学院等级 / 资源），这里只是不让人对着一句"不行"再按一次。
    */
-  researchTech(techId: string): Promise<void> {
+  async researchTech(techId: string): Promise<void> {
+    const intent = this.captureTechPageIntent()
+    if (!this.isCurrentTechPage(intent)) return
     const row = this.techResp?.techs.find((t) => t.techId === techId)
     if (row === undefined) {
       this.rejectNeeds('tech', '这一行研究项还没拉到，稍后再试')
@@ -3008,7 +4191,16 @@ export class AppRoot {
       return Promise.resolve()
     }
     this.track(TRACK_EVENTS.techResearch, { techId, nextLevel: trackParam(row.level + 1) })
-    return this.write('tech', this.api.techResearch({ techId }), ['tech', 'resources'])
+    const outcome = await this.api.techResearch({ techId })
+    if (!this.isCurrentTechSession(intent) || !this.isCurrentTechScene(intent)) return
+    if (outcome.kind !== 'ok') {
+      if (this.isCurrentTechPage(intent)) {
+        this.say('tech', outcome)
+        this.showNeedsInPanel('tech', AppRoot.reason(outcome))
+      }
+      return
+    }
+    await this.refreshTechOperation(intent, 'tech', 'resources')
   }
 
   /**
@@ -3019,6 +4211,8 @@ export class AppRoot {
    * 走 `write()` 的 `onOk`（在刷新之前）会被紧接着的渲染清掉（实测：取消成功了但屏幕上什么都没有）。
    */
   async cancelResearch(): Promise<void> {
+    const intent = this.captureTechPageIntent()
+    if (!this.isCurrentTechPage(intent)) return
     const queueId = this.techResp?.queue.techId ?? null
     if (queueId === null || queueId === undefined) {
       // "没在研究"与"取消失败"是两件事：前者不该发请求，后者由服务端说原因
@@ -3027,12 +4221,16 @@ export class AppRoot {
     }
     this.track(TRACK_EVENTS.techCancel, { techId: queueId })
     const outcome = await this.api.techCancel()
+    if (!this.isCurrentTechSession(intent) || !this.isCurrentTechScene(intent)) return
     if (outcome.kind !== 'ok') {
-      this.say('tech', outcome)
+      if (this.isCurrentTechPage(intent)) {
+        this.say('tech', outcome)
+        this.showNeedsInPanel('tech', AppRoot.reason(outcome))
+      }
       return
     }
-    await this.refresh('tech', 'resources')
-    this.targets.techCancelled?.(outcome.data)
+    await this.refreshTechOperation(intent, 'tech', 'resources')
+    if (this.isCurrentTechPage(intent)) this.targets.techCancelled?.(outcome.data)
   }
 
   /**
@@ -3042,14 +4240,51 @@ export class AppRoot {
    * <p>与 `cancelResearch()` 同一条时序教训：**回执在重拉之后交**，因为它占的是队列那一行的位置。
    */
   async speedUpResearch(itemId: string, count: number): Promise<void> {
+    const intent = this.captureTechPageIntent()
+    if (!this.isCurrentTechPage(intent)) return
     this.track(TRACK_EVENTS.techSpeedUp, { itemId, count: trackParam(count) })
     const outcome = await this.api.techSpeedUp({ itemId, count })
+    if (!this.isCurrentTechSession(intent) || !this.isCurrentTechScene(intent)) return
     if (outcome.kind !== 'ok') {
-      this.say('tech', outcome)
+      if (this.isCurrentTechPage(intent)) {
+        this.say('tech', outcome)
+        this.showNeedsInPanel('tech', AppRoot.reason(outcome))
+      }
       return
     }
-    await this.refresh('tech', 'bag', 'resources')
-    this.targets.techSpeededUp?.(outcome.data)
+    await this.refreshTechOperation(intent, 'tech', 'bag', 'resources')
+    if (this.isCurrentTechPage(intent)) this.targets.techSpeededUp?.(outcome.data)
+  }
+
+  private captureTechPageIntent(): TechPageIntent {
+    return {
+      owner: this.playerId,
+      session: this.refillSession,
+      version: this.techPageVersion,
+      sceneVersion: this.techSceneVersion,
+    }
+  }
+
+  private isCurrentTechSession(intent: TechPageIntent): boolean {
+    return intent.owner === this.playerId && intent.session === this.refillSession && !this.refillLoginPending
+  }
+
+  private isCurrentTechPage(intent: TechPageIntent): boolean {
+    return this.techPageOpen && intent.version === this.techPageVersion
+      && this.isCurrentTechSession(intent) && this.isCurrentTechScene(intent)
+  }
+
+  private isCurrentTechScene(intent: TechPageIntent): boolean {
+    return !this.techSceneDestroyed && intent.sceneVersion === this.techSceneVersion
+  }
+
+  /** 逐项串行刷新，场景销毁后停止后续请求并丢弃正在返回的面板数据。 */
+  private async refreshTechOperation(intent: TechPageIntent, ...keys: PanelKey[]): Promise<void> {
+    const current = (): boolean => this.isCurrentTechSession(intent) && this.isCurrentTechScene(intent)
+    for (const key of keys) {
+      if (!current()) return
+      await this.refreshOne(key, current)
+    }
   }
 
   /**
@@ -3057,6 +4292,8 @@ export class AppRoot {
    * 手里一张都没有就明说 —— 不给一颗点开只会失败的键。
    */
   requestResearchSpeedUp(): void {
+    const intent = this.captureTechPageIntent()
+    if (!this.isCurrentTechPage(intent)) return
     const queueId = this.techResp?.queue.techId ?? null
     if (queueId === null || queueId === undefined) {
       this.rejectNeeds('tech', '现在没有在研究的项目，用不了加速')
@@ -3077,6 +4314,7 @@ export class AppRoot {
       return
     }
     this.targets.researchSpeedupChoice(options, (picked) => {
+      if (!this.isCurrentTechPage(intent)) return
       void this.speedUpResearch(picked.itemId, picked.count)
     })
   }
@@ -3088,6 +4326,7 @@ export class AppRoot {
    * 穿戴与强化都会改这里的数据（`wornByHeroId` / `forgeLevel`），复用旧值会显示一件已经被换下的装备。
    */
   async openEquip(heroId?: string): Promise<void> {
+    if (!this.equipReady()) return
     this.track(TRACK_EVENTS.equipView)
     this.equipTarget = heroId === undefined
       ? null
@@ -3114,7 +4353,8 @@ export class AppRoot {
       return Promise.resolve()
     }
     this.track(TRACK_EVENTS.heroEquip, { heroId, slot: trackParam(slot), action: 'wear' })
-    return this.write('equip', this.api.heroEquip({ heroId, slot, equipUid: uid }), ['hero', 'equip'])
+    return this.write('equip', this.api.heroEquip({ heroId, slot, equipUid: uid }), ['hero', 'equip'],
+      undefined, this.inventorySession())
   }
 
   /**
@@ -3126,7 +4366,8 @@ export class AppRoot {
       return Promise.resolve()
     }
     this.track(TRACK_EVENTS.heroEquip, { heroId, slot: trackParam(slot), action: 'takeOff' })
-    return this.write('equip', this.api.heroEquip({ heroId, slot, equipUid: null }), ['hero', 'equip'])
+    return this.write('equip', this.api.heroEquip({ heroId, slot, equipUid: null }), ['hero', 'equip'],
+      undefined, this.inventorySession())
   }
 
   /**
@@ -3141,8 +4382,10 @@ export class AppRoot {
    * （契约注释写明：两份判定的分叉不报错，症状是"按钮亮着却按失败"）。
    */
   forgeEquip(uid: string): Promise<void> {
+    if (!this.equipReady()) return Promise.resolve()
     this.track(TRACK_EVENTS.equipForge)
-    return this.write('equip', this.api.forgeEquip({ equipUid: uid }), ['equip', 'resources', 'hero'])
+    return this.write('equip', this.api.forgeEquip({ equipUid: uid }), ['equip', 'resources', 'hero'],
+      undefined, this.inventorySession())
   }
 
   // ---------- 武将升级（V03-d：口径＝逐件选数量） ----------
@@ -3152,8 +4395,11 @@ export class AppRoot {
    * 背包没拉过就先拉一次（弹层空着比多一个请求更糟）。
    */
   async openExpPick(heroId: string): Promise<void> {
+    if (this.refillLoginPending) return
+    const opening = ++this.bagPickVersion
     if (this.bagResp === null) {
       await this.refresh('bag')
+      if (opening !== this.bagPickVersion || this.bagResp === null) return
     }
     this.expPick = { heroId, heroName: this.heroNameOf(heroId), picks: {} }
     this.deliverExpPick()
@@ -3164,7 +4410,7 @@ export class AppRoot {
     if (this.expPick === null) {
       return
     }
-    const rows = expPickRows(this.bagResp?.items ?? [])
+    const rows = expPickRows(this.bagResp?.items ?? [], this.expPick.picks)
     this.expPick = { ...this.expPick, picks: bumpPick(rows, itemId, delta) }
     this.deliverExpPick()
   }
@@ -3190,7 +4436,7 @@ export class AppRoot {
     })
     this.expPick = null
     return this.write('hero', this.api.heroLevelUp({ heroId: state.heroId, expItems: [...payload] }),
-      ['hero', 'bag'])
+      ['hero', 'bag'], undefined, this.inventorySession())
   }
 
   /** 组装并下发弹层视图。视图不认识计数规则（夹取 / 全 0 能不能发都在纯逻辑里）。 */
@@ -3204,6 +4450,7 @@ export class AppRoot {
 
   /** 取消：关掉弹层，什么都不发（选择清掉，重开是干净的一份）。 */
   cancelExpPick(): void {
+    this.bagPickVersion++
     this.expPick = null
   }
 
@@ -3214,8 +4461,11 @@ export class AppRoot {
    * 都不额外发请求（武将页上那个「觉醒」按钮只会来自 heroResp，所以它必然已在）。
    */
   async openAwakenPick(heroId: string): Promise<void> {
+    if (this.refillLoginPending) return
+    const opening = ++this.bagPickVersion
     if (this.bagResp === null) {
       await this.refresh('bag')
+      if (opening !== this.bagPickVersion || this.bagResp === null) return
     }
     const hero = this.heroResp?.heroes.find((h) => h.heroId === heroId)
     if (hero === undefined) {
@@ -3260,7 +4510,7 @@ export class AppRoot {
     })
     this.awakenPick = null
     return this.write('hero', this.api.heroAwaken({ heroId: state.heroId, itemId, skillSlot: null }),
-      ['hero', 'bag'])
+      ['hero', 'bag'], undefined, this.inventorySession())
   }
 
   /** 组装并下发弹层视图（哪块点亮、进度那一行，全在纯逻辑里判）。 */
@@ -3275,6 +4525,7 @@ export class AppRoot {
 
   /** 取消：关掉弹层，什么都不发。 */
   cancelAwakenPick(): void {
+    this.bagPickVersion++
     this.awakenPick = null
   }
 
@@ -3285,8 +4536,11 @@ export class AppRoot {
    * 都不额外发请求（武将页上那个「技能」按钮只会来自 heroResp）。
    */
   async openSkillPick(heroId: string): Promise<void> {
+    if (this.refillLoginPending) return
+    const opening = ++this.bagPickVersion
     if (this.bagResp === null) {
       await this.refresh('bag')
+      if (opening !== this.bagPickVersion || this.bagResp === null) return
     }
     const hero = this.heroResp?.heroes.find((h) => h.heroId === heroId)
     if (hero === undefined) {
@@ -3329,7 +4583,7 @@ export class AppRoot {
     })
     this.skillPick = null
     return this.write('hero', this.api.heroSkillUp({ heroId: state.heroId, itemId, skillSlot: slot }),
-      ['hero', 'bag'])
+      ['hero', 'bag'], undefined, this.inventorySession())
   }
 
   /** 组装并下发弹层视图（哪一本点亮、升哪一路，全在纯逻辑里判）。 */
@@ -3344,6 +4598,7 @@ export class AppRoot {
 
   /** 取消：关掉弹层，什么都不发。 */
   cancelSkillPick(): void {
+    this.bagPickVersion++
     this.skillPick = null
   }
 
@@ -3357,8 +4612,11 @@ export class AppRoot {
    * 都是已有的 —— 从行进出的话第一下就撞上服务端那句"已拥有不能重复合成"。
    */
   async openComposePick(): Promise<void> {
+    if (this.refillLoginPending) return
+    const opening = ++this.bagPickVersion
     if (this.heroResp === null) {
       await this.refresh('hero')
+      if (opening !== this.bagPickVersion) return
     }
     if (this.heroResp === null) {
       // 读不到武将列表就弹一个空弹层，比不弹更糟：玩家会以为合成线坏了
@@ -3395,7 +4653,7 @@ export class AppRoot {
     }
     this.track(TRACK_EVENTS.heroCompose, { heroId: trackParam(heroId) })
     this.composePick = null
-    return this.write('hero', this.api.heroCompose({ heroId }), ['hero', 'bag'])
+    return this.write('hero', this.api.heroCompose({ heroId }), ['hero', 'bag'], undefined, this.inventorySession())
   }
 
   /** 组装并下发弹层视图（够不够、键上写什么，全在纯逻辑里判）。 */
@@ -3410,6 +4668,7 @@ export class AppRoot {
 
   /** 取消：关掉弹层，什么都不发。 */
   cancelComposePick(): void {
+    this.bagPickVersion++
     this.composePick = null
   }
 
@@ -3529,20 +4788,27 @@ export class AppRoot {
    * 首屏预拉通常已经带着 bag 与 resources，所以正常路径这里是**零额外请求**。
    */
   async openGacha(): Promise<void> {
-    if (this.gachaResp === null) {
+    if (this.refillLoginPending) return
+    const current = this.inventorySession()
+    if (this.gachaResp === null || this.gachaNeedsPools) {
       await this.refresh('gacha')
+      if (!current()) return
     }
     if (this.resourceResp === null) {
       await this.refresh('resources')
+      if (!current()) return
     }
     if (this.bagResp === null) {
       await this.refresh('bag')
+      if (!current()) return
     }
     this.deliverGacha()
   }
 
   /** 换选中哪个池：只重画，不发请求（概率那一屏走「概率公示」，是另一次读）。 */
   selectGachaPool(poolId: string): void {
+    if (this.gachaBusy || !this.gachaResp?.pools.some(pool => pool.poolId === poolId)) return
+    if (this.disclosurePoolId !== null && poolId !== this.disclosurePoolId) this.closeGachaProbability()
     this.gachaPoolId = poolId
     this.gachaNotice = null
     this.deliverGacha()
@@ -3559,6 +4825,8 @@ export class AppRoot {
    * 成功后重拉四样：卡池（已抽次数变了）、武将（新将进名册）、背包与资源（扣的与转的各在一边）。
    */
   async drawGacha(count: number): Promise<void> {
+    if (this.refillLoginPending || this.gachaBusy || this.gachaNeedsPools) return
+    const current = this.inventorySession()
     const resp = this.gachaResp
     if (resp === null) {
       this.rejectNeeds('gacha', '卡池还没拉回来，稍后再试')
@@ -3575,29 +4843,55 @@ export class AppRoot {
       this.rejectNeeds('gacha', reason)
       return
     }
-    this.track(TRACK_EVENTS.gachaDraw, {
-      poolId: trackParam(row.poolId), count: trackParam(String(count)),
-    })
-    const outcome = await this.api.gachaDraw({ poolId: row.poolId, count })
-    if (outcome.kind !== 'ok') {
-      this.gachaNotice = AppRoot.reason(outcome)
-      this.say('gacha', outcome)
+    // 两次点击会生成两个不同的幂等键。直到扣费和限额查回前，只允许一笔在途。
+    this.gachaBusy = true
+    try {
       this.deliverGacha()
-      return
+      if (!current()) return
+      this.track(TRACK_EVENTS.gachaDraw, {
+        poolId: trackParam(row.poolId), count: trackParam(String(count)),
+      })
+      const outcome = await this.api.gachaDraw({ poolId: row.poolId, count })
+      if (!current()) return
+      if (outcome.kind === 'ok') {
+        this.gachaLast = outcome.data
+        this.gachaNotice = null
+      } else {
+        // 重复键只表示服务端已占用该键。detail 可能含请求或道具标识，不直接展示。
+        const uncertain = outcome.kind === 'network' || outcome.code === 1002
+        this.gachaNotice = uncertain ? '抽取结果未确认，请核对抽取记录' : outcome.msg
+        this.say('gacha', outcome, this.gachaNotice)
+        if (!current() || !uncertain) return
+        this.gachaLast = null
+      }
+      // 旧读即使在补读失败后才返回，也不能恢复抽前的额度或余额。
+      this.gachaRead++
+      this.gachaNeedsPools = true
+      this.bagReadVersion++
+      this.bagResp = null
+      this.balanceVersion++
+      this.resourceResp = null
+      await this.refresh('hero', 'bag', 'resources', 'reddot', 'gacha')
+    } finally {
+      if (current()) {
+        this.gachaBusy = false
+        this.deliverGacha()
+      }
     }
-    this.gachaLast = outcome.data
-    this.gachaNotice = null
-    // 'gacha' 放最后：`refresh` 是**顺序** await 的，先重拉卡池就会用抽之前的余额快照去画
-    // （表现是"刚抽完那 1200 金币还在"，要等下一次重画才对得上）
-    await this.refresh('hero', 'bag', 'resources', 'reddot', 'gacha')
   }
 
   /** 抽卡面板比余额要的那两份快照。缺哪份就是真没读到，纯逻辑会写成"余额还没读到"。 */
   private gachaBalances(): GachaBalances {
     return {
       resources: this.resourceResp?.resources ?? [],
-      items: this.bagResp?.items ?? [],
+      items: this.bagResp?.items ?? null,
+      blocked: this.gachaNeedsPools ? '卡池待刷新，请重新打开招募' : this.gachaBusy ? '抽取处理中' : null,
     }
+  }
+
+  private selectedGachaPool(): string | null {
+    if (!this.gachaResp) return null
+    return buildGachaPanel(this.gachaResp.pools, this.gachaBalances(), this.gachaPoolId).selectedPoolId
   }
 
   /**
@@ -3607,29 +4901,45 @@ export class AppRoot {
    * 真实掉率脱节 —— 而脱节的公示是要被追责的那一份。
    */
   async openGachaProbability(): Promise<void> {
-    const resp = this.gachaResp
-    if (resp === null) {
+    if (this.refillLoginPending) return
+    if (this.gachaResp === null) {
       this.rejectNeeds('gacha', '卡池还没拉回来，稍后再试')
       return
     }
-    const view = buildGachaPanel(resp.pools, this.gachaBalances(), this.gachaPoolId)
-    const poolId = view.selectedPoolId
+    const poolId = this.selectedGachaPool()
     if (poolId === null) {
       this.rejectNeeds('gacha', '没有可公示的卡池')
       return
     }
+    const epoch = ++this.disclosureEpoch
+    this.disclosurePoolId = poolId
     const outcome = await this.api.gachaProbability(poolId)
+    // 先过滤迟到的成功和错误，再检查本次响应本身是否串池。
+    if (epoch !== this.disclosureEpoch) return
     if (outcome.kind !== 'ok') {
       this.say('gacha', outcome)
       return
     }
-    // 四档之和与"恰好一种计价"那两条断言在 buildDisclosure 里，它可能抛：
-    // 抛出来就是公示不实，宁可一句错误糊在脸上，也不要把加起来 99% 的面板摆给玩家
-    try {
-      this.targets.gachaDisclosure?.(buildDisclosure(outcome.data))
-    } catch (error) {
-      this.rejectNeeds('gacha', `概率公示数据异常：${(error as Error).message}`)
+    const invalid = '概率公示数据异常，请重新查看'
+    if (outcome.data?.poolId !== poolId) {
+      this.rejectNeeds('gacha', invalid)
+      return
     }
+    let disclosure: GachaDisclosure
+    try {
+      disclosure = buildDisclosure(outcome.data)
+    } catch {
+      // 校验异常包含内部池标识和原始字段，不能直接显示给玩家。
+      this.rejectNeeds('gacha', invalid)
+      return
+    }
+    this.targets.gachaDisclosure?.(disclosure)
+  }
+
+  closeGachaProbability(): void {
+    this.disclosureEpoch++
+    this.disclosurePoolId = null
+    this.targets.gachaDisclosureClosed?.()
   }
 
   /**
@@ -3639,14 +4949,26 @@ export class AppRoot {
    * 翻页只重画不重拉 —— 服务端给的是完整窗口（最近 50 条），翻页是本地切段。
    */
   async openGachaHistory(): Promise<void> {
-    this.gachaHistoryPage = 0
+    if (this.refillLoginPending) return
+    const epoch = ++this.gachaHistoryEpoch
     const outcome = await this.api.gachaHistory()
+    // 关闭、离开招募或重开后，旧请求的成功和错误都不能再操作当前页面。
+    if (epoch !== this.gachaHistoryEpoch) return
     if (outcome.kind !== 'ok') {
       this.rejectNeeds('gacha', AppRoot.reason(outcome))
       return
     }
+    this.gachaHistoryPage = 0
     this.gachaHistoryResp = outcome.data
     this.deliverGachaHistory()
+  }
+
+  closeGachaHistory(): void {
+    this.gachaHistoryEpoch++
+    this.gachaHistoryResp = null
+    this.gachaHistory = null
+    this.gachaHistoryPage = 0
+    this.targets.gachaHistoryClosed?.()
   }
 
   /** 翻页：只重画不重拉。页码越界由数据层夹回，这里不做第二遍判定。 */
@@ -4418,15 +5740,22 @@ export class AppRoot {
       return
     }
     this.targets.gacha?.(buildGachaPanel(resp.pools, this.gachaBalances(),
-      this.gachaPoolId, this.gachaNotice, this.gachaLast))
+      this.gachaPoolId, this.gachaNotice ?? (this.gachaNeedsPools ? '卡池待刷新，请重新打开招募' : null),
+      this.gachaLast))
   }
 
   /**
    * 拉一次装备实例并下发整块视图。失败时理由原样进说明行、**不清空手里那份**（与科技/榜/赛季同一条纪律）。
    * "能不能强化"的判定全部来自响应的 `canForge`/`blockReason`，本方法不自己判。
    */
-  private async loadEquip(): Promise<void> {
-    const outcome = await this.api.equipInstances()
+  private async loadEquip(current: () => boolean = () => true): Promise<void> {
+    if (!current() || !this.equipReady()) return
+    const session = this.refillSession
+    const read = ++this.equipRead
+    // 后发读取替换整份清单。失效的中间页也不能再发下一页，或在退避后重试。
+    const active = () => session === this.refillSession && read === this.equipRead && current() && this.equipReady()
+    const outcome = await this.api.equipInstances(active)
+    if (!active()) return
     if (outcome.kind === 'ok') {
       this.equipResp = outcome.data
       this.equipNotice = null
@@ -4439,14 +5768,19 @@ export class AppRoot {
     this.targets.equip?.(buildEquipPanel(this.equipResp, this.equipNotice, this.equipTarget))
   }
 
+  private equipReady(): boolean {
+    return !this.refillLoginPending && this.equipOwner !== null && this.equipOwner === this.playerId
+  }
+
   // ---------- 聊天（B22 §一 1） ----------
 
   /** 组装并递一次聊天页签的数据。任何一处状态变了都走这里，面板因此永远只有一份输入。 */
   private deliverChat(): void {
+    const key = chatKey(this.chatChannel, this.chatPeerId)
     this.targets.chat?.(buildChatPanel({
       channel: this.chatChannel,
       peerId: this.chatPeerId,
-      messages: this.chatHistory.get(chatKey(this.chatChannel, this.chatPeerId)) ?? [],
+      messages: this.chatHistory.get(key) ?? [],
       events: this.unreadEvents,
       myPlayerId: this.playerId,
       peerNames: this.chatPeerNames,
@@ -4457,7 +5791,8 @@ export class AppRoot {
       blockedCount: this.myBlocked.length,
       friends: this.myFriends,
       page: this.chatPage,
-      hasMoreOlder: this.chatHasMoreOlder,
+      hasMoreOlder: this.chatMore.has(key),
+      firstRows: this.chatFirstRows,
     }))
   }
 
@@ -4475,54 +5810,81 @@ export class AppRoot {
    * <p>拉不到就**不动页码**：往前翻一格显示一片空白，比"停在原地说一句拉不到"更让人以为记录丢了。
    */
   async turnChatPage(step: number): Promise<void> {
-    if (this.chatChannel === 'PRIVATE' && this.chatPeerId === null) {
-      return
-    }
+    if (!this.socialReady() || (this.chatChannel === 'PRIVATE' && this.chatPeerId === null)) return
     const key = chatKey(this.chatChannel, this.chatPeerId)
-    const loaded = this.chatHistory.get(key) ?? []
-    const pages = chatPageCount(loaded.length, CHAT_PAGE_ROWS)
+    const total = this.chatHistory.get(key)?.length ?? 0
     const target = this.chatPage + step
-    if (step < 0) {
-      // 往**更新**翻：只是在本地窗口里往回走，**不发请求**
-      this.chatPage = Math.max(0, Math.min(target, pages - 1))
-      this.deliverChat()
+    // 还有更早消息时，即使当前包很短也要为翻页按钮预留一行。
+    const size = chatContentPerPage(CHAT_PAGE_ROWS + 1)
+    const needed = (this.chatFirstRows || size) + target * size
+    if (step > 0 && this.chatMore.has(key) && total > 0 && total < needed) {
+      await this.readChatPage(target, needed)
       return
     }
-    if (target < pages) {
-      this.chatPage = Math.max(0, target)
-      this.deliverChat()
-      return
-    }
-    // 已经翻到本地最旧那一页：服务端说还有，就去补一段
-    if (!this.chatHasMoreOlder) {
-      return
-    }
-    const oldest = loaded[0] ?? null
-    if (oldest === null) {
-      return
-    }
-    const outcome = await this.api.chatList({
-      channel: this.chatChannel,
-      toPlayerId: this.chatChannel === 'PRIVATE' ? this.chatPeerId : null,
-      beforeMessageId: oldest.messageId,
-      limit: CHAT_FETCH_OLDER,
-    })
-    if (outcome.kind !== 'ok') {
-      this.chatNotice = outcome.kind === 'biz'
-        ? chatFailureText(outcome.code, outcome.detail, outcome.msg)
-        : AppRoot.reason(outcome)
-      this.say('chat', outcome)
-      this.deliverChat()
-      return
-    }
-    this.chatHistoryCap = outcome.data.historyCap
-    this.chatHistory.set(key, mergeChatHistory(loaded, outcome.data.messages, this.chatHistoryCap))
-    this.chatHasMoreOlder = outcome.data.hasMore
-    this.learnPeerNames(outcome.data.messages)
-    // 补到的这一段正好接在旧窗口之前，所以页码只前进一格
-    const grown = this.chatHistory.get(key) ?? []
-    this.chatPage = Math.min(target, chatPageCount(grown.length, CHAT_PAGE_ROWS) - 1)
+    this.chatRead++
+    this.chatPage = Math.max(0, Math.min(target, chatPageCount(total, CHAT_PAGE_ROWS, this.chatFirstRows) - 1))
     this.deliverChat()
+  }
+
+  private resetChatFirstPage(): void {
+    const key = chatKey(this.chatChannel, this.chatPeerId)
+    const total = this.chatHistory.get(key)?.length ?? 0
+    this.chatPage = 0
+    this.chatFirstRows = this.chatMore.has(key) && total <= CHAT_PAGE_ROWS
+      ? Math.min(total, chatContentPerPage(CHAT_PAGE_ROWS + 1)) : 0
+  }
+
+  private async readChatPage(target: number, needed = 0): Promise<number | null> {
+    const read = ++this.chatRead
+    const ownsChannel = this.chatChannelCurrent()
+    const current = () => read === this.chatRead && ownsChannel()
+    const key = chatKey(this.chatChannel, this.chatPeerId)
+    let loaded = this.chatHistory.get(key) ?? []
+    let before: string | null = target === 0 ? null : loaded[0]!.messageId
+    // 先补齐再展示。已展示的残页若被后来的旧包填满，直接翻到下一页会跳过补入的行。
+    for (;;) {
+      const outcome = await this.api.chatList({
+        channel: this.chatChannel,
+        toPlayerId: this.chatChannel === 'PRIVATE' ? this.chatPeerId : null,
+        beforeMessageId: before,
+        limit: before === null ? this.chatHistoryCap : CHAT_FETCH_OLDER,
+      }, current)
+      if (!current()) return null
+      if (outcome.kind !== 'ok') {
+        this.chatNotice = outcome.kind === 'biz'
+          ? chatFailureText(outcome.code, outcome.detail, outcome.msg)
+          : AppRoot.reason(outcome)
+        this.say('chat', outcome)
+        this.deliverChat()
+        return null
+      }
+      const { messages, historyCap, hasMore } = outcome.data
+      const cap = historyCap ?? this.chatHistoryCap
+      // 首拉是最新窗口的权威快照。只保留有交集的旧前缀，整页被过滤时也能清掉旧内容。
+      if (before === null) {
+        const overlap = hasMore && messages.length > 0
+          ? loaded.findIndex(m => m.messageId === messages[0]!.messageId) : -1
+        loaded = overlap > 0 ? loaded.slice(0, overlap) : []
+      }
+      const grown = mergeChatHistory(loaded, messages, cap, before !== null)
+      // 空包没有续拉游标，重复包或触顶也不能再推进。禁止对同一窗口循环请求。
+      const more = hasMore && messages.length > 0 && grown.length < cap
+        && (before === null || grown.length > loaded.length)
+      loaded = grown
+      if (!more || loaded.length >= needed) {
+        this.chatHistoryCap = cap
+        this.chatHistory.set(key, loaded)
+        if (more) this.chatMore.add(key)
+        else this.chatMore.delete(key)
+        this.learnPeerNames(loaded)
+        if (target === 0) this.resetChatFirstPage()
+        else this.chatPage = Math.min(target, chatPageCount(loaded.length, CHAT_PAGE_ROWS, this.chatFirstRows) - 1)
+        this.chatNotice = null
+        this.deliverChat()
+        return read
+      }
+      before = loaded[0]!.messageId
+    }
   }
 
   // ---------- 举报与拉黑（B22 §一 3） ----------
@@ -4534,7 +5896,7 @@ export class AppRoot {
    * <p>名单是懒取的（第一次点才拉）：它只在生成选项时需要，而首屏那 13 次拉取每一次都要钱。
    */
   async openChatActions(senderId: string, messageId: string): Promise<void> {
-    if (senderId === this.playerId) {
+    if (!this.socialReady() || senderId === this.playerId) {
       // 自己的消息没有可举报/拉黑的：按钮本来就不该出现在那一行（面板已按 mine 过滤）
       return
     }
@@ -4542,10 +5904,13 @@ export class AppRoot {
       this.rejectNeeds('chat', actionUnavailable('举报或拉黑'))
       return
     }
-    await this.ensureChatLists()
+    const current = this.chatChannelCurrent()
+    await this.ensureChatLists(current)
+    if (!current()) return
     const following = this.myFriends.some((friend) => friend.playerId === senderId)
     this.targets.chatActionChoice(buildChatActionChoices(this.myBlocked.includes(senderId), following),
       (choice) => {
+        if (!current()) return
         if (choice.kind === 'REPORT' && choice.reason !== null) {
           void this.reportMessage(senderId, messageId, choice.reason)
         } else if (choice.kind === 'BLOCK') {
@@ -4554,7 +5919,9 @@ export class AppRoot {
           void this.followPlayer(senderId)
         } else if (choice.kind === 'UNFOLLOW') {
           void this.unfollowPlayer(senderId)
-        } else {
+        } else if (choice.kind === 'PRIVATE') {
+          void this.openConversation(senderId)
+        } else if (choice.kind === 'UNBLOCK') {
           void this.unblockPlayer(senderId)
         }
       })
@@ -4565,8 +5932,11 @@ export class AppRoot {
    * 通知就成了请求，而请求那套流程联盟入盟已经有一份了。
    */
   async followPlayer(targetId: string): Promise<void> {
+    if (!this.socialReady()) return
+    const current = this.chatLoginCurrent()
     this.track(TRACK_EVENTS.followChanged, { action: 'add' })
     const outcome = await this.api.socialFollow({ targetPlayerId: targetId })
+    if (!current()) return
     if (outcome.kind !== 'ok') {
       this.say('chat', outcome)
       this.chatNotice = AppRoot.reason(outcome)
@@ -4580,8 +5950,11 @@ export class AppRoot {
 
   /** 取消关注（幂等）。 */
   async unfollowPlayer(targetId: string): Promise<void> {
+    if (!this.socialReady()) return
+    const current = this.chatLoginCurrent()
     this.track(TRACK_EVENTS.followChanged, { action: 'remove' })
     const outcome = await this.api.socialUnfollow({ targetPlayerId: targetId })
+    if (!current()) return
     if (outcome.kind !== 'ok') {
       this.say('chat', outcome)
       this.chatNotice = AppRoot.reason(outcome)
@@ -4604,7 +5977,7 @@ export class AppRoot {
     this.myFriends = [...friends]
     this.friendsLoaded = true
     for (const friend of friends) {
-      this.chatPeerNames.set(friend.playerId, friend.name)
+      this.chatPeerNames.set(friend.playerId, socialPlayerName(friend.playerId, friend.name))
     }
   }
 
@@ -4612,16 +5985,11 @@ export class AppRoot {
    * 动作菜单要知道两件事：我拉黑过谁（决定显示"拉黑"还是"取消拉黑"）与我关注过谁（同理）。
    * 两份都懒取 —— 首屏那十几次拉取每一次都要钱，而这两份只有点开消息菜单时才用得上。
    */
-  private async ensureChatLists(): Promise<void> {
-    if (!this.blocksLoaded) {
-      const blocks = await this.api.socialBlocks()
-      if (blocks.kind === 'ok') {
-        this.applyBlockList(blocks.data.blocked)
-      }
-    }
-    if (!this.friendsLoaded) {
+  private async ensureChatLists(current: () => boolean): Promise<void> {
+    await this.ensureBlocks(current)
+    if (current() && !this.friendsLoaded) {
       const follows = await this.api.socialFollows()
-      if (follows.kind === 'ok') {
+      if (current() && !this.friendsLoaded && follows.kind === 'ok') {
         this.applyFriends(follows.data.friends)
       }
     }
@@ -4632,10 +6000,13 @@ export class AppRoot {
    * （说成"报了就封"会让举报变成一种攻击工具）。
    */
   async reportMessage(senderId: string, messageId: string, reason: ReportReason): Promise<void> {
+    if (!this.socialReady()) return
+    const current = this.chatLoginCurrent()
     this.track(TRACK_EVENTS.reportSubmit, { reason })
     const outcome = await this.api.socialReport({
       targetPlayerId: senderId, messageId, reason, detail: null,
     })
+    if (!current()) return
     if (outcome.kind !== 'ok') {
       this.say('chat', outcome)
       this.chatNotice = AppRoot.reason(outcome)
@@ -4648,8 +6019,11 @@ export class AppRoot {
 
   /** 拉黑（幂等）。拉黑之后他的消息在我的频道里立刻消失 —— 本地那份缓存也要一起丢。 */
   async blockPlayer(targetId: string): Promise<void> {
+    if (!this.socialReady()) return
+    const current = this.chatLoginCurrent()
     this.track(TRACK_EVENTS.blockChanged, { action: 'add' })
     const outcome = await this.api.socialBlock({ targetPlayerId: targetId })
+    if (!current()) return
     if (outcome.kind !== 'ok') {
       this.say('chat', outcome)
       this.chatNotice = AppRoot.reason(outcome)
@@ -4660,14 +6034,18 @@ export class AppRoot {
     // 先重拉再写提示：loadChat 成功时会把提示行清空（它自己的规矩），
     // 顺序反了的话玩家看不到"已拉黑"这一句
     await this.reloadChatAfterFilterChange()
+    if (!current()) return
     this.chatNotice = '已拉黑，他的消息不再显示（不影响战斗）'
     this.deliverChat()
   }
 
   /** 取消拉黑（幂等）。 */
   async unblockPlayer(targetId: string): Promise<void> {
+    if (!this.socialReady()) return
+    const current = this.chatLoginCurrent()
     this.track(TRACK_EVENTS.blockChanged, { action: 'remove' })
     const outcome = await this.api.socialUnblock({ targetPlayerId: targetId })
+    if (!current()) return
     if (outcome.kind !== 'ok') {
       this.say('chat', outcome)
       this.chatNotice = AppRoot.reason(outcome)
@@ -4676,6 +6054,7 @@ export class AppRoot {
     }
     this.applyBlockList(outcome.data.blocked)
     await this.reloadChatAfterFilterChange()
+    if (!current()) return
     this.chatNotice = '已取消拉黑'
     this.deliverChat()
   }
@@ -4686,7 +6065,10 @@ export class AppRoot {
    * <p>为什么不复用消息行：拉黑之后那个人的消息就看不见了，"再点他一条消息"根本够不着。
    */
   async manageBlocks(): Promise<void> {
-    await this.ensureBlocks()
+    if (!this.socialReady()) return
+    const current = this.chatLoginCurrent()
+    await this.ensureBlocks(current)
+    if (!current()) return
     if (this.targets.chatActionChoice === undefined) {
       this.rejectNeeds('chat', actionUnavailable('解除拉黑'))
       return
@@ -4705,7 +6087,7 @@ export class AppRoot {
       detail: '恢复与他的私聊与频道可见',
     }))
     this.targets.chatActionChoice(options, (choice) => {
-      void this.unblockPlayer(choice.id)
+      if (current()) void this.unblockPlayer(choice.id)
     })
   }
 
@@ -4716,12 +6098,12 @@ export class AppRoot {
     this.blocksLoaded = true
   }
 
-  private async ensureBlocks(): Promise<void> {
+  private async ensureBlocks(current: () => boolean): Promise<void> {
     if (this.blocksLoaded) {
       return
     }
     const outcome = await this.api.socialBlocks()
-    if (outcome.kind === 'ok') {
+    if (current() && !this.blocksLoaded && outcome.kind === 'ok') {
       this.applyBlockList(outcome.data.blocked)
     }
     // 拉不到就按"没拉黑过任何人"生成选项：点在"拉黑"上仍然会被服务端受理（幂等），
@@ -4737,19 +6119,27 @@ export class AppRoot {
    */
   private async reloadChatAfterFilterChange(): Promise<void> {
     this.chatHistory.clear()
-    await this.loadChat(this.chatChannel, this.chatPeerId)
+    this.chatMore.clear()
+    await this.loadChat()
   }
+
+  /** 同一场可先后分享到两个频道，面板只有一行提示，归最近一次提交。 */
+  private reportShareVersion = 0
 
   /**
    * 点回放里的「分享」（B22 §一 2）：先把目标频道问出来，选中之后才发请求。
    * 选择器没接上就说清楚，而不是静默什么都不发生（与挑战关卡那条同一条口径）。
    */
   requestShare(reportId: string): void {
+    if (!this.reportsReady) return
+    const epoch = this.reportDetailEpoch
     if (this.targets.shareChannelChoice === undefined) {
       this.rejectNeeds('reports', pickUnavailable('发到哪个频道'))
       return
     }
     this.targets.shareChannelChoice(buildShareChannelChoices(), (choice) => {
+      // 选频道和提交之间可能已经重登、关闭回放或切换战报。
+      if (epoch !== this.reportDetailEpoch) return
       void this.shareReport(reportId, choice.channel)
     })
   }
@@ -4762,15 +6152,26 @@ export class AppRoot {
    * 客户端这边不做任何奖励或解锁。
    */
   async shareReport(reportId: string, channel: ShareChannel): Promise<void> {
+    if (!this.reportsReady) return
+    const epoch = this.reportDetailEpoch
+    const version = ++this.reportShareVersion
     this.track(TRACK_EVENTS.reportShare, { reportId, channel })
     const outcome = await this.api.reportShare({ reportId, channel })
-    if (outcome.kind !== 'ok') {
-      this.say('reports', outcome)
-      this.targets.reportShared?.(AppRoot.reason(outcome), true)
+    if (epoch !== this.reportDetailEpoch || version !== this.reportShareVersion) return
+    const target = channel === 'ALLIANCE' ? '联盟频道' : '小队频道'
+    if (outcome.kind === 'ok') {
+      this.targets.reportShared?.('已分享到' + target, false)
       return
     }
-    this.targets.reportShared?.(
-      `已分享到${channel === 'ALLIANCE' ? '联盟' : '小队'}频道`, false)
+    // 写后丢响应或重复请求都不能确认投递结果。提示和埋点共用玩家文案，避免泄露请求号。
+    if (outcome.kind === 'network' || outcome.code === 1002) {
+      const message = '分享结果待确认，请查看' + target
+      this.say('reports', outcome, message)
+      this.targets.reportShared?.(message, true)
+      return
+    }
+    this.say('reports', outcome)
+    this.targets.reportShared?.(AppRoot.reason(outcome), true)
   }
 
   // ---------- 出征编成（B25-S1 首次出征入口；裁决④(b) 手动编成、②(a) 记成功参数） ----------
@@ -4782,6 +6183,7 @@ export class AppRoot {
    * 见 `TargetSearchService.briefOf`），所以行动恒为 ATTACK —— 客户端不需要猜目标类型。
    */
   beginMarchCompose(targetId: string): void {
+    this.composeOpenVersion++
     const brief = this.searchResp?.targets.find(candidate => candidate.id === targetId)
     if (brief === undefined) {
       this.say('targets', {
@@ -4793,53 +6195,44 @@ export class AppRoot {
       this.composeNotice = '军队信息还没拉到，先等一下'
       return
     }
+    this.cancelRepeatMarch(true)
+    this.marchIntent = null
+    this.clearComposeDraft()
     this.composeTarget = { id: brief.id, name: brief.name, x: brief.coord.x, y: brief.coord.y }
-    this.composeRally = false
-    this.composeScout = false
-    this.composeRallyScope = 'SQUAD'
-    this.rallyForm = null
-    this.composePicks = {}
-    this.composeNotice = null
     this.deliverCompose()
   }
 
   /** 野怪来自当前探索视野；确认前只编成，坐标与可攻击性仍由出征服务裁定。 */
   beginMonsterMarchCompose(entityKey: string): void {
+    this.composeOpenVersion++
     const monster = selectedVisibleMonster(worldModel()?.frame(Date.now()) ?? null, entityKey)
     if (monster === null || this.armyResp === null) {
       this.receipt(monster === null ? '附近地图目标已变化，请重新选择' : '军队信息尚未就绪，请稍后再试')
       return
     }
+    this.cancelRepeatMarch(true)
+    this.marchIntent = null
+    this.clearComposeDraft()
     this.composeTarget = { id: monster.id, name: monster.level === null ? '野怪' : `野怪 ${monster.level}级`,
       x: monster.x, y: monster.y, kind: 'MONSTER' }
-    this.composeRallyId = null
-    this.composeRally = false
-    this.composeScout = false
-    this.composeRallyScope = 'SQUAD'
-    this.rallyForm = null
-    this.composePicks = {}
-    this.composeNotice = null
     this.deliverCompose()
   }
 
   /** 从当前视野准备资源采集；确认前不扣兵，资源种类/容量/可占用性由服务端裁决。 */
   beginResourceMarchCompose(entityKey: string): void {
+    this.composeOpenVersion++
     const resource = selectedVisibleResource(worldModel()?.frame(Date.now()) ?? null, entityKey)
     if (resource === null || this.armyResp === null) {
       this.receipt(resource === null ? '附近资源点已变化，请重新选择' : '军队信息尚未就绪，请稍后再试')
       return
     }
-    const caption = resourceName(resource.resourceType ?? '')
+    const caption = resource.resourceType ? resourceName(resource.resourceType) : ''
+    this.cancelRepeatMarch(true)
+    this.marchIntent = null
+    this.clearComposeDraft()
     this.composeTarget = { id: resource.id,
       name: caption && caption !== resource.resourceType ? caption : '资源点',
       x: resource.x, y: resource.y, kind: 'RESOURCE' }
-    this.composeRallyId = null
-    this.composeRally = false
-    this.composeScout = false
-    this.composeRallyScope = 'SQUAD'
-    this.rallyForm = null
-    this.composePicks = {}
-    this.composeNotice = null
     this.deliverCompose()
   }
 
@@ -4855,9 +6248,15 @@ export class AppRoot {
    * 真发出去由服务端裁决并回一句人话。
    */
   async toggleComposeRally(): Promise<void> {
-    if (this.composeTarget === null || this.composeTarget.kind !== undefined) {
+    if (!this.canEditCompose() || this.composeTarget?.kind !== undefined || this.composeRallyId !== null) {
       return
     }
+    const target = this.composeTarget
+    const version = this.composeOpenVersion
+    const owner = this.playerId
+    const session = this.refillSession
+    const current = (): boolean => target === this.composeTarget && version === this.composeOpenVersion
+      && owner === this.playerId && session === this.refillSession
     if (!this.composeRally) {
       const blocked = this.rallyBlockedReason()
       if (blocked !== null) {
@@ -4881,7 +6280,7 @@ export class AppRoot {
     // 「没有层级可切、两个数一行都不画」的集结面板，而缺的那一样看起来像功能坏了。
     // 放在切完之后：被门挡住的那一下不该预拉（与上面 rallyBlockedReason 同一条预算）。
     if (this.composeRally && this.rallyPolicy === null) {
-      await this.loadSocialGates()
+      await this.loadSocialGates(current)
     }
   }
 
@@ -4912,7 +6311,7 @@ export class AppRoot {
    * 由服务端按自己的配置定，客户端没有可填的字段。
    */
   setComposeRallyScope(scope: RallyScope): void {
-    if (this.composeTarget === null || !this.composeRally || scope === this.composeRallyScope) {
+    if (!this.canEditCompose() || !this.composeRally || scope === this.composeRallyScope) {
       return
     }
     const blocked = rallySwitchBlocked(this.rallyPolicyOf(scope))
@@ -4929,7 +6328,7 @@ export class AppRoot {
 
   /** 把人数上限 / 等待时长调一档。夹取在纯逻辑里按政策的界做，表现层不自己算。 */
   adjustComposeRallyNumber(field: RallyField, direction: number): void {
-    if (!this.composeRally || !rallyTakesNumbers(this.composeRallyScope)) {
+    if (!this.canEditCompose() || !this.composeRally || !rallyTakesNumbers(this.composeRallyScope)) {
       return
     }
     this.rallyForm = adjustRallyNumber(this.rallyForm, this.rallyPolicyOf(this.composeRallyScope),
@@ -4966,7 +6365,7 @@ export class AppRoot {
    * 这里不判"能不能侦察"（体力、目标合法性都在服务端），点下去由服务端裁决并回一句人话。
    */
   toggleComposeScout(): void {
-    if (this.composeTarget === null || this.composeTarget.kind !== undefined) {
+    if (!this.canEditCompose() || this.composeTarget?.kind !== undefined || this.composeRallyId !== null) {
       return
     }
     this.composeScout = !this.composeScout
@@ -4979,321 +6378,277 @@ export class AppRoot {
     this.deliverCompose()
   }
 
-  /**
-   * 派侦察（B26 S18）。交出去的仍是这一份编成 —— 侦察队会被打，打光了就是打光了，
-   * 所以"随手派个侦察"在数值上和派一支小队出去是一回事，不能当成免费的看一眼。
-   */
-  private async confirmScout(target: { x: number, y: number, name: string },
-                             units: readonly { unitId: string, count: number }[]): Promise<void> {
-    this.track(TRACK_EVENTS.scoutSend, {
-      troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
-    })
-    this.composeSubmitting = true
-    this.composeNotice = null
-    this.deliverCompose()
-    const outcome = await this.api.worldScout({
-      toX: target.x, toY: target.y, units: units.map(unit => ({ ...unit })),
-    })
-    this.composeSubmitting = false
-    if (outcome.kind === 'ok') {
-      this.composeScout = false
-      this.composeNotice = `侦察队已出发：${target.name}`
-      this.deliverCompose()
-      void this.refresh('army')
-      return
-    }
-    this.composeNotice = outcome.kind === 'biz'
-      ? (outcome.detail ?? outcome.msg)
-      : AppRoot.reason(outcome)
-    this.say('targets', outcome)
-    this.deliverCompose()
-  }
-
-  /**
-   * 发起小队集结（B26 S12）。目标与兵力用的是与出征同一份编成，只是命令种类不同：
-   * 出征是"我打他"，集结是"我打他，等人一起"。发起人自己的兵在这一枪里就交出去
-   * （服务端把发起人算作第一个参与者，之后他不能再 join 自己的集结），所以缺了这份兵
-   * 一次集结永远只能带别人的兵出发。
-   */
-  private async confirmSquadRally(target: { x: number, y: number, name: string },
-                                  units: readonly { unitId: string, count: number }[]): Promise<void> {
-    this.track(TRACK_EVENTS.rallyInitiate, {
-      scope: trackParam('SQUAD'),
-      troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
-    })
-    this.composeSubmitting = true
-    this.composeNotice = null
-    this.deliverCompose()
-    const outcome = await this.api.squadRally({
-      targetCoord: { x: target.x, y: target.y }, targetType: 'PLAYER_CITY',
-      troops: units.map(unit => ({ ...unit })), heroes: [],
-    })
-    this.composeSubmitting = false
-    if (outcome.kind === 'ok') {
-      this.composeRally = false
-      this.composeTarget = null
-      this.composePicks = {}
-      this.composeNotice = null
-      this.receipt(`已发起集结：${target.name}`)
-      this.deliverCompose()
-      void this.refresh('social')
-      return
-    }
-    this.composeNotice = outcome.kind === 'biz'
-      ? (outcome.detail ?? outcome.msg)
-      : AppRoot.reason(outcome)
-    this.say('targets', outcome)
-    this.deliverCompose()
-  }
-
-  /**
-   * 发起联盟集结（B26 S14）。与小队那条的唯一差别是请求多带两个数，而那两个数的界
-   * 来自 `/rally/policy`：客户端不抄 global 表，也不自己挑默认值（挑出来的数会真的发出去，
-   * 玩家以为自己设了 30 人而服务端夹成 4 人）。
-   *
-   * <p>政策还没拉到时**不猜**：拦成一句人话，确认键按不下去。
-   */
-  private async confirmAllianceRally(target: { x: number, y: number, name: string },
-                                     units: readonly { unitId: string, count: number }[]): Promise<void> {
-    const form = this.rallyForm
-    if (form === null) {
-      this.composeNotice = rallyFormBlocked(form)
-      this.deliverCompose()
-      return
-    }
-    this.track(TRACK_EVENTS.rallyInitiate, {
-      scope: trackParam('ALLIANCE'),
-      troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
-    })
-    this.composeSubmitting = true
-    this.composeNotice = null
-    this.deliverCompose()
-    const outcome = await this.api.allianceRally({
-      targetCoord: { x: target.x, y: target.y }, targetType: 'PLAYER_CITY',
-      maxMembers: form.maxMembers, prepareMinutes: form.prepareMinutes,
-      troops: units.map(unit => ({ ...unit })), heroes: [],
-    })
-    this.composeSubmitting = false
-    if (outcome.kind === 'ok') {
-      this.composeRally = false
-      this.composeScout = false
-      this.composeRallyScope = 'SQUAD'
-      this.rallyForm = null
-      this.composeTarget = null
-      this.composePicks = {}
-      this.composeNotice = null
-      this.receipt(`已发起联盟集结：${target.name}`)
-      this.deliverCompose()
-      void this.refresh('social')
-      return
-    }
-    this.composeNotice = outcome.kind === 'biz'
-      ? (outcome.detail ?? outcome.msg)
-      : AppRoot.reason(outcome)
-    this.say('targets', outcome)
-    this.deliverCompose()
-  }
-
-  /**
-   * 发起国家层集结（V22-b，B13 §46 大将军「发起国战、调动集结」）。
-   *
-   * <p>与联盟那条的差别只有一处：走 `POST /rally/nation`。那两个数的界**照旧只来自
-   * `/rally/policy` 的 nation 视图**（服务端把它折成 min(配置上限, 本国实有人数)，V24 还要在这个
-   * 折叠点上叠科技与已购格）⇒ 这里一个数字都不许写死，也不许退回联盟那一份。
-   *
-   * <p>「能不能发起」同样不在这里判：政策说不能时层级根本切不过来（{@link setComposeRallyScope}），
-   * 真发出去被服务端拒了就走同一句人话回显。
-   */
-  private async confirmNationRally(target: { x: number, y: number, name: string },
-                                   units: readonly { unitId: string, count: number }[]): Promise<void> {
-    const form = this.rallyForm
-    if (form === null) {
-      this.composeNotice = rallyFormBlocked(form)
-      this.deliverCompose()
-      return
-    }
-    this.track(TRACK_EVENTS.rallyInitiate, {
-      scope: trackParam('NATION'),
-      troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
-    })
-    this.composeSubmitting = true
-    this.composeNotice = null
-    this.deliverCompose()
-    const outcome = await this.api.nationRally({
-      targetCoord: { x: target.x, y: target.y }, targetType: 'PLAYER_CITY',
-      maxMembers: form.maxMembers, prepareMinutes: form.prepareMinutes,
-      troops: units.map(unit => ({ ...unit })), heroes: [],
-    })
-    this.composeSubmitting = false
-    if (outcome.kind === 'ok') {
-      this.composeRally = false
-      this.composeScout = false
-      this.composeRallyScope = 'SQUAD'
-      this.rallyForm = null
-      this.composeTarget = null
-      this.composePicks = {}
-      this.composeNotice = null
-      this.receipt(`已发起国家集结：${target.name}`)
-      this.deliverCompose()
-      void this.refresh('social')
-      return
-    }
-    this.composeNotice = outcome.kind === 'biz'
-      ? (outcome.detail ?? outcome.msg)
-      : AppRoot.reason(outcome)
-    this.say('targets', outcome)
-    this.deliverCompose()
-  }
-
   /** 勾选/改数量。夹取在纯逻辑里做（表现层不做夹取，也不做判定）。 */
   pickMarchUnit(unitId: string, count: number): void {
-    if (this.armyResp === null || this.composeTarget === null) {
+    if (this.armyResp === null || !this.canEditCompose()) {
       return
     }
     this.composePicks = setPick(this.armyResp, this.composePicks, unitId, count)
     this.deliverCompose()
   }
 
-  /** 关掉编成面板（不扣兵、不发请求）。 */
-  cancelMarchCompose(): void {
+  /** 选将只编辑当前草稿，不改持久阵容预设。 */
+  toggleMarchHero(heroId: string): void {
+    if (!this.canEditCompose() || this.composeScout) return
+    this.composeHeroes = toggleComposeHero(this.heroResp, this.composeHeroes, heroId)
+    this.deliverCompose()
+  }
+
+  setMarchPrimaryHero(heroId: string): void {
+    if (!this.canEditCompose() || this.composeScout) return
+    this.composeHeroes = setComposePrimaryHero(this.composeHeroes, heroId)
+    this.deliverCompose()
+  }
+
+  private canEditCompose(): boolean {
+    return this.composeTarget !== null && !this.composeSubmitting
+      && !(this.marchIntent?.target === this.composeTarget && this.marchIntent.unresolved)
+  }
+
+  /** 保留在途 owner 锁，清理本次路由、模式、兵力和有序英雄。 */
+  private clearComposeDraft(): void {
+    this.composeSubmitting = false
     this.composeTarget = null
+    this.composeRallyId = null
     this.composeRally = false
     this.composeScout = false
     this.composeRallyScope = 'SQUAD'
     this.rallyForm = null
     this.composePicks = {}
+    this.composeHeroes = []
     this.composeNotice = null
+  }
+
+  /** 取消会失效慢打开意图和旧回执，在途请求的锁由捕获 owner 的 finally 释放。 */
+  cancelMarchCompose(): void {
+    this.composeOpenVersion++
+    this.marchIntent = null
+    this.clearComposeDraft()
     this.deliverCompose()
   }
 
-  /**
-   * 确认出征：把编成拼成 `MarchReq` 交给服务端。
-   *
-   * <p><b>requestId 由 GameApi 每次新生成</b>，本层不碰 —— 一次确认 = 一次新意图；**成功之后才记**
-   * 「上一次」，失败不记（记了会让「再次出征」重发一支本来就发不出去的队伍，第二次失败是纯噪声）。
-   */
+  /** 所有耗兵确认共享身份锁与不变快照，写请求的幂等键由 GameApi 创建一次。 */
   async confirmMarch(): Promise<void> {
-    if (this.composeTarget === null || this.armyResp === null || this.composeSubmitting) {
+    if (this.composeTarget === null || this.armyResp === null || !this.canEditCompose()
+      || this.refillLoginPending) return
+    const compose = buildCompose(this.armyResp, this.composePicks)
+    const heroView = buildComposeHeroes(this.heroResp, this.composeHeroes, !this.composeScout)
+    if (!compose.canSubmit || !heroView.canSubmit) {
+      this.composeNotice = compose.blockedReason ?? heroView.blockedReason
+      this.deliverCompose()
       return
     }
-    const compose = buildCompose(this.armyResp, this.composePicks)
-    if (!compose.canSubmit) {
-      this.composeNotice = compose.blockedReason
+    const owner = this.playerId
+    if (owner === null || this.marchInFlightOwners.has(owner)) {
+      this.receipt(owner === null ? '请先登录，再确认出征' : '上次出征请求仍在处理中，请稍候再确认')
+      return
+    }
+    const target = this.composeTarget
+    const rallyId = this.composeRallyId
+    if (rallyId !== null && this.joinableRally(rallyId) === null) {
+      this.composeNotice = '集结名单已更新，请返回集结页查看'
+      this.deliverCompose()
+      return
+    }
+    const command = rallyId !== null ? 'JOIN'
+      : this.composeScout ? 'SCOUT' : this.composeRally ? this.composeRallyScope : 'MARCH'
+    const form = this.rallyForm === null ? null : { ...this.rallyForm }
+    if ((command === 'ALLIANCE' || command === 'NATION') && form === null) {
+      this.composeNotice = rallyFormBlocked(form)
       this.deliverCompose()
       return
     }
     const units = marchUnitsOf(compose)
-    const target = this.composeTarget
     const action = target.kind === 'RESOURCE' ? 'GATHER' : 'ATTACK'
-    // 编队的目的地决定这条命令发给谁：给集结编队就发 join（承诺的兵力由服务端锁），
-    // 否则还是普通出征。两条路的入参形状一样（unitId + count），但语义完全不同
-    if (this.composeRallyId !== null) {
-      await this.confirmRallyJoin(this.composeRallyId, units)
-      return
-    }
-    if (this.composeScout) {
-      await this.confirmScout(target, units)
-      return
-    }
-    if (this.composeRally) {
-      if (this.composeRallyScope === 'NATION') {
-        await this.confirmNationRally(target, units)
-      } else if (this.composeRallyScope === 'ALLIANCE') {
-        await this.confirmAllianceRally(target, units)
-      } else {
-        await this.confirmSquadRally(target, units)
-      }
-      return
-    }
-    // 打点是"真的发出去"这一下：被 blockedReason 拦住的那些不计（它们不是出征意图）
-    this.track(TRACK_EVENTS.marchSend, {
-      action,
-      troops: trackParam(units.reduce((sum, unit) => sum + unit.count, 0)),
-    })
+    const spec = rememberMarch(null, { toX: target.x, toY: target.y, units,
+      heroes: command === 'SCOUT' ? [] : [...this.composeHeroes], action })
+    const intent = { owner, session: this.refillSession, target, unresolved: false, completed: false }
+    this.marchIntent = intent
+    this.marchInFlightOwners.add(owner)
+    const current = (): boolean => this.marchIntent === intent
+      && intent.session === this.refillSession && intent.owner === this.playerId
+      && (this.composeTarget === target || (intent.completed && this.composeTarget === null))
+    const troops = trackParam(units.reduce((sum, unit) => sum + unit.count, 0))
+    if (command === 'JOIN') this.track(TRACK_EVENTS.rallyJoin, { rallyId: rallyId!, troops })
+    else if (command === 'SCOUT') this.track(TRACK_EVENTS.scoutSend, { troops })
+    else if (command === 'MARCH') this.track(TRACK_EVENTS.marchSend, { action, troops })
+    else this.track(TRACK_EVENTS.rallyInitiate, { scope: trackParam(command), troops })
     this.composeSubmitting = true
     this.composeNotice = null
     this.deliverCompose()
-
-    const marchOwner = this.playerId
-    const marchSession = this.refillSession
-    const outcome = await this.api.worldMarch({
-      toX: target.x, toY: target.y, units, heroes: [], action,
-    })
-    if (marchSession !== this.refillSession || marchOwner !== this.playerId) return
-    this.composeSubmitting = false
-    if (outcome.kind === 'ok') {
-      if (marchSession === this.refillSession && marchOwner === this.playerId) {
-        this.lastMarch = rememberMarch(this.lastMarch, {
-          toX: target.x, toY: target.y, units, heroes: [], action,
-        })
-        this.lastMarchOwner = marchOwner
+    try {
+      const rallyReq = { targetCoord: { x: target.x, y: target.y }, targetType: 'PLAYER_CITY' as const,
+        troops: spec.units.map(unit => ({ ...unit })), heroes: [...spec.heroes] }
+      let outcome: NetOutcome<MarchResp | RallyResp>
+      switch (command) {
+        case 'JOIN':
+          outcome = await this.api.rallyJoin({ rallyId: rallyId!, troops: rallyReq.troops, heroes: rallyReq.heroes })
+          break
+        case 'SCOUT':
+          outcome = await this.api.worldScout({ toX: spec.toX, toY: spec.toY, units: rallyReq.troops })
+          break
+        case 'SQUAD':
+          outcome = await this.api.squadRally(rallyReq)
+          break
+        case 'ALLIANCE':
+          outcome = await this.api.allianceRally({ ...rallyReq, ...form! })
+          break
+        case 'NATION':
+          outcome = await this.api.nationRally({ ...rallyReq, ...form! })
+          break
+        default:
+          outcome = await this.api.worldMarch({ ...spec,
+            units: spec.units.map(unit => ({ ...unit })), heroes: [...spec.heroes] })
       }
-      this.composeTarget = null
-      this.composePicks = {}
-      this.composeNotice = null
-      this.receipt(`${action === 'GATHER' ? '采集队已出发' : '已出征'}：${target.name}`)
+      if (!current()) return
+      this.composeSubmitting = false
+      if (outcome.kind === 'ok') {
+        if (command === 'MARCH') {
+          this.lastMarch = rememberMarch(this.lastMarch, spec)
+          this.lastMarchOwner = owner
+        }
+        intent.completed = true
+        this.clearComposeDraft()
+        const receipt = command === 'JOIN' ? '已加入集结：承诺的兵力已锁定'
+          : command === 'SCOUT' ? `侦察队已出发：${target.name}`
+            : command === 'SQUAD' ? `已发起集结：${target.name}`
+              : command === 'ALLIANCE' ? `已发起联盟集结：${target.name}`
+                : command === 'NATION' ? `已发起国家集结：${target.name}`
+                  : `${action === 'GATHER' ? '采集队已出发' : '已出征'}：${target.name}`
+        this.receipt(receipt)
+        this.deliverCompose()
+        if (command === 'JOIN' && 'rally' in outcome.data) this.applyRallyReceipt(outcome.data, receipt)
+        await this.refreshMarchState(current)
+        if (!current()) return
+        if (command === 'JOIN') await this.refreshRallies(current)
+        else if (command !== 'MARCH' && command !== 'SCOUT') await this.refreshOne('social', current)
+        if (current()) this.marchIntent = null
+        return
+      }
+      if (outcome.kind === 'network' || outcome.code === 1002) {
+        intent.unresolved = true
+        this.composeNotice = '编成请求结果尚待确认，请查看行军、集结与兵力状态后再决定下一次操作'
+        this.receipt(this.composeNotice)
+        this.deliverCompose()
+        await this.refreshMarchState(current)
+        if (current() && command !== 'MARCH' && command !== 'SCOUT') await this.refreshRallies(current)
+        return
+      }
+      this.marchIntent = null
+      this.composeNotice = outcome.detail ?? outcome.msg
+      this.say(command === 'JOIN' ? 'rallies' : 'targets', outcome)
       this.deliverCompose()
-      await this.refresh('world')
-      return
+    } finally {
+      this.marchInFlightOwners.delete(owner)
     }
-    this.composeNotice = outcome.kind === 'biz'
-      ? (outcome.detail ?? outcome.msg)
-      : AppRoot.reason(outcome)
-    this.say('targets', outcome)
-    this.deliverCompose()
   }
 
-  /**
-   * 「再次出征」：把**上一次成功**那支队伍原样重发（裁决②(a)）。
-   *
-   * <p><b>业务字段照搬、键由 GameApi 新生成</b>：复用旧键的语义是"这个键用过了"（`REQUEST_DUPLICATED`），
-   * 不是幂等回放 —— 所以每次点都算一次新意图。
-   *
-   * <p><b>凑不齐就不发</b>：上一次带 800 兵、现在只剩 300 时**明确说清**（`repeatBlockedReason`），
-   * 而不是按现有的数量发出去 —— 后者在玩家眼里是"我点的是同一支队伍，怎么输了"，
-   * 而原因（兵力不够）他永远看不到。
-   */
+  /** 打开最后一次成功出征的独立快照，明确确认前不创建派遣请求。 */
   async repeatLastMarch(): Promise<void> {
-    const blocked = repeatBlockedReason(this.lastMarch, this.armyResp)
+    if (this.refillLoginPending) {
+      this.receipt('登录仍在进行，请稍候再确认出征')
+      return
+    }
+    if (this.repeatIntent?.view.submitting) return
+    if (this.repeatIntent !== null && !this.repeatIntent.view.canConfirm) {
+      this.targets.repeatMarch?.(this.repeatIntent.view)
+      return
+    }
+    const owner = this.playerId
+    if (owner !== null && this.marchInFlightOwners.has(owner)) {
+      this.receipt('上次出征请求仍在处理中，请稍候再确认')
+      return
+    }
+    const memory = owner !== null && this.lastMarchOwner === owner ? this.lastMarch : null
+    const blocked = repeatBlockedReason(memory, this.armyResp)
+    if (blocked !== null || owner === null || memory === null || this.armyResp === null) {
+      this.receipt(blocked ?? '请先登录，再确认出征')
+      return
+    }
+    const spec = rememberMarch(null, memory)
+    const names = new Map((this.heroResp?.heroes ?? []).map(hero => [hero.heroId, hero.name]))
+    this.cancelMarchCompose()
+    this.repeatIntent = { owner, session: this.refillSession, spec,
+      view: repeatConfirmation(spec, this.armyResp, names) }
+    this.targets.repeatMarch?.(this.repeatIntent.view)
+  }
+
+  cancelRepeatMarch(invalidatePending = false): void {
+    if (this.repeatIntent?.view.submitting && !invalidatePending) return
+    this.repeatIntent = null
+    this.targets.repeatMarch?.(null)
+  }
+
+  async confirmRepeatMarch(): Promise<void> {
+    const intent = this.repeatIntent
+    if (intent === null || intent.view.submitting || !intent.view.canConfirm
+      || this.refillLoginPending || intent.owner !== this.playerId
+      || intent.session !== this.refillSession || this.marchInFlightOwners.has(intent.owner)) return
+    const blocked = repeatBlockedReason(intent.spec, this.armyResp)
     if (blocked !== null) {
+      intent.view = { ...intent.view, notice: blocked }
+      this.targets.repeatMarch?.(intent.view)
       this.receipt(blocked)
       return
     }
-    const spec = this.lastMarch as MarchSpec
-    const outcome = await this.api.worldMarch({
-      toX: spec.toX, toY: spec.toY, units: [...spec.units], heroes: [...spec.heroes],
-      action: spec.action,
+    const current = (): boolean => this.repeatIntent === intent
+      && intent.session === this.refillSession && intent.owner === this.playerId
+    this.marchInFlightOwners.add(intent.owner)
+    intent.view = { ...intent.view, submitting: true, notice: null }
+    this.targets.repeatMarch?.(intent.view)
+    this.track(TRACK_EVENTS.marchSend, {
+      action: trackParam(intent.spec.action),
+      troops: trackParam(intent.spec.units.reduce((sum, unit) => sum + unit.count, 0)),
     })
-    if (outcome.kind === 'ok') {
-      this.track(TRACK_EVENTS.marchSend, {
-        action: trackParam(spec.action),
-        troops: trackParam(spec.units.reduce((sum, unit) => sum + unit.count, 0)),
-      })
-      this.receipt(`已再次出征：${spec.toX}, ${spec.toY}`)
-      this.targets.marchCompose?.({
-        targetId: '', targetName: '', coordText: '',
-        compose: buildCompose(this.armyResp ?? EMPTY_ARMY, {}),
-        notice: null, submitting: false,
-      })
-      await this.refresh('world')
-      return
+    try {
+      // GameApi owns the one fresh key. NetModule retries this same frozen request with that key.
+      const outcome = await this.api.worldMarch({ ...intent.spec,
+        units: intent.spec.units.map(unit => ({ ...unit })), heroes: [...intent.spec.heroes] })
+      if (!current()) return
+      if (outcome.kind === 'ok') {
+        this.lastMarch = rememberMarch(this.lastMarch, intent.spec)
+        this.lastMarchOwner = intent.owner
+        this.targets.repeatMarch?.(null)
+        this.receipt(`已再次出征：${intent.spec.toX}, ${intent.spec.toY}`)
+        await this.refreshMarchState(current)
+        if (current()) this.repeatIntent = null
+        return
+      }
+      const unresolved = outcome.kind === 'network' || outcome.code === 1002
+      const notice = unresolved
+        ? '出征结果尚待确认，请查看行军与兵力状态后再决定下一次出征'
+        : outcome.detail ?? outcome.msg
+      intent.view = { ...intent.view, submitting: false, canConfirm: !unresolved, notice }
+      this.targets.repeatMarch?.(intent.view)
+      this.receipt(notice)
+      if (unresolved) await this.refreshMarchState(current)
+    } finally {
+      this.marchInFlightOwners.delete(intent.owner)
     }
-    this.say('targets', outcome)
-    this.receipt(outcome.kind === 'biz' ? (outcome.detail ?? outcome.msg) : AppRoot.reason(outcome))
-    this.targets.marchCompose?.({
-      targetId: '', targetName: '', coordText: '',
-      compose: buildCompose(this.armyResp ?? EMPTY_ARMY, {}),
-      notice: outcome.kind === 'biz' ? (outcome.detail ?? outcome.msg) : AppRoot.reason(outcome),
-      submitting: false,
-    })
+  }
+
+  /** 结果不明只读查回，不按相同编成猜测某个 requestId 的成败。每次 await 后重核归属。 */
+  private async refreshMarchState(current: () => boolean): Promise<void> {
+    if (!current()) return
+    this.invalidateArmy()
+    await this.refreshArmy(current)
+    if (!current()) return
+    await this.api.marches()
   }
 
   /** 把编成整块推给面板。**没有编成目标时也推一次**，面板据此收起。 */
   private deliverCompose(): void {
-    const compose = buildCompose(this.armyResp ?? EMPTY_ARMY, this.composePicks)
+    const troops = buildCompose(this.armyResp ?? EMPTY_ARMY, this.composePicks)
+    const heroDraft = buildComposeHeroes(this.heroResp, this.composeHeroes, !this.composeScout)
+    const heroes = this.canEditCompose() ? heroDraft : { ...heroDraft,
+      options: heroDraft.options.map(hero => ({ ...hero, canToggle: false, canSetPrimary: false })) }
+    const base = !heroes.canSubmit
+      ? { ...troops, canSubmit: false, blockedReason: troops.blockedReason ?? heroes.blockedReason } : troops
+    const compose = this.marchIntent?.target === this.composeTarget && this.marchIntent?.unresolved
+      ? { ...base, canSubmit: false, blockedReason: this.composeNotice } : base
     if (this.composeTarget === null) {
       this.targets.marchCompose?.({
-        targetId: '', targetName: '', coordText: '', compose,
+        targetId: '', targetName: '', coordText: '', compose, heroes,
         notice: this.composeNotice, submitting: false,
         mode: 'MARCH', submitLabel: '出征', rallyBlocked: null,
       })
@@ -5304,14 +6659,14 @@ export class AppRoot {
       targetName: this.composeTarget.name,
       ...(this.composeTarget.kind !== undefined ? { targetKind: this.composeTarget.kind } : {}),
       coordText: `${this.composeTarget.x}, ${this.composeTarget.y}`,
-      compose,
+      compose, heroes,
       notice: this.composeNotice,
       submitting: this.composeSubmitting,
       mode: this.composeScout ? 'SCOUT' : this.composeRally ? 'RALLY' : 'MARCH',
       // display-name-exempt: 客户端**自己**的动作词文案，与 role_permission 表的 permissionName 撞词
       // （表里 SQUAD|START_RALLY 也叫「发起集结」）。**它不是翻表**：证据见 NationPanelView.ts 里
       // 同一条豁免的说明（客户端另外 4 处权限词与表里的值不同 ⇒ 客户端写的是自己的产品文案）。
-      submitLabel: this.composeScout ? '派侦察' : this.composeRally ? '发起集结'
+      submitLabel: this.composeRallyId !== null ? '加入集结' : this.composeScout ? '派侦察' : this.composeRally ? '发起集结'
         : this.composeTarget.kind === 'RESOURCE' ? '采集' : '出征',
       rallyBlocked: this.rallyBlockedReason(),
       rallyScope: this.composeRallyScope,
@@ -5371,7 +6726,7 @@ export class AppRoot {
       return
     }
     onOk?.(outcome.data)
-    if (refresh.length > 0) {
+    if (refresh.length > 0 && (isCurrent === undefined || isCurrent())) {
       await this.refresh(...refresh)
     }
   }
@@ -5442,15 +6797,15 @@ export class AppRoot {
       }
   }
 
-  private say(panel: string, outcome: NetOutcome<unknown>): void {
-    this.targets.error?.(panel, AppRoot.reason(outcome))
+  private say(panel: string, outcome: NetOutcome<unknown>, reason = AppRoot.reason(outcome)): void {
+    this.targets.error?.(panel, reason)
     // 同一句话发给服务端：`targets.error` 的落点是 console.warn，只有开发者看得见，
     // 于是"某个面板一直是空的"这件事在没有人盯着 Console 的时候永远没人知道。
     // 这是所有面板读取的同一个收口点，所以只在这里加一次（刻意不写有几个：一写就会过期）。
     this.track(TRACK_EVENTS.panelLoadFailed, {
       panel,
       kind: outcome.kind,
-      reason: AppRoot.reason(outcome),
+      reason,
     })
   }
 
@@ -5551,12 +6906,20 @@ export class AppRoot {
    * 两个网络调用、拉起支付的桥、以及埋点与时钟。
    */
   async buyGift(productId: string): Promise<void> {
-    this.targets.payResult?.(await this.purchaseProduct(productId, (name, params) => this.tracker?.track(name, params)))
+    if (!this.targets.payResult || this.refillLoginPending) return
+    const session = this.refillSession
+    const result = await this.purchaseProduct(productId, (name, params) => this.tracker?.track(name, params))
+    if (session === this.refillSession && result !== null) this.targets.payResult?.(result)
   }
 
   /** 复用同一支付与查单流程，结果由发起购买的界面显示。 */
-  private purchaseProduct(productId: string, track: (name: string, params: Record<string, string>) => void): Promise<PayView> {
+  private async purchaseProduct(productId: string,
+                                track: (name: string, params: Record<string, string>) => void): Promise<PayView | null> {
+    const session = this.refillSession
+    const owner = this.playerId
+    const isCurrent = () => session === this.refillSession && owner === this.playerId && !this.refillLoginPending
     const flow = new GiftPayFlow({
+      isCurrent,
       createOrder: (id, requestId) => this.api.createPayOrder(id, requestId),
       orderStatus: (orderId) => this.api.payOrderStatus(orderId),
       invokePayment: (params) => requestMidasPayment(params),
@@ -5564,7 +6927,8 @@ export class AppRoot {
       delay: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
       track,
     })
-    return flow.buy(productId)
+    const result = await flow.buy(productId)
+    return isCurrent() ? result : null
   }
 }
 
@@ -5592,4 +6956,14 @@ function asPrivateMessageEvent(payload: unknown): SocialEventView | null {
     return null
   }
   return payload as SocialEventView
+}
+
+/** 显式校验推送和摘要里的数值坐标，坐标轴上的 0 也是有效地点。 */
+function isActiveAttack(value: unknown): value is SocialEventView & { coord: { x: number, y: number } } {
+  if (!value || typeof value !== 'object') return false
+  const event = value as Partial<SocialEventView>
+  return event.type === 'MEMBER_ATTACKED' && event.expired === false
+    && typeof event.eventId === 'string' && event.eventId.length > 0
+    && typeof event.title === 'string' && Number.isFinite(event.occurredAt)
+    && Number.isSafeInteger(event.coord?.x) && Number.isSafeInteger(event.coord?.y)
 }

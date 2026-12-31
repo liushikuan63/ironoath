@@ -212,7 +212,10 @@ public class PayBeansConfig {
     public PayAppService.ProductFulfiller productFulfiller(
             com.ironoath.web.pay.PaidProducts catalog,
             com.ironoath.core.reward.RewardService rewardService,
-            com.ironoath.core.player.PlayerRepository players) {
-        return new com.ironoath.web.pay.ProductFulfilment(catalog, rewardService, players);
+            com.ironoath.core.player.PlayerRepository players,
+            com.ironoath.core.pay.PayOrderStore orders,
+            com.ironoath.config.ConfigRegistry configs,
+            com.ironoath.web.battlepass.BattlePassRules battlePassRules) {
+        return new com.ironoath.web.pay.ProductFulfilment(catalog, rewardService, players, orders, configs, battlePassRules);
     }
 }

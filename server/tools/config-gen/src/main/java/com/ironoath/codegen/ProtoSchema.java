@@ -18,7 +18,15 @@ import java.util.Map;
 public final class ProtoSchema {
 
     /** 一个字段的双端类型。 */
-    public record Field(String name, String javaType, String tsType, String comment) {
+    public record Field(String name, String javaType, String tsType, String comment,
+                        boolean tsOptional, boolean omitIfNull) {
+        public Field(String name, String javaType, String tsType, String comment) {
+            this(name, javaType, tsType, comment, false, false);
+        }
+
+        public Field(String name, String javaType, String tsType, String comment, boolean tsOptional) {
+            this(name, javaType, tsType, comment, tsOptional, false);
+        }
     }
 
     /**
@@ -129,11 +137,18 @@ public final class ProtoSchema {
             boolean isRequired = requiredNames.contains(fieldName);
             String comment = spec.hasNonNull("description") ? spec.get("description").asText() : "";
             TypePair type = resolveType(sourceFile, defName + "." + fieldName, spec);
-            // 非必填字段在 Java 侧用装箱类型表达可空，TS 侧加 | null
-            if (!isRequired) {
-                type = type.asNullable();
+            // TS 的 ? 表示可省略，null 由字段自身声明决定。Java 仍用装箱类型承接缺省。
+            JsonNode optional = spec.get("x-ts-optional");
+            if (optional != null && (!optional.isBoolean() || (isRequired && optional.booleanValue()))) {
+                throw new CodeGenException("Schema[" + sourceFile + "] " + defName + "." + fieldName
+                        + " 的 x-ts-optional 必须为布尔值，且必填字段不能标记为可省略");
             }
-            fields.add(new Field(fieldName, type.javaType(), type.tsType(), comment));
+            boolean tsOptional = optional != null && optional.booleanValue();
+            TypePair storage = isRequired ? type : type.asNullable();
+            // 仅为显式选择省略语义、且不允许 null 的字段保留缺省。可空字段继续按原配置输出。
+            boolean omitIfNull = tsOptional && (spec.has("type") || spec.has("$ref")) && !declaresNull(spec);
+            fields.add(new Field(fieldName, storage.javaType(), tsOptional ? type.tsType() : storage.tsType(),
+                    comment, tsOptional, omitIfNull));
         }
         if (fields.isEmpty()) {
             throw new CodeGenException("Schema[" + sourceFile + "] 的对象 " + defName + " 没有任何字段");
@@ -159,7 +174,26 @@ public final class ProtoSchema {
     }
 
     private TypePair resolveType(String sourceFile, String location, JsonNode spec) {
-        // $ref 引用
+        if (spec.has("oneOf")) {
+            throw new CodeGenException("Schema[" + sourceFile + "] " + location + " 不支持 oneOf 联合类型");
+        }
+        // 可空引用只接受一个本地引用与一个 null 分支，避免把其他联合静默降级为 Object / unknown。
+        JsonNode choices = spec.get("anyOf");
+        if (choices != null) {
+            int expectedKeys = spec.has("description") ? 2 : 1;
+            if (spec.size() == expectedKeys && choices.isArray() && choices.size() == 2) {
+                int refIndex = choices.get(0).has("$ref") ? 0 : 1;
+                JsonNode ref = choices.get(refIndex);
+                JsonNode nil = choices.get(1 - refIndex);
+                if (ref.size() == 1 && ref.path("$ref").isTextual()
+                        && nil.size() == 1 && "null".equals(nil.path("type").asText())) {
+                    return resolveType(sourceFile, location, ref).asNullable();
+                }
+            }
+            throw new CodeGenException("Schema[" + sourceFile + "] " + location
+                    + " 的 anyOf 只支持一个 $ref 和一个 null 分支");
+        }
+
         if (spec.has("$ref")) {
             String ref = spec.get("$ref").asText();
             String prefix = "#/$defs/";
@@ -174,11 +208,7 @@ public final class ProtoSchema {
                         + " 引用了未定义的 $defs/" + target);
             }
             TypePair pair = new TypePair(target, target);
-            // JSON Schema 2020-12 允许 $ref 与 type 并存，
-            // {"$ref": "#/$defs/X", "type": ["object","null"]} 就是「可空的引用」。
-            // 忽略这个 type 的后果是静默的：Java record 字段变成非空、TS 类型不带 | null，
-            // 于是服务端下发 null 时客户端拿到一个类型系统认为不可能出现的值 ——
-            // 不报编译错，只在运行时炸，而且炸的位置离真正的原因很远。
+            // 兼容旧契约的可空类型标记。同层 type 不能放宽 $ref 对实例的约束，新可空引用用 anyOf。
             return declaresNull(spec) ? pair.asNullable() : pair;
         }
 
@@ -249,14 +279,7 @@ public final class ProtoSchema {
         return spec.hasNonNull("format") ? spec.get("format").asText() : "";
     }
 
-    /**
-     * 该 schema 是否把 null 声明为合法取值。
-     *
-     * <p>只认 {@code "type": [..., "null"]} 这一种写法：项目里的可空字段一律用它
-     * （见 world / stage / bag 各 schema），不支持 {@code anyOf} / {@code oneOf} 组合 ——
-     * 支持多种写法会让同一个语义有两种表达方式，而两种表达方式的生成结果一旦有细微差别，
-     * 就变成了只有作者本人才知道的隐含规则。
-     */
+    /** 旧式引用是否用 type 数组标记可空。 */
     private static boolean declaresNull(JsonNode spec) {
         JsonNode typeNode = spec.get("type");
         if (typeNode == null || !typeNode.isArray()) {

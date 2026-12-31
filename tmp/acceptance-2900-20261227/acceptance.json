@@ -1,0 +1,145 @@
+{
+  "item": 2900,
+  "title": "B22 同号分享只写一条聊天消息",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "33476cc7eb9f62fac409599921533ce2e554ef1c",
+  "time": "2026-12-27T20:23:38+08:00",
+  "owner": "01a2b728-1b60-7a73-8124-c8aaebe727ff",
+  "source": "client/temp/qa-01a2b605-f091/delivery/share-server.patch",
+  "sha256": "e3cf5dfcef149d6789885ec9411384b45e9bf2bd8e1a44413586940f8fea9814",
+  "before": {
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "121282172f9a2ad651dcba1d4f79c259fe3d3bf161d090d329905f7d2bb5f524",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "5d8e52128709ef3b8526040ca164bcb4c98e36a5ccfbefcec561fd58a84aaeb9",
+    "server/game-web/src/test/java/com/ironoath/web/BattleShareEndpointTest.java": "c7ed7976c9a911975822d1185134dc69c1c690294f7da63cda01db1cd4ddae84"
+  },
+  "patchAfter": {
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "25f0ad9cfbeb87bcadd4f693570a2d0309c14906b46741cc4cd1ef2854efb43d",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "129846e20a623aa13546cf68987809743ea9771d5910d5a2d975e9c0526d8bd8",
+    "server/game-web/src/test/java/com/ironoath/web/BattleShareEndpointTest.java": "18f358262e9a3564af994da2dd0aade7a6754fc10f5853cde71fe4f57ecd3cc5"
+  },
+  "after": {
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "25f0ad9cfbeb87bcadd4f693570a2d0309c14906b46741cc4cd1ef2854efb43d",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "129846e20a623aa13546cf68987809743ea9771d5910d5a2d975e9c0526d8bd8",
+    "server/game-web/src/test/java/com/ironoath/web/BattleShareEndpointTest.java": "18f358262e9a3564af994da2dd0aade7a6754fc10f5853cde71fe4f57ecd3cc5"
+  },
+  "result": "同号串行和并发重放都曾写两条，空白号也能成功。发消息前占用请求号，写前拒绝释放，进入写入后保留。独验 3 红，修后 11 过，与分页联合 14 过，均零跳。串并发各一条，回执 0 和 1002。入盟前后同号 10046 再 0，异号第四次 10044。合计 21 路与分页、详情和分享最终组合一致，B12 分页段单验。",
+  "pending": "本地内存 MockMvc。网络联调、Mongo 跨进程、实际 TTL 到期、落库中断和标记分享恢复另验。",
+  "proof": {
+    "manifest": "client/temp/qa-01a2b605-f091/delivery/acceptance.json",
+    "filesVerified": {
+      "detail": 189,
+      "share": 100
+    },
+    "combinedNonDocPaths": 21,
+    "orderedPatchIndex": 6,
+    "manifests": {
+      "client/temp/qa-01a2b5ff/delivery/acceptance.json": "7867af131a9f8e82bc6c2c9645151648b1200895d5e9840ff049f7bc7dd1f15e",
+      "client/temp/qa-01a2b605-f091/delivery/acceptance.json": "d19cfcb37b887756449a788973751d92c1e698c8353e90003a1b573b24fd9f92"
+    },
+    "docNote": "B12 分页正文与独验一致，剔除后增留档并还原详情快照说明至补丁版本后验证 SHA。",
+    "tests": {
+      "server-check/red": {
+        "exit": 1,
+        "counts": {
+          "tests": 3,
+          "failures": 3,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "server-check/green": {
+        "exit": 0,
+        "counts": {
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "union/green": {
+        "exit": 0,
+        "counts": {
+          "tests": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    },
+    "cases": {
+      "sameRequestSerial": {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          0,
+          1002
+        ],
+        "messagesBefore": 2,
+        "messagesAfter": 1,
+        "sameMessageIdAfter": true
+      },
+      "sameRequestConcurrent": {
+        "before": [
+          0,
+          0
+        ],
+        "afterSorted": [
+          0,
+          1002
+        ],
+        "messagesBefore": 2,
+        "messagesAfter": 1
+      },
+      "distinctRequestsInRateWindow": {
+        "codes": [
+          0,
+          0,
+          0,
+          10044
+        ],
+        "messagesAfter": 3,
+        "windowSeconds": 10
+      },
+      "sameRequestBeforeAndAfterJoiningAlliance": [
+        10046,
+        0
+      ],
+      "blankRequest": {
+        "before": 0,
+        "after": 1003
+      },
+      "ttlSecondsConfigured": 86400
+    },
+    "combinedAfter": {
+      "B12_外围系统.md": "39955417868e1e93e297402ac17ccefd6fd4dabda3476efed13771625e1e9de9",
+      "client/assets/scripts/game/battle/BattleReportPanel.ts": "4f4dd1e2c3bb5e1128adf0096797f2723b28b495d21b7193f5352c0bd3220940",
+      "client/assets/scripts/game/offline/OfflineReport.ts": "be00ec86aa9b75703c067cd6f3e0d6993c8d27046ed6f6b732c774a56ba53ad4",
+      "client/assets/scripts/game/session/AppRoot.ts": "3f94a846928d358ad1f8dc169494bce11fd832639dd56ad49173929cac3a4b57",
+      "client/assets/scripts/game/session/GameApi.ts": "f9e74e80df211be1daf2ca701980f18a5e9319f31e609e4dcaab5e03698c8821",
+      "client/assets/scripts/net/generated/BattleProtocol.ts": "713f26f24b7be45b87ca58789ece4b55bb3e6e75512cb237cc8f7e44f0be916d",
+      "client/assets/scripts/scene/BattleReportPanelView.ts": "7a0d73badbf62472d12f02e7d96c1f1826ab4a4fdaaf8b3701842d1c6621d24c",
+      "client/assets/scripts/scene/GameBootstrap.ts": "a9607462d67d17a19000c45619a30a1513c9044185d6798865372fddae46ac4c",
+      "client/tests/AppRoot.test.ts": "8d14079f87b75c143d5ec389017a47cd7e25424d2d81ff0e6ace14c114fe7e75",
+      "client/tests/BattleReportPanel.test.ts": "3dfe48c1e368a5a7715ab006a10aaa83790d03ea6f80eb47a4e7e8e7ce1c9252",
+      "client/tests/GameApi.test.ts": "427136e0b17fea2f1962403906cc331c9767e53fea0d0b463e502397dedf78d6",
+      "client/tests/OfflineReport.test.ts": "a9d451f6e783c46a7a975a8b8bb22cf4f17c1eb1b593797256650ab5d0c30fa3",
+      "contract/proto/battle.schema.json": "56db09619304abfd65a88e23eb15eda2a5074baab6f57298f9f84592102e0ab0",
+      "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "25f0ad9cfbeb87bcadd4f693570a2d0309c14906b46741cc4cd1ef2854efb43d",
+      "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportStore.java": "3fb9987794205fa88142422cd7b6cb07a887c336e50331127fc5dfd2f9cd9b91",
+      "server/game-web/src/main/java/com/ironoath/web/controller/BattleController.java": "90f048e4af1b66aa075c22c8344b5e66bbbd54b01208b1b32c8b1ae38b3f106e",
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/BattleReportPageResp.java": "a8257ef04e170b490a6c7584ab9b45532a66f65cffbda7a45f3cb9746dc5e255",
+      "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryBattleReportStore.java": "865d3f48b5de232aed02a79f1fe6da714439e8152408ef046f583864b4a61925",
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoBattleReportStore.java": "ca705c706680adb59eeb0498baab2aa4a078b3e6e7d794754ab4983dbf90e426",
+      "server/game-web/src/test/java/com/ironoath/web/BattleShareEndpointTest.java": "18f358262e9a3564af994da2dd0aade7a6754fc10f5853cde71fe4f57ecd3cc5",
+      "server/game-web/src/test/java/com/ironoath/web/store/BattleReportStoreEquivalenceTest.java": "3a986d9555dfa7763ebf590d116957f8871fef5bb0c50428d05a2a8677764000",
+      "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "129846e20a623aa13546cf68987809743ea9771d5910d5a2d975e9c0526d8bd8"
+    },
+    "scope": "Spring MockMvc 及内存存储，服务端组合含分页。",
+    "limits": [
+      "No live client-server transport or device check",
+      "Mongo, restart, TTL expiry, partial append and markShared recovery unverified"
+    ]
+  }
+}

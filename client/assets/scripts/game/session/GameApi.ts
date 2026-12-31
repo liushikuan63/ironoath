@@ -63,7 +63,7 @@ import type {
   SearchTargetsReq, SearchTargetsResp, ViewportReq, ViewportResp,
 } from '../../net/generated/WorldProtocol'
 import type {
-  BattleReportListResp, BattleReportResp, ReportShareReq, ReportShareResp,
+  BattleReportBrief, BattleReportListResp, BattleReportPageResp, BattleReportResp, ReportShareReq, ReportShareResp,
 } from '../../net/generated/BattleProtocol'
 import type {
   AppVersionReq, AppVersionResp, CrashReportReq, CrashReportResp, TrackBatchReq, TrackBatchResp, TrackEvent,
@@ -109,7 +109,7 @@ import type {
   TechCancelReq, TechCancelResp, TechListView, TechResearchReq, TechResearchResp,
   TechSpeedUpReq, TechSpeedUpResp,
 } from '../../net/generated/TechProtocol'
-import type { EquipForgeReq, EquipForgeResp, EquipInstanceListView } from '../../net/generated/EquipProtocol'
+import type { EquipForgeReq, EquipForgeResp, EquipInstanceListView, EquipInstancePageView, EquipInstanceView } from '../../net/generated/EquipProtocol'
 import type { NoticeListResp } from '../../net/generated/NoticeProtocol'
 import type {
   NationAppointReq, NationCapitalMigrationReq, NationCapitalMigrationResp,
@@ -134,16 +134,30 @@ export interface GameApiDeps {
 export class GameApi {
   private readonly deps: GameApiDeps
   private worldReady = false
+  private sessionGeneration = 0
+  private powerRead = 0
+  private worldGeneration = 0
 
   constructor(deps: GameApiDeps) {
     this.deps = deps
+  }
+
+  /** 登录开始即失效旧请求，先于新身份和新世界写入。 */
+  beginSession(): void {
+    this.sessionGeneration++
+    this.deps.net.invalidatePlayerRequests()
+    this.leaveWorld()
   }
 
   // ---------- 玩家与战力（B01 / B08） ----------
 
   /** GET /player/power。成功后写入 Store.power —— 战力明细面板与顶部横幅都读它。 */
   async playerPower(): Promise<NetOutcome<PowerDetailResp>> {
-    const outcome = await this.read<PowerDetailResp>('/player/power')
+    // 面板的迟到保护挡不住这里的 Store 写入，横幅也只接受最新一次明细。
+    const read = ++this.powerRead
+    const session = this.sessionGeneration
+    const outcome = await this.read<PowerDetailResp>('/player/power', undefined, true)
+    if (read !== this.powerRead || session !== this.sessionGeneration) return this.staleOutcome()
     if (outcome.kind === 'ok') {
       this.deps.store.patch({ power: outcome.data.power, serverNow: outcome.data.serverNow })
     }
@@ -152,7 +166,7 @@ export class GameApi {
 
   /** GET /stamina/view（B09 §5）。 */
   staminaView(): Promise<NetOutcome<StaminaResp>> {
-    return this.read<StaminaResp>('/stamina')
+    return this.read<StaminaResp>('/stamina', undefined, true)
   }
 
   /**
@@ -162,12 +176,12 @@ export class GameApi {
    * 直接把服务端回显的 `page` 写进界面 —— 玩家点"下一页"点到头时，看到的是最后一页而不是一片空白。
    */
   rankList(type: RankType, page: number, size: number): Promise<NetOutcome<RankListResp>> {
-    return this.read<RankListResp>('/rank/list', { type, page, size })
+    return this.read<RankListResp>('/rank/list', { type, page, size }, true)
   }
 
   /** GET /rank/snapshot?type=&dayKey=（B23 §一 2 的申诉读取；只回自己那一行）。 */
   rankSnapshot(type: RankType, dayKey: string): Promise<NetOutcome<RankSnapshotResp>> {
-    return this.read<RankSnapshotResp>('/rank/snapshot', { type, dayKey })
+    return this.read<RankSnapshotResp>('/rank/snapshot', { type, dayKey }, true)
   }
 
   /**
@@ -178,7 +192,8 @@ export class GameApi {
    * 客户端按 null 把整块收起，不显示"第 0 天"。
    */
   seasonStatus(): Promise<NetOutcome<SeasonStatusResp>> {
-    return this.read<SeasonStatusResp>('/season/status')
+    // 匿名读取仍可用，退避重试不得从匿名或旧玩家变成另一个玩家。
+    return this.read<SeasonStatusResp>('/season/status', undefined, true)
   }
 
   /**
@@ -224,8 +239,60 @@ export class GameApi {
    *
    * <p>响应里已经带了 `canForge` / `blockReason` / `nextCostIron` —— 客户端不再自己判前置、不重算铁耗曲线。
    */
-  equipInstances(): Promise<NetOutcome<EquipInstanceListView>> {
-    return this.read<EquipInstanceListView>('/equip/instances')
+  async equipInstances(isCurrent?: () => boolean): Promise<NetOutcome<EquipInstanceListView>> {
+    const session = this.sessionGeneration
+    const player = this.deps.net.currentPlayerId
+    const instances: EquipInstanceView[] = []
+    const seen = new Set<string>()
+    const invalid = (): NetOutcome<EquipInstanceListView> => ({
+      kind: 'network', message: '装备清单已变化，请重新查看', queued: false, requestId: null,
+    })
+    let first: EquipInstancePageView | undefined
+    let serverNow = 0
+    // 只在同一玩家的完整快照收齐后交付。中途失败不能用部分列表覆盖穿戴和强化状态。
+    while (true) {
+      const query = { paged: true, offset: first ? instances.length : undefined, snapshot: first?.snapshot }
+      const page = await this.read<EquipInstancePageView | EquipInstanceListView>('/equip/instances', query, true, isCurrent)
+      if (session !== this.sessionGeneration || player !== this.deps.net.currentPlayerId ||
+          isCurrent?.() === false) return this.staleOutcome()
+      if (page.kind !== 'ok') return page
+      const data = page.data
+      if (!Array.isArray(data?.instances) || !Number.isSafeInteger(data.serverNow) ||
+          data.serverNow < serverNow) return invalid()
+      serverNow = data.serverNow
+      if ('snapshot' in data) {
+        if (typeof data.snapshot !== 'string' || !/^[a-f0-9]{64}$/.test(data.snapshot) ||
+            !Number.isSafeInteger(data.totalCount) || data.totalCount < 0 ||
+            data.offset !== instances.length || instances.length + data.instances.length > data.totalCount ||
+            (!data.instances.length && data.totalCount !== 0)) return invalid()
+        if (!first) first = data
+        if (data.snapshot !== first.snapshot || data.totalCount !== first.totalCount) return invalid()
+      } else if (first || 'offset' in data || 'totalCount' in data) {
+        return invalid()
+      }
+      for (const row of data.instances) {
+        if (!GameApi.validEquipRow(row) || seen.has(row.uid)) return invalid()
+        seen.add(row.uid)
+        instances.push(row)
+      }
+      // 旧服忽略查询参数，只有首次请求允许直接接收无分页字段的完整结果。
+      if (!first || instances.length === first.totalCount) return { ...page, data: { instances, serverNow } }
+    }
+  }
+
+  /** 只检查清单契约，强化资格和价格仍由服务端判定。旧服可能省略未穿戴的归属字段。 */
+  private static validEquipRow(row: EquipInstanceView): boolean {
+    return typeof row?.uid === 'string' && row.uid.trim() !== '' && row.uid.length <= 32
+      && typeof row.equipId === 'string' && row.equipId.trim() !== ''
+      && typeof row.name === 'string' && row.name.trim() !== ''
+      && ['WEAPON', 'ARMOR', 'MOUNT', 'ACCESSORY'].includes(row.slot)
+      && ['N', 'R', 'SR', 'SSR'].includes(row.rarity)
+      && Number.isSafeInteger(row.forgeMax) && row.forgeMax >= 1
+      && [row.forgeLevel, row.mightFixed, row.commandFixed, row.wisdomFixed, row.nextCostIron]
+        .every(n => Number.isSafeInteger(n) && n >= 0)
+      && typeof row.canForge === 'boolean'
+      && ['NONE', 'MAX_LEVEL', 'IRON_LOW'].includes(row.blockReason)
+      && (row.wornByHeroId == null || (typeof row.wornByHeroId === 'string' && row.wornByHeroId.trim() !== ''))
   }
 
   /**
@@ -237,12 +304,12 @@ export class GameApi {
    * <p>入参要 **uid（实例号）不是配置行 id**：传行 id 服务端回 `PARAM_INVALID`。
    */
   forgeEquip(req: Omit<EquipForgeReq, 'requestId'>): Promise<NetOutcome<EquipForgeResp>> {
-    return this.mutate<EquipForgeReq, EquipForgeResp>('/equip/forge', req)
+    return this.mutate<EquipForgeReq, EquipForgeResp>('/equip/forge', req, false, true)
   }
 
   /** POST /stamina/buy。扣金币与体力上限判定都在服务端。 */
   staminaBuy(req: Omit<StaminaBuyReq, 'requestId'>): Promise<NetOutcome<StaminaBuyResp>> {
-    return this.mutate<StaminaBuyReq, StaminaBuyResp>('/stamina/buy', req)
+    return this.mutate<StaminaBuyReq, StaminaBuyResp>('/stamina/buy', req, false, true)
   }
 
   // ---------- 国家（B13，V13-S1：入籍 + 国库） ----------
@@ -495,11 +562,11 @@ export class GameApi {
    * 所以面板每次打开都调它，而不是只在登录后调一次。
    */
   cityHarvestLearning(): Promise<NetOutcome<CityHarvestLearningResp>> {
-    return this.read<CityHarvestLearningResp>('/city/harvest-learning')
+    return this.read<CityHarvestLearningResp>('/city/harvest-learning', undefined, true)
   }
 
   async cityList(): Promise<NetOutcome<CityListResp>> {
-    const outcome = await this.read<CityListResp>('/city/list')
+    const outcome = await this.read<CityListResp>('/city/list', undefined, true)
     if (outcome.kind === 'ok') {
       // ResourceStateView 与 Store 的 ResourceState 结构完全一致（同一个 Schema 的两份拷贝），
       // 所以可以整体替换。刻意不做逐字段合并：合并意味着客户端在猜哪个字段更权威
@@ -531,34 +598,34 @@ export class GameApi {
   }
 
   cityCollect(req: Omit<CityCollectReq, 'requestId'>): Promise<NetOutcome<CityCollectResp>> {
-    return this.mutate<CityCollectReq, CityCollectResp>('/city/collect', req)
+    return this.mutate<CityCollectReq, CityCollectResp>('/city/collect', req, false, true)
   }
 
   // ---------- 资源与背包（B04） ----------
 
   /** GET /resource/detail。产出明细面板的数据源（Σ明细必须等于 perHour，验收 5）。 */
   resourceDetail(): Promise<NetOutcome<ResourceDetailResp>> {
-    return this.read<ResourceDetailResp>('/resource/detail')
+    return this.read<ResourceDetailResp>('/resource/detail', undefined, true)
   }
 
   /** GET /bag/list。type 为 null 时不带该参数（服务端 required=false，空串与缺参是两种语义）。 */
   bagList(type: string | null = null): Promise<NetOutcome<BagListResp>> {
-    return this.read<BagListResp>('/bag/list', { type })
+    return this.read<BagListResp>('/bag/list', { type }, true)
   }
 
   itemUse(req: Omit<ItemUseReq, 'requestId'>): Promise<NetOutcome<ItemUseResp>> {
-    return this.mutate<ItemUseReq, ItemUseResp>('/item/use', req)
+    return this.mutate<ItemUseReq, ItemUseResp>('/item/use', req, false, true)
   }
 
   itemOpenBatch(req: Omit<OpenBatchReq, 'requestId'>): Promise<NetOutcome<OpenBatchResp>> {
-    return this.mutate<OpenBatchReq, OpenBatchResp>('/item/openBatch', req)
+    return this.mutate<OpenBatchReq, OpenBatchResp>('/item/openBatch', req, false, true)
   }
 
   // ---------- 军队与医院（B05） ----------
 
   /** GET /army/list。同样是「带副作用的读」：会顺带收割到点的训练与治疗。 */
   armyList(): Promise<NetOutcome<ArmyListResp>> {
-    return this.read<ArmyListResp>('/army/list')
+    return this.read<ArmyListResp>('/army/list', undefined, true)
   }
 
   armyTrain(req: Omit<TrainReq, 'requestId'>): Promise<NetOutcome<TrainResp>> {
@@ -570,7 +637,7 @@ export class GameApi {
   }
 
   armySpeedUp(req: Omit<ArmyUnitReq, 'requestId'>): Promise<NetOutcome<TrainResp>> {
-    return this.mutate<ArmyUnitReq, TrainResp>('/army/speedUp', req)
+    return this.mutate<ArmyUnitReq, TrainResp>('/army/speedUp', req, false, true)
   }
 
   armyTreat(req: Omit<TreatReq, 'requestId'>): Promise<NetOutcome<TreatResp>> {
@@ -578,7 +645,7 @@ export class GameApi {
   }
 
   armyTreatSpeedUp(req: Omit<ArmyTreatSpeedUpReq, 'requestId'>): Promise<NetOutcome<TreatResp>> {
-    return this.mutate<ArmyTreatSpeedUpReq, TreatResp>('/army/treatSpeedUp', req)
+    return this.mutate<ArmyTreatSpeedUpReq, TreatResp>('/army/treatSpeedUp', req, false, true)
   }
 
   armyCollectTreated(req: Omit<TreatReq, 'requestId'>): Promise<NetOutcome<TreatResp>> {
@@ -599,31 +666,31 @@ export class GameApi {
   // ---------- 武将与抽卡（B06） ----------
 
   heroList(): Promise<NetOutcome<HeroListResp>> {
-    return this.read<HeroListResp>('/hero/list')
+    return this.read<HeroListResp>('/hero/list', undefined, true)
   }
 
   heroLevelUp(req: Omit<HeroLevelUpReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
-    return this.mutate<HeroLevelUpReq, HeroGrowResp>('/hero/levelUp', req)
+    return this.mutate<HeroLevelUpReq, HeroGrowResp>('/hero/levelUp', req, false, true)
   }
 
   heroStarUp(req: Omit<HeroIdReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
-    return this.mutate<HeroIdReq, HeroGrowResp>('/hero/starUp', req)
+    return this.mutate<HeroIdReq, HeroGrowResp>('/hero/starUp', req, false, true)
   }
 
   heroCompose(req: Omit<HeroIdReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
-    return this.mutate<HeroIdReq, HeroGrowResp>('/hero/compose', req)
+    return this.mutate<HeroIdReq, HeroGrowResp>('/hero/compose', req, false, true)
   }
 
   heroAwaken(req: Omit<HeroItemReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
-    return this.mutate<HeroItemReq, HeroGrowResp>('/hero/awaken', req)
+    return this.mutate<HeroItemReq, HeroGrowResp>('/hero/awaken', req, false, true)
   }
 
   heroSkillUp(req: Omit<HeroItemReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
-    return this.mutate<HeroItemReq, HeroGrowResp>('/hero/skillUp', req)
+    return this.mutate<HeroItemReq, HeroGrowResp>('/hero/skillUp', req, false, true)
   }
 
   heroEquip(req: Omit<HeroEquipReq, 'requestId'>): Promise<NetOutcome<HeroGrowResp>> {
-    return this.mutate<HeroEquipReq, HeroGrowResp>('/hero/equip', req)
+    return this.mutate<HeroEquipReq, HeroGrowResp>('/hero/equip', req, false, true)
   }
 
   heroSetLineup(req: Omit<SetLineupReq, 'requestId'>): Promise<NetOutcome<SetLineupResp>> {
@@ -637,7 +704,7 @@ export class GameApi {
    * 玩家看到的是「我的钻石少了但我不记得抽过」—— 那比抽卡失败严重得多。
    */
   gachaDraw(req: Omit<GachaDrawReq, 'requestId'>): Promise<NetOutcome<GachaDrawResp>> {
-    return this.mutate<GachaDrawReq, GachaDrawResp>('/gacha/draw', req)
+    return this.mutate<GachaDrawReq, GachaDrawResp>('/gacha/draw', req, false, true)
   }
 
   /**
@@ -645,23 +712,23 @@ export class GameApi {
    * 没有这一份，poolId 就只能硬编码进客户端（= 抄 gacha 表），而上一个新池就得发一次版本。
    */
   gachaPools(): Promise<NetOutcome<GachaPoolsResp>> {
-    return this.read<GachaPoolsResp>('/gacha/pools')
+    return this.read<GachaPoolsResp>('/gacha/pools', undefined, true)
   }
 
   /** GET /gacha/probability。合规公示的数据源，必须原文展示（B06 §6）。 */
   gachaProbability(poolId: string): Promise<NetOutcome<GachaProbResp>> {
-    return this.read<GachaProbResp>('/gacha/probability', { poolId })
+    return this.read<GachaProbResp>('/gacha/probability', { poolId }, true)
   }
 
   /**
    * GET /gacha/history。最近 N 次抽取记录 —— B15 §三 合规三件套的第三件
    * （概率公示 + 最近 50 次可查 + 日志保留 90 天，缺一即公示不实）。
    *
-   * <p><b>只读、不进离线队列、不带幂等键</b>：它不改变任何状态，重放一次也只是再读一遍。
+   * <p>与概率公示一样只读。退避期间切换登录时，禁止用新身份继续旧查询。
    * 条数窗口与保留天数都由服务端下发，客户端不截断、不推算。
    */
   gachaHistory(): Promise<NetOutcome<GachaHistoryResp>> {
-    return this.read<GachaHistoryResp>('/gacha/history')
+    return this.read<GachaHistoryResp>('/gacha/history', undefined, true)
   }
 
   // ---------- 世界大地图（B07 / B08） ----------
@@ -678,7 +745,9 @@ export class GameApi {
    * 现在服务端随响应下发 —— 改表即两端同步，客户端不再持有 512/32/9 的第二份家。
    */
   async enterWorld(): Promise<NetOutcome<MarchListResp>> {
+    const world = this.worldGeneration
     const outcome = await this.marches()
+    if (world !== this.worldGeneration) return this.staleOutcome()
     if (outcome.kind === 'ok' && !this.worldReady) {
       initializeWorld({
         worldSize: outcome.data.worldSize,
@@ -733,6 +802,7 @@ export class GameApi {
 
   /** 退出世界地图（切账号、回登录）。解绑传输层，否则旧账号的响应会写进新账号的地图。 */
   leaveWorld(): void {
+    this.worldGeneration++
     bindWorldRequester(null)
     this.worldReady = false
   }
@@ -740,26 +810,33 @@ export class GameApi {
   /** POST /world/viewport。响应喂给 WorldContext，场景订阅模型变化后自动重绘。 */
   async worldViewport(req: ViewportReq): Promise<NetOutcome<ViewportResp>> {
     const owner = worldModel()
+    const world = this.worldGeneration
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
     try {
       const outcome = await this.deps.net.post<ViewportReq, ViewportResp>('/world/viewport', req)
       // 切账号或重入世界后的旧回执不能写进新模型，也不能校准它的世界时间。
-      if (owner !== worldModel() || !this.worldReady) return outcome
-      const calibrated = this.calibrate(outcome, sentAt)
+      if (world !== this.worldGeneration || owner !== worldModel() || !this.worldReady) {
+        return this.staleOutcome()
+      }
+      const calibrated = this.calibrate(outcome, sentAt, session)
       if (calibrated.kind === 'ok') feedViewport(calibrated.data)
       else owner?.requestFailed()
       return calibrated
     } catch (error) {
-      if (owner === worldModel()) owner?.requestFailed()
+      if (world === this.worldGeneration && owner === worldModel() && this.worldReady) owner?.requestFailed()
       throw error
     }
   }
 
   /** GET /world/marches。响应喂给 WorldContext，行军插值与纠偏都从它来（B07 验收 10）。 */
   async marches(): Promise<NetOutcome<MarchListResp>> {
+    const world = this.worldGeneration
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
     const outcome = await this.deps.net.get<MarchListResp>('/world/marches')
-    const calibrated = this.calibrate(outcome, sentAt)
+    if (world !== this.worldGeneration) return this.staleOutcome()
+    const calibrated = this.calibrate(outcome, sentAt, session)
     if (calibrated.kind === 'ok') {
       // localNow 必须是「收到响应那一刻」的本地时刻，理由见 WorldViewModel.applyMarches
       feedMarches(calibrated.data, this.deps.now())
@@ -772,7 +849,7 @@ export class GameApi {
   }
 
   worldScout(req: Omit<ScoutReq, 'requestId'>): Promise<NetOutcome<MarchResp>> {
-    return this.mutate<ScoutReq, MarchResp>('/world/scout', req)
+    return this.mutate<ScoutReq, MarchResp>('/world/scout', req, false, true)
   }
 
   worldRecall(req: Omit<MarchIdReq, 'requestId'>): Promise<NetOutcome<RecallResp>> {
@@ -842,15 +919,16 @@ export class GameApi {
   }
   async claimMonthlyCard(req: Omit<CardClaimReq, 'requestId'>): Promise<NetOutcome<CardClaimResp>> {
     const requestId = this.deps.newRequestId()
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
     const outcome = await this.deps.net.post<CardClaimReq, CardClaimResp>('/pay/card/claim', { ...req, requestId },
       { idempotent: true, requestId, queueWhenOffline: false, retryOnNetworkFailure: false })
-    return this.calibrate(outcome, sentAt)
+    return this.calibrate(outcome, sentAt, session)
   }
 
   async createPayOrder(productId: string, requestId?: string): Promise<NetOutcome<CreateOrderResp>> {
     return this.mutate<CreateOrderReq, CreateOrderResp>("/pay/order",
-      { productId, count: 1, heroChoice: null }, false, false, requestId)
+      { productId, count: 1, heroChoice: null }, false, true, requestId)
   }
 
   /**
@@ -858,19 +936,23 @@ export class GameApi {
    * 而补单是服务端在收到渠道回调之后做的（契约里那句注释就是这条纪律）。
    */
   async payOrderStatus(orderId: string): Promise<NetOutcome<OrderStatusResp>> {
-    return this.read<OrderStatusResp>("/pay/order", { orderId })
+    const session = this.sessionGeneration
+    const sentAt = this.deps.now()
+    const result = await this.deps.net.get<OrderStatusResp>('/pay/order', { orderId }, { bindPlayerIdentity: true })
+    return this.calibrate(result, sentAt, session)
   }
 
   scoutReports(): Promise<NetOutcome<ScoutListResp>> {
-    return this.read<ScoutListResp>('/world/reports')
+    return this.read<ScoutListResp>('/world/reports', undefined, true)
   }
 
   /** POST /world/searchTargets（B08 §8）。响应里没有距离数值字段，只有档位（验收 12）。 */
   async searchTargets(req: SearchTargetsReq): Promise<NetOutcome<SearchTargetsResp>> {
     // 搜索没有副作用，不需要幂等键
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
     const outcome = await this.deps.net.post<SearchTargetsReq, SearchTargetsResp>('/world/searchTargets', req)
-    return this.calibrate(outcome, sentAt)
+    return this.calibrate(outcome, sentAt, session)
   }
 
   // ---------- 运营（B16：版本闸门与埋点） ----------
@@ -893,9 +975,17 @@ export class GameApi {
    * 埋点是允许丢的统计流，给它加幂等键等于在分析库里留一份"这条到底算几次"的争议。
    * 因此这里走 `postRead`：不发幂等键，但仍然享受免费的一次时钟校准。
    */
-  trackBatch(events: readonly TrackEvent[], droppedBatches = 0): Promise<NetOutcome<TrackBatchResp>> {
-    return this.postRead<TrackBatchReq, TrackBatchResp>('/ops/track/batch',
+  async trackBatch(events: readonly TrackEvent[], droppedBatches = 0): Promise<NetOutcome<TrackBatchResp>> {
+    const session = this.sessionGeneration
+    const sentAt = this.deps.now()
+    const result = await this.deps.net.post<TrackBatchReq, TrackBatchResp>('/ops/track/batch',
       { events: [...events], droppedBatches })
+    // 换号后的旧批回执只交回原批，避免已经入库的统计流重投，也不校准新会话的时钟。
+    return session === this.sessionGeneration ? this.calibrate(result, sentAt, session) : result
+  }
+
+  get trackPlayerId(): string | null {
+    return this.deps.net.currentPlayerId
   }
 
   /** POST /ops/crash。完整堆栈 + traceId，服务端同步落库（见 OpsController 的说明）。 */
@@ -905,12 +995,47 @@ export class GameApi {
 
   // ---------- 战报（B05 / B09） ----------
 
-  battleReports(): Promise<NetOutcome<BattleReportListResp>> {
-    return this.read<BattleReportListResp>('/battle/reports')
+  /** 离线指纹与战报面板都依赖全量。仅在本次登录的所有页成功后交付。 */
+  async battleReports(): Promise<NetOutcome<BattleReportListResp>> {
+    const session = this.sessionGeneration
+    const player = this.deps.net.currentPlayerId
+    const reports: BattleReportBrief[] = []
+    const seen = new Set<string>()
+    const invalid = (): NetOutcome<BattleReportListResp> => ({
+      kind: 'network', message: '战报分页数据异常，请重新加载', queued: false, requestId: null,
+    })
+    let last: BattleReportBrief | undefined
+    while (true) {
+      const query = { paged: true, afterCreatedAt: last?.createdAt, afterReportId: last?.reportId }
+      const page = await this.read<BattleReportPageResp | BattleReportListResp>('/battle/reports', query, true)
+      if (session !== this.sessionGeneration || player !== this.deps.net.currentPlayerId) return this.staleOutcome()
+      if (page.kind !== 'ok') return page
+      const data = page.data
+      if (!Array.isArray(data?.reports)) return invalid()
+      // 旧服忽略分页参数，一次返回完整列表。中途切到旧服时不能拼接两份结果。
+      if (!('hasMore' in data)) return last ? invalid() : page
+      if (!Number.isSafeInteger(data.serverNow) || data.serverNow < 0 ||
+          typeof data.hasMore !== 'boolean' || (data.hasMore && data.reports.length === 0)) return invalid()
+      for (const row of data.reports) {
+        if (!Number.isSafeInteger(row?.createdAt) || row.createdAt < 0 ||
+            !Number.isSafeInteger(row.expiresAt) || row.expiresAt < row.createdAt ||
+            typeof row.reportId !== 'string' || !row.reportId.trim() || seen.has(row.reportId)) return invalid()
+        if (last && (row.createdAt > last.createdAt ||
+            (row.createdAt === last.createdAt && row.reportId <= last.reportId))) return invalid()
+        seen.add(row.reportId)
+        reports.push(row)
+        last = row
+      }
+      if (!data.hasMore) {
+        // 前页的战报可能在翻页期间到期。保留原游标续读，最后按服务端清理边界交付。
+        const current = reports.filter(row => row.expiresAt > data.serverNow)
+        return { ...page, data: { reports: current, serverNow: data.serverNow } }
+      }
+    }
   }
 
   battleReport(reportId: string): Promise<NetOutcome<BattleReportResp>> {
-    return this.read<BattleReportResp>('/battle/report', { reportId })
+    return this.read<BattleReportResp>('/battle/report', { reportId }, true)
   }
 
   /**
@@ -918,17 +1043,17 @@ export class GameApi {
    * 走 mutate：它会往频道里写一条消息（并过限流与内容送检），是有副作用的一次动作。
    */
   reportShare(req: Omit<ReportShareReq, 'requestId'>): Promise<NetOutcome<ReportShareResp>> {
-    return this.mutate<ReportShareReq, ReportShareResp>('/battle/share', req)
+    return this.mutate<ReportShareReq, ReportShareResp>('/battle/share', req, false, true)
   }
 
   // ---------- 关卡（B09） ----------
 
   stageList(): Promise<NetOutcome<StageListResp>> {
-    return this.read<StageListResp>('/stage/list')
+    return this.read<StageListResp>('/stage/list', undefined, true)
   }
 
   stageChallenge(req: Omit<ChallengeStageReq, 'requestId'>): Promise<NetOutcome<ChallengeStageResp>> {
-    return this.mutate<ChallengeStageReq, ChallengeStageResp>('/stage/challenge', req)
+    return this.mutate<ChallengeStageReq, ChallengeStageResp>('/stage/challenge', req, false, true)
   }
 
   /**
@@ -939,14 +1064,14 @@ export class GameApi {
    * 玩家看到的是「扫荡了 7 次」这种无法解释的结果。
    */
   stageSweep(req: Omit<SweepReq, 'requestId'>): Promise<NetOutcome<SweepResp>> {
-    return this.mutate<SweepReq, SweepResp>('/stage/sweep', req)
+    return this.mutate<SweepReq, SweepResp>('/stage/sweep', req, false, true)
   }
 
   // ---------- 小队与联盟（B10） ----------
 
   /** GET /social/summary。三层社交一屏给全，红点数由服务端算好（验收 6）。 */
-  socialSummary(): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.read<SocialSummaryResp>('/social/summary')
+  socialSummary(isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.read<SocialSummaryResp>('/social/summary', undefined, true, isCurrent)
   }
 
   /**
@@ -955,8 +1080,8 @@ export class GameApi {
    * <p>响应刻意是全量的：合并增量会让已经消失的红点留在界面上，
    * 那正是 B12 验收 1 要禁止的假红点。
    */
-  socialReddot(): Promise<NetOutcome<ReddotTreeResp>> {
-    return this.read<ReddotTreeResp>('/social/reddot')
+  socialReddot(isCurrent?: () => boolean): Promise<NetOutcome<ReddotTreeResp>> {
+    return this.read<ReddotTreeResp>('/social/reddot', undefined, true, isCurrent)
   }
 
   /**
@@ -999,7 +1124,7 @@ export class GameApi {
    * 只能自己花金币建一个，或者根本不知道联盟玩法能进。
    */
   allianceList(): Promise<NetOutcome<AllianceListResp>> {
-    return this.read<AllianceListResp>('/alliance/list')
+    return this.read<AllianceListResp>('/alliance/list', undefined, true)
   }
 
   /**
@@ -1010,7 +1135,7 @@ export class GameApi {
    * 拿到的是一份别人身份的名单，被拒只是把一次注定失败的请求写进日志。
    */
   allianceApplications(): Promise<NetOutcome<AllianceApplicationListResp>> {
-    return this.read<AllianceApplicationListResp>('/alliance/applications')
+    return this.read<AllianceApplicationListResp>('/alliance/applications', undefined, true)
   }
 
   /** POST /social/help。帮助一次，消耗共用的每日额度。 */
@@ -1031,8 +1156,8 @@ export class GameApi {
   }
 
   /** POST /social/ackEvents。离线补偿的事件必须能标记已读，否则每次上线都会重收同一批（验收 12）。 */
-  socialAckEvents(req: Omit<SocialEventAckReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<SocialEventAckReq, SocialSummaryResp>('/social/ackEvents', req)
+  socialAckEvents(req: Omit<SocialEventAckReq, 'requestId'>, current?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<SocialEventAckReq, SocialSummaryResp>('/social/ackEvents', req, false, true, undefined, current)
   }
 
   squadCreate(req: Omit<SquadCreateReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
@@ -1045,31 +1170,31 @@ export class GameApi {
    * 因为没有发现口的时候，那一屏只有一句「未加入小队」。
    */
   squadList(): Promise<NetOutcome<SquadListResp>> {
-    return this.read<SquadListResp>('/squad/list')
+    return this.read<SquadListResp>('/squad/list', undefined, true)
   }
 
   squadJoin(req: Omit<SquadIdReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<SquadIdReq, SocialSummaryResp>('/squad/join', req)
+    return this.mutate<SquadIdReq, SocialSummaryResp>('/squad/join', req, false, true)
   }
 
-  squadLeave(req: Omit<SquadSelfReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<SquadSelfReq, SocialSummaryResp>('/squad/leave', req)
+  squadLeave(req: Omit<SquadSelfReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<SquadSelfReq, SocialSummaryResp>('/squad/leave', req, false, true, undefined, isCurrent)
   }
 
   /**
    * POST /squad/disband（B26 S3）。端点早就有（`SocialEndpointTest` 里那三条解散用例一直在打它），
    * 客户端却连方法都没有 —— 于是队长只能退队、不能解散，而这两条在服务端是两套账。
    */
-  squadDisband(req: Omit<SquadSelfReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<SquadSelfReq, SocialSummaryResp>('/squad/disband', req)
+  squadDisband(req: Omit<SquadSelfReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<SquadSelfReq, SocialSummaryResp>('/squad/disband', req, false, true, undefined, isCurrent)
   }
 
-  squadKick(req: Omit<SquadMemberReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<SquadMemberReq, SocialSummaryResp>('/squad/kick', req)
+  squadKick(req: Omit<SquadMemberReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<SquadMemberReq, SocialSummaryResp>('/squad/kick', req, false, true, undefined, isCurrent)
   }
 
-  squadTransfer(req: Omit<SquadMemberReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<SquadMemberReq, SocialSummaryResp>('/squad/transfer', req)
+  squadTransfer(req: Omit<SquadMemberReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<SquadMemberReq, SocialSummaryResp>('/squad/transfer', req, false, true, undefined, isCurrent)
   }
 
   /**
@@ -1085,7 +1210,7 @@ export class GameApi {
 
   /** POST /rally/squad（真路径见 `RallyController`，台账 #788）。人数上限由服务端按 global.RALLY_MAX_SIZE_SQUAD 夹，客户端不自己夹。 */
   squadRally(req: Omit<SquadRallyReq, 'requestId'>): Promise<NetOutcome<RallyResp>> {
-    return this.mutate<SquadRallyReq, RallyResp>('/rally/squad', req)
+    return this.mutate<SquadRallyReq, RallyResp>('/rally/squad', req, false, true)
   }
 
   allianceCreate(req: Omit<AllianceCreateReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
@@ -1093,27 +1218,27 @@ export class GameApi {
   }
 
   allianceApply(req: Omit<AllianceIdReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceIdReq, SocialSummaryResp>('/alliance/apply', req)
+    return this.mutate<AllianceIdReq, SocialSummaryResp>('/alliance/apply', req, false, true)
   }
 
   allianceReview(req: Omit<AllianceReviewReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceReviewReq, SocialSummaryResp>('/alliance/review', req)
+    return this.mutate<AllianceReviewReq, SocialSummaryResp>('/alliance/review', req, false, true)
   }
 
-  allianceLeave(req: Omit<AllianceSelfReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceSelfReq, SocialSummaryResp>('/alliance/leave', req)
+  allianceLeave(req: Omit<AllianceSelfReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<AllianceSelfReq, SocialSummaryResp>('/alliance/leave', req, false, true, undefined, isCurrent)
   }
 
-  allianceKick(req: Omit<AllianceMemberReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceMemberReq, SocialSummaryResp>('/alliance/kick', req)
+  allianceKick(req: Omit<AllianceMemberReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<AllianceMemberReq, SocialSummaryResp>('/alliance/kick', req, false, true, undefined, isCurrent)
   }
 
-  allianceTransfer(req: Omit<AllianceMemberReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceMemberReq, SocialSummaryResp>('/alliance/transfer', req)
+  allianceTransfer(req: Omit<AllianceMemberReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<AllianceMemberReq, SocialSummaryResp>('/alliance/transfer', req, false, true, undefined, isCurrent)
   }
 
-  allianceSetRole(req: Omit<AllianceRoleReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceRoleReq, SocialSummaryResp>('/alliance/setRole', req)
+  allianceSetRole(req: Omit<AllianceRoleReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<AllianceRoleReq, SocialSummaryResp>('/alliance/setRole', req, false, true, undefined, isCurrent)
   }
 
   /** POST /alliance/donate（验收 8：资金与贡献值同步增加，响应里两个总额都下发）。 */
@@ -1129,8 +1254,8 @@ export class GameApi {
     return this.mutate<AllianceTechReq, AllianceTechResp>('/alliance/tech', req)
   }
 
-  allianceDisband(req: Omit<AllianceSelfReq, 'requestId'>): Promise<NetOutcome<SocialSummaryResp>> {
-    return this.mutate<AllianceSelfReq, SocialSummaryResp>('/alliance/disband', req)
+  allianceDisband(req: Omit<AllianceSelfReq, 'requestId'>, isCurrent?: () => boolean): Promise<NetOutcome<SocialSummaryResp>> {
+    return this.mutate<AllianceSelfReq, SocialSummaryResp>('/alliance/disband', req, false, true, undefined, isCurrent)
   }
 
   /**
@@ -1145,7 +1270,7 @@ export class GameApi {
   }
 
   allianceRally(req: Omit<AllianceRallyReq, 'requestId'>): Promise<NetOutcome<RallyResp>> {
-    return this.mutate<AllianceRallyReq, RallyResp>('/rally/alliance', req)
+    return this.mutate<AllianceRallyReq, RallyResp>('/rally/alliance', req, false, true)
   }
 
   /**
@@ -1156,16 +1281,16 @@ export class GameApi {
    * 界只在 `/rally/policy` 的 nation 视图里，抄进客户端就是留第二个真源。
    */
   nationRally(req: Omit<NationRallyReq, 'requestId'>): Promise<NetOutcome<RallyResp>> {
-    return this.mutate<NationRallyReq, RallyResp>('/rally/nation', req)
+    return this.mutate<NationRallyReq, RallyResp>('/rally/nation', req, false, true)
   }
 
   /** POST /rally/join。承诺的兵力会被锁定，所以必须幂等。 */
   rallyJoin(req: Omit<RallyJoinReq, 'requestId'>): Promise<NetOutcome<RallyResp>> {
-    return this.mutate<RallyJoinReq, RallyResp>('/rally/join', req)
+    return this.mutate<RallyJoinReq, RallyResp>('/rally/join', req, false, true)
   }
 
   rallyQuit(req: Omit<RallyJoinReq, 'requestId'>): Promise<NetOutcome<RallyResp>> {
-    return this.mutate<RallyJoinReq, RallyResp>('/rally/quit', req)
+    return this.mutate<RallyJoinReq, RallyResp>('/rally/quit', req, false, true)
   }
 
   /**
@@ -1175,7 +1300,7 @@ export class GameApi {
    * 所以玩家发起了集结，同队/同盟的人看不到它。
    */
   rallyList(): Promise<NetOutcome<RallyListResp>> {
-    return this.read<RallyListResp>('/rally/list')
+    return this.read<RallyListResp>('/rally/list', undefined, true)
   }
 
   /**
@@ -1183,7 +1308,7 @@ export class GameApi {
    * 取消是把大家召集的这波解散掉，服务端要退掉所有人承诺的兵）。
    */
   rallyCancel(req: { rallyId: string }): Promise<NetOutcome<RallyResp>> {
-    return this.mutate<{ rallyId: string } & { requestId: string }, RallyResp>('/rally/cancel', req)
+    return this.mutate<{ rallyId: string } & { requestId: string }, RallyResp>('/rally/cancel', req, false, true)
   }
 
   /**
@@ -1195,47 +1320,47 @@ export class GameApi {
    * 被限流时服务端返回 SOCIAL_CHAT_RATE_LIMITED，客户端必须如实显示 ——
    * 假装发成功会让玩家以为对方收到了（验收 9）。
    */
-  chatSend(req: Omit<ChatSendReq, 'requestId'>): Promise<NetOutcome<ChatSendResp>> {
-    return this.mutate<ChatSendReq, ChatSendResp>('/chat/send', req)
+  chatSend(req: Omit<ChatSendReq, 'requestId'>, current?: () => boolean): Promise<NetOutcome<ChatSendResp>> {
+    return this.mutate<ChatSendReq, ChatSendResp>('/chat/send', req, false, true, undefined, current)
   }
 
   /** 举报一个玩家 / 一条消息（B22 §一 3）。 */
   socialReport(req: Omit<ReportReq, 'requestId'>): Promise<NetOutcome<ReportResp>> {
-    return this.mutate<ReportReq, ReportResp>('/social/report', req)
+    return this.mutate<ReportReq, ReportResp>('/social/report', req, false, true)
   }
 
   /** 拉黑（幂等）。回的是更新后的名单，界面直接照着画。 */
   socialBlock(req: Omit<BlockReq, 'requestId'>): Promise<NetOutcome<BlockListView>> {
-    return this.mutate<BlockReq, BlockListView>('/social/block', req)
+    return this.mutate<BlockReq, BlockListView>('/social/block', req, false, true)
   }
 
   /** 取消拉黑。 */
   socialUnblock(req: Omit<BlockReq, 'requestId'>): Promise<NetOutcome<BlockListView>> {
-    return this.mutate<BlockReq, BlockListView>('/social/unblock', req)
+    return this.mutate<BlockReq, BlockListView>('/social/unblock', req, false, true)
   }
 
   /** 我拉黑了谁。 */
   socialBlocks(): Promise<NetOutcome<BlockListView>> {
-    return this.read<BlockListView>('/social/blocks')
+    return this.read<BlockListView>('/social/blocks', undefined, true)
   }
 
   /** 关注一个人（单向，B22 §一 4）。对方不会收到通知。 */
   socialFollow(req: Omit<FollowReq, 'requestId'>): Promise<NetOutcome<FriendListView>> {
-    return this.mutate<FollowReq, FriendListView>('/social/follow', req)
+    return this.mutate<FollowReq, FriendListView>('/social/follow', req, false, true)
   }
 
   /** 取消关注。 */
   socialUnfollow(req: Omit<FollowReq, 'requestId'>): Promise<NetOutcome<FriendListView>> {
-    return this.mutate<FollowReq, FriendListView>('/social/unfollow', req)
+    return this.mutate<FollowReq, FriendListView>('/social/unfollow', req, false, true)
   }
 
   /** 我关注的人（带在线状态）。 */
   socialFollows(): Promise<NetOutcome<FriendListView>> {
-    return this.read<FriendListView>('/social/follows')
+    return this.read<FriendListView>('/social/follows', undefined, true)
   }
 
-  chatList(req: ChatListReq): Promise<NetOutcome<ChatListResp>> {
-    return this.postRead<ChatListReq, ChatListResp>('/chat/list', req)
+  chatList(req: ChatListReq, current?: () => boolean): Promise<NetOutcome<ChatListResp>> {
+    return this.postRead<ChatListReq, ChatListResp>('/chat/list', req, current)
   }
 
   /**
@@ -1245,7 +1370,7 @@ export class GameApi {
    * 客户端<b>不要自己比</b>：它比不了「他今天买过几次」，猜的结果是按钮亮着、点下去报错。
    */
   shopList(currency: ShopCurrency): Promise<NetOutcome<ShopListResp>> {
-    return this.read<ShopListResp>('/shop/list', { currency })
+    return this.read<ShopListResp>('/shop/list', { currency }, true)
   }
 
   /**
@@ -1255,7 +1380,7 @@ export class GameApi {
    * 否则热更之后显示的与实际扣的会不一致，而差额投诉只会打给客服。
    */
   shopBuy(req: Omit<ShopBuyReq, 'requestId'>): Promise<NetOutcome<ShopBuyResp>> {
-    return this.mutate<ShopBuyReq, ShopBuyResp>('/shop/buy', req)
+    return this.mutate<ShopBuyReq, ShopBuyResp>('/shop/buy', req, false, true)
   }
 
   /**
@@ -1265,7 +1390,7 @@ export class GameApi {
    * 等级不够的货列出来同一条口径）。
    */
   playerFrames(): Promise<NetOutcome<AvatarFrameListResp>> {
-    return this.read<AvatarFrameListResp>('/player/frames')
+    return this.read<AvatarFrameListResp>('/player/frames', undefined, true)
   }
 
   /**
@@ -1275,7 +1400,7 @@ export class GameApi {
    * 本地改法在「服务端拒了但界面已经翻过去了」时会让玩家以为戴上了。
    */
   wearFrame(req: Omit<WearFrameReq, 'requestId'>): Promise<NetOutcome<WearFrameResp>> {
-    return this.mutate<WearFrameReq, WearFrameResp>('/player/frame', req)
+    return this.mutate<WearFrameReq, WearFrameResp>('/player/frame', req, false, true)
   }
 
   /**
@@ -1285,7 +1410,7 @@ export class GameApi {
    * 它比不了"这一档我领过没有"，猜的结果是按钮亮着、点下去报错。
    */
   battlePassStatus(): Promise<NetOutcome<BattlePassStatusResp>> {
-    return this.read<BattlePassStatusResp>('/battlePass/status')
+    return this.read<BattlePassStatusResp>('/battlePass/status', undefined, true)
   }
 
   /**
@@ -1294,14 +1419,14 @@ export class GameApi {
    * <p>回执里带**领取之后的全量状态**：客户端照它重画，不在本地把那一档翻成已领。
    */
   battlePassClaim(req: Omit<BattlePassClaimReq, 'requestId'>): Promise<NetOutcome<BattlePassClaimResp>> {
-    return this.mutate<BattlePassClaimReq, BattlePassClaimResp>('/battlePass/claim', req)
+    return this.mutate<BattlePassClaimReq, BattlePassClaimResp>('/battlePass/claim', req, undefined, true)
   }
 
   // ---------- 等级奖励（收口清单 #829） ----------
 
   /** GET /level-reward/list：逐级奖励与三态。纯读，服务端不推进任何状态。 */
   levelRewardList(): Promise<NetOutcome<LevelRewardListResp>> {
-    return this.read<LevelRewardListResp>('/level-reward/list')
+    return this.read<LevelRewardListResp>('/level-reward/list', undefined, true)
   }
 
   /**
@@ -1312,7 +1437,7 @@ export class GameApi {
    * 所以飘字照回执念，不照本地那一行念。
    */
   levelRewardClaim(req: Omit<LevelRewardClaimReq, 'requestId'>): Promise<NetOutcome<LevelRewardClaimResp>> {
-    return this.mutate<LevelRewardClaimReq, LevelRewardClaimResp>('/level-reward/claim', req)
+    return this.mutate<LevelRewardClaimReq, LevelRewardClaimResp>('/level-reward/claim', req, false, true)
   }
 
   // ---------- 内部 ----------
@@ -1324,11 +1449,14 @@ export class GameApi {
    * 白白多存一条记录。但仍然要过一次时钟校准。
    */
   private async postRead<TReq extends object, TResp>(
-    path: string, req: TReq,
+    path: string, req: TReq, isCurrent?: () => boolean,
   ): Promise<NetOutcome<TResp>> {
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
-    const outcome = await this.deps.net.post<TReq, TResp>(path, req)
-    return this.calibrate(outcome, sentAt)
+    const outcome = await this.deps.net.post<TReq, TResp>(path, req,
+      isCurrent ? { bindPlayerIdentity: true, isCurrent } : {})
+    if (isCurrent && !isCurrent()) return this.staleOutcome()
+    return this.calibrate(outcome, sentAt, session)
   }
 
   /**
@@ -1338,9 +1466,14 @@ export class GameApi {
    */
   private read<TResp>(path: string,
                       query?: Readonly<Record<string, string | number | boolean | null | undefined>>,
+                      bindPlayerIdentity = false,
+                      isCurrent?: () => boolean,
   ): Promise<NetOutcome<TResp>> {
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
-    return this.deps.net.get<TResp>(path, query).then((outcome) => this.calibrate(outcome, sentAt))
+    return this.deps.net.get<TResp>(path, query,
+      isCurrent ? { bindPlayerIdentity, isCurrent } : { bindPlayerIdentity })
+      .then((outcome) => this.calibrate(outcome, sentAt, session))
   }
 
   /**
@@ -1356,16 +1489,19 @@ export class GameApi {
     queueWhenOffline = false,
     bindPlayerIdentity = false,
     originalRequestId?: string,
+    isCurrent?: () => boolean,
   ): Promise<NetOutcome<TResp>> {
     const requestId = originalRequestId ?? this.deps.newRequestId()
     if (requestId.trim() === '') {
       throw new Error('requestId 不得为空')
     }
     const body = { ...req, requestId } as TReq
+    const session = this.sessionGeneration
     const sentAt = this.deps.now()
     const outcome = await this.deps.net.post<TReq, TResp>(path, body,
-      { idempotent: true, requestId, queueWhenOffline, bindPlayerIdentity })
-    return this.calibrate(outcome, sentAt)
+      { idempotent: true, requestId, queueWhenOffline, bindPlayerIdentity, ...(isCurrent && { isCurrent }) })
+    if (isCurrent && !isCurrent()) return this.staleOutcome()
+    return this.calibrate(outcome, sentAt, session)
   }
 
   // ---------- 任务（B12 §1） ----------
@@ -1378,7 +1514,7 @@ export class GameApi {
    * 这件事在界面上晚一整天。
    */
   questList(scope: QuestScope = 'QUEST'): Promise<NetOutcome<QuestListResp>> {
-    return this.read<QuestListResp>(`/quest/list?scope=${scope}`)
+    return this.read<QuestListResp>(`/quest/list?scope=${scope}`, undefined, true)
   }
 
 
@@ -1390,7 +1526,7 @@ export class GameApi {
    * 没有候选的任务必须传 null（多传也会被拒），所以调用方只该把 {@code QuestRow.heroChoices} 原样传进来。
    */
   questClaim(req: Omit<QuestClaimReq, 'requestId'>): Promise<NetOutcome<QuestClaimResp>> {
-    return this.mutate<QuestClaimReq, QuestClaimResp>('/quest/claim', req)
+    return this.mutate<QuestClaimReq, QuestClaimResp>('/quest/claim', req, undefined, true)
   }
 
   // ---------- 邮件（B12 §2） ----------
@@ -1402,7 +1538,8 @@ export class GameApi {
    * 所以面板每次打开都要真拉，不能拿缓存糊弄 —— 缓存会让一封已经过期的邮件还能被点。
    */
   mailList(): Promise<NetOutcome<MailListResp>> {
-    return this.read<MailListResp>('/mail/list')
+    // 读写都绑定发起时的身份，退避期间重新登录后不能借新身份重试旧邮件操作。
+    return this.read<MailListResp>('/mail/list', undefined, true)
   }
 
   /**
@@ -1410,12 +1547,12 @@ export class GameApi {
    * 而把 id 交给客户端选，等于把「已领过没有」的判断搬到对端去判）。
    */
   mailClaimAll(req: Omit<MailClaimAllReq, 'requestId'>): Promise<NetOutcome<MailClaimAllResp>> {
-    return this.mutate<MailClaimAllReq, MailClaimAllResp>('/mail/claimAll', req)
+    return this.mutate<MailClaimAllReq, MailClaimAllResp>('/mail/claimAll', req, false, true)
   }
 
   /** POST /mail/read。回执带新的未读封数，省一次重拉。 */
   mailRead(req: Omit<MailReadReq, 'requestId'>): Promise<NetOutcome<MailReadResp>> {
-    return this.mutate<MailReadReq, MailReadResp>('/mail/read', req)
+    return this.mutate<MailReadReq, MailReadResp>('/mail/read', req, false, true)
   }
 
   /**
@@ -1423,12 +1560,12 @@ export class GameApi {
    * （上一轮没领的行标 EXPIRED、没碰过的行进新一轮），所以每次都真拉，不拿缓存糊弄。
    */
   activityList(): Promise<NetOutcome<ActivityListResp>> {
-    return this.read<ActivityListResp>('/activity/list')
+    return this.read<ActivityListResp>('/activity/list', undefined, true)
   }
 
   /** POST /activity/claim。requestId 由 mutate 补（同任务/邮件：客户端不生成幂等键）。 */
   activityClaim(req: Omit<ActivityClaimReq, 'requestId'>): Promise<NetOutcome<ActivityClaimResp>> {
-    return this.mutate<ActivityClaimReq, ActivityClaimResp>('/activity/claim', req)
+    return this.mutate<ActivityClaimReq, ActivityClaimResp>('/activity/claim', req, false, true)
   }
 
   /**
@@ -1453,7 +1590,12 @@ export class GameApi {
    * TimeSync 会自己做 rtt/2 补偿、加权平均与抖动剔除 —— 本类绝不直接把 serverNow 当偏移用，
    * 那会让客户端时间系统性超前一个单程延迟。
    */
-  private calibrate<T>(outcome: NetOutcome<T>, sentAt: number): NetOutcome<T> {
+  private staleOutcome<T>(): NetOutcome<T> {
+    return { kind: 'network', message: '登录或地图已更新，本次回执已失效', queued: false, requestId: null }
+  }
+
+  private calibrate<T>(outcome: NetOutcome<T>, sentAt: number, session: number): NetOutcome<T> {
+    if (session !== this.sessionGeneration) return this.staleOutcome()
     if (outcome.kind !== 'ok' || outcome.serverNow <= 0) {
       return outcome
     }

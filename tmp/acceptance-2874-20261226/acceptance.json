@@ -1,0 +1,138 @@
+{
+  "parent": "407c429c6e9dd785851d4fe6a6eb66f5efbe3042",
+  "writer": "01a2b276-2cd3-7262-af70-90cafaa617aa",
+  "origin": "client/temp/qa-01a2b072/mail-30-4960b90e/acceptance.json",
+  "originSha256": "b41572ed22d7ef5bf98ee6b7f892498fbc966ceb99e6cb5fe3ca63c1a049b18a",
+  "receipt": {
+    "owner": "01a2b072-2e8e-7063-b9e8-0f6f456adf6b",
+    "release": "4960b90e68de55d6e9fc9f8f25f465b9280e78fe",
+    "build": "fbc897820632f9a5754a3757613bc3ef0fe5bb8b",
+    "scope": "isolated QA, no release source/index or ledger writes",
+    "changes": {
+      "server/game-web/src/main/java/com/ironoath/web/mail/MailAppService.java": {
+        "old": "c64b6cc98eec1d1e789de98d7a98cb0f8365e179e6e34b1f1b0a217d2f4cb943",
+        "new": "2fcc17baf53dfd79c734ecdeadfa738c17824dfdbd33f2792d8be407ff235fc9"
+      },
+      "server/game-web/src/test/java/com/ironoath/web/MailEndpointTest.java": {
+        "old": "595182f14bbd305bc62cbb0b59ab3c88d111e68779a54bc35a1ed087aa272bab",
+        "new": "bc2a473501d44f8a31ee1b49ed615008fd0eaf466c1409a6ad2928d8263fbc36"
+      }
+    },
+    "inputs": "7e5a881c36164f1541e212f3f5f35719050dadabb2b423ff2513bc6a3a3d2dd0",
+    "classDigest": "272f1f34cca5bc975c9a8ad026fdf184ba51076d2787835c61d51bc3cba91a0b",
+    "classpathXml": "76834a664067388feaddbad0fd47a6cf66d8726df5bbdb50743273017e7668c0",
+    "buildLog": "e658698199e5cf90ad8ce288a77298494da96e38977939583d12b1023e2573bb",
+    "patch": "9864fb4edbd7a081608943ea0420d4c5bcdd7e2f905595543b8326e6a172288e",
+    "config": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+    "state": "VERIFIED ISOLATED CANDIDATE ONLY. Pending serial integration by registered writer.",
+    "topic": "B12 ordinary mail 30-day lazy expiry and /ops/mail/recent seconds-to-milliseconds correction",
+    "underlying": "client/temp/qa-01a2b12b/combined-test-compile/merged",
+    "matchingInputs": 1576,
+    "mainClasses": 1591,
+    "releaseProductionAndConfigDiff": [],
+    "patchCheck": 0,
+    "raw": {
+      "baseline.json": "7828262ecaaf49663580f716dd0577154fe319661cf299541b3283d54b6ba1a6",
+      "red/result.json": "a204afd5aad43e7bd376cb87e52be974053978f74b8589f3b6761675587ddaeb",
+      "green/result.json": "6e28ac4ddd6905ddb5b4a48d38d7851d7eb315bece2142eb86e7df8329346a14",
+      "http-red.groovy": "471c93b31abae27d2274d91ba420a69ae46562d2954ca9abb80e4788d0e2d851",
+      "http-red.log": "0b814d8ea25c96e399eb76fe997703708dd9d2a7d29e4be220465705466e9856",
+      "http-candidate.groovy": "cb12ad2543f8a90c27ce90230fea710a9f632a0f85fedf426b64827962d5be11",
+      "http-candidate.log": "7a1dd722a7145112b539168371c526145441527bda155a596f97d5d25628f883",
+      "http-candidate.json": "365f8818b161c51906b38dece2405ba130fa2ef1859877ff5cb9a0cea577711a",
+      "MailBoundaryRunner.java": "114477c0e1e8ae25a3650bb748082d2bfb54b6b8b2a4fae9056f04acb5b98573",
+      "mail-window.patch": "9864fb4edbd7a081608943ea0420d4c5bcdd7e2f905595543b8326e6a172288e"
+    },
+    "notes": [
+      "Java 17 javac overlay, Spring test profile, in-memory auto-generated QA users only. JUnit launcher 1.10.2.",
+      "Raw baseline HTTP output is the captured tool transcript, fresh port 63755 and three synthetic players. Fixture via stdin, SHA normalized LF. At T-1ms the player list still held both messages, but the 2592000s admin list returned total=0.",
+      "Correction at MailAppService.java:362 mirrors SocialAppService 1808 and OpsAppService 307. The minimum 60-second and maximum 30-day rules are unchanged.",
+      "HTTP candidate uses Spring Application, isolated token only generated in JVM, embedded Tomcat 127.0.0.1:58435, ClockSource set via context initializer. No external server, real-time 30-day wait or Mongo. Query time, red dot, exact list, read, claim, gold deltas, eventual deletion and expiry verified.",
+      "Read stored scripts with raw results. Candidate passed expanded clock assertions, including min/max, no window parameter and total vs limit."
+    ],
+    "junit": {
+      "red": {
+        "exit": 1,
+        "summary": [
+          "TOTAL 1 1 0 1 0 0 0"
+        ],
+        "log": "1e83374770dc4bc54e63d7464fac5e272f4a0b80aa286dc943b4cb7210aa5f76",
+        "passed": 0,
+        "failed": [
+          "RESULT FAILED [engine:junit-jupiter]/[class:com.ironoath.web.MailEndpointTest]/[method:opsRecentUsesSecondsForCreationWindow()]"
+        ],
+        "first": [
+          "expected: 1",
+          " but was: 0"
+        ],
+        "compiled": {
+          "com/ironoath/web/MailEndpointTest.class": "37cffb36e2cd2dc3e964b23c4bde02e8fa01bf9f046852a928a0536d594a2de9",
+          "MailBoundaryRunner$1.class": "8e4569452eab72d7f26cc5fbf46652a0b4287b861c8f8e708443d38340547aad",
+          "MailBoundaryRunner.class": "a1ba519a39262fbcfaaefe7be95ce2be1c9d685b2a1f3d0921d882a5fed7b616"
+        },
+        "evidence": "a204afd5aad43e7bd376cb87e52be974053978f74b8589f3b6761675587ddaeb"
+      },
+      "green": {
+        "exit": 0,
+        "summary": [
+          "TOTAL 14 14 14 0 0 0 0"
+        ],
+        "log": "3ff4ba444810d7b3b144614fed086f1404acba8942aebcc3f77156505c53c6a3",
+        "passed": 14,
+        "failed": [],
+        "first": [],
+        "compiled": {
+          "com/ironoath/web/mail/MailAppService.class": "647884fe09013ccb07af59fade2ee1fbdc6f1e50a6ddf3ed0c1b014807eefbfe",
+          "com/ironoath/web/MailEndpointTest.class": "37cffb36e2cd2dc3e964b23c4bde02e8fa01bf9f046852a928a0536d594a2de9",
+          "MailBoundaryRunner$1.class": "8e4569452eab72d7f26cc5fbf46652a0b4287b861c8f8e708443d38340547aad",
+          "MailBoundaryRunner.class": "a1ba519a39262fbcfaaefe7be95ce2be1c9d685b2a1f3d0921d882a5fed7b616"
+        },
+        "evidence": "6e28ac4ddd6905ddb5b4a48d38d7851d7eb315bece2142eb86e7df8329346a14"
+      }
+    },
+    "httpBefore": {
+      "exit": 1,
+      "sent": 4,
+      "session": 94110,
+      "phase": "T-1ms /ops/mail/recent",
+      "windowSeconds": 2592000,
+      "expected": 2,
+      "actual": 0
+    },
+    "httpCandidate": {
+      "exit": 0,
+      "script": "cb12ad2543f8a90c27ce90230fea710a9f632a0f85fedf426b64827962d5be11",
+      "overlay": {
+        "com/ironoath/web/mail/MailAppService.class": "647884fe09013ccb07af59fade2ee1fbdc6f1e50a6ddf3ed0c1b014807eefbfe"
+      },
+      "log": "7a1dd722a7145112b539168371c526145441527bda155a596f97d5d25628f883",
+      "observations": [
+        "BOUND 58435 127.0.0.1 InMemoryMailStore InMemoryPlayerStore days=30 start=1798279037399 cutoff=1800871037399",
+        "WINDOW 60s.min=60 60000ms=2 limited=1 60001ms=1 60002ms=0",
+        "OBS T-1 A.visible=2 A.unread=2 B.read=0 B.claimed=1 B.goldDelta=19 C.unread=1 stored=4",
+        "OBS T A.expired.read=12004 A.claimed=1 A.goldDelta=13 C.claimed=0 C.goldDelta=0 recent=[1,0,0] lazyPurge=4->1 valid.read=0",
+        "OBS T+1 A.expired.read=12004 A.claimed=0 lazyPurge=1->0 listAgain=0 goldDelta=[13, 19, 0]",
+        "SUMMARY HTTP=44 [/mail/claimAll#0:4, /mail/list#0:8, /mail/read#0:2, /mail/read#12004:2, /ops/mail/recent#0:12, /ops/mail/send#0:4, /player/init#0:3, /resource/detail#0:9]",
+        "CLOSED true"
+      ],
+      "serverPortReleased": true
+    },
+    "scratchRemoved": true,
+    "notRun": [
+      "release integration",
+      "Mongo storage expiry",
+      "actual 30 wall-clock days",
+      "WeChat device",
+      "batch probes",
+      "full project suites"
+    ]
+  },
+  "filesVerified": 10,
+  "forwardCheck": 0,
+  "reverseCheck": 0,
+  "integrated": {
+    "server/game-web/src/main/java/com/ironoath/web/mail/MailAppService.java": "2fcc17baf53dfd79c734ecdeadfa738c17824dfdbd33f2792d8be407ff235fc9",
+    "server/game-web/src/test/java/com/ironoath/web/MailEndpointTest.java": "bc2a473501d44f8a31ee1b49ed615008fd0eaf466c1409a6ad2928d8263fbc36"
+  },
+  "evidenceReuse": "JDK17 candidate JUnit and loopback controlled clock HTTP. Original run logs, patch, preimages and postimages SHA256 matched. Test batches not replayed."
+}

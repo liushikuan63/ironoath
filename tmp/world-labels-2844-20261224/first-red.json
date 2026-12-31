@@ -1,0 +1,326 @@
+{
+  "stage": 2844,
+  "record": "FIRST_RED",
+  "base": "30d4ff4686c99f900cb3ac254f7619bfb5e16ab3",
+  "identity": "01a2a3eb-9ec0-7632-a34f-56d1c7fdd95b",
+  "created": "2026-12-24T15:39:25.140+00:00",
+  "main": "57aa598dc04ea84ed7f4a396cfd6f4463ac946c78ca77d7c6a64054aad9b1ccd",
+  "probeSha256": "9bdff3b4a8f0b36b7e97e389f52ac0739dad2e1237efb600ee9637a3d4d2c11b",
+  "jarSha256": "bea8ea293158f04d25a5a53bcb90a178d5498f2e6f80b097f6a2db4deb6cf359",
+  "live": {
+    "scope": "Spring dev 1x memory, new player, hero fixture, real train, 3 scout/recall, Cocos pointer",
+    "exit": 1,
+    "reason": "地图名牌压住图标或其他名牌，选中前后共 16 处",
+    "pageErrors": 0,
+    "perView": [
+      {
+        "target": "中央王城",
+        "selected": true,
+        "iconCount": 194,
+        "plateCount": 24,
+        "eachBeforeAndAfter": [
+          {
+            "owner": "MONSTER",
+            "covered": "RESOURCE",
+            "target": false,
+            "kind": "icon",
+            "width": 7.300000000000011,
+            "height": 11.600000000000023
+          },
+          {
+            "owner": "MONSTER",
+            "covered": "MONSTER",
+            "target": false,
+            "kind": "icon",
+            "width": 7.2999999999999545,
+            "height": 11.600000000000009
+          },
+          {
+            "owner": "RESOURCE",
+            "covered": "CAPITAL",
+            "target": true,
+            "kind": "icon",
+            "width": 40,
+            "height": 18
+          }
+        ]
+      },
+      {
+        "target": "北境关卡",
+        "selected": true,
+        "iconCount": 257,
+        "plateCount": 22,
+        "eachBeforeAndAfter": [
+          {
+            "owner": "MONSTER",
+            "covered": "RESOURCE",
+            "target": false,
+            "kind": "icon",
+            "width": 21.59999999999991,
+            "height": 11.600000000000023
+          }
+        ]
+      },
+      {
+        "target": "东北第一要塞",
+        "selected": true,
+        "iconCount": 99,
+        "plateCount": 14,
+        "eachBeforeAndAfter": [
+          {
+            "owner": "MONSTER",
+            "covered": "RESOURCE",
+            "target": false,
+            "kind": "icon",
+            "width": 21.600000000000023,
+            "height": 11.600000000000023
+          },
+          {
+            "owner": "MONSTER",
+            "covered": "MONSTER",
+            "target": false,
+            "kind": "icon",
+            "width": 21.600000000000023,
+            "height": 11.600000000000023
+          },
+          {
+            "owner": "RESOURCE",
+            "covered": "RESOURCE",
+            "target": false,
+            "kind": "icon",
+            "width": 21.59999999999991,
+            "height": 11.600000000000023
+          },
+          {
+            "owner": "RESOURCE",
+            "covered": "MONSTER",
+            "target": false,
+            "kind": "icon",
+            "width": 21.59999999999991,
+            "height": 11.600000000000023
+          }
+        ]
+      }
+    ]
+  },
+  "replay": {
+    "scope": "本机新号，拦截地块使用 #2842 隔离服探索回包，按视口合并分块；四组额外迷雾反例",
+    "exit": 1,
+    "viewport": [
+      [
+        960,
+        360
+      ],
+      [
+        960,
+        540
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "zoomFrames": 48,
+    "clicks": {
+      "zoom1": 16,
+      "target": 12,
+      "neighbor": 12,
+      "reselect": 12,
+      "zoom0": 16
+    },
+    "originalComparisonCrop": [
+      0,
+      112,
+      1280,
+      640
+    ],
+    "samples": {
+      "capital_center": {
+        "source": "tmp/integration-2842-20261224/capital_center.png",
+        "sourceSha256": "e9192bd9f8d5fad28f31d801a47837619c32e75c97f25e855cff44756eb6cf25",
+        "fixture": "1280x720-target-capital_center.png",
+        "fixtureSha256": "9190b77403b1c1a46c8c8cc9193289fcc23bcc6a6b52e07ffe8f3848a52e624c",
+        "mapRegionMaxDifference": 0,
+        "intersections": [
+          {
+            "owner": "MONSTER",
+            "covered": "MONSTER",
+            "target": false,
+            "kind": "icon",
+            "width": 7.2999999999999545,
+            "height": 11.600000000000009
+          },
+          {
+            "owner": "RESOURCE",
+            "covered": "CAPITAL",
+            "target": true,
+            "kind": "icon",
+            "width": 40,
+            "height": 18
+          }
+        ]
+      },
+      "gate_north": {
+        "source": "tmp/integration-2842-20261224/gate_north.png",
+        "sourceSha256": "27b62e7d6f50e39bf9148fea5d69cec4b31a643ba1a613ec90e877406170dda9",
+        "fixture": "1280x720-target-gate_north.png",
+        "fixtureSha256": "415b69fa2ac69db243d64460776f76d112c544ca015f41a016149911f0e40112",
+        "mapRegionMaxDifference": 1,
+        "intersections": [
+          {
+            "owner": "MONSTER",
+            "covered": "RESOURCE",
+            "target": false,
+            "kind": "icon",
+            "width": 21.59999999999991,
+            "height": 11.600000000000023
+          }
+        ]
+      },
+      "fortress_ne_1": {
+        "source": "tmp/integration-2842-20261224/fortress_ne_1.png",
+        "sourceSha256": "7e201c4a9f639adb29ee915a4a1253da57799782db3fd4f9b4699b8e26c2606f",
+        "fixture": "1280x720-target-fortress_ne_1.png",
+        "fixtureSha256": "5a25be12db9122490b587d72302d6c5a6cc0745ec5183f4c5adde5eca54b1250",
+        "mapRegionMaxDifference": 1,
+        "intersections": [
+          {
+            "owner": "RESOURCE",
+            "covered": "FORTRESS",
+            "target": true,
+            "kind": "icon",
+            "width": 12.5,
+            "height": 18
+          },
+          {
+            "owner": "MONSTER",
+            "covered": "RESOURCE",
+            "target": false,
+            "kind": "icon",
+            "width": 21.600000000000023,
+            "height": 11.600000000000023
+          },
+          {
+            "owner": "MONSTER",
+            "covered": "MONSTER",
+            "target": false,
+            "kind": "icon",
+            "width": 21.600000000000023,
+            "height": 11.600000000000023
+          },
+          {
+            "owner": "RESOURCE",
+            "covered": "RESOURCE",
+            "target": false,
+            "kind": "icon",
+            "width": 21.59999999999991,
+            "height": 11.600000000000023
+          },
+          {
+            "owner": "RESOURCE",
+            "covered": "MONSTER",
+            "target": false,
+            "kind": "icon",
+            "width": 21.59999999999991,
+            "height": 11.600000000000023
+          }
+        ]
+      }
+    },
+    "iconIntersections": {
+      "MONSTER-MONSTER": 18,
+      "RESOURCE-CAPITAL": 12,
+      "MONSTER-RESOURCE": 24,
+      "RESOURCE-FORTRESS": 12,
+      "RESOURCE-RESOURCE": 12,
+      "RESOURCE-MONSTER": 9
+    },
+    "orphanPlates": 51,
+    "pageErrors": 0
+  },
+  "observation": "中央王城受铁矿牌覆盖，东北第一要塞被粮草牌覆盖。北境关卡右侧石料图标被野怪 Lv2 牌盖住，关卡本体完好。两次新号探索路径不同，各自留样。",
+  "localRoot": "D:/tmp/iron-oath-run-20261224/map-2844-01",
+  "evidence": {
+    "run.py": "e58182f4c45345956b72870bbc099764bf809ca81b9a04b64e403f33c0a283d6",
+    "local.py": "4777204fc40f851327df1b17f94ddaa72d523c4d30f47b58aca6219d50ee2bf7",
+    "replay.mjs": "21856401446338e3a4f8cdbe1186ba9d37e1c9358d2e07bb0d240df6fc1d5bc1",
+    "before.json": "a679acb249d906028a0279d196568d068f702f560b617f857dc12e29147786cc",
+    "tiles.json": "5168bbf6001f29e1d0fb66e41e6fb8cb0e7fd5bc9fa0b67361960fcde3e7e851",
+    "red-01-expected.json": "3d6b5de32bf127415efb257631de6df356ae066b5d30549c4e3c3d2087dc72d7",
+    "red-01-receipt.json": "0f9e0b6689c1a27fc4f53c80427ca16af5144a49afa7f867939a0bc4f3d849fa",
+    "red-01/runner-result.actual.json": "27c60716f9393d08db83f8140b8623b1c55f7d128abb8439b39e8ee29cba59a5",
+    "red-01/probe.log": "d3de74647c87bb7870b14248d0d5d015f117c2fd1a0a8d8aeb39c75636320b35",
+    "replay-01/runner-result.actual.json": "82d7ac1b9a634b2f254e429729758bbca634b6796f45637318e211fc45c5eba7",
+    "replay-01/probe.log": "21bbd4b2d8c77b018d38c157e6e38897dfdf158cfa83acc5fe5b16072d5fd74e",
+    "red-01/inputs.before.json": "b086098104a03a74d8c84aed915ce89b27aefff92f556cf6d94831b9b9bd6bc5",
+    "red-01/inputs.after.json": "b086098104a03a74d8c84aed915ce89b27aefff92f556cf6d94831b9b9bd6bc5",
+    "red-01/world-target/failure.json": "1a5a65d40b8adfa339cee82cc3f5041538ddf613d3158bd7d0f451d14034fa59",
+    "replay-01/probe/measurements.json": "6fe2fc54cd264d44f11939ef2d8e8de2351c95ca13cb67bfcf4e362d77140612",
+    "replay-01/probe/failure.json": "c4e85ce04c70debb69565a51611059c6c24e7b9b7e02c5383bf319e4b045d56e",
+    "replay-01/pinned.json": "1e1ee60665e250ced9b2120601c4e726628d7d79272a4425badb8b9040bb6d24",
+    "red-01/world-target/capital_center.png": "0434b16ebd5ea382a163ffd3f0d29bfc214bb38475ccaf8cf890d5199bfdf3c7",
+    "red-01/world-target/failure.png": "7a97aac0d168a28b128002b262473e93866ca44d8d828dc70f98a2d005819113",
+    "red-01/world-target/fortress_ne_1.png": "7a97aac0d168a28b128002b262473e93866ca44d8d828dc70f98a2d005819113",
+    "red-01/world-target/gate_north.png": "be60bc24d03681ca5956ab83143713c9953126e0858c9f4dfa04860e4ced5612",
+    "replay-01/probe/1280x720-before-capital_center.png": "10a7c7f635d6af3795ae151eb3072a7266ce3eaf97055f6b1f29a5a0c9a00994",
+    "replay-01/probe/1280x720-before-fortress_ne_1.png": "9c9a7eb788d00866ce71220eca2915dad8f9071cf12a2f63887e2173dc281de4",
+    "replay-01/probe/1280x720-before-gate_north.png": "019f2b4dca8635fae549ec044a23d513f778d6e8afaf79b80a235887249257f7",
+    "replay-01/probe/1280x720-fog.png": "ed0726e3bced13ae402f656c5354bba18d00eb4fd1c2187fe96354dd7e79440b",
+    "replay-01/probe/1280x720-neighbor-capital_center.png": "150161c20717e0d70dc77b3ad35b0aa4f0f9b3e539d08fa44f0beec677d8deb9",
+    "replay-01/probe/1280x720-neighbor-fortress_ne_1.png": "9da02ca2f1aa9d8a56a0d5a48406a6f2b6694c90e9011d74c129963fa52a6d93",
+    "replay-01/probe/1280x720-neighbor-gate_north.png": "472ce42d5dc9693b98e3af105617ea8c6ee2d75910c4bce98573c805325e875a",
+    "replay-01/probe/1280x720-target-capital_center.png": "9190b77403b1c1a46c8c8cc9193289fcc23bcc6a6b52e07ffe8f3848a52e624c",
+    "replay-01/probe/1280x720-target-fortress_ne_1.png": "5a25be12db9122490b587d72302d6c5a6cc0745ec5183f4c5adde5eca54b1250",
+    "replay-01/probe/1280x720-target-gate_north.png": "415b69fa2ac69db243d64460776f76d112c544ca015f41a016149911f0e40112",
+    "replay-01/probe/1280x720-world-capital_center.png": "5d81b98428cd11ded82ce17e277414e18c97e72368bc27d93c1514bb52948ea7",
+    "replay-01/probe/1280x720-world-fortress_ne_1.png": "7843a9b8c7e6076bfdc6727149935e299b71dc0ec9c69b6c488a2e4aeeaae0de",
+    "replay-01/probe/1280x720-world-gate_north.png": "916e88cc6c9995d94d7a828973c7a15febf334fe91929a093b34024209a32a33",
+    "replay-01/probe/1440x900-before-capital_center.png": "330f41f4ee13f012d773dd83a64a8a6a68e70f206b4a825c6cd76f9945c41a8b",
+    "replay-01/probe/1440x900-before-fortress_ne_1.png": "e0a425e8a18088de1230bec6663fe8b54225451e34f9bd67fb6f277068080e2e",
+    "replay-01/probe/1440x900-before-gate_north.png": "f440958c3c387211000f063e15d7df59c23d72784587f29e0029c4acef156586",
+    "replay-01/probe/1440x900-fog.png": "34fa223677f4ed8a0c609dced315388e3073ba055fb9bc53dc001062de6b5a77",
+    "replay-01/probe/1440x900-neighbor-capital_center.png": "0da0a908b3a5927cd4997673779821732a20a7ef0e32f67efb8250507b0d6b40",
+    "replay-01/probe/1440x900-neighbor-fortress_ne_1.png": "3028e2bbf53f91bbd7be31a6c5dff795d1e179e708946f5f8f81e5655c966cde",
+    "replay-01/probe/1440x900-neighbor-gate_north.png": "7666ad5d57ffb8c56027699bc65eaaf7c1dc1e6944de0a1e4a03f6b508a0a9cd",
+    "replay-01/probe/1440x900-target-capital_center.png": "422ec4756a38849c231efe8b4bd8de0c5bcfcd1e650edfcb81aeecae31e47733",
+    "replay-01/probe/1440x900-target-fortress_ne_1.png": "4f1d732bab940330a885869e9711d1ea770ea86fea9c94bb057441f0900d9e17",
+    "replay-01/probe/1440x900-target-gate_north.png": "682e2063d1f60c1b668c5b3eaa01c99ff14b1a17fa12f5cb06f17d5b60959136",
+    "replay-01/probe/1440x900-world-capital_center.png": "cf44050e195f20001e05f6d7ce66038f2cccbb6ffbde5294caa5380fdbbe1b50",
+    "replay-01/probe/1440x900-world-fortress_ne_1.png": "d70c4832508c47ac24b5535453d3b28e827a9d2694714051404faaa7f9b7a6ea",
+    "replay-01/probe/1440x900-world-gate_north.png": "3957e912e0730aa658b7c311a072d156abf3e441eb89d2512dae198cdb20ee11",
+    "replay-01/probe/960x360-before-capital_center.png": "59f162d82f989e47edbea3f4c62a960be244d8761adf7e7b8a886daace37c61f",
+    "replay-01/probe/960x360-before-fortress_ne_1.png": "858ca819cf794a0a3870b6df0f98155f4202fe3b36f57c502290f2e70a7fdd1d",
+    "replay-01/probe/960x360-before-gate_north.png": "16b2a0225ee35a2a73bd86bba0428e87afa1a61adc84b9c4b7726775145c595e",
+    "replay-01/probe/960x360-fog.png": "979d8d79f32063c729724f7172e4fb6742e13498baa993ebe6adfc40d631cb7f",
+    "replay-01/probe/960x360-neighbor-capital_center.png": "3778819bc941c0a80ac73fe99c33e8f171f2dfdf226c1e872cce972c7f08a52e",
+    "replay-01/probe/960x360-neighbor-fortress_ne_1.png": "17fb7bda3f1c1f54d88569c0865b6dc25789d9df6190a4397c74512f6e988290",
+    "replay-01/probe/960x360-neighbor-gate_north.png": "70913435c8e17edd126e8ddb39b2a66d0753c9933685831df5e16c781cf1ea5d",
+    "replay-01/probe/960x360-target-capital_center.png": "e6495df796ca72a5fca62b7f0bcd9978ecc3106292852ff120bda25f21bf8abc",
+    "replay-01/probe/960x360-target-fortress_ne_1.png": "fa866fc055645577c7c4b45971173e1f8c0c694dfc5433c21a78c189b32b2179",
+    "replay-01/probe/960x360-target-gate_north.png": "e47a64a339d9c8a999dc54030c38f8ec09ef26bb6a39ba02ddfd2a27fc551236",
+    "replay-01/probe/960x360-world-capital_center.png": "cc7ba82a07ec79ed312b4c0868a0b7a4aa7d1217f203690c03b0f9b331f437aa",
+    "replay-01/probe/960x360-world-fortress_ne_1.png": "d97aaca3a810c55b1bdc86165baf2bb305d73beb8ef782a3678cdd5cfbd05c01",
+    "replay-01/probe/960x360-world-gate_north.png": "ffbacc09eb772388f3c9e931b24f7634668460e9ec500a60b6363afe83d471b5",
+    "replay-01/probe/960x540-before-capital_center.png": "7387041ebaaf67c170937f5d4f9fddf76299a89608059ad83888f0cd6956bf0d",
+    "replay-01/probe/960x540-before-fortress_ne_1.png": "05b34a86e1bb193ae5b65eb0a4a2e40338233f0df3c33abe3754415cb11b0663",
+    "replay-01/probe/960x540-before-gate_north.png": "5c5af00894bbc35a9f1ac6a680d67c0faaa5fe44fb32f314c0615481766859fe",
+    "replay-01/probe/960x540-fog.png": "86b73b991fa6e52f01dac3b45220ca1d688b11e22bc9d31ae94e3f53738f454f",
+    "replay-01/probe/960x540-neighbor-capital_center.png": "dddfb2ec472c9ebfb33da23444aa499b57487c625de1c0007caa1cc38b2e79fe",
+    "replay-01/probe/960x540-neighbor-fortress_ne_1.png": "f266d357a91fadaa4bae41a34cb85644cb84829477e69126ef1898f59073bdd9",
+    "replay-01/probe/960x540-neighbor-gate_north.png": "8bd03bd0427280a84d7a51fdaa4c797f8e8b23e200b508543a620a1e841b5922",
+    "replay-01/probe/960x540-target-capital_center.png": "f5d5438c597b09b4062206efa507e49ac45624a3503122570460edddd394d79e",
+    "replay-01/probe/960x540-target-fortress_ne_1.png": "af73413629644b166a9166b93e82480bb1b60d04d717fa60632ad940399d7d38",
+    "replay-01/probe/960x540-target-gate_north.png": "c45c43dc5cd384962576b358540c6f7a43d2ba82abfb61590e7cf08b974cfe4a",
+    "replay-01/probe/960x540-world-capital_center.png": "2d08d47b782ee340ba25ebf3e7ea6ef87cdc101cc088ac2b5b9d9d0b5aa23b2b",
+    "replay-01/probe/960x540-world-fortress_ne_1.png": "a5662085a08787839c5df1afb5d8b5332bb9fab462bf23387f014b470be2a6c6",
+    "replay-01/probe/960x540-world-gate_north.png": "3a6622c893d12da223ae0e06479b20f7672d7b4232cde389bf31fdd190dab689"
+  },
+  "limits": [
+    "仅本地 Web，真服、微信原生与真机未验",
+    "旧图复用 #2842，地图区域以外有邮件红点差异"
+  ]
+}

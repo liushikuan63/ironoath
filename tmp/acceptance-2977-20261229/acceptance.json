@@ -1,0 +1,167 @@
+{
+  "issue": 2977,
+  "parent": "1724184e6f9fd07af526b6f138e3ca14d5dad03d",
+  "owner": "01a2c1ce-2113-75a3-8b05-3a40f34e93fe",
+  "turn": "01a2c1ce-2210-7280-9402-1c58f38e9cd9",
+  "checked": "2026-12-29T20:57:57+08:00",
+  "status": "PASS_FOCUSED_SYNTHETIC",
+  "summary": "接 #2976。登录就绪后开放，切币种、重登和成功补读前清空旧行，补读保留页码。原 8 项加 3 对照通过，场景替身 2/2。接线合成另查到补读失败后提示为空，补上点页签重试提示后新增交错 1/1，接线复验通过。headless 和 testcheck 退出 0。",
+  "remaining": "仅合成。场景选择器首次漏 Label 初始化，已更正。新增提示后仅验新项和接线，不复跑已过批次。未验引擎、真机、3G 和全量门。",
+  "scope": "client/temp/qa-01a2c1ce/2927",
+  "checks": {
+    "red_sha256": "71353b465c595728cd6fe42ecb4ffb2f4ac9db3b88d4259a64d2e3dfb282d83f",
+    "fixed": [
+      "货架会话：首登前不读货架、不兑换、不记录商店事件",
+      "货架会话：重登等待及拒绝期间，即便保留旧身份也不能读写",
+      "货架会话：切签等待和新签失败期间都不能兑换旧行",
+      "货架会话：兑换成功至补读结束及补读失败后，旧资格均不能再次发出兑换",
+      "货架会话：同号重登和切换币种同步撤销已画的货架",
+      "货架会话：列表退避时切号不再发送旧读取",
+      "货架会话：兑换退避时切号不再发送旧兑换",
+      "货架会话：同号重登也中止上一轮兑换重试"
+    ],
+    "headless": 0,
+    "testcheck": 0,
+    "fixture_error": "scene01 filtered out Label static initializers. No assertion result. Preserved before script and corrected selector.",
+    "scene": {
+      "names": [
+        "普通货架撤销：翻页后清空表头、余额、回执和全部旧行，再次触摸不兑换",
+        "普通货架撤销：同页补读保留翻页位置，行数缩减后只认新行"
+      ],
+      "excluded": 12,
+      "exit": 0,
+      "compile": 0,
+      "node": "v20.13.0",
+      "ts": "5.4.5"
+    },
+    "binding": [
+      {
+        "nonce": "99dc420d-c05d-4803-9b60-d0f2828c8de4",
+        "steps": [
+          "pending hides rows and cancels callbacks",
+          {
+            "failedListNotice": ""
+          }
+        ],
+        "compile": 0,
+        "exit": 1,
+        "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /点.*页签.*重试/. Input:\n\n''\n"
+      },
+      {
+        "nonce": "ab1be099-2b60-4a8d-9499-aa4e49cb2f4f",
+        "steps": [
+          "pending hides rows and cancels callbacks",
+          {
+            "failedListNotice": "货架未更新，点击币种页签重试"
+          },
+          "tab retry restored shelf, previous callback revoked",
+          "same row id after relogin rejects old action and accepts fresh touch"
+        ],
+        "compile": 0,
+        "exit": 0
+      }
+    ],
+    "scope": "green02 + scene02 before new shelf failure notice. green03 + wire02 and both type checks after. No prior passing case replayed. Node stubs, actual shop binding block, in-memory routing only."
+  },
+  "runs": [
+    {
+      "tag": "green02",
+      "ts": "5.4.5",
+      "node": "v20.13.0",
+      "fresh": "2f39a333-4fef-49a0-af6e-8df32926e1a3",
+      "compile": 0,
+      "excluded": 455,
+      "names": [
+        "货架会话：首登前不读货架、不兑换、不记录商店事件",
+        "货架会话：重登等待及拒绝期间，即便保留旧身份也不能读写",
+        "货架会话：切签等待和新签失败期间都不能兑换旧行",
+        "货架会话：兑换成功至补读结束及补读失败后，旧资格均不能再次发出兑换",
+        "货架会话：同号重登和切换币种同步撤销已画的货架",
+        "货架会话：列表退避时切号不再发送旧读取",
+        "货架会话：兑换退避时切号不再发送旧兑换",
+        "货架会话：同号重登也中止上一轮兑换重试",
+        "货架会话：同会话断连时列表仍然重试一次",
+        "货架会话：同会话断连时兑换保持幂等键且只补读一次",
+        "货架会话：登录失败后恢复，新货架锁定提示和有效点击均可用"
+      ],
+      "exit": 0,
+      "summary": [
+        "# tests 11",
+        "# pass 11",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0"
+      ],
+      "failures": []
+    },
+    {
+      "tag": "green03",
+      "ts": "5.4.5",
+      "node": "v20.13.0",
+      "fresh": "ab7c0930-a152-4f9e-9aff-4b9beb05f5c1",
+      "compile": 0,
+      "excluded": 466,
+      "names": [
+        "货架会话：补读失败给出重试入口，重试成功后迟到的失败不能再触发"
+      ],
+      "exit": 0,
+      "summary": [
+        "# tests 1",
+        "# pass 1",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0"
+      ],
+      "failures": []
+    }
+  ],
+  "method": "内存 RoutingHttp 在 /player/init 和 /shop/list 挂起或拒绝时触发普通货架读写。GET 抛断连，POST 首次返回 503，冻结 delay 直至另一轮登录完成。统计实际尝试、刷新、提示与事件。 用独立 Node 节点替身加载 ShopPanelView。另提取 GameBootstrap 普通货架生产接线块接入 AppRoot，验证补读等待、失败重试、同一行标识重登及旧回调。",
+  "source_sha256": {
+    "client/assets/scripts/game/session/AppRoot.ts": "1b2addb886f5876dd64a726e8b50bd435a9387369c6b49704d13b7e236f127ea",
+    "client/assets/scripts/game/session/GameApi.ts": "9cfd9ea71f0e65503d6e81eabf5d7bf7e3abd38210922b201f9c5a967b4683f2",
+    "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081",
+    "client/assets/scripts/scene/ShopPanelView.ts": "5cd7aafda2685f09abeb5942b6e15d82ee5ed6c5963cf1a1bee65e3c6ef38251",
+    "client/tests/AppRoot.test.ts": "e161209ec081652428c48ae751ddbc936a819d0300fecd38c4e83ee6f7a57440",
+    "client/tests/ShopPanelViewMonthlyCards.test.ts": "2645b4757fc7a91ec957b53681ecc97a103a8c644202f388904893b36603ff25"
+  },
+  "sha256": {
+    "select.cjs": "e83397d56da032c92315a66b9a0acdc51ec1b8f564acba07396f1b06683b8a9f",
+    "green02/compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "green02/shop.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "green02/shop.tap": "bf5b273c795af73c1a6319191241377b163b5b6ec285fa8dfe998bd9cbc131f7",
+    "green02/proof.json": "d3f521a3e69a77981573813ffa2f57a85263eefe35c990a272335596fde5d184",
+    "green02/tests/OnlyFreshShop.js": "d0b94c86d3ff203de487c412a4f85cbbc6b3a2165b1402da462d36600ad2c13a",
+    "green02/assets/scripts/game/session/AppRoot.js": "f83b8255f289931b87786d947d0eca09c13b06d72c9bfdd565ce88beff04d5bf",
+    "green02/tests/AppRoot.test.js": "ed5015fe07de32e382ee9594bf96c508ff3d6c33c9b0554704919c3edde13c11",
+    "green02/assets/scripts/game/session/GameApi.js": "e178753b5dc880d81bbd7caaf7b5156dde6b385850dd36573b302363aef892ed",
+    "green03/compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "green03/shop.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "green03/shop.tap": "bc2f1fb97dfbcf698ed13e84b6b09a944e5c8ac780af36e04ab0230e1514233b",
+    "green03/proof.json": "7cbf5d1b8d7ee10b881fbf68ccaaf172f7a493f9ce081aa5e5ceca20e850ca80",
+    "green03/tests/OnlyFreshShop.js": "24e2afc83b9a4b0eceef25db66507d05af2f5bcfd8ce3010463e8ccda0cf9bc0",
+    "green03/assets/scripts/game/session/AppRoot.js": "10f4e61c8aa7feee6d05ee00e00ae465589f73364081e11861ba8cf0b3f57221",
+    "green03/tests/AppRoot.test.js": "290f2493cf89edf588d3f778c18cc5e3794d82968441a8ae211def59b8183abd",
+    "green03/assets/scripts/game/session/GameApi.js": "e178753b5dc880d81bbd7caaf7b5156dde6b385850dd36573b302363aef892ed",
+    "2977-headless.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "2977-testcheck.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "scene01/proof.json": "6c82b4a06f28220f3017aa439dc4550781282fcbc6e82c75d3206a633d8eaf7e",
+    "scene01/scene.tap": "2ad0c780e8f040b0a038ed87c6f84b809d09e1b102f09d5fe481323075f1999f",
+    "scene01/tests/OnlyScene.js": "0c9d107a10b416c9d1a724919fa7cdbc43c6f9efe65666f9c54a060b0b843c66",
+    "scene02/proof.json": "4f1a03a4a6312840f91a23e20fde302bf8504f7a4dc277d093d73f0de55fed4e",
+    "scene02/scene.tap": "a28b3fb02150c320354c5b9ffc51b84df68a1adc90ad800ab1a56731aa1a59d1",
+    "scene02/tests/OnlyScene.js": "55774dc2cc9170859b7e2bbfc1166674f4377b7dd10eac43b2e1a341ba93dcd8",
+    "only-scene.cjs": "f1f857701da6ac23172c8397bbee34269388a764fdb0dbc7697d150ba6712bda",
+    "only-scene.before.cjs": "ccb017b9105ca833d10509131f447d005fff22b19e0ab0fdc9a94fec27821552",
+    "wire.cjs": "2978823cb347b826752d0e35e88e929798abeaa6190cca97c6899ec676bbb179",
+    "wire01/wire.json": "27987655500de6af64b189e3ad6e6871b2d1caf32f7edadf8e7952b162f8b5e6",
+    "wire01/binding.js": "9d60b37a7342cf31f320aaafe269dc2801700e0a42cbdd0e91340878c0393c01",
+    "wire01/tests/app.js": "d38ee02bf209bf75e664e6f4ea7d50cb47e6d34f29b8de26e1e591fa072f92ba",
+    "wire01/tests/view.js": "f0a16f6b2d5053f471f3734eda19383354640eef132840e2c6601a834c8abc3a",
+    "wire02/wire.json": "02f1a27a7a7bd108c8ee1ccb029fc5e794e344f6304ada8697d4325e64ff4df9",
+    "wire02/binding.js": "8bdeade765b3b007f9b2ca9b034fbb96810eaf4f7c92b22a0468532ef4f65723",
+    "wire02/tests/app.js": "53d8f318e16d5987d56ea84f80442eba9a8de97f40f4ecca5917b5f3e0cd9aa3",
+    "wire02/tests/view.js": "f0a16f6b2d5053f471f3734eda19383354640eef132840e2c6601a834c8abc3a"
+  },
+  "prior2973": "66b6af7b6d1fe20bf16e427e0da982c62e4b8a5b6436d204cab7fc7049bf9c86",
+  "limits": "Only new synthetic cases with fresh IDs, in-memory RoutingHttp. No real data, external calls, payment, engine or device network tests."
+}

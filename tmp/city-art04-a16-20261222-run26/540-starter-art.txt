@@ -1,0 +1,430 @@
+{
+  "exit": 0,
+  "state": {
+    "zoom": 0.95,
+    "selectedId": null,
+    "gridSize": 6,
+    "buildings": [
+      {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      }
+    ],
+    "rows": [
+      {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 3,
+        "title": "主城 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      }
+    ],
+    "tiles": [
+      {
+        "gridX": 1,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 3,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "towers": [],
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 0,
+        "gridY": 2,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 1,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 0,
+        "gridY": 1,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 5,
+        "gridY": 3,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 1,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 1,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 1,
+        "gridY": 1,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 2,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 0,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 0,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 2,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 1,
+        "gridY": 3,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 2,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 5,
+        "gridY": 2,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 5,
+        "gridY": 1,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 1,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 0,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 3,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 1,
+        "gridY": 2,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 3,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 1,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 0,
+        "gridY": 3,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 5,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 5,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 5,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "towers": [],
+        "levelLabel": false,
+        "nameLabel": false
+      }
+    ],
+    "previews": [],
+    "referenceStage": true,
+    "buildMode": false,
+    "contentWidth": 960,
+    "contentHeight": 540
+  },
+  "requests": 330,
+  "fallbacks": 105,
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": {
+    "path": "../ironoath-layout-01a28c8e/c190/540-starter-art/city.png",
+    "bytes": 1068068,
+    "sha256": "cb7aa48409644825e4496ba9ac2bffb1539eed591af4e8b9ce101b3121e51945"
+  },
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": null,
+  "report": "D:\\tmp\\ironoath-layout-01a28c8e\\c190\\540-starter-art\\report.actual.json"
+}

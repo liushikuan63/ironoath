@@ -160,6 +160,15 @@ public interface SocialStore {
 
     Optional<Alliance> allianceOf(String playerId);
 
+    record AllianceSyncState(Alliance alliance, AllianceMemberSync sync) {}
+
+    /** 一起读取业务版本和上次同步的展示数据，首次同步时 sync 为空。 */
+    Optional<AllianceSyncState> allianceSyncState(String playerId);
+
+    /** 只更新成员同步字段。业务写或另一轮同步先完成则返回 false，由调用方重读。 */
+    boolean saveMemberSync(String allianceId, long expectedCursor, AllianceMemberSync next);
+
+
     /**
      * 一批玩家各自所属的联盟（playerId → 联盟），口径与逐个 {@link #allianceOf} 完全一致。
      *
@@ -270,6 +279,26 @@ public interface SocialStore {
      */
     void appendChat(String channelKey, ChatMessage message, int historyCap);
 
+    /** 仅由战报分享入口创建。频道由实际落库的聊天文档确定，凭据寿命跟随战报。 */
+    record PendingShare(String reportId, String ownerId, String requestId, String messageId, long expiresAt) {
+        public void validate(String channelKey, ChatMessage message, int historyCap) {
+            if (historyCap < 1 || expiresAt <= message.sentAt() || !message.messageId().equals(messageId)
+                    || !message.senderId().equals(ownerId) || !channelKey.startsWith(message.channel() + ":")
+                    || reportId == null || reportId.isBlank() || requestId == null || requestId.isBlank()) {
+                throw new IllegalArgumentException("战报分享凭据与消息不符或容量无效");
+            }
+        }
+    }
+
+    /** 消息与待确认凭据一起写入。普通聊天和消息裁剪不产生或删除凭据。 */
+    void appendSharedReport(String channelKey, ChatMessage message, int historyCap, PendingShare share);
+
+    /** 只返回这一频道及战报的有效凭据，惰性清理到期项。 */
+    List<PendingShare> pendingShares(String channelKey, String reportId, long now);
+
+    /** 正式分享账读回成功后逐条确认，保留同一战报的并发分享。 */
+    void confirmShare(String channelKey, PendingShare share);
+
     /** 同一频道/说话人递增投递，水位与追加原子写，历史裁剪不丢幂等事实。 */
     boolean appendChatOrdered(String channelKey, ChatMessage message, int historyCap, long sequence);
 
@@ -306,7 +335,14 @@ public interface SocialStore {
 
     /** 跨集结/军队文档的持久结清计划。先记计划，再取消/退出，最后逐人幂等退兵。 */
     record RallySettlement(String settlementId, String rallyId, String groupId, String quitterId,
-                           boolean abortDeparture, Map<String, Map<String, Long>> refunds) {
+                           boolean abortDeparture, Map<String, Map<String, Long>> refunds,
+                           Boolean refreshPower) {
+        // 旧日志缺字段时为 null。只有明确标记的到期退款需要第二阶段。
+        public RallySettlement(String settlementId, String rallyId, String groupId, String quitterId,
+                               boolean abortDeparture, Map<String, Map<String, Long>> refunds) {
+            this(settlementId, rallyId, groupId, quitterId, abortDeparture, refunds, null);
+        }
+
         public RallySettlement {
             java.util.LinkedHashMap<String, Map<String, Long>> copy = new java.util.LinkedHashMap<>();
             refunds.forEach((player, troops) -> copy.put(player, Map.copyOf(troops)));
@@ -320,7 +356,10 @@ public interface SocialStore {
     /** 包括已取消集结的未结清计划，不能只扫描 PREPARING。 */
     List<RallySettlement> pendingRallySettlementsOf(String groupId);
 
-    /** 所有退款已确认入档后才移除计划。军队凭据保留，防止删除响应丢失后的重放。 */
+    /** 包括已取消且没有出发计划的国家集结。此处只发现任务，不推断兵力已经提交。 */
+    List<RallySettlement> pendingRallyPowerRefreshes();
+
+    /** 退兵入档且所需战力刷新成功后才移除计划。军队凭据保留，防止删除响应丢失后的重放。 */
     void removeRallySettlement(String settlementId);
 
     /** 出发恢复日志；完整行军快照在首次建立行军之前冻结，恢复不会改出发时间/武将/目标。 */
@@ -447,6 +486,9 @@ public interface SocialStore {
      * 那等于把"谁在看你"透出去，而关注是轻社交，不是互加好友的半步审批。
      */
     void follow(String playerId, String targetPlayerId);
+
+    /** 原子检查名额并关注。已有目标保持原位置并返回 true，只有新增且无名额时返回 false。 */
+    boolean followIfRoom(String playerId, String targetPlayerId, long cap);
 
     /** 取消关注。不在名单里也是幂等成功。 */
     void unfollow(String playerId, String targetPlayerId);

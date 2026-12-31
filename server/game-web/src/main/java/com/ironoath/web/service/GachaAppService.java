@@ -3,7 +3,6 @@ package com.ironoath.web.service;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.common.log.TraceContext;
-import com.ironoath.common.num.FixedPoint;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.ConfigException;
@@ -166,21 +165,22 @@ public class GachaAppService {
      */
     public GachaProbResp probability(String poolId) {
         GachaCfg pool = requirePool(poolId);
+        GachaEngine.Pool enginePool = poolFactory.pool(pool);
         Map<Tier, List<HeroCfg>> byTier = poolFactory.heroesByTier();
 
         List<GachaProbItem> items = new ArrayList<>();
         // UP 档位由 UP 武将自己的稀有度决定，不写死 SSR：新手池 UP 的是一名 SR
-        Tier upTier = poolFactory.upTierOf(pool);
+        Tier upTier = enginePool.upTier();
         for (Tier tier : Tier.values()) {
             long tierRate = GachaPoolFactory.disclosedRate(pool, tier);
             List<HeroCfg> candidates = byTier.get(tier);
             if (candidates.isEmpty()) {
                 continue;
             }
-            // UP 武将在自己那一档单列，占该档的 upShare；其余同档武将平分剩下的部分。
+            // UP 武将在自己那一档单列，综合份额包含强保；其余同档武将平分剩下的部分。
             // 这样面板上每一行都是「抽到这个具体武将的概率」，加总恰好等于该档公示概率
             boolean isUpTier = tier == upTier;
-            long upShare = isUpTier ? FixedPoint.mul(tierRate, GachaPoolFactory.UP_SSR_SHARE) : 0L;
+            long upShare = isUpTier ? GachaPoolFactory.disclosedUpRate(enginePool, tierRate) : 0L;
             long restRate = tierRate - upShare;
             int restCount = isUpTier ? candidates.size() - 1 : candidates.size();
             long each = restCount > 0 ? restRate / restCount : 0L;
@@ -204,10 +204,9 @@ public class GachaAppService {
         for (Tier tier : Tier.values()) {
             tierRates.add(new TierRate(HeroRarity.valueOf(tier.name()), GachaPoolFactory.disclosedRate(pool, tier)));
         }
-        long ssrUpGuarantee = pool.upHeroId() == null ? 0L : GachaPoolFactory.UP_SSR_GUARANTEE_AFTER;
         return new GachaProbResp(pool.id(), pool.name(), pool.poolType().name(),
                 items, tierRates,
-                new PityRule(pool.ssrPity(), pool.srPity(), ssrUpGuarantee),
+                new PityRule(pool.ssrPity(), pool.srPity(), enginePool.upGuaranteeAfter()),
                 pool.disclosureText(), pool.costItemId(),
                 pool.costItemId() == null ? null : itemName(pool.costItemId()),
                 pool.costCount(), pool.lifetimeLimit(), timeService.serverNow(),
@@ -234,13 +233,12 @@ public class GachaAppService {
 
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
+        var requestClaim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId()));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doDraw(playerId, req, pool, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -420,9 +418,24 @@ public class GachaAppService {
         int limit = (int) configs.longParam("GACHA_HISTORY_LIMIT");
         long since = now - retentionDays * 86_400_000L;
         List<GachaLogStore.Entry> entries = new ArrayList<>(gachaLogs.query(playerId, since));
-        // 按抽取时刻倒序（最新的在前）：存储的返回顺序不该被当成契约，
-        // 一旦它改成倒序返回，这里不排序就会把最旧的 50 条当成「最近 50 条」下发
-        entries.sort((a, b) -> Long.compare(b.drawnAt(), a.drawnAt()));
+        // 同一十连共用毫秒时间戳。先排批次，再在批内倒排抽次，最后截取窗口。
+        // 同毫秒的不同请求沿用仓储首次返回的次序，不能用抽次推断两个请求的先后。
+        record Batch(long time, String requestId) {}
+        Map<Batch, Integer> batchOrder = new LinkedHashMap<>();
+        for (var entry : entries) {
+            batchOrder.putIfAbsent(new Batch(entry.drawnAt(), entry.requestId()), batchOrder.size());
+        }
+        entries.sort((a, b) -> {
+            int time = Long.compare(b.drawnAt(), a.drawnAt());
+            if (time != 0) {
+                return time;
+            }
+            if (a.requestId().equals(b.requestId())) {
+                return Integer.compare(b.drawIndex(), a.drawIndex());
+            }
+            return Integer.compare(batchOrder.get(new Batch(a.drawnAt(), a.requestId())),
+                    batchOrder.get(new Batch(b.drawnAt(), b.requestId())));
+        });
         List<com.ironoath.web.dto.generated.GachaRecord> records = new ArrayList<>(Math.min(limit, entries.size()));
         for (GachaLogStore.Entry entry : entries) {
             if (records.size() >= limit) {

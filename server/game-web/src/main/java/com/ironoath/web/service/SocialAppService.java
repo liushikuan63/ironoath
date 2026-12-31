@@ -4,6 +4,9 @@ import com.ironoath.core.resource.ResourceIds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,6 +17,8 @@ import com.ironoath.common.ErrorCode;
 import com.ironoath.common.time.DayKey;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
+import com.ironoath.core.army.ArmyState;
+import com.ironoath.core.army.ArmyVersionConflictException;
 import com.ironoath.core.idempotency.IdempotencyStore;
 import com.ironoath.core.lock.PlayerLock;
 import com.ironoath.core.nation.Nation;
@@ -31,6 +36,8 @@ import com.ironoath.web.dto.generated.AllianceDonateReq;
 import com.ironoath.web.dto.generated.AllianceDonateResp;
 import com.ironoath.web.dto.generated.AllianceIdReq;
 import com.ironoath.web.dto.generated.AllianceMember;
+import com.ironoath.web.dto.generated.AllianceSyncReq;
+import com.ironoath.web.dto.generated.AllianceSyncResp;
 import com.ironoath.web.dto.generated.AllianceApplicationListResp;
 import com.ironoath.web.dto.generated.AllianceDiscoveryView;
 import com.ironoath.web.dto.generated.ApplicantView;
@@ -98,6 +105,7 @@ import com.ironoath.web.dto.generated.SquadSelfReq;
 import com.ironoath.web.dto.generated.SquadView;
 import com.ironoath.web.social.SocialEventIds;
 import com.ironoath.web.social.SocialRulesAssembler;
+import com.ironoath.web.social.AllianceMemberSync;
 import com.ironoath.web.social.SocialStore;
 
 /**
@@ -187,6 +195,7 @@ public class SocialAppService {
     private final com.ironoath.web.security.ContentSecurityGuard contentSecurity;
     /** 关注列表的"在线"来自它（WS 网关的在线快照，见 {@link #follows}）。 */
     private final com.ironoath.web.ws.PushGateway pushGateway;
+    private final com.ironoath.web.web.ChatResponseBudget chatBudget;
 
     public SocialAppService(SocialStore store, SocialRulesAssembler rules, PlayerRepository players,
                             PlayerLock playerLock, IdempotencyStore idempotency, TimeService timeService,
@@ -205,7 +214,9 @@ public class SocialAppService {
                             com.ironoath.web.quest.QuestEvents questEvents,
                             org.springframework.context.ApplicationEventPublisher events,
                             com.ironoath.web.security.ContentSecurityGuard contentSecurity,
-                            com.ironoath.web.ws.PushGateway pushGateway) {
+                            com.ironoath.web.ws.PushGateway pushGateway,
+                            com.ironoath.web.web.ChatResponseBudget chatBudget) {
+        this.chatBudget = chatBudget;
         this.store = store;
         this.rules = rules;
         this.players = players;
@@ -238,7 +249,7 @@ public class SocialAppService {
     /** 创建小队。发起人即队长，前置是主城等级与开服天数（B10 §1）。 */
     public SocialSummaryResp squadCreate(String playerId, SquadCreateReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 PlayerSave save = requirePlayer(playerId);
@@ -264,7 +275,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -272,7 +283,7 @@ public class SocialAppService {
     /** 加入小队。人数上限由 {@link Squad#memberCap} 按「小队等级 + 队长主城等级」两个条件算。 */
     public SocialSummaryResp squadJoin(String playerId, SquadIdReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 if (store.squadOf(playerId).isPresent()) {
@@ -294,7 +305,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -339,7 +350,7 @@ public class SocialAppService {
     /** 退出小队。队长不能直接退（先转让或解散），否则小队会剩下没有责任人的成员。 */
     public SocialSummaryResp squadLeave(String playerId, SquadSelfReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Squad squad = requireSquad(playerId);
@@ -354,7 +365,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -362,7 +373,7 @@ public class SocialAppService {
     /** 踢人。权限位 KICK_MEMBER 由 PermissionMatrix 裁决（验收 4：不在代码里硬编码）。 */
     public SocialSummaryResp squadKick(String playerId, SquadMemberReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Squad squad = requireSquad(playerId);
@@ -386,7 +397,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -397,7 +408,7 @@ public class SocialAppService {
     public SocialSummaryResp allianceCreate(String playerId,
                                             com.ironoath.web.dto.generated.AllianceCreateReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 PlayerSave save = requirePlayer(playerId);
@@ -458,7 +469,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -500,7 +511,7 @@ public class SocialAppService {
     /** 申请入盟。 */
     public SocialSummaryResp allianceApply(String playerId, AllianceIdReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 if (store.allianceOf(playerId).isPresent()) {
@@ -529,7 +540,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -562,17 +573,16 @@ public class SocialAppService {
         for (String applicantId : page) {
             // 昵称与城等都走服务端那一份：客户端没有玩家表，拿 id 猜出来的名字就是第二真源
             PlayerBrief brief = briefs.get(applicantId);
-            // 读不到档的两条兜底与改之前那两个助手逐字同口径（昵称回 id、城等回 0）：
-            // "申请还挂着但人已消失"是删号后的正常状态，客户端要靠它画出一行而不是少一行
+            // 删号后申请可能仍在。编号供审核使用，缺档时保留这一行并标明昵称和城级未知。
             rows.add(new ApplicantView(applicantId,
-                    brief == null ? applicantId : brief.nickName(),
+                    brief == null ? PlayerDtoMapper.UNKNOWN_PLAYER_NAME : brief.nickName(),
                     brief == null ? 0 : brief.cityLevel()));
         }
         return new AllianceApplicationListResp(rows, applicantIds.size(), limit, now);
     }
     public SocialSummaryResp allianceReview(String playerId, AllianceReviewReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -610,7 +620,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -626,7 +636,7 @@ public class SocialAppService {
      */
     public SocialSummaryResp squadTransfer(String playerId, SquadMemberReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Squad squad = requireSquad(playerId);
@@ -644,7 +654,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -663,7 +673,7 @@ public class SocialAppService {
      */
     public SocialSummaryResp squadDisband(String playerId, SquadSelfReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Squad squad = requireSquad(playerId);
@@ -698,7 +708,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -714,7 +724,7 @@ public class SocialAppService {
      */
     public SocialSummaryResp allianceExpand(String playerId, AllianceSelfReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -747,7 +757,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -760,7 +770,7 @@ public class SocialAppService {
      */
     public SocialSummaryResp allianceKick(String playerId, AllianceMemberReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -789,7 +799,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -797,7 +807,7 @@ public class SocialAppService {
     /** 转让盟主。只有盟主能做（域里也挡一层，这里是给出正确错误码的那一层）。 */
     public SocialSummaryResp allianceTransfer(String playerId, AllianceMemberReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -824,7 +834,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -838,7 +848,7 @@ public class SocialAppService {
      */
     public SocialSummaryResp allianceSetRole(String playerId, AllianceRoleReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -873,7 +883,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -891,7 +901,7 @@ public class SocialAppService {
     public SocialSummaryResp allianceLeave(String playerId,
                                            com.ironoath.web.dto.generated.AllianceSelfReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -907,7 +917,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -951,7 +961,7 @@ public class SocialAppService {
     public SocialSummaryResp allianceDisband(String playerId,
                                              com.ironoath.web.dto.generated.AllianceSelfReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -983,7 +993,7 @@ public class SocialAppService {
                 return summary(playerId, now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -996,7 +1006,7 @@ public class SocialAppService {
      */
     public AllianceDonateResp allianceDonate(String playerId, AllianceDonateReq req) {
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -1065,7 +1075,7 @@ public class SocialAppService {
                         donation.dailyCap(), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -1085,7 +1095,7 @@ public class SocialAppService {
      */
     public AllianceTechResp allianceTech(String playerId, AllianceTechReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -1145,7 +1155,7 @@ public class SocialAppService {
                         research.fundCost(), research.fundAfter(), research.effectFixed(), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -1198,11 +1208,14 @@ public class SocialAppService {
                         squadBlocked == null ? null : squadBlocked.reason()),
                 new SocialCreatePolicy(allianceBlocked == null, cost, GOLD_RESOURCE_ID,
                         allianceBlocked == null ? null : allianceBlocked.reason()),
-                now);
+                allianceBlocked == null ? null : allianceBlocked.disbandProtectedUntil(), now);
     }
 
-    /** 一条创建门的结论：错误码留给写路径抛异常，读路径只取那句人话。 */
-    private record CreateBlock(ErrorCode code, String reason) {
+    /** 读写共用一次判断。仅解散保护带到期时刻，避免客户端从中文原因中反解秒数。 */
+    private record CreateBlock(ErrorCode code, String reason, Long disbandProtectedUntil) {
+        CreateBlock(ErrorCode code, String reason) {
+            this(code, reason, null);
+        }
     }
 
     private CreateBlock squadCreateBlock(String playerId, PlayerSave save, long now) {
@@ -1220,7 +1233,7 @@ public class SocialAppService {
         long protectedUntil = store.disbandProtectedUntil(playerId);
         if (now < protectedUntil) {
             return new CreateBlock(ErrorCode.ALLIANCE_DISBAND_PROTECTED,
-                    "还需等待 " + ((protectedUntil - now + 999L) / 1000L) + " 秒");
+                    "还需等待 " + ((protectedUntil - now + 999L) / 1000L) + " 秒", protectedUntil);
         }
         String locked = Alliance.checkUnlock(save.cityLevel(), dayOffset(now), rules.allianceRules());
         if (locked != null) {
@@ -1306,7 +1319,7 @@ public class SocialAppService {
 
     /** 帮助一条请求。 */
     public HelpResp help(String playerId, String helpRequestId, long now) {
-        return doHelp(playerId, List.of(helpRequestId), now);
+        return doHelp(playerId, List.of(helpRequestId), now, false);
     }
 
     /**
@@ -1323,10 +1336,10 @@ public class SocialAppService {
                 candidates.add(row.requestId());
             }
         }
-        return doHelp(playerId, candidates, now);
+        return doHelp(playerId, candidates, now, true);
     }
 
-    private HelpResp doHelp(String playerId, List<String> requestIds, long now) {
+    private HelpResp doHelp(String playerId, List<String> requestIds, long now, boolean helpAll) {
         // 本人的昵称只读一次：它原来落在下面的循环里，乘数 = 本次真正帮到的条数（一键帮助能一次
         // 帮满当天的额度），而每次读的都是同一个人的整份存档。
         // 刻意"用到才读"而不是提到循环外：全部跳过的批次本来一次存档都不该读。
@@ -1335,35 +1348,77 @@ public class SocialAppService {
         int skipped = 0;
         long speedup = 0L;
         for (String requestId : requestIds) {
-            Optional<SocialStore.HelpRequest> found = store.helpRequest(requestId);
+            Optional<SocialStore.HelpRequest> found;
+            try {
+                found = store.helpRequest(requestId);
+            } catch (RuntimeException failure) {
+                if (!helpAll) {
+                    throw failure;
+                }
+                // 尚未记账。保留该请求供下次帮助，继续处理余项。
+                LOG.warn("一键帮助读取求助单失败 request={}", requestId, failure);
+                skipped++;
+                continue;
+            }
             if (found.isEmpty()) {
                 skipped++;
                 continue;
             }
             SocialStore.HelpRequest request = found.get();
-            if (request.fromPlayerId().equals(playerId)) {
+            if (request.fromPlayerId().equals(playerId) || expired(request, now)) {
                 skipped++;
                 continue;
             }
             String targetKey = helpKey(request);
-            if (helpLedger.alreadyHelped(playerId, targetKey, now)) {
-                skipped++;
-                continue;
+            ArmyState army = null;
+            if (armyRequest(request)) {
+                if (helpLedger.alreadyHelped(playerId, targetKey, now)) {
+                    skipped++;
+                    continue;
+                }
+                if (helpLedger.remainingToday(playerId, now) == 0) {
+                    break;
+                }
+                try {
+                    army = currentArmy(request, now);
+                    // 读军队期间可能已取消。记账前再核一次请求，不能用旧快照扣额。
+                    if (army == null || store.helpRequest(requestId).isEmpty()) {
+                        skipped++;
+                        continue;
+                    }
+                } catch (RuntimeException ex) {
+                    // 读取失败时保留请求，允许下一次再帮，继续处理本批其他玩家。
+                    LOG.warn("军队互助读取失败 request={}", requestId, ex);
+                    skipped++;
+                    continue;
+                }
             }
-            HelpLedger.Outcome outcome = helpLedger.help(playerId, targetKey, now);
+            HelpLedger.Outcome outcome;
+            // 检查与扣额共用一把锁，读写玩家存档和处理事件都在锁外。
+            synchronized (helpLedger) {
+                if (helpLedger.alreadyHelped(playerId, targetKey, now)) {
+                    skipped++;
+                    continue;
+                }
+                outcome = helpLedger.help(playerId, targetKey, now);
+            }
             if (outcome == null) {
                 // 额度用完了：照实返回已帮到的数量，而不是报错 ——
                 // 已经帮上的那几次是有效的，整批失败会让玩家以为自己白点了
                 break;
             }
+            if (!applyHelpToTarget(request, army, outcome, now)) {
+                // 已扣额度沿用原账本。确定没有写入时，跳过这一条的计数、任务和通知。
+                skipped++;
+                continue;
+            }
             helped++;
             speedup += outcome.grantedFixed();
-            applyHelpToTarget(request, outcome.grantedFixed(), now);
             store.markHelped(requestId);
             // 帮一次算一次（目标不细分）：B12 §1 的 HELP_SQUAD
             questEvents.progress(playerId, com.ironoath.core.quest.GoalType.HELP_SQUAD, null, 1L, now);
             if (helperName == null) {
-                helperName = nickname(playerId);
+                helperName = PlayerDtoMapper.displayName(players.findByPlayerId(playerId).orElse(null));
             }
             store.pushEvent(request.fromPlayerId(), event("HELP_RECEIVED",
                     helperName + " 帮助了你：" + request.targetDesc(), null, requestId, now));
@@ -1388,25 +1443,24 @@ public class SocialAppService {
      * <p><b>只落库、不碰账本</b>：这次实际授予多少比例由 {@code HelpLedger} 说了算，
      * 本方法只负责把它乘到目标的原始总时长上（那才是"目标自己的属性"）。
      */
-    private void applyHelpToTarget(SocialStore.HelpRequest request, long grantedFixed, long now) {
-        if (request.targetKey() == null || request.targetKey().isBlank()) {
-            return;
+    private boolean applyHelpToTarget(SocialStore.HelpRequest request, ArmyState army,
+                                      HelpLedger.Outcome outcome, long now) {
+        long grantedFixed = outcome.grantedFixed();
+        if (grantedFixed <= 0L || request.targetKey() == null || request.targetKey().isBlank()) {
+            return true;
         }
-        String ownerId = request.fromPlayerId();
-        try {
-            if (HelpTargetKind.BUILDING.name().equals(request.kind())) {
-                applyToBuilding(ownerId, request.targetKey(), grantedFixed, now);
-            } else if (HelpTargetKind.TRAINING.name().equals(request.kind())) {
-                applyToArmy(ownerId, true, request.targetKey(), grantedFixed, now);
-            } else if (HelpTargetKind.TREATING.name().equals(request.kind())) {
-                applyToArmy(ownerId, false, request.targetKey(), grantedFixed, now);
+        if (army != null) {
+            return applyToArmy(request, army, outcome, now);
+        }
+        if (HelpTargetKind.BUILDING.name().equals(request.kind())) {
+            try {
+                applyToBuilding(request.fromPlayerId(), request.targetKey(), grantedFixed, now);
+            } catch (RuntimeException e) {
+                LOG.info("建筑帮助加速没有落点 owner={} target={} 原因={}",
+                        request.fromPlayerId(), request.targetKey(), e.getMessage());
             }
-        } catch (RuntimeException e) {
-            // 目标已经完成、或被取消/移除：这次帮助在账上算数（额度与事件都已发生），
-            // 但没有可加速的对象。记一条而不是抛，理由见方法注释
-            LOG.info("帮助加速没有落点（目标可能已完成或被移除）owner={} kind={} target={} 原因={}",
-                    ownerId, request.kind(), request.targetKey(), e.getMessage());
         }
+        return true;
     }
 
     /**
@@ -1417,45 +1471,129 @@ public class SocialAppService {
      * 关于"什么算在升级中"的判定。
      */
     private void applyToBuilding(String ownerId, String buildingId, long grantedFixed, long now) {
-        com.ironoath.core.city.CityState city = cities.findByPlayerId(ownerId).orElse(null);
-        if (city == null) {
+        // 互助与城主收割可能交错，旧倒计时只能配同一次读取的版本写回。
+        var loaded = cities.findVersionedByPlayerId(ownerId).orElse(null);
+        if (loaded == null) {
             return;
         }
-        long version = cities.versionOf(ownerId);
+        var city = loaded.state();
         long applied = city.speedUpByRatio(buildingId, grantedFixed, now);
         if (applied > 0L) {
-            cities.save(ownerId, city, version);
+            cities.save(ownerId, city, loaded.version());
             LOG.info("帮助加速已落到建筑 owner={} building={} 提前={}秒", ownerId, buildingId, applied);
         }
     }
 
-    /**
-     * 落到军队上：训练按兵种定位到队列里的那一批，治疗是玩家全局唯一的那份倒计时。
-     *
-     * <p>同样只写回「真的提前了」的情况：训练已完成、治疗已收割时领域方法返回 0。
-     */
-    private void applyToArmy(String ownerId, boolean training, String targetKey,
-                             long grantedFixed, long now) {
-        com.ironoath.core.army.ArmyState army = armies.findByPlayerId(ownerId).orElse(null);
+    private static boolean expired(SocialStore.HelpRequest request, long now) {
+        return request.finishAt() > 0L && request.finishAt() <= now;
+    }
+
+    private static boolean armyRequest(SocialStore.HelpRequest request) {
+        return (HelpTargetKind.TRAINING.name().equals(request.kind())
+                && request.requestId().startsWith(ArmyAppService.TRAIN_HELP_PREFIX))
+                || (HelpTargetKind.TREATING.name().equals(request.kind())
+                && request.requestId().startsWith(ArmyAppService.TREAT_HELP_PREFIX));
+    }
+
+    /** 原截止时间相同的下一批也有自己的编号。道具加速改变截止时间，不改变编号。 */
+    private ArmyState currentArmy(SocialStore.HelpRequest request, long now) {
+        String owner = request.fromPlayerId();
+        ArmyState army = armies.findByPlayerId(owner).orElse(null);
+        if (armyRemainingSeconds(request, army, now) > 0L) {
+            return army;
+        }
+        helpRequests.withdrawRequest(request.requestId());
+        return null;
+    }
+
+    private static long armyRemainingSeconds(SocialStore.HelpRequest request, ArmyState army, long now) {
         if (army == null) {
-            return;
+            return 0L;
         }
-        long version = armies.versionOf(ownerId);
-        long applied = training
-                ? army.speedUpTrainingByRatio(targetKey, grantedFixed, now)
-                : army.speedUpTreatmentByRatio(grantedFixed, now);
-        if (applied > 0L) {
-            armies.save(ownerId, army, version);
-            LOG.info("帮助加速已落到军队 owner={} 类型={} 目标={} 提前={}秒",
-                    ownerId, training ? HelpTargetKind.TRAINING : HelpTargetKind.TREATING,
-                    targetKey, applied);
+        String owner = request.fromPlayerId();
+        if (HelpTargetKind.TRAINING.name().equals(request.kind())) {
+            var task = army.queue().get(request.targetKey());
+            if (task == null || !request.requestId().equals(ArmyAppService.trainingHelpId(owner, task))) {
+                return 0L;
+            }
+            return task.remainingSeconds(now);
         }
+        String treatmentId = army.treatmentId();
+        if (treatmentId == null || !ArmyAppService.treatmentTargetKey(treatmentId).equals(request.targetKey())
+                || !ArmyAppService.treatmentHelpId(owner, treatmentId).equals(request.requestId())) {
+            return 0L;
+        }
+        return army.treatRemainingSeconds(now);
+    }
+
+    /** 仅重试确定未写的冲突。换批和保存回执未知沿用原记账规则，避免把一次帮助写到两批。 */
+    private boolean applyToArmy(SocialStore.HelpRequest request, ArmyState army,
+                                HelpLedger.Outcome outcome, long now) {
+        String owner = request.fromPlayerId();
+        boolean training = HelpTargetKind.TRAINING.name().equals(request.kind());
+        for (int attempt = 0; attempt < 3; attempt++) {
+            long version;
+            long applied;
+            try {
+                if (attempt > 0) {
+                    army = currentArmy(request, now);
+                    if (army == null) {
+                        return true;
+                    }
+                }
+                version = armies.versionOf(owner);
+                applied = training
+                        ? army.applyTrainingHelpMillis(request.targetKey(), outcome.grantedFixed(), outcome.totalFixed(), now)
+                        : army.applyTreatmentHelpMillis(outcome.grantedFixed(), outcome.totalFixed(), now);
+            } catch (RuntimeException failure) {
+                LOG.warn("军队互助写入前失败 request={}", request.requestId(), failure);
+                return false;
+            }
+            if (applied <= 0L) {
+                return true;
+            }
+            try {
+                armies.save(owner, army, version);
+            } catch (ArmyVersionConflictException conflict) {
+                continue;
+            } catch (RuntimeException uncertain) {
+                LOG.warn("军队互助保存结果未知 request={}", request.requestId(), uncertain);
+                return true;
+            }
+            long finishAt = training ? army.queue().get(request.targetKey()).finishAt() : army.treatFinishAt();
+            if (finishAt <= now) {
+                helpRequests.withdrawRequest(request.requestId());
+            }
+            LOG.info("帮助加速已落到军队 owner={} 类型={} 目标={} 提前={}毫秒",
+                    owner, request.kind(), request.targetKey(), applied);
+            return true;
+        }
+        LOG.warn("军队互助连续版本冲突，加速未写入 request={}", request.requestId());
+        return false;
     }
 
     private static String helpKey(SocialStore.HelpRequest request) {
         // 目标键要能唯一标识「谁的哪一件事」：只用 playerId 的话，
         // 同一个人同时升级两个建筑就只能被帮一次
         return request.fromPlayerId() + ":" + request.requestId();
+    }
+
+    /** 军队求助登记的是初始截止时间。列表只读现有批次，真正扣额前另取最新快照。 */
+    private Map<String, ArmyState> helpArmies(List<SocialStore.HelpRequest> requests) {
+        Set<String> owners = requests.stream()
+                .filter(SocialAppService::armyRequest)
+                .map(SocialStore.HelpRequest::fromPlayerId)
+                .collect(Collectors.toSet());
+        if (owners.isEmpty()) {
+            return Map.of();
+        }
+        try {
+            return armies.findByPlayerIds(owners);
+        } catch (RuntimeException failure) {
+            // 军队读取失败时仍可帮助建筑，保留原求助供下次刷新。
+            LOG.warn("互助列表批读军队失败，涉及玩家数={}", owners.size(), failure);
+            return Map.of();
+        }
     }
 
     /**
@@ -1470,21 +1608,27 @@ public class SocialAppService {
      */
     private HelpBoard helpBoard(String playerId, long now) {
         int remaining = Math.max(0, helpLedger.remainingToday(playerId, now));
+        List<SocialStore.HelpRequest> requests = store.helpRequests().stream()
+                .filter(request -> !request.fromPlayerId().equals(playerId) && !expired(request, now))
+                .toList();
+        Map<String, ArmyState> snapshots = helpArmies(requests);
         List<HelpRequestView> rows = new ArrayList<>();
         int pending = 0;
-        for (SocialStore.HelpRequest request : store.helpRequests()) {
-            if (request.fromPlayerId().equals(playerId)) {
-                continue;   // 不能帮自己
-            }
-            if (request.finishAt() > 0L && request.finishAt() <= now) {
-                continue;   // 已经完成了，帮它没有意义
+        for (SocialStore.HelpRequest request : requests) {
+            long remainingSeconds;
+            if (armyRequest(request)) {
+                remainingSeconds = armyRemainingSeconds(request, snapshots.get(request.fromPlayerId()), now);
+                if (remainingSeconds <= 0L) {
+                    continue;
+                }
+            } else {
+                remainingSeconds = request.finishAt() > 0L
+                        ? Math.max(0L, (request.finishAt() - now) / 1000L) : 0L;
             }
             boolean helped = helpLedger.alreadyHelped(playerId, helpKey(request), now);
             if (!helped) {
                 pending++;
             }
-            long remainingSeconds = request.finishAt() > 0L
-                    ? Math.max(0L, (request.finishAt() - now) / 1000L) : 0L;
             rows.add(new HelpRequestView(request.requestId(), request.fromPlayerId(),
                     request.fromPlayerName(), HelpTargetKind.valueOf(request.kind()),
                     request.targetDesc(), remainingSeconds, request.helpedCount(), helped));
@@ -1504,7 +1648,32 @@ public class SocialAppService {
     /** GET /social/helpRequests（B10 验收 6 的数据源）。 */
     public SocialHelpListResp helpList(String playerId, long now) {
         HelpBoard board = helpBoard(playerId, now);
-        return new SocialHelpListResp(board.rows(), board.pending(), board.remainingToday(), now);
+        return new SocialHelpListResp(requesterNames(board.rows()), board.pending(), board.remainingToday(), now);
+    }
+
+    /** 旧请求曾以编号代替昵称。只为列表上缺名的行补一次批读，红点与一键帮助无需昵称。 */
+    private List<HelpRequestView> requesterNames(List<HelpRequestView> rows) {
+        List<String> owners = rows.stream().filter(SocialAppService::needsRequesterName)
+                .map(HelpRequestView::fromPlayerId).distinct().toList();
+        if (owners.isEmpty()) {
+            return rows;
+        }
+        Map<String, PlayerBrief> briefs = players.findBriefs(owners);
+        return rows.stream().map(row -> {
+            if (!needsRequesterName(row)) {
+                return row;
+            }
+            PlayerBrief brief = briefs.get(row.fromPlayerId());
+            String name = brief == null ? PlayerDtoMapper.UNKNOWN_PLAYER_NAME : brief.nickName();
+            return new HelpRequestView(row.requestId(), row.fromPlayerId(), name, row.kind(),
+                    row.targetDesc(), row.remainingSeconds(), row.helpedCount(), row.alreadyHelped());
+        }).toList();
+    }
+
+    private static boolean needsRequesterName(HelpRequestView row) {
+        String name = row.fromPlayerName();
+        return name == null || name.isBlank() || name.equals(row.fromPlayerId())
+                || name.equals(PlayerDtoMapper.UNKNOWN_PLAYER_NAME);
     }
 
     /** 同组织的成员（小队 + 联盟），用于帮助请求与被攻击通知的推送范围。 */
@@ -1588,13 +1757,18 @@ public class SocialAppService {
         if (content.isEmpty()) {
             throw new BizException(ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "消息内容不得为空");
         }
-        // 送检排在限流之后：限流是"你发太快"，送检是"这句能不能发"，
-        // 顺序反了会让被限流的消息也白跑一次外部调用（而外部调用是这四处里最贵的一步）。
-        // 送检排在限流之后：限流是"你发太快"，送检是"这句能不能发"，
-        // 顺序反了会让被限流的消息也白跑一次外部调用（而外部调用是这四处里最贵的一步）。
-        // 这一次读取供三处复用：送检要的 deviceId、消息里的昵称、玩家不存在时的回退。
-        // 原来这三处各读一次整份存档（资源表 / PVP 账本 / 科技 / 礼包弹窗账本 / 头像框集合）。
+        // 复用同一份档案。先按落库消息预检字节，再送检、限流和发布，超限重试不留下状态。
         PlayerSave self = players.findByPlayerId(playerId).orElse(null);
+        SocialStore.ChatMessage message = new SocialStore.ChatMessage(
+                // 不与内容、时刻、发送者挂钩：原先那串（playerId + now + content.hashCode）里，
+                // hashCode 不是单射（"Aa" 与 "BB" 同码是 Java 的经典例子），所以"同一毫秒 + 不同内容
+                // 但同码"的两条会得到同一个 id —— 而 /chat/list 的游标就是按 id 定位的，
+                // 撞上的表现不是报错，是翻页时静默少一条，客户端无从发现。
+                // 与 march_ / battle_ 同一套随机 id 约定：id 只负责唯一，可读性靠前缀。
+                "msg_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16),
+                channel.name(), playerId, (self == null ? playerId : self.nickName()), content, now);
+        int historyCap = (int) configs.longParam("CHAT_LOCAL_HISTORY_MAX");
+        chatBudget.requireReadable(toMessageView(message), historyCap);
         contentSecurity.requireCleanForAccount(self == null ? null : self.deviceId(),
                 com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
                 content, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "消息内容");
@@ -1613,15 +1787,6 @@ public class SocialAppService {
             throw new BizException(ErrorCode.SOCIAL_CHAT_RATE_LIMITED,
                     "同一句话 " + (verdict.retryAfterMillis() / 1000L + 1L) + " 秒后才能再发");
         }
-        SocialStore.ChatMessage message = new SocialStore.ChatMessage(
-                // 不与内容、时刻、发送者挂钩：原先那串（playerId + now + content.hashCode）里，
-                // hashCode 不是单射（"Aa" 与 "BB" 同码是 Java 的经典例子），所以"同一毫秒 + 不同内容
-                // 但同码"的两条会得到同一个 id —— 而 /chat/list 的游标就是按 id 定位的，
-                // 撞上的表现不是报错，是翻页时静默少一条，客户端无从发现。
-                // 与 march_ / battle_ 同一套随机 id 约定：id 只负责唯一，可读性靠前缀。
-                "msg_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16),
-                channel.name(), playerId, (self == null ? playerId : self.nickName()), content, now);
-        int historyCap = (int) configs.longParam("CHAT_LOCAL_HISTORY_MAX");
         if (sequence > 0) requireConversationChannel(playerId, expectedPeer, channel, expectedChannelKey,
                 requireChannelKey(channel, playerId, req.toPlayerId()));
         boolean appended = sequence == 0;
@@ -1690,14 +1855,26 @@ public class SocialAppService {
         events.publishEvent(new com.ironoath.web.social.ChatReadEvent(now));
         int historyCap = (int) configs.longParam("CHAT_LOCAL_HISTORY_MAX");
         int limit = (int) Math.min(Math.max(1, req.limit()), historyCap);
-        List<SocialStore.ChatMessage> page = store.chat(channelKey, req.beforeMessageId(), limit + 1);
-        boolean hasMore = page.size() > limit;
-        // 多取的一条只判游标，拉黑过滤仍在截取原始页之后进行。
-        List<SocialStore.ChatMessage> messages = withoutBlocked(
-                page.subList(Math.max(0, page.size() - limit), page.size()), playerId);
-        List<ChatMessageView> views = new ArrayList<>(messages.size());
-        for (SocialStore.ChatMessage message : messages) {
-            views.add(toMessageView(message));
+        // 同一次频道快照覆盖整个保留范围。只取 limit + 1 时，整窗被屏蔽便失去续页 ID。
+        List<SocialStore.ChatMessage> history = store.chat(channelKey, req.beforeMessageId(), historyCap);
+        Set<String> blocked = Set.copyOf(store.blockedPlayers(playerId));
+        var readable = chatBudget.readableRows(historyCap, now);
+        List<ChatMessageView> views = new ArrayList<>();
+        boolean hasMore = false;
+        // 仍以原始窗口为界，不用更早的消息填补部分屏蔽的页。跳过空窗，向前多找一条可读消息。
+        for (int end = history.size(); end > 0 && !hasMore; end -= limit) {
+            boolean lookingAhead = !views.isEmpty();
+            for (int i = Math.max(0, end - limit); i < end; i++) {
+                var row = history.get(i);
+                if (blocked.contains(row.senderId())) continue;
+                ChatMessageView view = toMessageView(row);
+                if (!readable.test(view)) continue;
+                if (lookingAhead) {
+                    hasMore = true;
+                    break;
+                }
+                views.add(view);
+            }
         }
         // 本地缓存上限随响应下发：客户端没有配置表加载器，拿不到这张表；
         // 而**本地缓存留多少条没有服务端兜底**（请求里的 limit 有 —— 上面那行 Math.min）。
@@ -1715,14 +1892,11 @@ public class SocialAppService {
      */
     public FriendListView follow(String playerId, FollowReq req) {
         String target = requireFollowTarget(playerId, req);
-        if (!store.followedPlayers(playerId).contains(target)) {
-            long cap = configs.longParam("SOCIAL_FOLLOW_MAX");
-            if (store.followedPlayers(playerId).size() >= cap) {
-                throw new BizException(ErrorCode.SOCIAL_FOLLOW_LIMIT,
-                        "最多关注 " + cap + " 人，先取关几个");
-            }
+        long cap = configs.longParam("SOCIAL_FOLLOW_MAX");
+        if (!store.followIfRoom(playerId, target, cap)) {
+            throw new BizException(ErrorCode.SOCIAL_FOLLOW_LIMIT,
+                    "最多关注 " + cap + " 人，先取关几个");
         }
-        store.follow(playerId, target);
         LOG.info("已关注 playerId={} 目标={}", playerId, target);
         return buildFollows(playerId);
     }
@@ -1771,7 +1945,7 @@ public class SocialAppService {
             PlayerBrief brief = briefs.get(id);
             boolean online = pushGateway.isOnline(id);
             out.add(new FriendView(id,
-                    brief == null ? id : brief.nickName(),
+                    brief == null ? PlayerDtoMapper.UNKNOWN_PLAYER_NAME : brief.nickName(),
                     online,
                     online ? now : (brief == null ? 0L : brief.lastLoginAt())));
         }
@@ -1844,24 +2018,43 @@ public class SocialAppService {
         }
         long limit = configs.longParam("SOCIAL_REPORT_DAILY_LIMIT");
         long since = now - REPORT_WINDOW_MILLIS;
+        String detail = trim(req.detail());
+        AtomicBoolean writeStarted = new AtomicBoolean();
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
+        try {
+            if (!detail.isEmpty()) {
+                // 已满额时免送检。送检期间其他请求仍可写入，最终判定与留痕必须共用举报人的锁。
+                requireReportQuota(playerId, target, since, limit);
+                contentSecurity.requireClean(playerId,
+                        com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
+                        detail, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "举报说明");
+            }
+            return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
+                requireReportQuota(playerId, target, since, limit);
+                String reportId = "report_" + java.util.UUID.randomUUID().toString()
+                        .replace("-", "").substring(0, 16);
+                var record = new SocialStore.ReportRecord(reportId, playerId, target,
+                        req.messageId(), req.reason().name(), detail, now);
+                writeStarted.set(true);
+                store.appendReport(record);
+                LOG.info("举报已受理 reportId={} 举报人={} 目标={} 原因={} 消息={}",
+                        reportId, playerId, target, req.reason(), req.messageId());
+                return new ReportResp(reportId, now);
+            });
+        } catch (RuntimeException failure) {
+            // 写入或解锁异常可能发生在落账后。仅写前失败可立即重试，否则保留原去重窗口。
+            if (!writeStarted.get()) {
+                idempotency.releaseClaim(requestClaim);
+            }
+            throw failure;
+        }
+    }
+
+    private void requireReportQuota(String playerId, String target, long since, long limit) {
         if (store.reportCount(playerId, target, since) >= limit) {
             throw new BizException(ErrorCode.SOCIAL_REPORT_DUPLICATE,
                     "同一个人 24 小时内最多举报 " + limit + " 次：前面那条已经记下了，运营会看到");
         }
-        String detail = req.detail() == null ? null : req.detail().trim();
-        if (detail != null && !detail.isEmpty()) {
-            // 举报框同样是玩家自由输入 —— 不能因为它叫"举报"就免检（B22 验收 8）
-            contentSecurity.requireClean(playerId,
-                    com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
-                    detail, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "举报说明");
-        }
-        String reportId = "report_" + java.util.UUID.randomUUID().toString()
-                .replace("-", "").substring(0, 16);
-        store.appendReport(new SocialStore.ReportRecord(reportId, playerId, target,
-                req.messageId(), req.reason().name(), detail == null ? "" : detail, now));
-        LOG.info("举报已受理 reportId={} 举报人={} 目标={} 原因={} 消息={}",
-                reportId, playerId, target, req.reason(), req.messageId());
-        return new ReportResp(reportId, now);
     }
 
     /** 拉黑（幂等：已在名单里就是成功）。返回更新后的名单，界面直接照着画。 */
@@ -1931,31 +2124,6 @@ public class SocialAppService {
         }
     }
 
-    /**
-     * 频道消息过滤：我拉黑的人说的话，我看不到（B22 §一 3 的"频道过滤"）。
-     *
-     * <p><b>按观察者过滤，而不是从存储里删</b>：拉黑是"我不想看见"，不是"这句话不存在"——
-     * 别人（以及运营）仍然看得到原话，而"举报后消息消失"会让举报变成一种删除工具。
-     *
-     * <p>代价说清楚：过滤发生在取到窗口之后，所以被拉黑的人一多，这一屏能看到的条数会少于 limit
-     * （而 `hasMore` 说的是存储里还有没有）。这是可接受的：窗口本来就是"最近 200 条"的近似，
-     * 想要精确条数就得在存储层做过滤，那会让"某人看到的历史"变成一份需要物化的东西。
-     */
-    private List<SocialStore.ChatMessage> withoutBlocked(List<SocialStore.ChatMessage> messages,
-                                                         String viewerId) {
-        List<String> blocked = store.blockedPlayers(viewerId);
-        if (blocked.isEmpty()) {
-            return messages;
-        }
-        List<SocialStore.ChatMessage> out = new ArrayList<>(messages.size());
-        for (SocialStore.ChatMessage message : messages) {
-            if (!blocked.contains(message.senderId())) {
-                out.add(message);
-            }
-        }
-        return out;
-    }
-
     /** 举报的限频窗口：24 小时（契约 `SOCIAL_REPORT_DAILY_LIMIT` 的 why 里写着"同一目标 24h 内"）。 */
     private static final long REPORT_WINDOW_MILLIS = 24L * 3_600_000L;
 
@@ -1970,7 +2138,8 @@ public class SocialAppService {
      * <p>频道资格沿用 {@link #requireChannelKey}：未入盟的人分享到联盟频道拿到的错误码与
      * `/chat/send` 完全一致（{@code SOCIAL_CHAT_CHANNEL_INVALID}），而不是一句新造的"不能分享"。
      */
-    public SharedPost postSharedReport(String playerId, ChatChannel channel, String text, long now) {
+    public SharedPost postSharedReport(String playerId, ChatChannel channel, String text,
+                                       String requestId, String reportId, long expiresAt, long now) {
         if (channel == null) {
             throw new BizException(ErrorCode.PARAM_INVALID, "channel 不得为空");
         }
@@ -1978,24 +2147,50 @@ public class SocialAppService {
         if (content.isEmpty()) {
             throw new BizException(ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "分享内容不得为空");
         }
-        String channelKey = requireChannelKey(channel, playerId, null);
-        contentSecurity.requireClean(playerId,
-                com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
-                content, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "分享的战报");
-        ChatRateLimiter.Verdict verdict = chatLimiter.check(playerId, content, now);
-        if (!verdict.allowed()) {
-            throw new BizException(ErrorCode.SOCIAL_CHAT_RATE_LIMITED,
-                    "同一句话 " + (verdict.retryAfterMillis() / 1000L + 1L) + " 秒后才能再发");
+        IdempotencyStore.Claim requestClaim = acquire(requestId, now);
+        String channelKey;
+        SocialStore.ChatMessage message;
+        SocialStore.PendingShare share;
+        int historyCap;
+        try {
+            channelKey = requireChannelKey(channel, playerId, null);
+            message = new SocialStore.ChatMessage(
+                    "msg_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16),
+                    channel.name(), playerId, nickname(playerId), content, now);
+            historyCap = Math.toIntExact(configs.longParam("CHAT_LOCAL_HISTORY_MAX"));
+            share = new SocialStore.PendingShare(reportId, playerId, requestId, message.messageId(), expiresAt);
+            share.validate(channelKey, message, historyCap);
+            chatBudget.requireReadable(toMessageView(message), historyCap);
+            contentSecurity.requireClean(playerId,
+                    com.ironoath.web.security.ContentSecurityClient.Scene.SOCIAL_LOG,
+                    content, ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "分享的战报");
+            if (!channelKey.equals(channelKey(channel, playerId, null))) {
+                throw new BizException(ErrorCode.SOCIAL_CHAT_CHANNEL_INVALID, "分享期间所属组织已变化");
+            }
+            ChatRateLimiter.Verdict verdict = chatLimiter.check(playerId, content, now);
+            if (!verdict.allowed()) {
+                throw new BizException(ErrorCode.SOCIAL_CHAT_RATE_LIMITED,
+                        "同一句话 " + (verdict.retryAfterMillis() / 1000L + 1L) + " 秒后才能再发");
+            }
+        } catch (RuntimeException e) {
+            idempotency.releaseClaim(requestClaim);
+            throw e;
         }
-        SocialStore.ChatMessage message = new SocialStore.ChatMessage(
-                "msg_" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16),
-                channel.name(), playerId, nickname(playerId), content, now);
-        store.appendChat(channelKey, message, (int) configs.longParam("CHAT_LOCAL_HISTORY_MAX"));
-        return new SharedPost(channelKey, message.messageId());
+        // 进入写入后即使抛错也可能已经落库，保留请求号，避免重试发出第二条。
+        store.appendSharedReport(channelKey, message, historyCap, share);
+        return new SharedPost(channelKey, share);
     }
 
-    /** 分享落地的回执：写进了哪个频道键、那条消息的 id。 */
-    public record SharedPost(String channelKey, String messageId) {
+    /** 频道由服务端解析，凭据与消息同时落库。 */
+    public record SharedPost(String channelKey, SocialStore.PendingShare share) {
+    }
+
+    public List<SocialStore.PendingShare> pendingShares(String channelKey, String reportId, long now) {
+        return store.pendingShares(channelKey, reportId, now);
+    }
+
+    public void confirmShare(String channelKey, SocialStore.PendingShare share) {
+        store.confirmShare(channelKey, share);
     }
 
     /**
@@ -2052,12 +2247,14 @@ public class SocialAppService {
             case WORLD:
                 return "WORLD";
             case ALLIANCE: {
-                Optional<Alliance> alliance = store.allianceOf(playerId);
-                return alliance.map(value -> "ALLIANCE:" + value.id()).orElse(null);
+                return store.allianceOf(playerId)
+                        .filter(a -> !a.isDisbanded() && a.memberIds().contains(playerId))
+                        .map(a -> "ALLIANCE:" + a.id()).orElse(null);
             }
             case SQUAD: {
-                Optional<Squad> squad = store.squadOf(playerId);
-                return squad.map(value -> "SQUAD:" + value.id()).orElse(null);
+                return store.squadOf(playerId)
+                        .filter(s -> !s.isDisbanded() && s.memberIds().contains(playerId))
+                        .map(s -> "SQUAD:" + s.id()).orElse(null);
             }
             case PRIVATE: {
                 if (toPlayerId == null || toPlayerId.isBlank()) {
@@ -2185,8 +2382,32 @@ public class SocialAppService {
         if (found.isEmpty()) {
             return List.of();
         }
-        Alliance alliance = found.get();
-        List<String> memberIds = alliance.memberIds();
+        return allianceMembers(found.get(), found.get().memberIds(), now);
+    }
+
+    /** 同步展示变化不推进业务版本。并发捐献或另一端先刷新时，从新快照重算。 */
+    public AllianceSyncResp allianceSync(String playerId, AllianceSyncReq req, long now) {
+        for (int attempt = 0; attempt < 3; attempt++) {
+            var state = store.allianceSyncState(playerId)
+                    .orElseThrow(() -> new BizException(ErrorCode.ALLIANCE_NOT_FOUND, "playerId=" + playerId));
+            Alliance alliance = state.alliance();
+            // 缺档时用固定的未知时间，避免轮询时间本身制造一次成员变化。
+            var members = allianceMembers(alliance, alliance.memberIds(), 0L);
+            var previous = state.sync();
+            var current = AllianceMemberSync.refresh(previous, alliance.version(), members);
+            long expected = previous == null ? 0 : previous.cursor();
+            if (current == previous || store.saveMemberSync(alliance.id(), expected, current)) {
+                return current.response(alliance, req, now);
+            }
+        }
+        throw new BizException(ErrorCode.SYSTEM_ERROR, "联盟同步并发更新，请重试");
+    }
+
+    /** 使用同一份联盟快照，按成员顺序批量读取玩家摘要和所属小队。 */
+    public List<AllianceMember> allianceMembers(Alliance alliance, List<String> memberIds, long now) {
+        if (memberIds.isEmpty()) {
+            return List.of();
+        }
         // 走投影口而不是整档：成员行用的只有昵称、展示战力、最近活跃三项（收口清单 #425 的那一趟
         // 批量读省的是往返，这一格省的是 150 份整档的字节与反序列化）
         Map<String, PlayerBrief> briefs = players.findBriefs(memberIds);
@@ -2196,7 +2417,7 @@ public class SocialAppService {
             PlayerBrief brief = briefs.get(memberId);
             Squad squad = squads.get(memberId);
             out.add(new AllianceMember(memberId,
-                    brief == null ? memberId : brief.nickName(),
+                    brief == null ? PlayerDtoMapper.UNKNOWN_PLAYER_NAME : brief.nickName(),
                     brief == null ? 0L : brief.displayPower(),
                     com.ironoath.web.dto.generated.AllianceRole.valueOf(
                             String.valueOf(alliance.roleOf(memberId))),
@@ -2433,14 +2654,13 @@ public class SocialAppService {
         return ServerCalendar.daysSinceOpen(configs, now);
     }
 
-    private void acquire(String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String requestId, long now) {
         if (requestId == null || requestId.isBlank()) {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "社交域的写操作必须带 requestId");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        return idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
     }
 
     private static String trim(String value) {
@@ -2459,7 +2679,7 @@ public class SocialAppService {
      */
     public RallyResp squadRally(String playerId, SquadRallyReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Squad squad = store.squadOf(playerId).orElseThrow(() -> new BizException(
@@ -2477,7 +2697,7 @@ public class SocialAppService {
                 return new RallyResp(toRallyView(rally, now), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -2622,7 +2842,7 @@ public class SocialAppService {
     /** 发起联盟集结。人数上限与准备时长都按配置夹住，越界不拒绝（理由见 Rally.initiate 的注释）。 */
     public RallyResp allianceRally(String playerId, AllianceRallyReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Alliance alliance = requireAllianceOf(playerId);
@@ -2645,7 +2865,7 @@ public class SocialAppService {
                 return new RallyResp(toRallyView(rally, now), now);
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -2658,7 +2878,7 @@ public class SocialAppService {
      */
     public RallyResp nationRally(String playerId, NationRallyReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 String nationId = requireNationOf(playerId).id();
@@ -2685,7 +2905,7 @@ public class SocialAppService {
                 });
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -2693,7 +2913,7 @@ public class SocialAppService {
     /** 加入集结并承诺兵力（承诺即锁定：当场从城内军队扣除）。 */
     public RallyResp rallyJoin(String playerId, RallyJoinReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> withNationalRallyLock(req.rallyId(), () -> {
                 Rally rally = requireRally(req.rallyId(), now);
@@ -2706,15 +2926,14 @@ public class SocialAppService {
                 heroAppService.requireOnMarch(playerId, req.heroes());
                 requireMembership(playerId, rally);
                 requireJoinPermission(playerId, rally);
-                commitTroops(playerId, troops);
+                // 在仓储返回的副本上先判定名额。国家集结在同一把国家锁内重读并保存，
+                // 满员或重复加入时不写军队，扣兵失败时也不会把副本里的名额写回。
                 try {
                     rally.join(playerId, troops, req.heroes());
                 } catch (IllegalStateException e) {
-                    // 领域层拒绝（已满 / 重复加入）：扣掉的兵必须退回来，
-                    // 否则玩家会看到「兵少了但集结里没有我」
-                    refundTroops(playerId, troops);
                     throw new BizException(errorOfJoinFailure(e.getMessage()), e.getMessage());
                 }
+                commitTroops(playerId, troops, now);
                 store.saveRally(rally, expectedRallyVersion);
                 LOG.info("加入集结 rallyId={} playerId={} 承诺兵力={} 当前人数={}/{}",
                         rally.rallyId(), playerId, troops, rally.joinedCount(), rally.maxMembers());
@@ -2723,7 +2942,7 @@ public class SocialAppService {
                 return new RallyResp(toRallyView(rally, now), now);
             }));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -2731,7 +2950,7 @@ public class SocialAppService {
     /** 退出集结，承诺的兵力原路退回。发起人退出等于取消（没有人能替他指出兵）。 */
     public RallyResp rallyQuit(String playerId, RallyJoinReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> withNationalRallyLock(req.rallyId(), () -> {
                 Rally rally = requireRally(req.rallyId(), now);
@@ -2759,7 +2978,7 @@ public class SocialAppService {
                 return new RallyResp(toRallyView(rally, now), now);
             }));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -2767,7 +2986,7 @@ public class SocialAppService {
     /** 取消集结（只有发起人）。所有参与者的兵力原路退回。 */
     public RallyResp rallyCancel(String playerId, RallyJoinReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> withNationalRallyLock(req.rallyId(), () -> {
                 Rally rally = requireRally(req.rallyId(), now);
@@ -2788,7 +3007,7 @@ public class SocialAppService {
                 return new RallyResp(toRallyView(rally, now), now);
             }));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -2944,7 +3163,7 @@ public class SocialAppService {
         // 所以这里不再需要窄化；世界只有 512×512，越界坐标由 guardRally 判掉
         attackGuard.guardRally(playerId,
                 com.ironoath.core.world.Coord.of(coord.x(), coord.y()), maxSize, now);
-        commitTroops(playerId, troops);
+        commitTroops(playerId, troops, now);
         Rally rally;
         try {
             rally = Rally.initiate(rallyIdOf(playerId, now), scope, groupId, playerId,
@@ -3161,7 +3380,8 @@ public class SocialAppService {
                 Rally latest = store.rallyOf(rally.rallyId()).orElseThrow();
                 if (latest.status() == Rally.Status.PREPARING
                         && latest.joinedCount() < latest.minMembersRequired()) {
-                    com.ironoath.web.social.RallySettlementRecovery.settle(store, armies, latest, null, false);
+                    com.ironoath.web.social.RallySettlementRecovery.settle(store, armies, latest, null, false,
+                            SocialTargetType.PLAYER_CITY.name().equals(latest.targetType()));
                 }
                 return null;
             });
@@ -3195,9 +3415,10 @@ public class SocialAppService {
      * 「第一种兵少了，集结里却没有我」。{@code ArmyState.deduct} 是逐个 unitId 扣的，
      * 没有事务，所以校验必须发生在第一次扣之前。
      */
-    private void commitTroops(String playerId, Map<String, Long> troops) {
+    private void commitTroops(String playerId, Map<String, Long> troops, long now) {
         com.ironoath.core.army.ArmyState army = armies.findByPlayerId(playerId)
                 .orElseThrow(() -> new BizException(ErrorCode.RALLY_NO_TROOP, "你还没有军队，无法承诺兵力"));
+        army.collectTreated(now);
         for (Map.Entry<String, Long> entry : troops.entrySet()) {
             long have = army.countOf(entry.getKey());
             if (have < entry.getValue()) {
@@ -3208,6 +3429,9 @@ public class SocialAppService {
         long version = armies.versionOf(playerId);
         troops.forEach(army::deduct);
         armies.save(playerId, army, version);
+        if (army.collectedTreatmentId() != null) {
+            helpRequests.withdrawRequest(ArmyAppService.treatmentHelpId(playerId, army.collectedTreatmentId()));
+        }
     }
 
     /** 退回承诺的兵力（退出 / 取消 / 到点未出发）。 */

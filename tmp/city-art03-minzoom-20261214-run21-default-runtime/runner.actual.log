@@ -1,0 +1,65 @@
+{
+  "exit": 0,
+  "zoomBefore": 0.6,
+  "zoomAfter": 0.6,
+  "projectedAnchors": [
+    {
+      "configId": "main_city",
+      "gridX": 3,
+      "gridY": 3,
+      "found": true,
+      "layoutScale": 0.96,
+      "screenX": 477.12,
+      "screenY": 143.52000000000004
+    },
+    {
+      "configId": "barracks",
+      "gridX": 0,
+      "gridY": 2,
+      "found": true,
+      "layoutScale": 0.96,
+      "screenX": 364.8,
+      "screenY": 229.92000000000002
+    },
+    {
+      "configId": "warehouse",
+      "gridX": 4,
+      "gridY": 0,
+      "found": true,
+      "layoutScale": 0.96,
+      "screenX": 635.52,
+      "screenY": 126.24000000000004
+    },
+    {
+      "configId": "academy",
+      "gridX": 3,
+      "gridY": 1,
+      "found": true,
+      "layoutScale": 0.96,
+      "screenX": 664.3199999999999,
+      "screenY": 258.72
+    },
+    {
+      "configId": "farm",
+      "gridX": 0,
+      "gridY": 5,
+      "found": true,
+      "layoutScale": 0.96,
+      "screenX": 278.4,
+      "screenY": 293.28
+    }
+  ],
+  "screenshot": {
+    "path": "tmp/city-art03-minzoom-20261214-run21-default-runtime/city-art03-default-overview-960x360.png",
+    "bytes": 499160,
+    "sha256": "dc9f1e40e0bd831f79b434edb109f278d558bedd315638f9000b6a7a86fc057c"
+  },
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": null,
+  "report": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art03-minzoom-20261214-run21-default-runtime\\report.actual.json"
+}

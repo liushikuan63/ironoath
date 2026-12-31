@@ -1,0 +1,1837 @@
+{
+  "status": "PASS",
+  "scope": "offline-local-fixture-web-mobile",
+  "legacySha": "7fc2cdaf0dcc20d95e0b0c1f03c41f09c5d09cae02dbe6f4d75ee08475670a3f",
+  "baselinePanel": "4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe",
+  "candidatePanel": "6285559695b98cc00afd0280b50409bebb4438d49faf7ffaaf12f4d9c6f18a53",
+  "anchorSha": "e2bfc83d2523f3f307034f49795c2e8bb882f289fbe7c9d29a81c01fe9199f78",
+  "cases": [
+    {
+      "name": "360-north-art",
+      "buildings": 15,
+      "walls": 4,
+      "terrain": {
+        "left": 192,
+        "right": 768,
+        "top": -24,
+        "scale": 0.375
+      },
+      "screenshotHashes": [
+        "fb8dd6505fc45f27558ce615dcfcc1168ea587b10386480b8ce4e3de8215c5a1",
+        "8732c51aafc04b871fc71a53a7eae4ee366a0e11ddd7e21fe758bf9cac22ed8c"
+      ],
+      "central": {
+        "count": 199872,
+        "changed": 0,
+        "aboveTwo": 0,
+        "max": 0
+      },
+      "west": {
+        "terrain": {
+          "count": 37494,
+          "changed": 37234,
+          "aboveTwo": 36971,
+          "max": 203
+        },
+        "hud": {
+          "count": 31626,
+          "changed": 22680,
+          "aboveTwo": 18033,
+          "max": 143
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "east": {
+        "terrain": {
+          "count": 39262,
+          "changed": 39001,
+          "aboveTwo": 38833,
+          "max": 199
+        },
+        "hud": {
+          "count": 29858,
+          "changed": 21437,
+          "aboveTwo": 18649,
+          "max": 161
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "faults": {},
+      "shore": {
+        "count": 7488,
+        "changed": 5368,
+        "aboveTwo": 4996,
+        "max": 146
+      },
+      "roadDelta": 0
+    },
+    {
+      "name": "360-starter-art",
+      "buildings": 1,
+      "walls": 4,
+      "terrain": {
+        "left": 192,
+        "right": 768,
+        "top": -24,
+        "scale": 0.375
+      },
+      "screenshotHashes": [
+        "e2b48349d5a159377b050688eca2a161acb80ef5634b7760759681911d50a65b",
+        "7ccf91c0e1be1dd90b15cb1ee65b92050f02309602863c427d8784c64d846397"
+      ],
+      "central": {
+        "count": 199872,
+        "changed": 0,
+        "aboveTwo": 0,
+        "max": 0
+      },
+      "west": {
+        "terrain": {
+          "count": 25536,
+          "changed": 25364,
+          "aboveTwo": 25199,
+          "max": 203
+        },
+        "hud": {
+          "count": 40488,
+          "changed": 29031,
+          "aboveTwo": 21776,
+          "max": 143
+        },
+        "guide": {
+          "count": 3096,
+          "changed": 3084,
+          "aboveTwo": 2827,
+          "max": 48
+        }
+      },
+      "east": {
+        "terrain": {
+          "count": 20680,
+          "changed": 20537,
+          "aboveTwo": 20432,
+          "max": 196
+        },
+        "hud": {
+          "count": 18344,
+          "changed": 8217,
+          "aboveTwo": 3556,
+          "max": 123
+        },
+        "guide": {
+          "count": 30096,
+          "changed": 15971,
+          "aboveTwo": 3349,
+          "max": 150
+        }
+      },
+      "faults": {},
+      "shore": {
+        "count": 7488,
+        "changed": 5116,
+        "aboveTwo": 4102,
+        "max": 37
+      },
+      "roadDelta": 0,
+      "crossLayout": {
+        "matched": 46216,
+        "alphaChecked": 30540,
+        "bothCovered": 61484,
+        "mismatches": 0
+      },
+      "crossShore": {
+        "measured": 7488,
+        "mismatches": 0,
+        "maxError": 1.6078431372549025
+      }
+    },
+    {
+      "name": "360-mixed-wing",
+      "buildings": 15,
+      "walls": 4,
+      "terrain": {
+        "left": 192,
+        "right": 768,
+        "top": -24,
+        "scale": 0.375
+      },
+      "screenshotHashes": [
+        "d7e514a7769bb2ab6f933cb805b7b1297dc1df4acbbc0d4f542cfaf12865459f",
+        "5215d59159e42af0bd859c0a4594ecf073f551a3a7c7de63712dbbd28929faa6"
+      ],
+      "central": {
+        "count": 199872,
+        "changed": 0,
+        "aboveTwo": 0,
+        "max": 0
+      },
+      "west": {
+        "terrain": {
+          "count": 37494,
+          "changed": 37234,
+          "aboveTwo": 36971,
+          "max": 203
+        },
+        "hud": {
+          "count": 31626,
+          "changed": 22680,
+          "aboveTwo": 18033,
+          "max": 143
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "east": {
+        "terrain": {
+          "count": 39262,
+          "changed": 39001,
+          "aboveTwo": 38833,
+          "max": 199
+        },
+        "hud": {
+          "count": 29858,
+          "changed": 21437,
+          "aboveTwo": 18649,
+          "max": 161
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "faults": {},
+      "shore": {
+        "count": 7488,
+        "changed": 5368,
+        "aboveTwo": 4996,
+        "max": 146
+      },
+      "roadDelta": 0,
+      "crossLayout": {
+        "matched": 138240,
+        "alphaChecked": 0,
+        "bothCovered": 0,
+        "mismatches": 0
+      },
+      "crossShore": {
+        "measured": 7488,
+        "mismatches": 0,
+        "maxError": 0
+      }
+    },
+    {
+      "name": "360-south-wing",
+      "buildings": 15,
+      "walls": 4,
+      "terrain": {
+        "left": 192,
+        "right": 768,
+        "top": -24,
+        "scale": 0.375
+      },
+      "screenshotHashes": [
+        "02946c691628e3d8fda716672195e7b9f59aecfc2732aafa195e48e236718dbf",
+        "3bd8c73f129acb3fc9da4acd3ca186b4236cff1e33f51246ba5c41d41e146d1a"
+      ],
+      "central": {
+        "count": 199872,
+        "changed": 21,
+        "aboveTwo": 0,
+        "max": 1
+      },
+      "west": {
+        "terrain": {
+          "count": 37494,
+          "changed": 37234,
+          "aboveTwo": 36971,
+          "max": 203
+        },
+        "hud": {
+          "count": 31626,
+          "changed": 22680,
+          "aboveTwo": 18033,
+          "max": 143
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "east": {
+        "terrain": {
+          "count": 39262,
+          "changed": 39001,
+          "aboveTwo": 38833,
+          "max": 199
+        },
+        "hud": {
+          "count": 29858,
+          "changed": 21437,
+          "aboveTwo": 18649,
+          "max": 161
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "faults": {},
+      "shore": {
+        "count": 7488,
+        "changed": 5368,
+        "aboveTwo": 4996,
+        "max": 146
+      },
+      "roadDelta": 0,
+      "crossLayout": {
+        "matched": 138240,
+        "alphaChecked": 0,
+        "bothCovered": 0,
+        "mismatches": 0
+      },
+      "crossShore": {
+        "measured": 7488,
+        "mismatches": 0,
+        "maxError": 0
+      }
+    },
+    {
+      "name": "540-north-art",
+      "buildings": 15,
+      "walls": 4,
+      "terrain": {
+        "left": 24,
+        "right": 936,
+        "top": -47,
+        "scale": 0.59375
+      },
+      "screenshotHashes": [
+        "402139a602b19f245a15843cf552c905f801ea48f8edd02e9113705ef4b2f97c",
+        "896e6ae358eb9a2eab9f97513d2cb854255e23595c0fd5f6021cbcca04798993"
+      ],
+      "central": {
+        "count": 492480,
+        "changed": 58,
+        "aboveTwo": 0,
+        "max": 2
+      },
+      "west": {
+        "terrain": {
+          "count": 11278,
+          "changed": 11258,
+          "aboveTwo": 11022,
+          "max": 161
+        },
+        "hud": {
+          "count": 1682,
+          "changed": 1421,
+          "aboveTwo": 1141,
+          "max": 68
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "east": {
+        "terrain": {
+          "count": 11686,
+          "changed": 11645,
+          "aboveTwo": 11403,
+          "max": 156
+        },
+        "hud": {
+          "count": 1274,
+          "changed": 1263,
+          "aboveTwo": 1125,
+          "max": 123
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "faults": {},
+      "shore": {
+        "count": 0,
+        "changed": 0,
+        "aboveTwo": 0,
+        "max": 0
+      },
+      "roadDelta": 0
+    },
+    {
+      "name": "540-starter-art",
+      "buildings": 1,
+      "walls": 4,
+      "terrain": {
+        "left": 24,
+        "right": 936,
+        "top": -47,
+        "scale": 0.59375
+      },
+      "screenshotHashes": [
+        "20085837ee06624f9fd33cce1c5ddf6c976cbe446bddc0cf9436e8148d568370",
+        "3708e51eaa8b4cda2f74fe28a0f7f6ed6a57aea819a80a2b899bf11ab953845b"
+      ],
+      "central": {
+        "count": 492480,
+        "changed": 0,
+        "aboveTwo": 0,
+        "max": 0
+      },
+      "west": {
+        "terrain": {
+          "count": 9548,
+          "changed": 9535,
+          "aboveTwo": 9356,
+          "max": 161
+        },
+        "hud": {
+          "count": 1972,
+          "changed": 1702,
+          "aboveTwo": 1357,
+          "max": 84
+        },
+        "guide": {
+          "count": 1440,
+          "changed": 1422,
+          "aboveTwo": 1176,
+          "max": 33
+        }
+      },
+      "east": {
+        "terrain": {
+          "count": 9024,
+          "changed": 9005,
+          "aboveTwo": 8853,
+          "max": 156
+        },
+        "hud": {
+          "count": 696,
+          "changed": 696,
+          "aboveTwo": 647,
+          "max": 123
+        },
+        "guide": {
+          "count": 3240,
+          "changed": 2048,
+          "aboveTwo": 1191,
+          "max": 70
+        }
+      },
+      "faults": {},
+      "shore": {
+        "count": 0,
+        "changed": 0,
+        "aboveTwo": 0,
+        "max": 0
+      },
+      "roadDelta": 0,
+      "crossLayout": {
+        "matched": 18572,
+        "alphaChecked": 4392,
+        "bothCovered": 2956,
+        "mismatches": 0,
+        "corners": {
+          "bare": 12,
+          "full": 46,
+          "edge": 14,
+          "samples": [
+            {
+              "col": 17,
+              "row": 65,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.4839438486564646,
+                  "high": 0.5106589147286822
+                },
+                {
+                  "state": "edge",
+                  "low": 0.48183139534883723,
+                  "high": 0.5188953488372093
+                }
+              ]
+            },
+            {
+              "col": 18,
+              "row": 65,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.4796511627906977,
+                  "high": 0.5174028406430466
+                },
+                {
+                  "state": "edge",
+                  "low": 0.4793233082706767,
+                  "high": 0.5239115229935304
+                }
+              ]
+            },
+            {
+              "col": 16,
+              "row": 66,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.485516115871073,
+                  "high": 0.5156723963599595
+                },
+                {
+                  "state": "edge",
+                  "low": 0.4774339771383524,
+                  "high": 0.517718715393134
+                }
+              ]
+            },
+            {
+              "col": 15,
+              "row": 67,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.7274664162935144,
+                  "high": 0.7643001588906544
+                },
+                {
+                  "state": "edge",
+                  "low": 0.7234883720930233,
+                  "high": 0.7657168412982366
+                }
+              ]
+            },
+            {
+              "col": 14,
+              "row": 68,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.2233991717107359,
+                  "high": 0.26401720293086967
+                },
+                {
+                  "state": "edge",
+                  "low": 0.2668604651162791,
+                  "high": 0.31976744186046513
+                }
+              ]
+            },
+            {
+              "col": 14,
+              "row": 69,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.7032647584973166,
+                  "high": 0.7792933810375671
+                },
+                {
+                  "state": "edge",
+                  "low": 0.810235262303948,
+                  "high": 0.8430232558139535
+                }
+              ]
+            },
+            {
+              "col": 14,
+              "row": 70,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.6934546136534133,
+                  "high": 0.7765780730897011
+                },
+                {
+                  "state": "edge",
+                  "low": 0.8419465977605513,
+                  "high": 0.8774323682961556
+                }
+              ]
+            },
+            {
+              "col": 14,
+              "row": 89,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.44476744186046513,
+                  "high": 0.5462056303549572
+                },
+                {
+                  "state": "edge",
+                  "low": 0.2892796369824163,
+                  "high": 0.3353405315614618
+                }
+              ]
+            },
+            {
+              "col": 14,
+              "row": 90,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.45465116279069767,
+                  "high": 0.5266982864137086
+                },
+                {
+                  "state": "edge",
+                  "low": 0.3077007459412023,
+                  "high": 0.36004983388704315
+                }
+              ]
+            },
+            {
+              "col": 15,
+              "row": 91,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.4578488372093023,
+                  "high": 0.5353682170542636
+                },
+                {
+                  "state": "edge",
+                  "low": 0.44476744186046513,
+                  "high": 0.5490956072351422
+                }
+              ]
+            },
+            {
+              "col": 16,
+              "row": 92,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.6901563753007217,
+                  "high": 0.7777354174609226
+                },
+                {
+                  "state": "edge",
+                  "low": 0.6863695090439277,
+                  "high": 0.7961886304909561
+                }
+              ]
+            },
+            {
+              "col": 17,
+              "row": 93,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.19443385436523064,
+                  "high": 0.27797965116279066
+                },
+                {
+                  "state": "edge",
+                  "low": 0.20907871198568873,
+                  "high": 0.2731028151774786
+                }
+              ]
+            },
+            {
+              "col": 18,
+              "row": 93,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.6901563753007217,
+                  "high": 0.7802937576499388
+                },
+                {
+                  "state": "edge",
+                  "low": 0.7035869136775719,
+                  "high": 0.7848837209302326
+                }
+              ]
+            },
+            {
+              "col": 19,
+              "row": 93,
+              "matches": [
+                {
+                  "state": "edge",
+                  "low": 0.6589147286821706,
+                  "high": 0.7929962141698216
+                },
+                {
+                  "state": "edge",
+                  "low": 0.6486191860465116,
+                  "high": 0.833938953488372
+                }
+              ]
+            }
+          ],
+          "controls": [
+            {
+              "name": "deleted edge",
+              "count": 1
+            },
+            {
+              "name": "horizontal shift -1",
+              "count": 64
+            },
+            {
+              "name": "horizontal shift 1",
+              "count": 60
+            },
+            {
+              "name": "red channel +3",
+              "count": 1
+            }
+          ]
+        }
+      },
+      "crossShore": {
+        "measured": 0,
+        "mismatches": 0,
+        "maxError": 0
+      }
+    },
+    {
+      "name": "540-mixed-wing",
+      "buildings": 15,
+      "walls": 4,
+      "terrain": {
+        "left": 24,
+        "right": 936,
+        "top": -47,
+        "scale": 0.59375
+      },
+      "screenshotHashes": [
+        "468a4454d58ac2d2588aa19e2136a3d4f0d874a0e813988cf2d0a7b652d47b11",
+        "6d8beaf2dd14ea5fe0445998421806aff5bfc742eae25c4f09d75c07fb5a4866"
+      ],
+      "central": {
+        "count": 492480,
+        "changed": 67,
+        "aboveTwo": 0,
+        "max": 2
+      },
+      "west": {
+        "terrain": {
+          "count": 11278,
+          "changed": 11258,
+          "aboveTwo": 11022,
+          "max": 161
+        },
+        "hud": {
+          "count": 1682,
+          "changed": 1421,
+          "aboveTwo": 1141,
+          "max": 68
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "east": {
+        "terrain": {
+          "count": 11686,
+          "changed": 11645,
+          "aboveTwo": 11403,
+          "max": 156
+        },
+        "hud": {
+          "count": 1274,
+          "changed": 1263,
+          "aboveTwo": 1125,
+          "max": 123
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "faults": {},
+      "shore": {
+        "count": 0,
+        "changed": 0,
+        "aboveTwo": 0,
+        "max": 0
+      },
+      "roadDelta": 0,
+      "crossLayout": {
+        "matched": 25920,
+        "alphaChecked": 0,
+        "bothCovered": 0,
+        "mismatches": 0
+      },
+      "crossShore": {
+        "measured": 0,
+        "mismatches": 0,
+        "maxError": 0
+      }
+    },
+    {
+      "name": "540-south-wing",
+      "buildings": 15,
+      "walls": 4,
+      "terrain": {
+        "left": 24,
+        "right": 936,
+        "top": -47,
+        "scale": 0.59375
+      },
+      "screenshotHashes": [
+        "9637151bd88969953988ab86e91ae310c294827745a5fc75a1189a42e9aa76e7",
+        "cd066faee57febf9c0b413abeea4bd86dc3cd7770ca4ea9bf77a322367548784"
+      ],
+      "central": {
+        "count": 492480,
+        "changed": 47,
+        "aboveTwo": 0,
+        "max": 2
+      },
+      "west": {
+        "terrain": {
+          "count": 11278,
+          "changed": 11258,
+          "aboveTwo": 11022,
+          "max": 161
+        },
+        "hud": {
+          "count": 1682,
+          "changed": 1421,
+          "aboveTwo": 1141,
+          "max": 68
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "east": {
+        "terrain": {
+          "count": 11686,
+          "changed": 11645,
+          "aboveTwo": 11403,
+          "max": 156
+        },
+        "hud": {
+          "count": 1274,
+          "changed": 1263,
+          "aboveTwo": 1125,
+          "max": 123
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "faults": {},
+      "shore": {
+        "count": 0,
+        "changed": 0,
+        "aboveTwo": 0,
+        "max": 0
+      },
+      "roadDelta": 0,
+      "crossLayout": {
+        "matched": 25920,
+        "alphaChecked": 0,
+        "bothCovered": 0,
+        "mismatches": 0
+      },
+      "crossShore": {
+        "measured": 0,
+        "mismatches": 0,
+        "maxError": 0
+      }
+    },
+    {
+      "name": "600-north-art",
+      "buildings": 15,
+      "walls": 4,
+      "terrain": {
+        "left": 24,
+        "right": 936,
+        "top": -4,
+        "scale": 0.59375
+      },
+      "screenshotHashes": [
+        "db1c385cea557afca8f16f2d23abf7255c623dc57fbc648ac0fabe2853cb7f85",
+        "bd12478290f2894511e3d97d72aacc9b686900a5c11b24b9b2f426693cea40f0"
+      ],
+      "central": {
+        "count": 531696,
+        "changed": 0,
+        "aboveTwo": 0,
+        "max": 0
+      },
+      "west": {
+        "terrain": {
+          "count": 12368,
+          "changed": 12348,
+          "aboveTwo": 12090,
+          "max": 161
+        },
+        "hud": {
+          "count": 2032,
+          "changed": 1732,
+          "aboveTwo": 1286,
+          "max": 95
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "east": {
+        "terrain": {
+          "count": 13296,
+          "changed": 13249,
+          "aboveTwo": 12980,
+          "max": 156
+        },
+        "hud": {
+          "count": 1104,
+          "changed": 919,
+          "aboveTwo": 639,
+          "max": 72
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "faults": {},
+      "shore": {
+        "count": 15504,
+        "changed": 8928,
+        "aboveTwo": 8047,
+        "max": 170
+      },
+      "roadDelta": 0
+    },
+    {
+      "name": "600-starter-art",
+      "buildings": 1,
+      "walls": 4,
+      "terrain": {
+        "left": 24,
+        "right": 936,
+        "top": -4,
+        "scale": 0.59375
+      },
+      "screenshotHashes": [
+        "eee7c3b8212af870d409b48a70df84dd9452f6a25baf8b241e67b2c153d375cf",
+        "40fcda1c507e6b0d245a479d48741768bb4960d98740e5438b8a145babcb0c81"
+      ],
+      "central": {
+        "count": 531696,
+        "changed": 0,
+        "aboveTwo": 0,
+        "max": 0
+      },
+      "west": {
+        "terrain": {
+          "count": 10928,
+          "changed": 10909,
+          "aboveTwo": 10688,
+          "max": 161
+        },
+        "hud": {
+          "count": 2032,
+          "changed": 1731,
+          "aboveTwo": 1287,
+          "max": 95
+        },
+        "guide": {
+          "count": 1440,
+          "changed": 1423,
+          "aboveTwo": 1184,
+          "max": 33
+        }
+      },
+      "east": {
+        "terrain": {
+          "count": 10464,
+          "changed": 10432,
+          "aboveTwo": 10257,
+          "max": 156
+        },
+        "hud": {
+          "count": 696,
+          "changed": 544,
+          "aboveTwo": 362,
+          "max": 72
+        },
+        "guide": {
+          "count": 3240,
+          "changed": 2079,
+          "aboveTwo": 1138,
+          "max": 29
+        }
+      },
+      "faults": {},
+      "shore": {
+        "count": 15504,
+        "changed": 8281,
+        "aboveTwo": 6572,
+        "max": 43
+      },
+      "roadDelta": 0,
+      "crossLayout": {
+        "matched": 21392,
+        "alphaChecked": 4272,
+        "bothCovered": 3136,
+        "mismatches": 0
+      },
+      "crossShore": {
+        "measured": 15504,
+        "mismatches": 0,
+        "maxError": 1.7254901960784315
+      }
+    },
+    {
+      "name": "600-mixed-wing",
+      "buildings": 15,
+      "walls": 4,
+      "terrain": {
+        "left": 24,
+        "right": 936,
+        "top": -4,
+        "scale": 0.59375
+      },
+      "screenshotHashes": [
+        "afc3b1947ac459068ad621df8d9281fc4f016fb33f3f4cac59ea262b41ff0bc2",
+        "1cdbf6741d211e0b430a34502d0337737d71d87620dc750f5a4bdfa7ac4a5976"
+      ],
+      "central": {
+        "count": 531696,
+        "changed": 0,
+        "aboveTwo": 0,
+        "max": 0
+      },
+      "west": {
+        "terrain": {
+          "count": 12368,
+          "changed": 12348,
+          "aboveTwo": 12090,
+          "max": 161
+        },
+        "hud": {
+          "count": 2032,
+          "changed": 1732,
+          "aboveTwo": 1286,
+          "max": 95
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "east": {
+        "terrain": {
+          "count": 13296,
+          "changed": 13249,
+          "aboveTwo": 12980,
+          "max": 156
+        },
+        "hud": {
+          "count": 1104,
+          "changed": 919,
+          "aboveTwo": 639,
+          "max": 72
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "faults": {},
+      "shore": {
+        "count": 15504,
+        "changed": 8928,
+        "aboveTwo": 8047,
+        "max": 170
+      },
+      "roadDelta": 0,
+      "crossLayout": {
+        "matched": 28800,
+        "alphaChecked": 0,
+        "bothCovered": 0,
+        "mismatches": 0
+      },
+      "crossShore": {
+        "measured": 15504,
+        "mismatches": 0,
+        "maxError": 0
+      }
+    },
+    {
+      "name": "600-south-wing",
+      "buildings": 15,
+      "walls": 4,
+      "terrain": {
+        "left": 24,
+        "right": 936,
+        "top": -4,
+        "scale": 0.59375
+      },
+      "screenshotHashes": [
+        "f1c69bc30ebc0cfd4d9aca72c3e28d7db3acc1122384d1e15cc42c04816e5878",
+        "43dab0f833f1cf106101e77afd4fa1fd1a15c62e1f61829e9046f7185ed81252"
+      ],
+      "central": {
+        "count": 531696,
+        "changed": 57,
+        "aboveTwo": 0,
+        "max": 1
+      },
+      "west": {
+        "terrain": {
+          "count": 12368,
+          "changed": 12348,
+          "aboveTwo": 12090,
+          "max": 161
+        },
+        "hud": {
+          "count": 2032,
+          "changed": 1732,
+          "aboveTwo": 1286,
+          "max": 95
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "east": {
+        "terrain": {
+          "count": 13296,
+          "changed": 13249,
+          "aboveTwo": 12980,
+          "max": 156
+        },
+        "hud": {
+          "count": 1104,
+          "changed": 919,
+          "aboveTwo": 639,
+          "max": 72
+        },
+        "guide": {
+          "count": 0,
+          "changed": 0,
+          "aboveTwo": 0,
+          "max": 0
+        }
+      },
+      "faults": {},
+      "shore": {
+        "count": 15504,
+        "changed": 8928,
+        "aboveTwo": 8047,
+        "max": 170
+      },
+      "roadDelta": 0,
+      "crossLayout": {
+        "matched": 28800,
+        "alphaChecked": 0,
+        "bothCovered": 0,
+        "mismatches": 0
+      },
+      "crossShore": {
+        "measured": 15504,
+        "mismatches": 0,
+        "maxError": 0
+      }
+    }
+  ],
+  "seams": {
+    "360": {
+      "west": {
+        "edge": 192,
+        "vertical": {
+          "count": 262,
+          "old": 0.491,
+          "candidate": 0.335
+        },
+        "cuts": [
+          {
+            "y": 123,
+            "count": 70,
+            "old": 9.833,
+            "candidate": 23.695
+          },
+          {
+            "y": 129,
+            "count": 192,
+            "old": 9.203,
+            "candidate": 22.594
+          },
+          {
+            "y": 135,
+            "count": 192,
+            "old": 10.047,
+            "candidate": 24.076
+          },
+          {
+            "y": 141,
+            "count": 192,
+            "old": 10.778,
+            "candidate": 20.035
+          },
+          {
+            "y": 147,
+            "count": 192,
+            "old": 12.144,
+            "candidate": 16.851
+          },
+          {
+            "y": 216,
+            "count": 192,
+            "old": 13.995,
+            "candidate": 19.507
+          },
+          {
+            "y": 222,
+            "count": 192,
+            "old": 11.974,
+            "candidate": 20.609
+          },
+          {
+            "y": 228,
+            "count": 192,
+            "old": 16.243,
+            "candidate": 21.738
+          },
+          {
+            "y": 234,
+            "count": 192,
+            "old": 12.467,
+            "candidate": 19.278
+          },
+          {
+            "y": 240,
+            "count": 192,
+            "old": 19.245,
+            "candidate": 19.799
+          }
+        ]
+      },
+      "east": {
+        "edge": 768,
+        "vertical": {
+          "count": 262,
+          "old": 0.191,
+          "candidate": 0.206
+        },
+        "cuts": [
+          {
+            "y": 96,
+            "count": 70,
+            "old": 8.014,
+            "candidate": 19.538
+          },
+          {
+            "y": 101,
+            "count": 70,
+            "old": 10.424,
+            "candidate": 21.267
+          },
+          {
+            "y": 107,
+            "count": 70,
+            "old": 10.076,
+            "candidate": 18.138
+          },
+          {
+            "y": 112,
+            "count": 70,
+            "old": 12.576,
+            "candidate": 23.905
+          },
+          {
+            "y": 117,
+            "count": 70,
+            "old": 11.81,
+            "candidate": 25.052
+          },
+          {
+            "y": 186,
+            "count": 192,
+            "old": 14.22,
+            "candidate": 20.74
+          },
+          {
+            "y": 192,
+            "count": 192,
+            "old": 13.021,
+            "candidate": 17.741
+          },
+          {
+            "y": 198,
+            "count": 192,
+            "old": 7.708,
+            "candidate": 20.014
+          },
+          {
+            "y": 204,
+            "count": 192,
+            "old": 9.168,
+            "candidate": 20.441
+          },
+          {
+            "y": 210,
+            "count": 152,
+            "old": 10.075,
+            "candidate": 16.893
+          }
+        ]
+      }
+    },
+    "540": {
+      "west": {
+        "edge": 24,
+        "vertical": {
+          "count": 443,
+          "old": 0,
+          "candidate": 7.508
+        },
+        "cuts": [
+          {
+            "y": 186,
+            "count": 24,
+            "old": 14.903,
+            "candidate": 11.889
+          },
+          {
+            "y": 195,
+            "count": 24,
+            "old": 16.278,
+            "candidate": 10.542
+          },
+          {
+            "y": 205,
+            "count": 24,
+            "old": 18.264,
+            "candidate": 18.583
+          },
+          {
+            "y": 214,
+            "count": 24,
+            "old": 16.806,
+            "candidate": 16.083
+          },
+          {
+            "y": 224,
+            "count": 24,
+            "old": 17.694,
+            "candidate": 10.319
+          },
+          {
+            "y": 333,
+            "count": 24,
+            "old": 11.028,
+            "candidate": 8.444
+          },
+          {
+            "y": 343,
+            "count": 24,
+            "old": 18.486,
+            "candidate": 13.681
+          },
+          {
+            "y": 352,
+            "count": 24,
+            "old": 21.583,
+            "candidate": 18.639
+          },
+          {
+            "y": 362,
+            "count": 12,
+            "old": 15.361,
+            "candidate": 23.167
+          },
+          {
+            "y": 371,
+            "count": 12,
+            "old": 11.833,
+            "candidate": 8.889
+          }
+        ]
+      },
+      "east": {
+        "edge": 936,
+        "vertical": {
+          "count": 477,
+          "old": 0,
+          "candidate": 6.904
+        },
+        "cuts": [
+          {
+            "y": 143,
+            "count": 24,
+            "old": 6.417,
+            "candidate": 7.069
+          },
+          {
+            "y": 151,
+            "count": 24,
+            "old": 18.347,
+            "candidate": 13.861
+          },
+          {
+            "y": 160,
+            "count": 24,
+            "old": 12.861,
+            "candidate": 9.111
+          },
+          {
+            "y": 168,
+            "count": 24,
+            "old": 21.903,
+            "candidate": 19.444
+          },
+          {
+            "y": 176,
+            "count": 24,
+            "old": 9.806,
+            "candidate": 7.917
+          },
+          {
+            "y": 286,
+            "count": 24,
+            "old": 21.292,
+            "candidate": 17.5
+          },
+          {
+            "y": 295,
+            "count": 24,
+            "old": 15.556,
+            "candidate": 18.528
+          },
+          {
+            "y": 305,
+            "count": 24,
+            "old": 10.639,
+            "candidate": 8.681
+          },
+          {
+            "y": 314,
+            "count": 24,
+            "old": 10.069,
+            "candidate": 10.597
+          },
+          {
+            "y": 324,
+            "count": 24,
+            "old": 22.736,
+            "candidate": 13.778
+          }
+        ]
+      }
+    },
+    "600": {
+      "west": {
+        "edge": 24,
+        "vertical": {
+          "count": 468,
+          "old": 0.142,
+          "candidate": 7.335
+        },
+        "cuts": [
+          {
+            "y": 229,
+            "count": 24,
+            "old": 14.903,
+            "candidate": 11.889
+          },
+          {
+            "y": 238,
+            "count": 24,
+            "old": 16.278,
+            "candidate": 10.542
+          },
+          {
+            "y": 248,
+            "count": 24,
+            "old": 18.264,
+            "candidate": 18.583
+          },
+          {
+            "y": 257,
+            "count": 24,
+            "old": 16.806,
+            "candidate": 16.083
+          },
+          {
+            "y": 267,
+            "count": 24,
+            "old": 17.694,
+            "candidate": 10.319
+          },
+          {
+            "y": 376,
+            "count": 24,
+            "old": 11.028,
+            "candidate": 8.444
+          },
+          {
+            "y": 386,
+            "count": 24,
+            "old": 18.486,
+            "candidate": 13.681
+          },
+          {
+            "y": 395,
+            "count": 24,
+            "old": 21.583,
+            "candidate": 18.639
+          },
+          {
+            "y": 405,
+            "count": 24,
+            "old": 19.389,
+            "candidate": 18.542
+          },
+          {
+            "y": 414,
+            "count": 12,
+            "old": 11.833,
+            "candidate": 8.889
+          }
+        ]
+      },
+      "east": {
+        "edge": 936,
+        "vertical": {
+          "count": 554,
+          "old": 0.083,
+          "candidate": 6.721
+        },
+        "cuts": [
+          {
+            "y": 186,
+            "count": 24,
+            "old": 6.417,
+            "candidate": 7.069
+          },
+          {
+            "y": 194,
+            "count": 24,
+            "old": 18.347,
+            "candidate": 13.861
+          },
+          {
+            "y": 203,
+            "count": 24,
+            "old": 12.861,
+            "candidate": 9.111
+          },
+          {
+            "y": 211,
+            "count": 24,
+            "old": 21.903,
+            "candidate": 19.444
+          },
+          {
+            "y": 219,
+            "count": 24,
+            "old": 9.806,
+            "candidate": 7.917
+          },
+          {
+            "y": 329,
+            "count": 24,
+            "old": 21.292,
+            "candidate": 17.5
+          },
+          {
+            "y": 338,
+            "count": 24,
+            "old": 15.556,
+            "candidate": 18.528
+          },
+          {
+            "y": 348,
+            "count": 24,
+            "old": 10.639,
+            "candidate": 8.681
+          },
+          {
+            "y": 357,
+            "count": 24,
+            "old": 10.069,
+            "candidate": 10.597
+          },
+          {
+            "y": 367,
+            "count": 24,
+            "old": 22.736,
+            "candidate": 13.778
+          }
+        ]
+      }
+    }
+  },
+  "shore": {
+    "360": {
+      "first": 347,
+      "roadX": 227,
+      "roadY": 343,
+      "roadEnd": 343.875,
+      "bottom": 360,
+      "projections": [
+        {
+          "crop": [
+            472,
+            876,
+            1024,
+            148
+          ],
+          "shade": 255,
+          "donorClearance": 23.45814862727164,
+          "highest": 346.9135135135135,
+          "first": 347,
+          "gapPx": 3.0385135135135215,
+          "gapSourcePx": 8.102702702702723
+        },
+        {
+          "crop": [
+            465,
+            872,
+            1071,
+            152
+          ],
+          "shade": 198,
+          "donorClearance": 16.913172386219102,
+          "highest": 347.2578947368421,
+          "first": 347,
+          "gapPx": 3.382894736842104,
+          "gapSourcePx": 9.021052631578945
+        }
+      ],
+      "visibleAlphaBounds": [
+        4,
+        17,
+        37,
+        64,
+        95,
+        128,
+        160,
+        160,
+        191,
+        218,
+        238,
+        251,
+        255
+      ]
+    },
+    "540": {
+      "first": -1,
+      "roadX": 80,
+      "roadY": 534,
+      "roadEnd": 535.46875,
+      "bottom": 561,
+      "projections": [
+        {
+          "crop": [
+            472,
+            876,
+            1024,
+            148
+          ],
+          "shade": 255,
+          "donorClearance": 23.45814862727164,
+          "highest": 540.2797297297296,
+          "first": -1,
+          "gapPx": 4.810979729729638,
+          "gapSourcePx": 8.10270270270255
+        },
+        {
+          "crop": [
+            465,
+            872,
+            1071,
+            152
+          ],
+          "shade": 198,
+          "donorClearance": 16.913172386219102,
+          "highest": 540.8249999999999,
+          "first": -1,
+          "gapPx": 5.356249999999932,
+          "gapSourcePx": 9.021052631578833
+        }
+      ],
+      "visibleAlphaBounds": []
+    },
+    "600": {
+      "first": 583,
+      "roadX": 80,
+      "roadY": 577,
+      "roadEnd": 578.46875,
+      "bottom": 604,
+      "projections": [
+        {
+          "crop": [
+            472,
+            876,
+            1024,
+            148
+          ],
+          "shade": 255,
+          "donorClearance": 23.45814862727164,
+          "highest": 583.2797297297296,
+          "first": 583,
+          "gapPx": 4.810979729729638,
+          "gapSourcePx": 8.10270270270255
+        },
+        {
+          "crop": [
+            465,
+            872,
+            1071,
+            152
+          ],
+          "shade": 198,
+          "donorClearance": 16.913172386219102,
+          "highest": 583.8249999999999,
+          "first": 584,
+          "gapPx": 5.356249999999932,
+          "gapSourcePx": 9.021052631578833
+        }
+      ],
+      "visibleAlphaBounds": [
+        4,
+        4,
+        17,
+        17,
+        37,
+        64,
+        64,
+        95,
+        95,
+        128,
+        128,
+        160,
+        191,
+        191,
+        218,
+        218,
+        238
+      ]
+    }
+  },
+  "errors": [],
+  "old": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-a16-20261223-run01",
+  "candidate": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-a16-20261223-run02",
+  "mode": "A/B",
+  "tolerance": 2,
+  "shoreControls": [
+    {
+      "height": 360,
+      "passed": [
+        "stale shore rejected",
+        "legacy rejects changed shore",
+        "projected shore accepted",
+        "outermost alpha +3 rejected",
+        "shore background and alpha rejected",
+        "prior row +2 accepted",
+        "prior row +3 rejected",
+        "road mouth +3 rejected"
+      ],
+      "legacyRed": {
+        "count": 1,
+        "first": [
+          480,
+          359,
+          3
+        ]
+      }
+    },
+    {
+      "height": 540,
+      "passed": [
+        "offscreen shore fully protected",
+        "prior row +2 accepted",
+        "prior row +3 rejected",
+        "road mouth +3 rejected"
+      ]
+    },
+    {
+      "height": 600,
+      "passed": [
+        "stale shore rejected",
+        "legacy rejects changed shore",
+        "projected shore accepted",
+        "outermost alpha +3 rejected",
+        "shore background and alpha rejected",
+        "prior row +2 accepted",
+        "prior row +3 rejected",
+        "road mouth +3 rejected"
+      ],
+      "legacyRed": {
+        "count": 1,
+        "first": [
+          480,
+          599,
+          3
+        ]
+      }
+    }
+  ],
+  "controls": [
+    "unchanged candidate fails",
+    "both wings and tolerance 2",
+    "central exact edges +3",
+    "background/black",
+    "alpha channel",
+    "resource transmission bound",
+    "changed walls",
+    "changed buildings",
+    "changed hud",
+    "changed footprintRects",
+    "changed Guide",
+    "failed receipt",
+    "PNG hash",
+    "translucent Guide",
+    "inconsistent Guide color"
+  ]
+}

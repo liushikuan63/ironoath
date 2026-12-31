@@ -1,0 +1,2669 @@
+[
+  {
+    "type": "wall",
+    "part": "west-face",
+    "expected": "bld_e5a85d2e_wall",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 45
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            341,
+            101
+          ]
+        }
+      ],
+      "frame": 49
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      341,
+      259
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      341,
+      259
+    ],
+    "actual": [
+      341,
+      259
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_wall",
+      "title": "城墙 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "west-face",
+      "point": [
+        341,
+        259
+      ],
+      "pixel": [
+        69,
+        102
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        20,
+        37,
+        84,
+        149
+      ],
+      "frame": "GateTowerWest"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "wall",
+    "part": "west-air",
+    "expected": null,
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            335,
+            109
+          ]
+        }
+      ],
+      "frame": 25
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      335,
+      251
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      335,
+      251
+    ],
+    "actual": [
+      335,
+      251
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "west-air",
+      "point": [
+        335,
+        251
+      ],
+      "pixel": [
+        30,
+        51
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        20,
+        37,
+        84,
+        149
+      ],
+      "frame": "GateTowerWest"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "wall",
+    "part": "east-face",
+    "expected": "bld_e5a85d2e_wall",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 24
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            414,
+            76
+          ]
+        }
+      ],
+      "frame": 28
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      414,
+      284
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      414,
+      284
+    ],
+    "actual": [
+      414,
+      284
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_wall",
+      "title": "城墙 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "east-face",
+      "point": [
+        414,
+        284
+      ],
+      "pixel": [
+        183,
+        131
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        138,
+        55,
+        112,
+        161
+      ],
+      "frame": "GateTowerEast"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "wall",
+    "part": "east-air",
+    "expected": null,
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 27
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            421,
+            85
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      421,
+      275
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      421,
+      275
+    ],
+    "actual": [
+      421,
+      275
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "east-air",
+      "point": [
+        421,
+        275
+      ],
+      "pixel": [
+        232,
+        69
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        138,
+        55,
+        112,
+        161
+      ],
+      "frame": "GateTowerEast"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "wall",
+    "part": "old-site",
+    "expected": null,
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            641,
+            84
+          ]
+        }
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      641,
+      276
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      641,
+      276
+    ],
+    "actual": [
+      641,
+      276
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "oldSite": {
+      "grid": [
+        5,
+        5
+      ],
+      "workCenter": [
+        780,
+        500
+      ],
+      "center": [
+        641.28,
+        276.00000000000006
+      ],
+      "original": [
+        641,
+        276
+      ],
+      "radii": [
+        15.551999999999998,
+        8.064
+      ],
+      "foreground": [],
+      "reasons": [],
+      "substituted": false,
+      "chosen": {
+        "point": [
+          641,
+          276
+        ],
+        "norm": 0.018004115226342748,
+        "distance": 0.2799999999999727
+      }
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "empty",
+    "part": "plot",
+    "expected": null,
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            406,
+            238
+          ]
+        }
+      ],
+      "frame": 28
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      406,
+      122
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      406,
+      122
+    ],
+    "actual": [
+      406,
+      122
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "CityWallWest",
+    "part": "decoration",
+    "expected": null,
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            327,
+            96
+          ]
+        }
+      ],
+      "frame": 27
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      327,
+      264
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      327,
+      264
+    ],
+    "actual": [
+      327,
+      264
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "decoration",
+      "point": [
+        327,
+        264
+      ],
+      "pixel": [
+        239,
+        203
+      ],
+      "alpha": 254,
+      "clear": false,
+      "crop": [
+        0,
+        88,
+        480,
+        222
+      ],
+      "frame": "CityWallWest"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "CityWallEast",
+    "part": "decoration",
+    "expected": null,
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            426,
+            72
+          ]
+        }
+      ],
+      "frame": 27
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      426,
+      288
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      426,
+      288
+    ],
+    "actual": [
+      426,
+      288
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "decoration",
+      "point": [
+        426,
+        288
+      ],
+      "pixel": [
+        536,
+        202
+      ],
+      "alpha": 254,
+      "clear": false,
+      "crop": [
+        304,
+        88,
+        464,
+        222
+      ],
+      "frame": "CityWallEast"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "CityWallWestWing",
+    "part": "decoration",
+    "expected": null,
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            300,
+            100
+          ]
+        }
+      ],
+      "frame": 27
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      300,
+      260
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      300,
+      260
+    ],
+    "actual": [
+      300,
+      260
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "decoration",
+      "point": [
+        300,
+        260
+      ],
+      "pixel": [
+        196,
+        151
+      ],
+      "alpha": 254,
+      "clear": false,
+      "crop": [
+        72,
+        0,
+        240,
+        310
+      ],
+      "frame": "CityWallWestWing"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "CityWallEastWing",
+    "part": "decoration",
+    "expected": null,
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 27
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "CityStage",
+          "ui": [
+            448,
+            76
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      448,
+      284
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [],
+    "point": [
+      448,
+      284
+    ],
+    "actual": [
+      448,
+      284
+    ],
+    "after": {
+      "selectedId": null,
+      "title": "点击建筑查看详情",
+      "visible": false,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": {
+      "part": "decoration",
+      "point": [
+        448,
+        284
+      ],
+      "pixel": [
+        607,
+        150
+      ],
+      "alpha": 254,
+      "clear": false,
+      "crop": [
+        551,
+        0,
+        120,
+        310
+      ],
+      "frame": "CityWallEastWing"
+    },
+    "actualPlates": [],
+    "expectedNode": "CityStage",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "main_city",
+    "part": "base",
+    "expected": "bld_main_city",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-21",
+          "ui": [
+            491,
+            261
+          ]
+        }
+      ],
+      "frame": 28
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      491,
+      99
+    ],
+    "actualDiamonds": [
+      "main_city"
+    ],
+    "diamonds": [
+      "main_city"
+    ],
+    "plates": [],
+    "point": [
+      491.52,
+      99.16800000000006
+    ],
+    "actual": [
+      491.5199999999999,
+      99.16800000000006
+    ],
+    "after": {
+      "selectedId": "bld_main_city",
+      "title": "主城 Lv8",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-21",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "main_city",
+    "part": "plate",
+    "expected": "bld_main_city",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 27
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-21",
+          "ui": [
+            473,
+            253
+          ]
+        }
+      ],
+      "frame": 30
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      473,
+      107
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [
+      "main_city"
+    ],
+    "point": [
+      473.52,
+      107.168
+    ],
+    "actual": [
+      473.5199999999999,
+      107.168
+    ],
+    "after": {
+      "selectedId": "bld_main_city",
+      "title": "主城 Lv8",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "main_city"
+    ],
+    "expectedNode": "LabelAnchor-21",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "barracks",
+    "part": "base",
+    "expected": "bld_e5a85d2e_barracks",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 30
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-23",
+          "ui": [
+            690,
+            227
+          ]
+        }
+      ],
+      "frame": 34
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      690,
+      133
+    ],
+    "actualDiamonds": [
+      "barracks"
+    ],
+    "diamonds": [
+      "barracks"
+    ],
+    "plates": [],
+    "point": [
+      690.816,
+      133.15200000000004
+    ],
+    "actual": [
+      690.816,
+      133.15200000000004
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_barracks",
+      "title": "兵营 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-23",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "barracks",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_barracks",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 30
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-23",
+          "ui": [
+            696,
+            222
+          ]
+        }
+      ],
+      "frame": 34
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      696,
+      138
+    ],
+    "actualDiamonds": [
+      "barracks"
+    ],
+    "diamonds": [],
+    "plates": [
+      "barracks"
+    ],
+    "point": [
+      696.816,
+      138.752
+    ],
+    "actual": [
+      696.816,
+      138.752
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_barracks",
+      "title": "兵营 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "barracks"
+    ],
+    "expectedNode": "LabelAnchor-23",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "quarry",
+    "part": "base",
+    "expected": "bld_e5a85d2e_quarry",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 24
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-31",
+          "ui": [
+            244,
+            220
+          ]
+        }
+      ],
+      "frame": 27
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      244,
+      140
+    ],
+    "actualDiamonds": [
+      "quarry"
+    ],
+    "diamonds": [
+      "quarry"
+    ],
+    "plates": [],
+    "point": [
+      244.99200000000002,
+      140.06400000000005
+    ],
+    "actual": [
+      244.99200000000002,
+      140.06400000000005
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_quarry",
+      "title": "采石场 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-31",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "quarry",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_quarry",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 29
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-31",
+          "ui": [
+            241,
+            215
+          ]
+        }
+      ],
+      "frame": 34
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      241,
+      145
+    ],
+    "actualDiamonds": [
+      "quarry"
+    ],
+    "diamonds": [
+      "quarry"
+    ],
+    "plates": [
+      "quarry"
+    ],
+    "point": [
+      241.392,
+      145.664
+    ],
+    "actual": [
+      241.392,
+      145.664
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_quarry",
+      "title": "采石场 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "quarry"
+    ],
+    "expectedNode": "LabelAnchor-31",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "academy",
+    "part": "base",
+    "expected": "bld_e5a85d2e_academy",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 26
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-9",
+          "ui": [
+            642,
+            220
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      642,
+      140
+    ],
+    "actualDiamonds": [
+      "academy"
+    ],
+    "diamonds": [
+      "academy"
+    ],
+    "plates": [],
+    "point": [
+      642.432,
+      140.06400000000005
+    ],
+    "actual": [
+      642.432,
+      140.06400000000005
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_academy",
+      "title": "学院 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-9",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "academy",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_academy",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-9",
+          "ui": [
+            649,
+            215
+          ]
+        }
+      ],
+      "frame": 28
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      649,
+      145
+    ],
+    "actualDiamonds": [
+      "academy"
+    ],
+    "diamonds": [],
+    "plates": [
+      "academy"
+    ],
+    "point": [
+      649.632,
+      145.664
+    ],
+    "actual": [
+      649.632,
+      145.664
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_academy",
+      "title": "学院 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "academy"
+    ],
+    "expectedNode": "LabelAnchor-9",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "embassy",
+    "part": "base",
+    "expected": "bld_e5a85d2e_embassy",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-7",
+          "ui": [
+            293,
+            218
+          ]
+        }
+      ],
+      "frame": 26
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      293,
+      142
+    ],
+    "actualDiamonds": [
+      "embassy"
+    ],
+    "diamonds": [
+      "embassy"
+    ],
+    "plates": [],
+    "point": [
+      293.37600000000003,
+      142.94400000000007
+    ],
+    "actual": [
+      293.37600000000003,
+      142.94400000000007
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_embassy",
+      "title": "使馆 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-7",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "embassy",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_embassy",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-7",
+          "ui": [
+            293,
+            212
+          ]
+        }
+      ],
+      "frame": 26
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      293,
+      148
+    ],
+    "actualDiamonds": [
+      "embassy"
+    ],
+    "diamonds": [
+      "embassy"
+    ],
+    "plates": [
+      "embassy"
+    ],
+    "point": [
+      293.376,
+      148.544
+    ],
+    "actual": [
+      293.376,
+      148.544
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_embassy",
+      "title": "使馆 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "embassy"
+    ],
+    "expectedNode": "LabelAnchor-7",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "stable",
+    "part": "base",
+    "expected": "bld_e5a85d2e_stable",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-19",
+          "ui": [
+            441,
+            176
+          ]
+        }
+      ],
+      "frame": 26
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      441,
+      184
+    ],
+    "actualDiamonds": [
+      "stable"
+    ],
+    "diamonds": [
+      "stable"
+    ],
+    "plates": [],
+    "point": [
+      441.984,
+      184.27200000000005
+    ],
+    "actual": [
+      441.984,
+      184.27200000000005
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_stable",
+      "title": "马厩 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-19",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "stable",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_stable",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-19",
+          "ui": [
+            449,
+            171
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      449,
+      189
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [
+      "stable"
+    ],
+    "point": [
+      449.184,
+      189.872
+    ],
+    "actual": [
+      449.184,
+      189.87199999999999
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_stable",
+      "title": "马厩 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "stable"
+    ],
+    "expectedNode": "LabelAnchor-19",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "siege_workshop",
+    "part": "base",
+    "expected": "bld_e5a85d2e_siege_workshop",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-15",
+          "ui": [
+            392,
+            173
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      392,
+      187
+    ],
+    "actualDiamonds": [
+      "siege_workshop"
+    ],
+    "diamonds": [
+      "siege_workshop"
+    ],
+    "plates": [],
+    "point": [
+      392.448,
+      187.87200000000004
+    ],
+    "actual": [
+      392.448,
+      187.87200000000004
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_siege_workshop",
+      "title": "攻城工坊 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-15",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "siege_workshop",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_siege_workshop",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 26
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-15",
+          "ui": [
+            393,
+            167
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      393,
+      193
+    ],
+    "actualDiamonds": [
+      "siege_workshop"
+    ],
+    "diamonds": [
+      "siege_workshop"
+    ],
+    "plates": [
+      "siege_workshop"
+    ],
+    "point": [
+      393.648,
+      193.472
+    ],
+    "actual": [
+      393.648,
+      193.472
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_siege_workshop",
+      "title": "攻城工坊 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "siege_workshop"
+    ],
+    "expectedNode": "LabelAnchor-15",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "archery_range",
+    "part": "base",
+    "expected": "bld_e5a85d2e_archery_range",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-17",
+          "ui": [
+            647,
+            170
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      647,
+      190
+    ],
+    "actualDiamonds": [
+      "archery_range"
+    ],
+    "diamonds": [
+      "archery_range"
+    ],
+    "plates": [],
+    "point": [
+      647.04,
+      190.46400000000006
+    ],
+    "actual": [
+      647.0399999999998,
+      190.46400000000006
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_archery_range",
+      "title": "箭场 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-17",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "archery_range",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_archery_range",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 28
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-17",
+          "ui": [
+            647,
+            162
+          ]
+        }
+      ],
+      "frame": 32
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      647,
+      198
+    ],
+    "actualDiamonds": [
+      "archery_range"
+    ],
+    "diamonds": [
+      "archery_range"
+    ],
+    "plates": [
+      "archery_range"
+    ],
+    "point": [
+      647.04,
+      198.464
+    ],
+    "actual": [
+      647.0399999999998,
+      198.46399999999997
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_archery_range",
+      "title": "箭场 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "archery_range"
+    ],
+    "expectedNode": "LabelAnchor-17",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "iron_mine",
+    "part": "base",
+    "expected": "bld_e5a85d2e_iron_mine",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 26
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-27",
+          "ui": [
+            695,
+            167
+          ]
+        }
+      ],
+      "frame": 30
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      695,
+      193
+    ],
+    "actualDiamonds": [
+      "iron_mine"
+    ],
+    "diamonds": [
+      "iron_mine"
+    ],
+    "plates": [],
+    "point": [
+      695.424,
+      193.05600000000004
+    ],
+    "actual": [
+      695.4240000000001,
+      193.05600000000004
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_iron_mine",
+      "title": "铁矿场 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-27",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "iron_mine",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_iron_mine",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-27",
+          "ui": [
+            699,
+            162
+          ]
+        }
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      699,
+      198
+    ],
+    "actualDiamonds": [
+      "iron_mine"
+    ],
+    "diamonds": [
+      "iron_mine"
+    ],
+    "plates": [
+      "iron_mine"
+    ],
+    "point": [
+      699.024,
+      198.656
+    ],
+    "actual": [
+      699.024,
+      198.656
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_iron_mine",
+      "title": "铁矿场 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "iron_mine"
+    ],
+    "expectedNode": "LabelAnchor-27",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "hospital",
+    "part": "base",
+    "expected": "bld_e5a85d2e_hospital",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 26
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-11",
+          "ui": [
+            595,
+            165
+          ]
+        }
+      ],
+      "frame": 30
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      595,
+      195
+    ],
+    "actualDiamonds": [
+      "hospital"
+    ],
+    "diamonds": [
+      "hospital"
+    ],
+    "plates": [],
+    "point": [
+      595.2,
+      195.36000000000007
+    ],
+    "actual": [
+      595.2,
+      195.36000000000007
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_hospital",
+      "title": "医院 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-11",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "hospital",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_hospital",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-11",
+          "ui": [
+            595,
+            157
+          ]
+        }
+      ],
+      "frame": 27
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      595,
+      203
+    ],
+    "actualDiamonds": [
+      "hospital"
+    ],
+    "diamonds": [
+      "hospital"
+    ],
+    "plates": [
+      "hospital"
+    ],
+    "point": [
+      595.2,
+      203.36
+    ],
+    "actual": [
+      595.2,
+      203.36
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_hospital",
+      "title": "医院 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "hospital"
+    ],
+    "expectedNode": "LabelAnchor-11",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "drill_ground",
+    "part": "base",
+    "expected": "bld_e5a85d2e_drill_ground",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-13",
+          "ui": [
+            251,
+            154
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      251,
+      206
+    ],
+    "actualDiamonds": [
+      "drill_ground"
+    ],
+    "diamonds": [
+      "drill_ground"
+    ],
+    "plates": [],
+    "point": [
+      251.328,
+      206.88000000000005
+    ],
+    "actual": [
+      251.328,
+      206.88000000000005
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_drill_ground",
+      "title": "校场 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-13",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "drill_ground",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_drill_ground",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-13",
+          "ui": [
+            251,
+            146
+          ]
+        }
+      ],
+      "frame": 30
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      251,
+      214
+    ],
+    "actualDiamonds": [
+      "drill_ground"
+    ],
+    "diamonds": [
+      "drill_ground"
+    ],
+    "plates": [
+      "drill_ground"
+    ],
+    "point": [
+      251.328,
+      214.88
+    ],
+    "actual": [
+      251.328,
+      214.88
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_drill_ground",
+      "title": "校场 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "drill_ground"
+    ],
+    "expectedNode": "LabelAnchor-13",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "warehouse",
+    "part": "base",
+    "expected": "bld_e5a85d2e_warehouse",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-25",
+          "ui": [
+            304,
+            147
+          ]
+        }
+      ],
+      "frame": 27
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      304,
+      213
+    ],
+    "actualDiamonds": [
+      "warehouse"
+    ],
+    "diamonds": [
+      "warehouse"
+    ],
+    "plates": [],
+    "point": [
+      304.32,
+      213.79200000000006
+    ],
+    "actual": [
+      304.32,
+      213.79200000000006
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_warehouse",
+      "title": "仓库 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-25",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "warehouse",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_warehouse",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 24
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-25",
+          "ui": [
+            304,
+            139
+          ]
+        }
+      ],
+      "frame": 28
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      304,
+      221
+    ],
+    "actualDiamonds": [
+      "warehouse"
+    ],
+    "diamonds": [
+      "warehouse"
+    ],
+    "plates": [
+      "warehouse"
+    ],
+    "point": [
+      304.32,
+      221.792
+    ],
+    "actual": [
+      304.32,
+      221.79199999999997
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_warehouse",
+      "title": "仓库 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "warehouse"
+    ],
+    "expectedNode": "LabelAnchor-25",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "farm",
+    "part": "base",
+    "expected": "bld_e5a85d2e_farm",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-29",
+          "ui": [
+            561,
+            98
+          ]
+        }
+      ],
+      "frame": 27
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      561,
+      262
+    ],
+    "actualDiamonds": [
+      "farm"
+    ],
+    "diamonds": [
+      "farm"
+    ],
+    "plates": [],
+    "point": [
+      561.792,
+      262.17600000000004
+    ],
+    "actual": [
+      561.792,
+      262.17600000000004
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_farm",
+      "title": "农田 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-29",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "farm",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_farm",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-29",
+          "ui": [
+            561,
+            90
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      561,
+      270
+    ],
+    "actualDiamonds": [],
+    "diamonds": [
+      "farm"
+    ],
+    "plates": [
+      "farm"
+    ],
+    "point": [
+      561.792,
+      270.176
+    ],
+    "actual": [
+      561.792,
+      270.176
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_farm",
+      "title": "农田 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "farm"
+    ],
+    "expectedNode": "LabelAnchor-29",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "wall",
+    "part": "base",
+    "expected": "bld_e5a85d2e_wall",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-35",
+          "ui": [
+            376,
+            87
+          ]
+        }
+      ],
+      "frame": 26
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      376,
+      273
+    ],
+    "actualDiamonds": [
+      "wall"
+    ],
+    "diamonds": [
+      "wall"
+    ],
+    "plates": [],
+    "point": [
+      376.896,
+      273.4080000000001
+    ],
+    "actual": [
+      376.896,
+      273.4080000000001
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_wall",
+      "title": "城墙 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-35",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "wall",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_wall",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 26
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-35",
+          "ui": [
+            369,
+            114
+          ]
+        }
+      ],
+      "frame": 29
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      369,
+      246
+    ],
+    "actualDiamonds": [],
+    "diamonds": [],
+    "plates": [
+      "wall"
+    ],
+    "point": [
+      369.868,
+      246.134
+    ],
+    "actual": [
+      369.868,
+      246.134
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_wall",
+      "title": "城墙 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "wall"
+    ],
+    "expectedNode": "LabelAnchor-35",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "lumber_camp",
+    "part": "base",
+    "expected": "bld_e5a85d2e_lumber_camp",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "Grid-33",
+          "ui": [
+            485,
+            79
+          ]
+        }
+      ],
+      "frame": 25
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      485,
+      281
+    ],
+    "actualDiamonds": [
+      "lumber_camp"
+    ],
+    "diamonds": [
+      "lumber_camp"
+    ],
+    "plates": [],
+    "point": [
+      485.76,
+      281.76000000000005
+    ],
+    "actual": [
+      485.76,
+      281.76000000000005
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_lumber_camp",
+      "title": "伐木场 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [],
+    "expectedNode": "Grid-33",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  },
+  {
+    "type": "lumber_camp",
+    "part": "plate",
+    "expected": "bld_e5a85d2e_lumber_camp",
+    "dismissal": {
+      "x": 480,
+      "y": 246
+    },
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        {
+          "node": "LabelAnchor-33",
+          "ui": [
+            485,
+            71
+          ]
+        }
+      ],
+      "frame": 27
+    },
+    "before": null,
+    "zoom": 0.6,
+    "observed": [
+      485,
+      289
+    ],
+    "actualDiamonds": [
+      "lumber_camp"
+    ],
+    "diamonds": [
+      "lumber_camp"
+    ],
+    "plates": [
+      "lumber_camp"
+    ],
+    "point": [
+      485.76,
+      289.76
+    ],
+    "actual": [
+      485.76,
+      289.76
+    ],
+    "after": {
+      "selectedId": "bld_e5a85d2e_lumber_camp",
+      "title": "伐木场 Lv1",
+      "visible": true,
+      "zoom": 0.6,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "sample": null,
+    "actualPlates": [
+      "lumber_camp"
+    ],
+    "expectedNode": "LabelAnchor-33",
+    "precise": true,
+    "routed": true,
+    "isolated": true,
+    "selected": true,
+    "ok": true
+  }
+]

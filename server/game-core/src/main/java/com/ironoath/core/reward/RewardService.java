@@ -41,6 +41,14 @@ public interface RewardService {
     default GrantResult grantBattlePass(String playerId,List<FrozenMailReward> rewards,RewardContext ctx) {
         throw new UnsupportedOperationException("发奖器未实现战令冻结计划");
     }
+    /** Paid entitlement plans use a separate identity and paid asset sources. */
+    default GrantResult grantPaid(String playerId, List<FrozenMailReward> rewards, RewardContext ctx) {
+        throw new UnsupportedOperationException("发奖器未实现付费冻结计划");
+    }
+    /** Returns the cumulative delivery, including durable hero decisions and mailed overflow. */
+    default GrantResult grantPaidOrder(String playerId, com.ironoath.core.pay.PaidOrderPlan plan, RewardContext ctx) {
+        throw new UnsupportedOperationException("发奖器未实现普通付费订单冻结计划");
+    }
     default GrantResult grantMailAttachments(String playerId,List<FrozenMailReward> rewards,RewardContext ctx) {
         throw new UnsupportedOperationException("发奖器未实现冻结混合邮件计划");
     }

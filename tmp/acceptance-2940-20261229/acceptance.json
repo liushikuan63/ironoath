@@ -1,0 +1,313 @@
+{
+  "title": "#2940 B16 登录失败提示仅由登录响应解除",
+  "base": "920bf103ded878e81129d6379e044ce38125e15f",
+  "scope": "B16 #2 与 #139 提示归属，本机内存合成，按请求注入断开。",
+  "facts": "3 个新增用例修复前全失败，修复后网络与提示层 49 项全过，无跳过。登录 4 次均断开，埋点成功到达后再观察 2606 毫秒，失败提示未变，仍无登录成功或建连。刷新后可进关卡。另测前两次断开，第三次请求距首次 1479 毫秒，登录成功后提示消失。",
+  "limits": "仅本机 WebMobile 合成号。业务拒绝仅单测，未验真机 3G 和整屏目视。#139 自动重登策略待裁决，未改动。",
+  "local": "client/temp/qa-01a2bf3d/2927",
+  "sourceSha256": {
+    "client/assets/scripts/game/network/NetworkNotice.ts": "c8f63900cbef47d1722fc5ebba931dc940804213c6cd6d074ce335accb07c4f5",
+    "client/assets/scripts/net/NetModule.ts": "7bc7eee609b0d9045364c7e4172b2c3af56f486c7f57a62bbf3c349b12927481",
+    "client/tests/NetworkNotice.test.ts": "88084022bdf7b2c3982171ac33ae6e6dacd5268607c91272b3ced2389a5ef2bb",
+    "client/tests/NetModule.test.ts": "bf57b7f66f9ef3374b6ce81c525c4d99fa1f5d453937678a6b03a04a361a26fd"
+  },
+  "tests": {
+    "red": {
+      "tests": 44,
+      "pass": 0,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 41,
+      "todo": 0,
+      "tscExit": 0,
+      "exit": 1,
+      "log": "red-tests.log",
+      "sha": "0b7f054afd83546b9a89f8474ff9e2b13b3bb0db8be5116ea2a7ba44488bfdd8"
+    },
+    "green": {
+      "tests": 49,
+      "pass": 49,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "tscExit": 0,
+      "exit": 0,
+      "log": "green.log",
+      "sha": "8a74b61cd180b523aaf8e18a22a859b26351e30f7f453ff489b1109bdf0ce498"
+    }
+  },
+  "tools": [
+    "node 20.13.0 + tsc 5.4.5 -p client/tsconfig.test.json --outDir <fresh>",
+    "node --test --test-name-pattern 登录提示归属 <red NetModule.test.js>",
+    "node --test <green NetModule.test.js> <green NetworkNotice.test.js>",
+    "python -B -X utf8 freeze.py",
+    "python -B -X utf8 local.py ribbon",
+    "Windows PowerShell scan.ps1 -Folder ribbon"
+  ],
+  "build": {
+    "head": "920bf103ded878e81129d6379e044ce38125e15f",
+    "inputs": 637,
+    "manifest": "254d18cb88d910c941b5cfe00ffbcb91353b1ab5ec1d75ae29889da90d96e458",
+    "start": "2026-12-29T08:47:56.468+08:00",
+    "exit": 36,
+    "end": "2026-12-29T08:48:37.043+08:00",
+    "count": 340,
+    "artifacts": "0df12cf75d2f18e48534573f9d96bb60071231d8e91b8de755426c45dc0fec1a",
+    "main": "dc0c4571a1c0da1d772aca344c20b30216acb3e542c82afde23df9ab53e4078c",
+    "log": "f71a179dd039fe910d67b763f24ef883e0d4aefed0a0f89c337808c182844753",
+    "changed": []
+  },
+  "server": {
+    "source": 1589,
+    "libraries": 97,
+    "server": "cfb1dd5dab6f787cfbc854b912ed155586cf49af422ebafb98f8e30d47149860",
+    "classes": 2320,
+    "runner": "a2c307db1c43f317ae265097d2e70a0a6bff8f95caf89212a12d14718fcc112d",
+    "driver": "d7bcf60e08c94290e5bb1a19b5a088f8ea859778bc52ae5a755301f0aa8cebe2",
+    "fixture": "69853e832bd9ab2d18b41d728e4ba2566e898b93961ea4b64966bee01040e906",
+    "start": "2026-12-29T08:50:42.144+08:00",
+    "end": "2026-12-29T08:51:07.800+08:00",
+    "host": 0,
+    "closed": true,
+    "browser": 0
+  },
+  "browser": {
+    "exhaust": {
+      "name": "exhaust",
+      "version": "153.0.8010.12",
+      "main": [
+        "dc0c4571a1c0da1d772aca344c20b30216acb3e542c82afde23df9ab53e4078c",
+        "dc0c4571a1c0da1d772aca344c20b30216acb3e542c82afde23df9ab53e4078c"
+      ],
+      "attempts": [
+        {
+          "when": 2543,
+          "abort": true,
+          "fingerprint": "6e364d869c753958"
+        },
+        {
+          "when": 3109,
+          "abort": true,
+          "fingerprint": "6e364d869c753958"
+        },
+        {
+          "when": 4259,
+          "abort": true,
+          "fingerprint": "6e364d869c753958"
+        },
+        {
+          "when": 6042,
+          "abort": true,
+          "fingerprint": "6e364d869c753958"
+        },
+        {
+          "when": 18250,
+          "abort": false,
+          "fingerprint": "4eb185175a93d845"
+        }
+      ],
+      "sockets": 1,
+      "init": 1,
+      "stage": 1,
+      "batch": [
+        {
+          "when": 13300,
+          "status": 200,
+          "code": 0
+        }
+      ],
+      "shots": [
+        {
+          "file": "exhaust-second.png",
+          "sha": "1c65ebe7b571cc0ccecf2f4c961fa725aa548f306b5db3fdc27900c44d50102f",
+          "time": 3226,
+          "text": "网络不稳定，正在重试（第 2 次）",
+          "frame": 174
+        },
+        {
+          "file": "exhaust-failed.png",
+          "sha": "80304f477e76b6007fac68a43e8e3e0420769163ca0affcb3a1a27b3b8c93197",
+          "time": 6109,
+          "text": "网络不稳定，重试 3 次仍未接通，请检查网络",
+          "frame": 347
+        },
+        {
+          "file": "exhaust-after-report.png",
+          "sha": "80304f477e76b6007fac68a43e8e3e0420769163ca0affcb3a1a27b3b8c93197",
+          "time": 15914,
+          "text": "网络不稳定，重试 3 次仍未接通，请检查网络",
+          "frame": 935
+        },
+        {
+          "file": "exhaust-stage.png",
+          "sha": "d712bd3256e5533f9ba1f0e2fc30416889586158116458afa83d324a2a562eb0",
+          "time": 18527,
+          "text": null,
+          "frame": 152
+        }
+      ],
+      "blocked": [],
+      "errors": [],
+      "disconnects": 4,
+      "idle": {
+        "samples": 935,
+        "changes": [
+          {
+            "time": 1798505445265,
+            "s": null,
+            "sample": 1
+          },
+          {
+            "time": 1798505447639,
+            "s": "网络不稳定，正在重试（第 1 次）",
+            "sample": 134
+          },
+          {
+            "time": 1798505448190,
+            "s": "网络不稳定，正在重试（第 2 次）",
+            "sample": 168
+          },
+          {
+            "time": 1798505449340,
+            "s": "网络不稳定，正在重试（第 3 次）",
+            "sample": 237
+          },
+          {
+            "time": 1798505451124,
+            "s": "网络不稳定，重试 3 次仍未接通，请检查网络",
+            "sample": 344
+          }
+        ],
+        "stage": 0,
+        "reports": [
+          {
+            "complete": 1798505458383,
+            "text": "网络不稳定，重试 3 次仍未接通，请检查网络",
+            "sample": 779
+          }
+        ],
+        "text": "网络不稳定，重试 3 次仍未接通，请检查网络",
+        "elapsedAfterReport": 2606,
+        "init": 0,
+        "ws": 0,
+        "attempts": 4
+      },
+      "active": {
+        "samples": 152,
+        "changes": [
+          {
+            "time": 1798505461041,
+            "s": null,
+            "sample": 1
+          }
+        ],
+        "stage": true,
+        "reports": [],
+        "text": null
+      },
+      "passed": true
+    },
+    "earlyRecovery": {
+      "name": "retry2",
+      "version": "153.0.8010.12",
+      "main": [
+        "dc0c4571a1c0da1d772aca344c20b30216acb3e542c82afde23df9ab53e4078c"
+      ],
+      "attempts": [
+        {
+          "when": 2373,
+          "abort": true,
+          "fingerprint": "cb785742a8bfc651"
+        },
+        {
+          "when": 2904,
+          "abort": true,
+          "fingerprint": "cb785742a8bfc651"
+        },
+        {
+          "when": 3852,
+          "abort": false,
+          "fingerprint": "cb785742a8bfc651"
+        }
+      ],
+      "sockets": 1,
+      "init": 1,
+      "stage": 1,
+      "batch": [],
+      "shots": [
+        {
+          "file": "retry2-second.png",
+          "sha": "1c65ebe7b571cc0ccecf2f4c961fa725aa548f306b5db3fdc27900c44d50102f",
+          "time": 2972,
+          "text": "网络不稳定，正在重试（第 2 次）",
+          "frame": 171
+        },
+        {
+          "file": "retry2-stage.png",
+          "sha": "d712bd3256e5533f9ba1f0e2fc30416889586158116458afa83d324a2a562eb0",
+          "time": 4006,
+          "text": null,
+          "frame": 232
+        }
+      ],
+      "blocked": [],
+      "errors": [],
+      "disconnects": 2,
+      "active": {
+        "samples": 232,
+        "changes": [
+          {
+            "time": 1798505463691,
+            "s": null,
+            "sample": 1
+          },
+          {
+            "time": 1798505466015,
+            "s": "网络不稳定，正在重试（第 1 次）",
+            "sample": 136
+          },
+          {
+            "time": 1798505466541,
+            "s": "网络不稳定，正在重试（第 2 次）",
+            "sample": 168
+          },
+          {
+            "time": 1798505467491,
+            "s": null,
+            "sample": 225
+          }
+        ],
+        "stage": true,
+        "reports": [],
+        "text": null
+      },
+      "passed": true
+    }
+  },
+  "ocr": {
+    "visible": {
+      "exhaust-second.png": [
+        "网络不稳定，正在重试（第2次）"
+      ],
+      "exhaust-failed.png": [
+        "网络不稳定，重试3次仍未接通，请检查网络"
+      ],
+      "exhaust-after-report.png": [
+        "网络不稳定，重试3次仍未接通，请检查网络"
+      ],
+      "exhaust-stage.png": [],
+      "retry2-second.png": [
+        "网络不稳定，正在重试（第2次）"
+      ],
+      "retry2-stage.png": []
+    },
+    "resolution": [
+      1440,
+      900
+    ],
+    "engine": "Windows.Media.Ocr zh-Hans-CN",
+    "sha": "2356fe3a331a6aa92abb361dcb9b247bc0df8157829478c8f1aa929b131e1818"
+  },
+  "excluded": "未运行任何旧批及旧脚本，未验完整门禁、微信真机、自动重登或全部面板。"
+}

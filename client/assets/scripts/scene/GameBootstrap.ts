@@ -87,6 +87,7 @@ import { TargetSearchView } from './TargetSearchView'
 import { ChoiceOverlay } from './ChoiceOverlay'
 import { MarchComposeOverlay } from './MarchComposeOverlay'
 import { AutoRefillOverlay } from './AutoRefillOverlay'
+import { RepeatMarchOverlay } from './RepeatMarchOverlay'
 import { OfflineReportOverlay } from './OfflineReportOverlay'
 import { WorldMap } from './WorldMap'
 import { PanelNav } from './PanelNav'
@@ -178,6 +179,8 @@ export class GameBootstrap extends Component {
   private privacyPlan: PrivacyPlan = { request: false, contractName: null, apiAvailable: false }
   /** 弱网提示的判定（该说什么由 {@code NetworkNotice} 决定，场景只负责把它写进那一行）。 */
   private netNotice: NetworkNotice | null = null
+  /** 登录完成时重放当前页通知，关卡刚做过首屏预拉。 */
+  private notifyingInitialPanel = false
   /** 顶部那一行（节点 + 文本）。没内容时节点不激活，所以它不长期占屏幕。 */
   private netNoticeRow: Node | null = null
   private netNoticeLabel: Label | null = null
@@ -201,6 +204,7 @@ export class GameBootstrap extends Component {
   /** 出征编成弹层（B25-S1）。它是弹层不是面板，所以不走 `panel()` 那张按名字查表的通道。 */
   private marchCompose: MarchComposeOverlay | null = null
   private autoRefill: AutoRefillOverlay | null = null
+  private repeatMarch: RepeatMarchOverlay | null = null
   /** 军队行上「队列」的菜单（B26 S15）。挂在 Game 节点上，不挂在军队面板里：
    * 面板每为倒计时重渲染一次就会把行 addChild 到父节点末尾，建在面板里的弹层必然被压住 */
   private armyQueue: ChoiceOverlay | null = null
@@ -214,6 +218,8 @@ export class GameBootstrap extends Component {
   private unsubscribeNetworkEvents: (() => void) | null = null
   /** 推送订阅的退订句柄。`gameBus` 是模块级单例，不退订会让重登的第二个根也被调一次。 */
   private unsubscribePush: (() => void) | null = null
+  private cityRefresh: Promise<void> | undefined
+  private openingAttackMap = false
   private booting = false
   private destroyed = false
   private trackClient: TrackClient | null = null
@@ -320,15 +326,25 @@ export class GameBootstrap extends Component {
     this.nav.onShow = key => {
       // 离开地图会解绑 requester；每次回到地图都经权威行军列表重新初始化。
       // 只在登录时预取一次，第二次进场便会留在 worldReady=false。
-      if (key === 'world') {
-        void this.root?.refresh('world')
+      // 支援入口自己等待进场完成再定位。普通换页会撤销还在取摘要的跳转。
+      if (!this.openingAttackMap) {
+        this.root?.cancelSocialVisit()
+        if (key === 'world') void this.root?.refresh('world')
       }
       if (key === 'mail') {
         void this.root?.refresh('mail')
       }
+      // 地图结算发生在预拉之后。再进战报时同批刷新战斗和侦察两个页签。
+      if (key === 'reports') {
+        void this.root?.refresh('reports')
+      }
       // 兵营解锁与带兵上限会被城建、编队改变；训练/治疗到期也由列表读取惰性结算。
       // 每次进入都取权威响应，不能继续复用登录时的兵营等级、容量或训练队列。
-      if (key === 'city') { void this.root?.refresh('city') }
+      this.cityRefresh = key === 'city' ? this.root?.refresh('city') : undefined
+      // 首屏预拉耗尽时，重选关卡或离开再进都能主动重读。旧回包由 AppRoot.stageRead 过滤。
+      if (key === 'stage' && !this.notifyingInitialPanel) {
+        void this.root?.refresh('stage')
+      }
       if (key === 'army') {
         void this.root?.refresh('army')
       }
@@ -384,6 +400,10 @@ export class GameBootstrap extends Component {
       if (previousKey === 'world' && key !== 'world') {
         this.root?.leaveWorld()
       }
+      if (previousKey === 'gacha' && key !== 'gacha') {
+        this.root?.closeGachaProbability()
+        this.root?.closeGachaHistory()
+      }
       previousKey = key
     }
     void this.boot()
@@ -393,7 +413,7 @@ export class GameBootstrap extends Component {
    * 引导层（B18）。节点在 PanelNav 之后挂上 ⇒ 同层兄弟里它排在最后，遮罩自然压住面板与导航条，
    * 不必给任何面板加"让位"的逻辑（那会在每个面板里各写一遍）。
    *
-   * <p>它只装四根线：现在开着哪个面板、那块面板的可用区域、埋点出口、上报一步。
+   * <p>它装配当前面板、可用区域、可见城景障碍、埋点出口与上报一步。
    * 一帧该长什么样、该不该有这一帧，全在 GuideDriver（那部分有 CI 用例）。
    */
   private buildGuideLayer(): void {
@@ -404,6 +424,8 @@ export class GameBootstrap extends Component {
     this.guide = layer
     layer.openPanelKey = () => this.nav?.current() ?? null
     layer.contentRectFor = key => this.nav?.contentRectFor(key) ?? null
+    layer.cityObstacleNodes = () => this.panel(CityPanelView, 'city')?.guideObstacleNodes() ?? []
+    layer.onCityGuideVisibility = visible => this.panel(CityPanelView, 'city')?.setCityGuideVisible(visible)
     layer.onTrack = (action, stepId, version) => this.root?.trackGuideStep(action, stepId, version)
     layer.onReport = (stepId, action) => {
       // 回执才能改位置：advanced=false 时服务端给回来的还是当前那一步，界面就留在原步等玩家。
@@ -480,13 +502,19 @@ export class GameBootstrap extends Component {
       return
     }
     this.lastTickAt = now
+    if (this.nav?.current() === 'social') void this.root?.tickDisbandProtection()
     this.trackClient?.tick()
   }
 
   override onDestroy(): void {
     this.destroyed = true
+    this.root?.closeGachaProbability()
+    this.root?.closeGachaHistory()
+    this.root?.destroyTechScene()
     this.autoRefill?.destroy()
     this.autoRefill = null
+    this.repeatMarch?.destroy()
+    this.repeatMarch = null
     // 先卸载全局钩子：不卸的话场景都没了，异常仍然会回调到这个已释放的组件上，
     // 表现是"切场景之后偶发报错"，而没人知道是谁还在监听
     this.uninstallCrashHooks?.()
@@ -691,7 +719,12 @@ export class GameBootstrap extends Component {
       },
     }
     this.root = new AppRoot({ api, session, store: gameStore, timeSync, targets: this.targets(),
-      tracker: activity })
+      tracker: activity,
+      buildingHistoryStorage: {
+        getItem: key => sys.localStorage.getItem(key),
+        setItem: (key, value) => sys.localStorage.setItem(key, value),
+      },
+    })
     // 推送订阅在根构造之后立刻接上（B22 §一 1）：它把私聊「有人找你」的信标变成
     // 未读账 +1 与一次红点刷新。没接之前，服务端两路都发了、帧到了客户端被直接丢掉
     this.unsubscribePush = this.root.bindPush()
@@ -759,8 +792,8 @@ export class GameBootstrap extends Component {
     })
     // 战报列表刻意不挤进首屏那一批：那边已经跑在 2.8 秒 / 3.0 秒的预算上。
     // 登录失败时没有会话身份，尤其 15013 已停在提示页，不能继续发战报请求。
-    // 这一句是小游戏里的唯一预拉路径（PanelNav.onShow 只管邮件）。
-    if (started) {
+    // 深链直达战报时，下方 nav.show 会触发同一读取，避免并发取两次。
+    if (started && this.nav?.current() !== 'reports') {
       void this.root?.refresh('reports')
     }
     // 登录后把**当前那一格**再通知一次。PanelNav 的初始 show 跑在它自己的 onLoad 里，
@@ -774,7 +807,12 @@ export class GameBootstrap extends Component {
       void this.root?.refresh('guide')
     }
     if (started && this.nav !== null) {
-      this.nav.show(this.nav.current())
+      this.notifyingInitialPanel = true
+      try {
+        this.nav.show(this.nav.current())
+      } finally {
+        this.notifyingInitialPanel = false
+      }
     }
   }
 
@@ -907,28 +945,36 @@ export class GameBootstrap extends Component {
     canvas.addChild(hint)
     hint.layer = canvas.layer
     const visible = view.getVisibleSize()
-    // 内城详情栏的左侧是状态文字、右端是缩小键；原来 880 宽的整条提示横跨两者。
-    // 内城只用中右侧的净区（当前 960 宽画布上约 x=330..870），其他面板维持原位置。
-    const cityHint = this.nav?.current() === 'city'
-    const hintWidth = cityHint ? Math.min(540, visible.width - 80) : visible.width - 80
-    const hintX = cityHint ? Math.min(120, Math.max(0, (visible.width - hintWidth) / 2 - 40)) : 0
-    hint.addComponent(UITransform).setContentSize(new Size(hintWidth, 36))
-    hint.setPosition(hintX, -visible.height / 2 + 90, 0)
+    // 排队的提示在实际出队时取内城 HUD 的净区，覆盖层和全屏 Card 共用画布中心。
+    const city = this.nav?.current() === 'city' ? this.panel(CityPanelView, 'city') : null
+    const bounds = city?.placeResultHint?.(text)
+    const hintWidth = bounds ? bounds.right - bounds.left : visible.width - 80
+    const hintHeight = bounds ? bounds.top - bounds.bottom : 36
+    hint.addComponent(UITransform).setContentSize(new Size(hintWidth, hintHeight))
+    if (bounds) hint.setPosition((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2, 0)
+    else hint.setPosition(0, city ? 0 : -visible.height / 2 + 90, 0)
     const caption = new Node('Caption')
     hint.addChild(caption)
     caption.layer = hint.layer
-    caption.addComponent(UITransform).setContentSize(new Size(hintWidth, 36))
+    const captionBox = caption.addComponent(UITransform)
     const label = applySystemUiFont(caption.addComponent(Label))
-    label.string = text
+    label.string = bounds?.caption ?? text
     label.fontSize = 16
     label.lineHeight = 22
     label.color = new Color(226, 214, 190, 255)
     label.overflow = Label.Overflow.SHRINK
+    if (bounds) {
+      const rows = Math.floor(hintHeight / 20)
+      if (rows === 3) label.lineHeight = 20
+      label.enableWrapText = hintHeight >= 2 * label.lineHeight
+      const textHeight = label.enableWrapText ? rows * label.lineHeight : hintHeight
+      captionBox.setContentSize(new Size(hintWidth - 16, textHeight))
+    } else captionBox.setContentSize(new Size(hintWidth, hintHeight))
     hint.addComponent(Graphics)
     const background = hint.getComponent(Graphics)
     if (background !== null) {
       background.fillColor = new Color(24, 20, 18, 235)
-      background.roundRect(-hintWidth / 2, -18, hintWidth, 36, 6)
+      background.roundRect(-hintWidth / 2, -hintHeight / 2, hintWidth, hintHeight, 6)
       background.fill()
     }
     return new Promise<void>((resolve) => {
@@ -939,59 +985,10 @@ export class GameBootstrap extends Component {
     })
   }
 
-  /**
-   * 强制更新的提示页（B16 §5）。
-   *
-   * <p>做法是**把画布上其余节点全部停用**，而不是只盖一层：盖一层的话导航条还在下面接着触摸，
-   * 玩家点得动、面板却全是空的 —— 那比直接拦住更像"游戏坏了"。停用之后这一页就是全部，
-   * 与协议里那句「必须停在提示页，不得进入游戏」是同一个意思。
-   */
+  /** 强更停在登录前。保留相机绘制提示，也让启动组件继续冲刷被拦截的埋点。 */
   private showUpdateNotice(gate: UpdateGateDecision): void {
-    const canvas = this.node.parent ?? this.node
-    for (const sibling of Array.from(canvas.children)) {
-      sibling.active = false
-    }
-    const visible = view.getVisibleSize()
-    const size = new Size(visible.width, visible.height)
-
-    const layer = new Node('UpdateNotice')
-    canvas.addChild(layer)
-    layer.layer = canvas.layer
-    layer.addComponent(UITransform).setContentSize(size)
-
-    const bg = new Node('Bg')
-    layer.addChild(bg)
-    bg.layer = layer.layer
-    bg.addComponent(UITransform).setContentSize(size)
-    const graphics = bg.addComponent(Graphics)
-    graphics.fillColor = new Color(18, 16, 14, 255)
-    graphics.rect(-size.width / 2, -size.height / 2, size.width, size.height)
-    graphics.fill()
-
-    const title = new Node('Title')
-    layer.addChild(title)
-    title.layer = layer.layer
-    title.setPosition(0, size.height * 0.18, 0)
-    title.addComponent(UITransform).setContentSize(new Size(size.width - 80, 34))
-    const titleLabel = applySystemUiFont(title.addComponent(Label))
-    titleLabel.string = '需要更新'
-    titleLabel.fontSize = 26
-    titleLabel.lineHeight = 32
-    titleLabel.color = new Color(224, 190, 120, 255)
-
-    const body = new Node('Body')
-    layer.addChild(body)
-    body.layer = layer.layer
-    body.setPosition(0, 0, 0)
-    body.addComponent(UITransform).setContentSize(new Size(size.width - 140, 160))
-    const bodyLabel = applySystemUiFont(body.addComponent(Label))
-    // 版本号必须一起显示：只说「请更新」的话，玩家分不清是自己版本旧还是服务器炸了
-    bodyLabel.string = `${gate.notice ?? ''}\n\n当前版本 ${CLIENT_VERSION} ｜ 最新版本 ${gate.latest}`
-    bodyLabel.fontSize = 16
-    bodyLabel.lineHeight = 24
-    bodyLabel.color = new Color(220, 214, 200, 255)
-    bodyLabel.overflow = Label.Overflow.RESIZE_HEIGHT
-    bodyLabel.horizontalAlign = Label.HorizontalAlign.CENTER
+    const message = `${gate.notice ?? ''}\n\n当前版本 ${CLIENT_VERSION} ｜ 最新版本 ${gate.latest}`
+    this.showBlockingNotice('UpdateNotice', '需要更新', message)
   }
 
   /**
@@ -1010,11 +1007,11 @@ export class GameBootstrap extends Component {
     this.showBlockingNotice('PrivacyNotice', '隐私授权未完成', message)
   }
 
-  /** 两种登录前拦截共用不透明遮罩，避免画面下方的导航仍接收触摸。 */
+  /** 登录拦截共用不透明遮罩，避免画面下方的导航仍接收触摸。 */
   private showBlockingNotice(name: string, heading: string, message: string): void {
     const canvas = this.node.parent ?? this.node
-    // Game 节点承载场景 Camera。停用它会让引擎不再绘制新的一帧，屏幕反而留着
-    // 登录前那张旧画面；整屏不透明遮罩盖住它，并由最上层节点吞掉触摸。
+    // Boot 场景的 Camera 和 Game 同属 Canvas。停用所有子节点会让屏幕停在
+    // 登录前的旧画面。保留两者，由最上层遮罩盖住旧画面并吞掉触摸。
     const visible = view.getVisibleSize()
     const size = new Size(visible.width, visible.height)
     const layer = new Node(name)
@@ -1036,7 +1033,6 @@ export class GameBootstrap extends Component {
     const title = new Node('Title')
     layer.addChild(title)
     title.layer = layer.layer
-    title.setPosition(0, size.height * 0.18, 0)
     title.addComponent(UITransform).setContentSize(new Size(size.width - 80, 42))
     const titleLabel = applySystemUiFont(title.addComponent(Label))
     titleLabel.string = heading
@@ -1048,7 +1044,8 @@ export class GameBootstrap extends Component {
     const body = new Node('Body')
     layer.addChild(body)
     body.layer = layer.layer
-    body.addComponent(UITransform).setContentSize(new Size(size.width - 100, 160))
+    const bodyTransform = body.addComponent(UITransform)
+    bodyTransform.setContentSize(new Size(size.width - 100, 160))
     const bodyLabel = applySystemUiFont(body.addComponent(Label))
     bodyLabel.string = message
     bodyLabel.fontSize = 18
@@ -1056,6 +1053,10 @@ export class GameBootstrap extends Component {
     bodyLabel.color = new Color(220, 214, 200, 255)
     bodyLabel.overflow = Label.Overflow.RESIZE_HEIGHT
     bodyLabel.horizontalAlign = Label.HorizontalAlign.CENTER
+    // 强更正文另带空行和版本号。按换行后的实际高度给标题留出间距，避免矮屏叠字。
+    bodyLabel.updateRenderData(true)
+    const titleOffset = bodyTransform.height / 2 + titleLabel.lineHeight / 2 + 12
+    title.setPosition(0, Math.max(size.height * 0.18, titleOffset), 0)
   }
 
   /**
@@ -1414,27 +1415,32 @@ export class GameBootstrap extends Component {
       // console.warn 保留（那是开发者通路），同时把话送到**该面板已有的那条文案带**上 ——
       // #356 实测：玩家按「挑战」被挡下时屏幕上一个字都不改，而 `AppRoot.say` 上方的注释
       // 自己就写着"只有开发者看得见"。
-      // 只接已有带子的两块（关卡、内城）：其余 13 个面板的提示要么没有瞬时带、
-      // 要么那个 `notice` 是随数据重算的（写进去下一次 attach 就没了），逐块都要按 #354
-      // 那条「别被自己触发的刷新抹掉」重新判一遍，不是一行分流能顺手带过的。
+      // 背包复用已有说明行，失败状态独立保存，列表刷新与翻页不会抹掉原因。
+      // 其他面板仍须逐块核对提示状态与 attach 的投递顺序（#354）。
       error: (panel, message) => {
         console.warn(`[${panel}] ${message}`)
         if (panel === 'stage') {
           stage?.showBlocked(message)
         } else if (panel === 'city') {
           city?.showBlocked(message)
+        } else if (panel === 'bag') {
+          bag?.showBlocked(message)
         }
       },
       loginBlocked: message => this.showMinorCurfewNotice(message),
     }
+    out.staminaDetail = (view, receipt) => {
+      // 到账提示放在弹层正文里。买完已主动关闭时，回包不能把弹层再打开。
+      if (receipt && !staminaDetail.visible) return
+      staminaDetail.render(receipt ? { ...view, noteText: [receipt, view.noteText].filter(Boolean).join('\n') } : view)
+    }
+    staminaDetail.onBuy = () => { void this.root?.buyStamina('city') }
     if (giftPopup !== null) {
       giftPopup.onVisibilityChanged = visible => {
         if (!this.destroyed && this.guide?.isValid) this.guide.setOverlaySuppressed('giftPopup', visible)
       }
       out.giftPopup = resp => giftPopup.attach(resp)
       // 体力详情：弹层自己建节点，目标只负责把那一帧画上去
-      out.staminaDetail = view => staminaDetail.render(view)
-      staminaDetail.onBuy = () => { void this.root?.buyStamina() }
       out.payResult = view => giftPopup.renderResult(view)
       giftPopup.onBuy = productId => { void this.root?.buyGift(productId) }
       giftPopup.onClose = () => giftPopup.hide()
@@ -1447,23 +1453,37 @@ export class GameBootstrap extends Component {
     }
     if (tech !== null) {
       // 打开由编排层发起（`AppRoot.openTech`，入口在内城「学院」）；这里只把"画"接上
-      out.tech = view => tech.render(view)
-      tech.onResearch = techId => { void this.root?.researchTech(techId) }
-      tech.onCancelResearch = () => { void this.root?.cancelResearch() }
-      tech.onSpeedUpResearch = () => this.root?.requestResearchSpeedUp()
-      out.techCancelled = resp => tech.attachTechCancelled(resp)
-      out.techSpeededUp = resp => tech.attachTechSpeedUp(resp)
-      out.researchSpeedupChoice = (options, onPick) => tech.showSpeedupPicker(options, onPick)
+      out.tech = (view, reveal) => { if (!this.destroyed) tech.render(view, reveal) }
+      out.techReset = () => { if (!this.destroyed) tech.resetSession() }
+      tech.onResearch = techId => { if (!this.destroyed) void this.root?.researchTech(techId) }
+      tech.onCancelResearch = () => { if (!this.destroyed) void this.root?.cancelResearch() }
+      tech.onSpeedUpResearch = () => { if (!this.destroyed) this.root?.requestResearchSpeedUp() }
+      tech.onClose = () => { if (!this.destroyed) this.root?.closeTech() }
+      out.techCancelled = resp => { if (!this.destroyed) tech.attachTechCancelled(resp) }
+      out.techSpeededUp = resp => { if (!this.destroyed) tech.attachTechSpeedUp(resp) }
+      out.researchSpeedupChoice = (options, onPick) => {
+        if (!this.destroyed) tech.showSpeedupPicker(options, onPick)
+      }
     }
     if (equip !== null) {
       // 打开由编排层发起（`AppRoot.openEquip`，入口在武将页）；这里只把"画"接上
       out.equip = view => equip.render(view)
+      out.equipReset = () => { if (!this.destroyed) equip.hide() }
       // 行内动作（V03-d 第一批）：表现层只喊一声，请求由编排层发
       equip.onRowAction = (uid, slot, takeOff) => {
         void (takeOff ? this.root?.equipTakeOff(slot) : this.root?.equipWear(uid, slot))
       }
       // 强化（V11）：一次一级，请求与重拉都在编排层
       equip.onForge = uid => { void this.root?.forgeEquip(uid) }
+    }
+    out.bagReset = () => {
+      if (this.destroyed) return
+      bag?.resetSession()
+      this.treatSpeedupPicker?.hide()
+      expPick?.hide()
+      awakenPick?.hide()
+      skillPick?.hide()
+      composePick?.hide()
     }
     if (expPick !== null) {
       // 升级弹层（V03-d）：视图只喊一声，加减与确认都由编排层处理
@@ -1505,6 +1525,9 @@ export class GameBootstrap extends Component {
     if (recruit !== null) {
       // 打开由导航那一格驱动（`nav.onShow` 里调 `AppRoot.openGacha`）；这里只把"画"与三声"喊"接上
       out.gacha = viewData => recruit.attach(viewData)
+      out.gachaReset = () => {
+        if (!this.destroyed) recruit.resetSession()
+      }
       recruit.onPickPool = poolId => this.root?.selectGachaPool(poolId)
       recruit.onDraw = count => { void this.root?.drawGacha(count) }
       recruit.onProbability = () => { void this.root?.openGachaProbability() }
@@ -1515,16 +1538,21 @@ export class GameBootstrap extends Component {
         gachaDisclosure.node.active = true
         gachaDisclosure.attach(disclosure)
       }
-      gachaDisclosure.onClose = () => gachaDisclosure.node.active = false
+      out.gachaDisclosureClosed = () => {
+        if (!this.destroyed) gachaDisclosure.resetSession()
+      }
+      gachaDisclosure.onClose = () => this.root?.closeGachaProbability()
     }
     if (gachaHistory !== null) {
-      // 打开由编排层发起（`AppRoot.openGachaHistory`，入口在招募面板那颗「抽取记录」）；
-      // 这里只把"画"与三声"喊"接上 —— 翻页要重发请求，所以页码状态住在编排层
+      // 翻页只切换已收到的记录。关闭必须通知编排层，使途中的读取一起失效。
       out.gachaHistory = history => {
         gachaHistory.node.active = true
         gachaHistory.attach(history)
       }
-      gachaHistory.onClose = () => gachaHistory.node.active = false
+      out.gachaHistoryClosed = () => {
+        if (!this.destroyed) gachaHistory.node.active = false
+      }
+      gachaHistory.onClose = () => this.root?.closeGachaHistory()
       gachaHistory.onPrev = () => { void this.root?.turnGachaHistoryPage(-1) }
       gachaHistory.onNext = () => { void this.root?.turnGachaHistoryPage(1) }
     }
@@ -1585,7 +1613,13 @@ export class GameBootstrap extends Component {
       out.cityCollect = resp => city.attachCollect(resp)
       out.cityHarvestLearning = resp => city.attachHarvestLearning(resp)
       city.onOpenHarvestQuest = () => this.nav?.show('quest')
-      city.onResourceTutorialVisibility = visible => this.guide?.setBubbleSuppressed('city', visible)
+      city.onResourceTutorialVisibility = visible => {
+        if (!this.destroyed && this.guide?.isValid) {
+          // 城市弹窗自带全屏遮罩，GuideMask 也须让出触摸；独立键保留其他弹层的抑制。
+          this.guide.setBubbleSuppressed('city', visible)
+          this.guide.setOverlaySuppressed('cityModal', visible)
+        }
+      }
       city.onUpgrade = (configId: string, gridX?: number, gridY?: number) => {
         void this.root?.upgradeBuilding(configId, gridX ?? null, gridY ?? null)
       }
@@ -1680,8 +1714,14 @@ export class GameBootstrap extends Component {
     if (bag !== null) {
       out.bag = resp => bag.attachBag(resp)
       out.resources = resp => bag.attachResources(resp)
-      bag.onUseItem = (itemId, needsTarget) => { void this.root?.useItem(itemId, needsTarget) }
-      bag.onOpenBatch = (itemId, count) => { void this.root?.openChestBatch(itemId, count) }
+      bag.onUseItem = (itemId, needsTarget) => {
+        bag.clearBlocked()
+        void this.root?.useItem(itemId, needsTarget)
+      }
+      bag.onOpenBatch = (itemId, count) => {
+        bag.clearBlocked()
+        void this.root?.openChestBatch(itemId, count)
+      }
       out.speedupTargetChoice = (options, onPick) => bag.showTargetPicker(options, onPick)
       out.chestOpenChoice = (options, onPick) => bag.showChestOpenPicker(options, onPick)
       out.chestOpened = resp => bag.showChestReceipt(resp)
@@ -1692,6 +1732,8 @@ export class GameBootstrap extends Component {
       stage.onSweep = (stageId, count) => { void this.root?.sweep(stageId, count) }
       out.stamina = (resp, gold) => stage.attachStamina(resp, gold)
       out.staminaBought = resp => stage.attachStaminaBuy(resp)
+      out.staminaStatus = status => stage.showStaminaStatus(status)
+      stage.onRetryStamina = () => { void this.root?.refresh('resources', 'stamina') }
       // 两次结算也接到同一条摘要带上：视图里这两个方法一直存在，只是编排层从没给过它们响应
       out.challengeResult = resp => stage.attachChallenge(resp)
       out.sweepResult = (resp, requested) => stage.attachSweep(resp, requested)
@@ -1719,6 +1761,8 @@ export class GameBootstrap extends Component {
       }
       social.onSocialCreate = scope => { void this.root?.openSocialCreate(scope) }
       // 退出与解散（B26 S3）：第一下只把行改成"确认…"，第二下才发请求 —— 分流在编排层
+      out.socialMembershipReset = scope => social.invalidateMembership(scope)
+      social.onCancelConfirmation = () => this.root?.cancelSocialConfirmation()
       out.socialExit = armed => social.attachExitArmed(armed)
       social.onSocialExit = (scope, action) => { void this.root?.requestExit(scope, action) }
       // 转让（B26 S4）：挂在成员行上，目标就是那一行的人，同样两下才算数
@@ -1756,7 +1800,10 @@ export class GameBootstrap extends Component {
       social.onChatOpenPeer = peerId => { void this.root?.openConversation(peerId) }
       social.onChatSend = text => { void this.root?.sendChat(text) }
       // 聊天里点开一条「分享了战报」的消息：与战报列表点开同一路（拉详情 → 回放）
-      social.onChatOpenReport = reportId => { void this.root?.openReport(reportId) }
+      social.onChatOpenReport = reportId => {
+        this.nav?.show('reports')
+        void this.root?.openReport(reportId)
+      }
       // 消息行上的动作（举报 / 拉黑）：目标与原因都由编排层决定，场景层只交出发信人与消息 id
       social.onChatAction = (senderId, messageId) => {
         void this.root?.openChatActions(senderId, messageId)
@@ -1768,6 +1815,7 @@ export class GameBootstrap extends Component {
       // 集结页签（V02-S1）：列表与三个动作都经编排层 —— 面板判不了"我参没参"，也发不出 join（要带兵）
       out.rallies = data => social.attachRallies(data)
       social.onRallyEnter = () => { void this.root?.refresh('rallies') }
+      social.onRallyRetry = () => { void this.root?.retryRallyList() }
       social.onRallyJoin = rallyId => {
         // 加入要走编队（协议里 join 必须带承诺兵力），所以这里打开的是出征那套编成面板
         void this.root?.beginRallyCompose(rallyId)
@@ -1783,8 +1831,7 @@ export class GameBootstrap extends Component {
             void this.root?.kick(id, from)
             return
           case 'event':
-            // 事件行当前只完成已读；坐标跳转还需要事件视图把数值坐标交给世界地图。
-            void this.root?.ackEvents([id])
+            void this.root?.openSocialEvent(id)
             return
           case 'none':
           case 'helpAll':
@@ -1801,6 +1848,9 @@ export class GameBootstrap extends Component {
       social?.attachReddot(tree)
     }
     if (power !== null) {
+      out.powerReset = () => {
+        if (!this.destroyed) power.resetSession()
+      }
       out.power = resp => power.render(resp)
       // 榜单与明细共用「战力」这一页（B23 裁决④）：页签与翻页的意图交给编排层，
       // 面板自己不发请求也不判断能不能翻（能翻与否由服务端的 hasMore 决定）
@@ -1830,9 +1880,9 @@ export class GameBootstrap extends Component {
       if (!this.destroyed && this.guide?.isValid) this.guide.setOverlaySuppressed('offlineReport', visible)
     }
     // 点条目 = 玩家就是要看那一页：先收起这一屏再跳，否则弹层盖着刚跳到的面板（#767 实测过）
-    this.offlineReport.onJump = jump => {
+    this.offlineReport.onJump = item => {
       this.offlineReport?.hide()
-      this.root?.offlineReportJump(jump)
+      this.root?.offlineReportJump(item)
     }
     // 「知道了」的唯一出口（#767 之前 onDismiss 全仓没人赋值 ⇒ 点了零反应）
     this.offlineReport.onDismiss = () => this.offlineReport?.hide()
@@ -1851,6 +1901,13 @@ export class GameBootstrap extends Component {
     creditsNode.active = false
     this.creditsOverlay = credits
     this.marchCompose = new MarchComposeOverlay(this.node)
+    this.repeatMarch = new RepeatMarchOverlay(this.node)
+    this.repeatMarch.onConfirm = () => { void this.root?.confirmRepeatMarch() }
+    this.repeatMarch.onCancel = () => this.root?.cancelRepeatMarch()
+    this.repeatMarch.onVisibilityChanged = visible => {
+      if (!this.destroyed && this.guide?.isValid) this.guide.setOverlaySuppressed('repeatMarch', visible)
+    }
+    out.repeatMarch = data => this.repeatMarch?.render(data)
     this.autoRefill = new AutoRefillOverlay(this.node)
     this.autoRefill.onConfirm = () => { void this.root?.confirmAutoRefill() }
     this.autoRefill.onCancel = () => this.root?.cancelAutoRefill()
@@ -1862,6 +1919,8 @@ export class GameBootstrap extends Component {
       if (!this.destroyed && this.guide?.isValid) this.guide.setOverlaySuppressed('marchCompose', visible)
     }
     this.marchCompose.onPick = (unitId, count) => this.root?.pickMarchUnit(unitId, count)
+    this.marchCompose.onToggleHero = heroId => this.root?.toggleMarchHero(heroId)
+    this.marchCompose.onSetPrimaryHero = heroId => this.root?.setMarchPrimaryHero(heroId)
       // 出征 / 发起集结 的切换（B26 S12）：编成与目标都不变，只换命令种类
     this.marchCompose.onToggleMode = () => { void this.root?.toggleComposeRally() }
       // 出征 / 侦察 也是换命令种类（B26 S18）：同一份兵、同一个目标
@@ -1875,7 +1934,15 @@ export class GameBootstrap extends Component {
     out.marchCompose = view => this.marchCompose?.render(view)
     out.offlineReport = view => this.offlineReport?.render(view)
     // 点汇总里的一条：跳页面这件事只有场景层知道怎么做（导航条在它手里）
-    out.offlineJump = key => this.nav?.show(key)
+    out.offlineJump = (key, source) => {
+      this.nav?.show(key)
+      // show 同步触发 onShow。复用本次进城读，换页或再次进城即撤销定位。
+      const refresh = this.cityRefresh
+      if (key === 'city' && source && refresh) {
+        void city?.locateOfflineBuilding(source, refresh,
+          () => !this.destroyed && this.cityRefresh === refresh && this.nav?.current() === 'city')
+      }
+    }
     if (this.guide !== null) {
       // 步骤、文案、遮罩、能不能跳，一个字段都不在客户端（验收 1）
       out.guide = resp => this.guide?.attach(resp)
@@ -1885,6 +1952,12 @@ export class GameBootstrap extends Component {
         if (!this.destroyed && this.guide?.isValid) this.guide.setBubbleSuppressed('quest', visible)
       }
       if (this.guide?.isValid) this.guide.setBubbleSuppressed('quest', quest.openPrompt !== null)
+      out.questReset = () => {
+        if (!this.destroyed) quest.resetSession()
+      }
+      out.questReady = () => {
+        if (!this.destroyed) quest.resumeSession()
+      }
       out.quest = (resp, scope) => quest.attach(resp, scope)
       out.questClaimed = resp => {
         const summary = buildClaimSummary(resp)
@@ -1900,6 +1973,8 @@ export class GameBootstrap extends Component {
       quest.onScopeRequested = scope => { void this.root?.refreshQuestScope(scope) }
     }
     if (reports !== null) {
+      out.reportsReset = () => reports.resetSession()
+      out.reportReplayLoading = () => reports.showReplayLoading()
       out.reports = (resp, serverNowMs) => reports.attach(resp, serverNowMs)
       out.scoutIntel = (resp, serverNowMs) => reports.attachScouts(resp, serverNowMs)
       // 回放参数由服务端随战报下发（表里那两个数），这里只装配不写死。
@@ -1907,22 +1982,38 @@ export class GameBootstrap extends Component {
       // 让它响到崩溃上报里去，而不是让玩家点开一场看到一屏不动的画
       out.reportReplay = resp => reports.showReplay(resp.reportId, resp.result,
         playbackOptionsOf(resp.playback))
+      out.reportReplayFailed = () => reports.showReplayFailed()
       reports.onReplayRequested = reportId => { void this.root?.openReport(reportId) }
+      reports.onReplayDismissed = () => { this.root?.dismissReport() }
       reports.onShareRequested = reportId => { this.root?.requestShare(reportId) }
       out.shareChannelChoice = (options, onPick) => reports.showSharePicker(options, onPick)
       out.reportShared = (text, warning) => reports.showShareOutcome(text, warning)
     }
     if (shop !== null) {
-      out.shop = view => shop.attach(view)
+      out.shopReadFailed = () => shop.showShelfReadFailure()
+      out.shopReset = keepPage => {
+        shop.onBuy = null
+        shop.resetShelf(keepPage)
+      }
+      out.shop = view => {
+        // 旧货架和新货架可能有同一个 rowId，延迟调用只能使用当前这次挂载的处理器。
+        const buy = (rowId: string) => {
+          if (shop.onBuy === buy) void this.root?.buyShopRow(rowId)
+        }
+        shop.onBuy = buy
+        shop.attach(view)
+      }
       out.monthlyCards = view => shop.attachMonthlyCards(view)
       shop.onMonthlyTab = () => { void this.root?.openMonthlyCardTab() }
       shop.onCardClaim = productId => { void this.root?.claimMonthlyCard(productId) }
       shop.onCardPurchase = productId => { void this.root?.buyMonthlyCard(productId) }
       shop.onTab = currency => { void this.root?.openShopTab(currency) }
-      shop.onBuy = rowId => { void this.root?.buyShopRow(rowId) }
     }
     if (battlePass !== null) {
       out.battlePass = data => battlePass.attach(data)
+      out.battlePassReset = () => {
+        if (!this.destroyed) battlePass.resetSession()
+      }
       battlePass.onClaim = (tier, track) => { void this.root?.claimBattlePassTier(tier, track) }
     }
     if (levelReward !== null) {
@@ -1943,6 +2034,29 @@ export class GameBootstrap extends Component {
     if (world !== null) {
       // 「回城」按钮此前是个空函数，就是因为没人把家坐标交给它（WorldMap 里那条 TODO）
       out.home = (x, y) => world.focusHome(x, y)
+      let attack: ChoiceOverlay | null = null
+      out.memberAttack = event => {
+        if (this.destroyed) return
+        if (!event) {
+          attack?.hide()
+          return
+        }
+        attack ??= new ChoiceOverlay(this.node, '成员受击', 520)
+        attack.show([{ id: event.eventId, label: event.title, detail: '前往支援' }], id => {
+          void this.root?.openSocialEvent(id)
+        })
+      }
+      out.showAttackMap = () => {
+        if (this.destroyed || !this.nav) return false
+        this.openingAttackMap = true
+        try {
+          this.nav.show('world')
+          return this.nav.current() === 'world'
+        } finally {
+          this.openingAttackMap = false
+        }
+      }
+      out.focusAttack = (x, y) => !this.destroyed && this.nav?.current() === 'world' && world.focusCoord(x, y)
       // 放大到城市档只切内城面板；不要再加载不存在的 MainCity.scene。
       world.onEnterCity = () => this.nav?.show('city')
       // 空态的「再次出征」：够不够、发不发由编排层判（表现层不碰这些）

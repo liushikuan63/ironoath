@@ -113,6 +113,38 @@ class GachaComplianceEndpointTest {
     }
 
     @Test
+    @DisplayName("窗口切入同毫秒十连时先保留最后一抽，最早一抽退出窗口")
+    void historyCutsThroughATenDrawBatchNewestDrawFirst() throws Exception {
+        String playerId = newPlayer();
+        int limit = (int) configs.longParam("GACHA_HISTORY_LIMIT");
+        long now = System.currentTimeMillis();
+        long batchTime = now - limit;
+        String request = "req-" + UUID.randomUUID();
+        List<GachaLogStore.Entry> batch = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            batch.add(new GachaLogStore.Entry(playerId, POOL, batchTime, request,
+                    1234L, i, "hero_r_0" + (i % 9 + 1), Tier.R, i == 9, false, 0L));
+        }
+        gachaLogs.appendAll(batch);
+        int newer = Math.max(0, limit - 9);
+        if (newer > 0) {
+            writeLogs(playerId, newer, now);
+        }
+
+        JsonNode records = get200(HISTORY_URL, playerId).get("records");
+        assertThat(records.size()).isEqualTo(limit);
+        for (int i = newer; i < limit; i++) {
+            JsonNode record = records.get(i);
+            int index = 9 - (i - newer);
+            assertThat(record.get("time").asLong()).isEqualTo(batchTime);
+            assertThat(record.get("isPity").asBoolean()).isEqualTo(index == 9);
+            assertThat(record.get("heroId").asText()).isEqualTo(batch.get(index).heroId());
+        }
+    }
+
+
+
+    @Test
     @DisplayName("只能查到自己的记录：别人的抽取记录能反推对方的氪金量与保底进度")
     void historyDoesNotLeakOtherPlayers() throws Exception {
         String mine = newPlayer();

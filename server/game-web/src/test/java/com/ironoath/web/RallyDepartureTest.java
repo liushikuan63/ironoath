@@ -538,9 +538,13 @@ class RallyDepartureTest {
         socials.rallyJoin(mate,new RallyJoinReq(newRequestId(),rallyId,troops(Map.of(T1,200L)),List.of(HERO_2)));
         assertThat(depart(rallyId)).isEqualTo(1);March merged=onlyMarch(leader);
         var actual=battleHeroMapper.snapshotsForMarch(merged);
-        var own=battleHeroMapper.snapshots(mate,List.of(HERO_2),heroes.findByPlayerId(mate).orElseThrow()).get(0);
-        var wrong=battleHeroMapper.snapshots(leader,List.of(HERO_2),heroes.findByPlayerId(leader).orElseThrow()).get(0);
-        assertThat(actual).extracting(com.ironoath.battle.HeroSnapshot::slot).containsExactly(0,1);
+        var deputy = java.util.Arrays.asList(null, HERO_2);
+        var own = battleHeroMapper.snapshots(mate, deputy, heroes.findByPlayerId(mate).orElseThrow()).get(0);
+        var wrong = battleHeroMapper.snapshots(leader, deputy, heroes.findByPlayerId(leader).orElseThrow()).get(0);
+        assertThat(actual).extracting(com.ironoath.battle.HeroSnapshot::slot).containsExactly(0, 1);
+        assertThat(actual).extracting(com.ironoath.battle.HeroSnapshot::playerId).containsExactly(leader, mate);
+        assertThat(actual.get(1).skills()).extracting(com.ironoath.battle.SkillSnapshot::skillId)
+                .containsExactly(firstKillConfigs.get(com.ironoath.config.cfg.HeroCfg.class, HERO_2).subSkill());
         assertThat(actual.get(1).heroBonusFixed()).isEqualTo(own.heroBonusFixed()).isNotEqualTo(wrong.heroBonusFixed());
         assertThat(actual.get(1).defBonusFixed()).isEqualTo(own.defBonusFixed());
         assertThat(actual.get(1).skills()).isEqualTo(own.skills()).isNotEqualTo(wrong.skills());

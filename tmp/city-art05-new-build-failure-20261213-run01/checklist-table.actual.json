@@ -1,0 +1,5 @@
+{
+  "command": "bash scripts/check-checklist-table.sh (Git Bash; expands to the three Node checks in the script)",
+  "exitCode": 0,
+  "log": "tmp/city-art05-new-build-failure-20261213-run01/checklist-table.log"
+}

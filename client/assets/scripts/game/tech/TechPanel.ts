@@ -20,7 +20,7 @@ import type {
   TechSchool, TechSpeedUpResp, TechView,
 } from '../../net/generated/TechProtocol'
 
-/** 学派名（B20 的四个学派）。表里没有的取值退回枚举名，不显示空白。 */
+/** 学派名（B20 的四个学派）。未知取值使用中文回退，科技行仍保留。 */
 export function schoolLabel(school: TechSchool): string {
   switch (school) {
     case 'AGRICULTURE':
@@ -32,7 +32,7 @@ export function schoolLabel(school: TechSchool): string {
     case 'FORTIFICATION':
       return '城防'
     default:
-      return String(school)
+      return '未知学派'
   }
 }
 
@@ -62,7 +62,7 @@ export function effectAttrLabel(attr: TechEffectAttr): string {
     case 'LOAD_CAPACITY':
       return '负重'
     default:
-      return String(attr)
+      return '未知科技效果'
   }
 }
 
@@ -80,7 +80,7 @@ export function blockReasonText(reason: TechBlockReason): string | null {
     case 'MAX_LEVEL':
       return '已满级'
     default:
-      return String(reason)
+      return '暂不能研究'
   }
 }
 
@@ -194,8 +194,10 @@ export function buildTechPanel(resp: TechListView | null,
       noticeText: failureNotice ?? '研究列表还没拉回来，稍后再试',
     }
   }
-  const nameOf = (techId: string): string =>
-    resp.techs.find((t) => t.techId === techId)?.name ?? techId
+  const nameOf = (techId: string): string => {
+    const name = resp.techs.find((t) => t.techId === techId)?.name
+    return typeof name === 'string' && name.trim() !== '' ? name : '未知科技'
+  }
   const rows = resp.techs.map((tech: TechView): TechRow => {
     const maxed = tech.level >= tech.maxLevel
     return {

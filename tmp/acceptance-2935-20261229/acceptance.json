@@ -1,0 +1,1238 @@
+{
+  "title": "B16 同版回环补齐余下 36 路",
+  "at": "2026-12-29T07:50:10+08:00",
+  "owner": "01a2bf04-2f1d-73a0-a947-98d6625d269b",
+  "turn": "01a2bf04-2fb8-7952-a6a7-0ee743602a1f",
+  "parent": "8c2f9df62a6c570b5f32b4241a165430cd3cb8bd",
+  "summary": "与 #2933 合计 218 条 HTTP 成功响应，覆盖 149 个路径的 150/150 个操作。最大 GET /stage/list 为 20314 B，距 20480 B 余 166 B。",
+  "limits": "首轮两个失败场景已剔除。仅本机合成样本，未覆盖任意存档上界、微信及真机。",
+  "local": "client/temp/qa-01a2bf04/2927",
+  "evidence": {
+    "source": "tmp/acceptance-2933-20261229/acceptance.json",
+    "verified": {
+      "at": "2026-12-29T07:47:17+08:00",
+      "head": "8c2f9df62a6c570b5f32b4241a165430cd3cb8bd",
+      "source": "791801da03b77461dc0e6df4b3889b53619c632a475a5d4f009271aea4aaf499",
+      "manifest": "fe65ba35d836a09a51feaf75cdec408c47f96297b0601b1c9b16cd91448b470a",
+      "runtime": "2f5fcffdc2443f4a026bdc54a571050089f047d3cb7dd411c1e35a0575c991f8",
+      "classes": "cfb1dd5dab6f787cfbc854b912ed155586cf49af422ebafb98f8e30d47149860",
+      "gameApi": "16bfacf384eb1da44fc365170ddecb45bb54b5de426f32870ac25705c1045b29",
+      "libs": 97,
+      "inputs": 1589,
+      "testEol": [
+        "server/tools/balance-sim/src/test/java/com/ironoath/battle/sim/GoldEconomyTest.java"
+      ]
+    },
+    "columns": [
+      "run",
+      "case",
+      "operation",
+      "requestBodyBytes",
+      "responseBodyBytes"
+    ],
+    "runs": {
+      "valley01": {
+        "port": 60251,
+        "started": "2026-12-29T07:44:07+08:00",
+        "pid": 55808,
+        "end": {
+          "pid": 55808,
+          "at": "2026-12-29T07:44:12+08:00",
+          "exit": 1,
+          "log": "6940ce5bf8475982d2c30bad94ebb0a261b6e11a72100201365558265ba4f860",
+          "classes": "cfb1dd5dab6f787cfbc854b912ed155586cf49af422ebafb98f8e30d47149860"
+        },
+        "java": "5d63472444041febe900cf54272fc2025fc2666dc194c7c4c3c4a660551a48a6",
+        "accepted": [
+          "daily",
+          "inventory",
+          "friends",
+          "council",
+          "commons",
+          "expedition",
+          "foreign",
+          "publicFunds"
+        ],
+        "excluded": [
+          "research",
+          "drill"
+        ]
+      },
+      "summit02": {
+        "port": 63109,
+        "started": "2026-12-29T07:45:50+08:00",
+        "pid": 4232,
+        "end": {
+          "pid": 4232,
+          "at": "2026-12-29T07:45:57+08:00",
+          "exit": 0,
+          "log": "7bf9e9f5c8eeaaacff6a5b6ccb71f40e3188e047d926ac5ff3b6fa0c14a027ca",
+          "classes": "cfb1dd5dab6f787cfbc854b912ed155586cf49af422ebafb98f8e30d47149860"
+        },
+        "java": "65b25e50bb9dee38878856d36d8d1ac0310f93f55ec3bfaf7db802b2a64f5a65",
+        "accepted": [
+          "research",
+          "drill"
+        ],
+        "excluded": []
+      }
+    },
+    "accepted": {
+      "daily": 3,
+      "inventory": 2,
+      "friends": 2,
+      "council": 15,
+      "commons": 10,
+      "expedition": 10,
+      "foreign": 16,
+      "publicFunds": 6,
+      "research": 1,
+      "drill": 1
+    },
+    "newSamples": [
+      [
+        "valley01",
+        "daily",
+        "POST /activity/claim",
+        84,
+        286
+      ],
+      [
+        "valley01",
+        "daily",
+        "POST /player/frame",
+        71,
+        417
+      ],
+      [
+        "valley01",
+        "daily",
+        "POST /stamina/buy",
+        66,
+        312
+      ],
+      [
+        "valley01",
+        "inventory",
+        "POST /item/openBatch",
+        97,
+        567
+      ],
+      [
+        "valley01",
+        "inventory",
+        "POST /item/use",
+        111,
+        333
+      ],
+      [
+        "valley01",
+        "friends",
+        "POST /social/follow",
+        109,
+        259
+      ],
+      [
+        "valley01",
+        "friends",
+        "POST /social/unfollow",
+        109,
+        147
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/create",
+        87,
+        1783
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/apply",
+        114,
+        277
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/review",
+        121,
+        2084
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/apply",
+        114,
+        277
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/review",
+        121,
+        2386
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/apply",
+        114,
+        277
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/review",
+        121,
+        2688
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/setRole",
+        120,
+        2688
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/donate",
+        65,
+        269
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/tech",
+        88,
+        252
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/kick",
+        103,
+        2418
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/sync",
+        32,
+        835
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/leave",
+        56,
+        578
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/transfer",
+        103,
+        2419
+      ],
+      [
+        "valley01",
+        "council",
+        "POST /alliance/disband",
+        56,
+        1224
+      ],
+      [
+        "valley01",
+        "commons",
+        "POST /alliance/create",
+        87,
+        1783
+      ],
+      [
+        "valley01",
+        "commons",
+        "POST /alliance/apply",
+        114,
+        277
+      ],
+      [
+        "valley01",
+        "commons",
+        "POST /alliance/review",
+        121,
+        2084
+      ],
+      [
+        "valley01",
+        "commons",
+        "POST /alliance/apply",
+        114,
+        277
+      ],
+      [
+        "valley01",
+        "commons",
+        "POST /alliance/review",
+        121,
+        2386
+      ],
+      [
+        "valley01",
+        "commons",
+        "POST /chat/send",
+        120,
+        351
+      ],
+      [
+        "valley01",
+        "commons",
+        "POST /chat/list",
+        74,
+        387
+      ],
+      [
+        "valley01",
+        "commons",
+        "POST /social/ackEvents",
+        70,
+        1783
+      ],
+      [
+        "valley01",
+        "commons",
+        "POST /social/help",
+        79,
+        245
+      ],
+      [
+        "valley01",
+        "commons",
+        "POST /social/helpAll",
+        70,
+        245
+      ],
+      [
+        "valley01",
+        "expedition",
+        "POST /squad/create",
+        75,
+        724
+      ],
+      [
+        "valley01",
+        "expedition",
+        "POST /squad/join",
+        108,
+        864
+      ],
+      [
+        "valley01",
+        "expedition",
+        "POST /squad/join",
+        108,
+        1004
+      ],
+      [
+        "valley01",
+        "expedition",
+        "POST /rally/squad",
+        179,
+        642
+      ],
+      [
+        "valley01",
+        "expedition",
+        "POST /rally/join",
+        204,
+        678
+      ],
+      [
+        "valley01",
+        "expedition",
+        "POST /rally/quit",
+        163,
+        642
+      ],
+      [
+        "valley01",
+        "expedition",
+        "POST /rally/cancel",
+        163,
+        642
+      ],
+      [
+        "valley01",
+        "expedition",
+        "POST /squad/kick",
+        103,
+        1294
+      ],
+      [
+        "valley01",
+        "expedition",
+        "POST /squad/transfer",
+        103,
+        1294
+      ],
+      [
+        "valley01",
+        "expedition",
+        "POST /squad/disband",
+        56,
+        732
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /alliance/create",
+        87,
+        1783
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /alliance/apply",
+        114,
+        277
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /alliance/review",
+        121,
+        2084
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /nation/found",
+        105,
+        445
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /alliance/create",
+        87,
+        1783
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /alliance/apply",
+        114,
+        277
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /alliance/review",
+        121,
+        2084
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /nation/found",
+        105,
+        445
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /nation/appoint",
+        122,
+        445
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /nation/diplomacy",
+        137,
+        360
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /alliance/create",
+        87,
+        1783
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /alliance/apply",
+        114,
+        277
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /alliance/review",
+        121,
+        2084
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /nation/join",
+        110,
+        455
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /nation/leave",
+        56,
+        269
+      ],
+      [
+        "valley01",
+        "foreign",
+        "POST /nation/disband",
+        56,
+        290
+      ],
+      [
+        "valley01",
+        "publicFunds",
+        "POST /alliance/create",
+        87,
+        1783
+      ],
+      [
+        "valley01",
+        "publicFunds",
+        "POST /alliance/apply",
+        114,
+        277
+      ],
+      [
+        "valley01",
+        "publicFunds",
+        "POST /alliance/review",
+        121,
+        2084
+      ],
+      [
+        "valley01",
+        "publicFunds",
+        "POST /nation/found",
+        105,
+        445
+      ],
+      [
+        "valley01",
+        "publicFunds",
+        "POST /nation/tech/research",
+        81,
+        210
+      ],
+      [
+        "valley01",
+        "publicFunds",
+        "POST /nation/treasury/spend",
+        172,
+        508
+      ],
+      [
+        "summit02",
+        "research",
+        "POST /tech/speedUp",
+        102,
+        219
+      ],
+      [
+        "summit02",
+        "drill",
+        "POST /army/autoTrain",
+        145,
+        283
+      ]
+    ],
+    "excludedColumns": [
+      "run",
+      "case",
+      "operation",
+      "requestBodyBytes",
+      "responseBodyBytes",
+      "httpStatus",
+      "businessCode"
+    ],
+    "excluded": [
+      [
+        "valley01",
+        "research",
+        "POST /tech/speedUp",
+        102,
+        271,
+        200,
+        1001
+      ],
+      [
+        "valley01",
+        "drill",
+        "POST /army/autoTrain",
+        145,
+        283,
+        200,
+        0
+      ]
+    ],
+    "budget": 20480,
+    "priorHttpOperations": 114,
+    "added": [
+      "POST /activity/claim",
+      "POST /alliance/disband",
+      "POST /alliance/donate",
+      "POST /alliance/kick",
+      "POST /alliance/leave",
+      "POST /alliance/setRole",
+      "POST /alliance/sync",
+      "POST /alliance/tech",
+      "POST /alliance/transfer",
+      "POST /army/autoTrain",
+      "POST /chat/list",
+      "POST /chat/send",
+      "POST /item/openBatch",
+      "POST /item/use",
+      "POST /nation/appoint",
+      "POST /nation/diplomacy",
+      "POST /nation/disband",
+      "POST /nation/join",
+      "POST /nation/leave",
+      "POST /nation/tech/research",
+      "POST /nation/treasury/spend",
+      "POST /player/frame",
+      "POST /rally/cancel",
+      "POST /rally/join",
+      "POST /rally/quit",
+      "POST /rally/squad",
+      "POST /social/ackEvents",
+      "POST /social/follow",
+      "POST /social/help",
+      "POST /social/helpAll",
+      "POST /social/unfollow",
+      "POST /squad/disband",
+      "POST /squad/kick",
+      "POST /squad/transfer",
+      "POST /stamina/buy",
+      "POST /tech/speedUp"
+    ],
+    "httpOperations": 150,
+    "paths": 149,
+    "countedSamples": 218,
+    "remainingHttp": [],
+    "httpCountAndMax": {
+      "GET /activity/list": [
+        1,
+        5556
+      ],
+      "GET /alliance/applications": [
+        1,
+        197
+      ],
+      "GET /alliance/list": [
+        1,
+        196
+      ],
+      "GET /army/list": [
+        1,
+        6729
+      ],
+      "GET /bag/list": [
+        1,
+        180
+      ],
+      "GET /battle/report": [
+        7,
+        2838
+      ],
+      "GET /battle/reports": [
+        1,
+        173
+      ],
+      "GET /battlePass/status": [
+        1,
+        5792
+      ],
+      "GET /city/harvest-learning": [
+        1,
+        1674
+      ],
+      "GET /city/list": [
+        1,
+        2907
+      ],
+      "GET /equip/instances": [
+        2,
+        689
+      ],
+      "GET /gacha/history": [
+        1,
+        192
+      ],
+      "GET /gacha/pools": [
+        1,
+        774
+      ],
+      "GET /gacha/probability": [
+        1,
+        2090
+      ],
+      "GET /gift/popup": [
+        1,
+        261
+      ],
+      "GET /guide/script": [
+        1,
+        2081
+      ],
+      "GET /hero/list": [
+        1,
+        1682
+      ],
+      "GET /level-reward/list": [
+        1,
+        11598
+      ],
+      "GET /mail/list": [
+        1,
+        1014
+      ],
+      "GET /nation": [
+        1,
+        445
+      ],
+      "GET /nation/policy": [
+        1,
+        2536
+      ],
+      "GET /nation/relations": [
+        1,
+        178
+      ],
+      "GET /nation/tech": [
+        1,
+        1263
+      ],
+      "GET /nation/treasury": [
+        1,
+        357
+      ],
+      "GET /nation/war": [
+        1,
+        504
+      ],
+      "GET /nation/war/cooldowns": [
+        1,
+        288
+      ],
+      "GET /notice/list": [
+        1,
+        176
+      ],
+      "GET /pay/card": [
+        1,
+        1229
+      ],
+      "GET /pay/order": [
+        1,
+        208
+      ],
+      "GET /player/frames": [
+        1,
+        417
+      ],
+      "GET /player/power": [
+        1,
+        336
+      ],
+      "GET /rally/list": [
+        1,
+        173
+      ],
+      "GET /rally/policy": [
+        1,
+        649
+      ],
+      "GET /rank/list": [
+        1,
+        250
+      ],
+      "GET /rank/snapshot": [
+        1,
+        225
+      ],
+      "GET /resource/detail": [
+        1,
+        2821
+      ],
+      "GET /season/status": [
+        1,
+        360
+      ],
+      "GET /shop/list": [
+        1,
+        2516
+      ],
+      "GET /social/blocks": [
+        1,
+        147
+      ],
+      "GET /social/createPolicy": [
+        1,
+        381
+      ],
+      "GET /social/follows": [
+        1,
+        147
+      ],
+      "GET /social/helpRequests": [
+        1,
+        215
+      ],
+      "GET /social/permissions": [
+        1,
+        425
+      ],
+      "GET /social/reddot": [
+        1,
+        747
+      ],
+      "GET /social/summary": [
+        1,
+        2122
+      ],
+      "GET /squad/list": [
+        1,
+        193
+      ],
+      "GET /stage/list": [
+        1,
+        20314
+      ],
+      "GET /stamina": [
+        1,
+        256
+      ],
+      "GET /tech/list": [
+        1,
+        4145
+      ],
+      "GET /world/marches": [
+        1,
+        793
+      ],
+      "GET /world/reports": [
+        1,
+        173
+      ],
+      "POST /activity/claim": [
+        1,
+        286
+      ],
+      "POST /alliance/apply": [
+        16,
+        277
+      ],
+      "POST /alliance/create": [
+        13,
+        1783
+      ],
+      "POST /alliance/disband": [
+        1,
+        1224
+      ],
+      "POST /alliance/donate": [
+        1,
+        269
+      ],
+      "POST /alliance/expand": [
+        1,
+        1807
+      ],
+      "POST /alliance/kick": [
+        1,
+        2418
+      ],
+      "POST /alliance/leave": [
+        1,
+        578
+      ],
+      "POST /alliance/review": [
+        16,
+        2688
+      ],
+      "POST /alliance/setRole": [
+        1,
+        2688
+      ],
+      "POST /alliance/sync": [
+        1,
+        835
+      ],
+      "POST /alliance/tech": [
+        1,
+        252
+      ],
+      "POST /alliance/transfer": [
+        1,
+        2419
+      ],
+      "POST /army/autoTrain": [
+        1,
+        283
+      ],
+      "POST /army/cancel": [
+        1,
+        269
+      ],
+      "POST /army/collectTreated": [
+        1,
+        265
+      ],
+      "POST /army/speedUp": [
+        1,
+        308
+      ],
+      "POST /army/train": [
+        2,
+        367
+      ],
+      "POST /army/treat": [
+        1,
+        334
+      ],
+      "POST /army/treatSpeedUp": [
+        1,
+        274
+      ],
+      "POST /battle/share": [
+        1,
+        253
+      ],
+      "POST /battlePass/claim": [
+        1,
+        5924
+      ],
+      "POST /chat/list": [
+        1,
+        387
+      ],
+      "POST /chat/send": [
+        1,
+        351
+      ],
+      "POST /city/cancel": [
+        1,
+        233
+      ],
+      "POST /city/collect": [
+        1,
+        187
+      ],
+      "POST /city/pause": [
+        1,
+        202
+      ],
+      "POST /city/resume": [
+        1,
+        231
+      ],
+      "POST /city/speedUp": [
+        1,
+        231
+      ],
+      "POST /city/upgrade": [
+        2,
+        284
+      ],
+      "POST /equip/forge": [
+        1,
+        444
+      ],
+      "POST /gacha/draw": [
+        1,
+        411
+      ],
+      "POST /guide/progress": [
+        1,
+        185
+      ],
+      "POST /hero/awaken": [
+        1,
+        706
+      ],
+      "POST /hero/compose": [
+        1,
+        706
+      ],
+      "POST /hero/equip": [
+        2,
+        791
+      ],
+      "POST /hero/levelUp": [
+        1,
+        703
+      ],
+      "POST /hero/lineup": [
+        1,
+        546
+      ],
+      "POST /hero/skillUp": [
+        1,
+        712
+      ],
+      "POST /hero/starUp": [
+        1,
+        711
+      ],
+      "POST /item/openBatch": [
+        1,
+        567
+      ],
+      "POST /item/use": [
+        1,
+        333
+      ],
+      "POST /level-reward/claim": [
+        1,
+        380
+      ],
+      "POST /mail/claimAll": [
+        1,
+        229
+      ],
+      "POST /mail/read": [
+        1,
+        183
+      ],
+      "POST /nation/appoint": [
+        1,
+        445
+      ],
+      "POST /nation/capital/migrate": [
+        1,
+        240
+      ],
+      "POST /nation/diplomacy": [
+        1,
+        360
+      ],
+      "POST /nation/disband": [
+        1,
+        290
+      ],
+      "POST /nation/found": [
+        8,
+        445
+      ],
+      "POST /nation/join": [
+        1,
+        455
+      ],
+      "POST /nation/leave": [
+        1,
+        269
+      ],
+      "POST /nation/policy/propose": [
+        1,
+        2620
+      ],
+      "POST /nation/policy/vote": [
+        1,
+        2813
+      ],
+      "POST /nation/tech/research": [
+        1,
+        210
+      ],
+      "POST /nation/treasury/spend": [
+        1,
+        508
+      ],
+      "POST /nation/war/declare": [
+        1,
+        884
+      ],
+      "POST /nation/war/goal/claim": [
+        1,
+        171
+      ],
+      "POST /ops/app/version": [
+        1,
+        492
+      ],
+      "POST /ops/crash": [
+        1,
+        150
+      ],
+      "POST /ops/track/batch": [
+        1,
+        158
+      ],
+      "POST /pay/card/claim": [
+        1,
+        288
+      ],
+      "POST /pay/order": [
+        1,
+        345
+      ],
+      "POST /player/frame": [
+        1,
+        417
+      ],
+      "POST /quest/claim": [
+        1,
+        357
+      ],
+      "POST /rally/alliance": [
+        1,
+        645
+      ],
+      "POST /rally/cancel": [
+        1,
+        642
+      ],
+      "POST /rally/join": [
+        1,
+        678
+      ],
+      "POST /rally/nation": [
+        1,
+        641
+      ],
+      "POST /rally/quit": [
+        1,
+        642
+      ],
+      "POST /rally/squad": [
+        1,
+        642
+      ],
+      "POST /shop/buy": [
+        1,
+        311
+      ],
+      "POST /social/ackEvents": [
+        1,
+        1783
+      ],
+      "POST /social/block": [
+        1,
+        217
+      ],
+      "POST /social/follow": [
+        1,
+        259
+      ],
+      "POST /social/help": [
+        1,
+        245
+      ],
+      "POST /social/helpAll": [
+        1,
+        245
+      ],
+      "POST /social/report": [
+        1,
+        197
+      ],
+      "POST /social/unblock": [
+        1,
+        147
+      ],
+      "POST /social/unfollow": [
+        1,
+        147
+      ],
+      "POST /squad/create": [
+        2,
+        724
+      ],
+      "POST /squad/disband": [
+        1,
+        732
+      ],
+      "POST /squad/join": [
+        3,
+        1004
+      ],
+      "POST /squad/kick": [
+        1,
+        1294
+      ],
+      "POST /squad/leave": [
+        1,
+        277
+      ],
+      "POST /squad/transfer": [
+        1,
+        1294
+      ],
+      "POST /stage/challenge": [
+        4,
+        644
+      ],
+      "POST /stage/sweep": [
+        4,
+        660
+      ],
+      "POST /stamina/buy": [
+        1,
+        312
+      ],
+      "POST /tech/cancel": [
+        1,
+        230
+      ],
+      "POST /tech/research": [
+        1,
+        276
+      ],
+      "POST /tech/speedUp": [
+        1,
+        219
+      ],
+      "POST /world/collectGather": [
+        1,
+        741
+      ],
+      "POST /world/exile": [
+        1,
+        268
+      ],
+      "POST /world/march": [
+        1,
+        662
+      ],
+      "POST /world/recall": [
+        1,
+        710
+      ],
+      "POST /world/scout": [
+        1,
+        668
+      ],
+      "POST /world/searchTargets": [
+        1,
+        273
+      ],
+      "POST /world/viewport": [
+        1,
+        10246
+      ]
+    },
+    "excess": [],
+    "clockOffsetMs": 4642,
+    "notes": [
+      "首轮研究起点晚于固定测试时钟。第二组取存档起点为当前时刻，7200 秒精确扣完并完成。续训按 data.autoTrain.enabled 核对。",
+      "每个新场景使用新合成账号，HTTP 请求经过本机内存后端。国库预读仅作前置，不计入统计。失败场景的请求全部排除。"
+    ]
+  }
+}

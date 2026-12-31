@@ -189,10 +189,14 @@ const beforeTaps = await page.evaluate(() => globalThis.__bufferSources)
 // ⇒ **第一次点击发声数为 0 是符合设计的**，判据必须从第二次点起算。
 await page.evaluate(() => {
   globalThis.__pointerEvents = 0
+  globalThis.__audioPresses = 0
   const c = document.querySelector('canvas')
   if (c !== null) {
     for (const type of ['pointerdown', 'pointerup', 'touchstart']) {
-      c.addEventListener(type, () => { globalThis.__pointerEvents += 1 }, true)
+      c.addEventListener(type, () => {
+        globalThis.__pointerEvents += 1
+        if (type === 'pointerdown') globalThis.__audioPresses += 1
+      }, true)
     }
   }
 })
@@ -357,11 +361,12 @@ if (SANITY_CLICK) {
   }
 } else {
   await hideGuideAndPopup()
-  await clickNodeCenter()
-  console.log(`[verify-audio] 首点目标=${JSON.stringify(await clickNodeCenter())}`)
+  // 只派发一次输入。打印回执时再点击会把第二次发声误算到解锁手势。
+  const firstTap = await clickNodeCenter()
+  console.log(`[verify-audio] 首点目标=${JSON.stringify(firstTap)}`)
 }
 await page.waitForTimeout(400)
-const afterFirst = await page.evaluate(() => globalThis.__bufferSources)
+const [afterFirst, firstPresses] = await page.evaluate(() => [globalThis.__bufferSources, globalThis.__audioPresses])
 // 之后连点五次（间隔 > 节流窗口），应当真的排出声音
 for (let i = 0; i < 5; i++) {
   if (process.env.AUDIO_NO_HIDE !== '1') await hideGuideAndPopup() // 2026-10-04：这行 removeFromParent 本身可能拆掉 UI 树，用 AUDIO_NO_HIDE=1 可单独关掉对照
@@ -411,7 +416,8 @@ const pauseState = await page.evaluate(() => {
 console.log(`[verify-audio] pause 读数：${JSON.stringify(pauseState)}`)
 const framesAfterTaps = await totalFrames()
 
-checks.taps = { beforeTaps, afterFirst, afterMore }
+const presses = await page.evaluate(() => globalThis.__audioPresses)
+checks.taps = { beforeTaps, afterFirst, afterMore, firstPresses, presses }
 checks.pointerEvents = pointerEvents
 checks.audioDiagnostics = audioDiag
 checks.audioBind = bindDiag
@@ -447,6 +453,9 @@ for (const [clip, loaded] of Object.entries(checks.clips)) {
 }
 if (audioWarnings.length > 0) {
   failures.push(`音频层自己告警了 ${audioWarnings.length} 条：${audioWarnings[0]}`)
+}
+if (firstPresses !== 1 || presses !== 6) {
+  failures.push(`画布按下次数不符，首点 ${firstPresses} 次，累计 ${presses} 次，应为 1 和 6`)
 }
 if (afterFirst !== beforeTaps) {
   failures.push(`第一次点击就发声了（${beforeTaps} → ${afterFirst}）：解锁那一下不该响`)

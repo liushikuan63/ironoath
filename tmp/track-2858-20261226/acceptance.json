@@ -1,0 +1,134 @@
+{
+  "issue": 2858,
+  "parent": "3f9cc18b326b26f7be180657feccf4830b442bbc",
+  "owner": "01a2b072-2e8e-7063-b9e8-0f6f456adf6b",
+  "qa": "client/temp/qa-01a2b072",
+  "reusedFrom": "tmp/social-2855-20261226/acceptance.json",
+  "first": {
+    "baseline": {
+      "exit": 1,
+      "path": "client/temp/qa-b09-01a2b028/pre2855/baseline.log",
+      "sha256": "683c94b0263335d9094d358c683f9414b7999482b2dff387c6253681fdd70c69",
+      "error": "[check-track-coverage] 失败：1 个面板动作没有埋点：closeGachaHistory"
+    },
+    "candidate": {
+      "exit": 1,
+      "path": "client/temp/qa-b09-01a2b028/pre2855/candidate.log",
+      "sha256": "4772dc80bb05d8363fc403b61bbb9bfdd5c09c1183ff1f514887f1a0888ddf60",
+      "error": "[check-track-coverage] 失败：1 个面板动作没有埋点：closeGachaHistory"
+    }
+  },
+  "sources": {
+    "client/tests/AppRoot.test.ts": "e6c19d258babe8d242b69f7d987a5c88e54a8b0d408a269cb111e2ac76552be8",
+    "scripts/check-track-coverage.sh": "05ec6b0f2e484bd2ea6a27eaf70cdff08a6b9e97530bbff248c3c465afc071c7",
+    "client/assets/scripts/game/session/AppRoot.ts": "0dc21cd3493a62f5b63b2a8a3dd6120be153f1a83ef657027d5e5f14479e8812",
+    "client/assets/scripts/game/track/TrackEvents.ts": "52ab79eddd33d19fabf1771e1063a4118bd4778b49aaa98e70cd615cc3c94103",
+    "client/assets/scripts/scene/GameBootstrap.ts": "b19e18d2e0793487073c0b62fda975586d634a3b8c936b8f6f9b3d81a4386668",
+    "client/assets/scripts/scene/NationPanelView.ts": "b73551087df84db0b267f6a19d73e386745a04112d6f67d09303525346970385"
+  },
+  "node": "20.13.0",
+  "typescript": "5.4.5",
+  "evidence": {
+    "gate": {
+      "cmd": [
+        "C:/Program Files/Git/bin/bash.exe",
+        "scripts/check-track-coverage.sh"
+      ],
+      "exit": 0,
+      "sha256": "6a8d435e1a00a8c681c2a16d421215e066296bc17760b21b1c1650cdd4118a81",
+      "cwd": "."
+    },
+    "negative": {
+      "cmd": [
+        "C:/Program Files/Git/bin/bash.exe",
+        "scripts/check-track-coverage.sh",
+        "client/temp/qa-01a2b072/track/without-draw.ts"
+      ],
+      "exit": 1,
+      "sha256": "640ba37cbd5c831850a75f0f5068838994ced4d3104544b0245d49d1e0bf6f7e",
+      "cwd": "."
+    },
+    "tsc": {
+      "cmd": [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "node_modules/typescript/bin/tsc",
+        "-p",
+        "tsconfig.test.json",
+        "--outDir",
+        "temp/qa-01a2b072/track/out"
+      ],
+      "exit": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "cwd": "client"
+    },
+    "test": {
+      "cmd": [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "--test",
+        "--import",
+        "./temp/qa-01a2b072/track/out/tests/_resourceNamesSetup.js",
+        "temp/qa-01a2b072/track/out/tests/AppRoot.test.js"
+      ],
+      "exit": 1,
+      "sha256": "2b47301069fea3782f7321366a2a8f38c5e1d2feaa510228385ac9468b977963",
+      "cwd": "client",
+      "counts": {
+        "tests": 378,
+        "suites": 0,
+        "pass": 373,
+        "fail": 5,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "retry": {
+      "cmd": [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "--test",
+        "--test-name-pattern=^(迁都：真实页签和回调首次只确认，第二次才发带幂等键的请求并核实当前坐标|迁都：改动任一坐标即取消确认，改回原值或旧按钮回调也不能直接提交|迁都：小数等非整数零请求，负数与越界交给服务端，拒绝理由显示且坐标不预更新|迁都：请求在途的连点与重开不会重复发送；持久输入不重建且离开页签后隐藏|迁都：不同国家的回执触发权威重读，不能把另一国坐标合并到当前国家)$",
+        "--import",
+        "./temp/qa-01a2b072/track/out/tests/_resourceNamesSetup.js",
+        "temp/qa-01a2b072/track/out/tests/AppRoot.test.js"
+      ],
+      "exit": 0,
+      "sha256": "1801c981e63182937233789d65fd735802e0aaa6f3bfba9bbf62b07525a5376c",
+      "cwd": "client",
+      "counts": {
+        "tests": 378,
+        "suites": 0,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 373,
+        "todo": 0
+      }
+    }
+  },
+  "covered": 94,
+  "negativeControl": {
+    "mutation": "Removed only the gachaDraw track call in a private copy",
+    "sha256": "4785df648e7af1cce9a2a9c27f7fe8305f54071548f500004003b4acfed9f5c6",
+    "missing": [
+      "drawGacha"
+    ]
+  },
+  "appRoot": {
+    "first": "373 passed, 5 ENOENT NationPanelView.ts in the isolated outDir",
+    "retry": "Copied matching NationPanelView.ts and GameBootstrap.ts into the isolated fixture. Five original failures passed, 373 filtered out.",
+    "recovered": [
+      "迁都：真实页签和回调首次只确认，第二次才发带幂等键的请求并核实当前坐标",
+      "迁都：改动任一坐标即取消确认，改回原值或旧按钮回调也不能直接提交",
+      "迁都：小数等非整数零请求，负数与越界交给服务端，拒绝理由显示且坐标不预更新",
+      "迁都：请求在途的连点与重开不会重复发送；持久输入不重建且离开页签后隐藏",
+      "迁都：不同国家的回执触发权威重读，不能把另一国坐标合并到当前国家"
+    ],
+    "distinctPassed": 378
+  },
+  "scope": "AppRoot headless and static gate. No real channel or provider invoked.",
+  "dictionaryWithoutCall": [
+    "building_upgrade_finish",
+    "pay_success",
+    "battle_lost"
+  ]
+}

@@ -72,6 +72,7 @@ class RallyEndpointTest {
     @Autowired private WorldAppService worldAppService;
     @Autowired private PlayerRepository players;
     @Autowired private ArmyRepository armies;
+    @Autowired private com.ironoath.web.service.ArmyAppService armyAppService;
     @Autowired private SocialStore socialStore;
     @Autowired private com.ironoath.web.service.PowerRefreshService powerRefreshService;
     @Autowired private com.ironoath.web.nation.NationStore nations;
@@ -452,5 +453,46 @@ class RallyEndpointTest {
         assertThat(root.get("code").asInt())
                 .as("业务码必须为 0，实际响应=%s", root).isZero();
         return root.get("data");
+    }
+
+    @Test
+    @DisplayName("集结双方直接承诺治疗到期的兵，未到期时拒绝且不扣兵")
+    void dueTreatmentSuppliesRally() throws Exception {
+        Squad squad = twoMemberSquad();
+        var requests = new java.util.HashMap<String, String>();
+        for (String player : List.of(squad.leader, squad.mate)) {
+            giveTroops(player, 300L);
+            ArmyState army = armies.findByPlayerId(player).orElseThrow();
+            army.deduct(UNIT, 300L);
+            army.admitWounded(java.util.Map.of(UNIT, 300L), 300L);
+            armies.save(player, army, armies.versionOf(player));
+            requests.put(player, BattleHospitalFixture.startTreatmentWithHelp(player, players, armyAppService, socialStore));
+        }
+        var coord = coordOf(squad.leader);
+        var troops = List.of(new RallyTroop(UNIT, 300L));
+        JsonNode rejected = postRoot("/rally/squad", squad.leader,
+                new SquadRallyReq(newRequestId(), coord, SocialTargetType.PLAYER_CITY, troops, List.of()));
+        assertThat(rejected.get("code").asInt()).isEqualTo(ErrorCode.RALLY_NO_TROOP.code());
+        for (String player : List.of(squad.leader, squad.mate)) {
+            ArmyState army = armies.findByPlayerId(player).orElseThrow();
+            assertThat(army.totalWounded()).isEqualTo(300L);
+            assertThat(socialStore.helpRequest(requests.get(player))).as("拒绝集结时保留求助").isPresent();
+            assertThat(army.speedUpTreatment(Long.MAX_VALUE, System.currentTimeMillis() - 1000L)).isPositive();
+            armies.save(player, army, armies.versionOf(player));
+        }
+        String id = post200("/rally/squad", squad.leader,
+                new SquadRallyReq(newRequestId(), coord, SocialTargetType.PLAYER_CITY, troops, List.of()))
+                .get("rally").get("rallyId").asText();
+        assertThat(socialStore.helpRequest(requests.get(squad.leader))).as("队长承诺兵力后撤回本批求助").isEmpty();
+        assertThat(socialStore.helpRequest(requests.get(squad.mate))).as("队友尚未承诺兵力").isPresent();
+        var joined = post200("/rally/join", squad.mate, new RallyJoinReq(newRequestId(), id, troops, List.of()));
+        assertThat(joined.get("rally").get("totalTroops").asLong()).isEqualTo(600L);
+        for (String player : List.of(squad.leader, squad.mate)) {
+            ArmyState after = armies.findByPlayerId(player).orElseThrow();
+            assertThat(after.totalWounded()).isZero();
+            assertThat(after.treatFinishAt()).isNull();
+            assertThat(after.countOf(UNIT)).isZero();
+            assertThat(socialStore.helpRequest(requests.get(player))).as("承诺兵力后应撤回本批求助").isEmpty();
+        }
     }
 }

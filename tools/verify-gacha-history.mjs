@@ -7,8 +7,7 @@
  * 必填：BACKEND_ORIGIN=http://localhost:8199（不给就退 2 并点名这个变量：静默回落到别的后端
  *   会把读数错得像产品缺陷 —— 台账 #371/#372）；端口 GH_PORT（默认 8217）
  *   BACKEND_ORIGIN=http://localhost:8199 node tools/verify-gacha-history.mjs
- * 第二段（真抽一枪再看记录）：GH_DRAW=1 —— 需要这个号的金币够抽一次，不够时探针**如实记
- *   「未执行」而不是假装通过。
+ * 第二段（真抽一枪再看记录）：GH_DRAW=1 —— 需要这个号的金币够抽一次，指定后必须实抽成功。
  *
  * <p><b>为什么这一相只能运行时量</b>：`buildGachaHistory` 有免引擎单测（`client/tests/GachaHistory.test.ts`），
  * 但"那颗键点得动、点了之后那一屏真的挂上去、关得掉"过的是另一条路：
@@ -21,10 +20,11 @@
 import { chromium } from 'playwright'
 import { startPreviewServer } from './lib/preview-server.mjs'
 import { hideGuideOverlay } from './lib/guide-overlay.mjs'
-import { clickTabNode } from './lib/panel-clicks.mjs'
+import assert from 'node:assert/strict'
+import { clickNodeViaCocos, resolveCocosClickPoint } from './lib/cocos-click.mjs'
 import path from 'node:path'
 
-const ROOT = path.resolve('client/build/web-mobile')
+const ROOT = path.resolve(process.env.GH_WEB_ROOT ?? 'client/build/web-mobile')
 const BACKEND = process.env.BACKEND_ORIGIN ?? (() => {
   console.error('[verify-gacha-history] 缺 BACKEND_ORIGIN：不给就退回 http://localhost:8080，那可能不是本轮要打的后端（dev 约定 http://localhost:8199）')
   process.exit(2)
@@ -48,143 +48,133 @@ function readHistoryPanel() {
   return { missing: false, active: panel.activeInHierarchy, texts }
 }
 
-/** 在页面里读招募面板：那颗「抽取记录」的键在不在。 */
-function readRecruitKeys() {
-  const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
-  const panel = game?.getChildByName('gacha')
-  if (!panel) return { missing: true, keys: [] }
-  const keys = []
-  const walk = (n) => {
-    if (['history', 'drawOnce', 'drawTen', 'probability'].includes(n.name)) keys.push(n.name)
-    for (const c of n.children) walk(c)
-  }
-  walk(panel)
-  return { missing: false, keys }
-}
-
-const preview = await startPreviewServer({ root: ROOT, backend: BACKEND, port: PORT })
+const preview = await startPreviewServer({ root: ROOT, backend: BACKEND, port: PORT, host: '127.0.0.1' })
 const browser = await chromium.launch({ headless: true })
 const context = await browser.newContext({ viewport: { width: 1280, height: 720 } })
 await context.addInitScript((v) => localStorage.setItem('ironoath.deviceId', v),
   `gacha-history-${Date.now()}`)
 const page = await context.newPage()
-// 网络层取证（#2521）：这一份探针一直是「点开屏、读场景图」，从没断言过 `/gacha/history`
-// 这条请求真的发生过 —— 而覆盖率高低的量具（`scripts/lib/endpoint-probe-coverage.js`）只认
-// 探针源码里的路径字面量，所以它把这条路径算成「没有任何探针驱动」。两者一起修：
-//   ① 真抓这条请求，断言至少发生一次且回 code 0（屏上有字不等于请求成功）；
-//   ② 源码里出现字面量，量具才看得见。
-const historyResponses = []
-page.on('response', async (response) => {
-  if (!response.url().includes('/gacha/history')) return
-  let body = null
-  try { body = await response.json() } catch { body = null }
-  historyResponses.push({ status: response.status(), code: body?.code })
+// 只记录真正的业务请求。遮罩上的点击也计入同一份写请求计数。
+const draws = []
+const histories = []
+const errors = []
+const isRoute = (request, method, route) => request.method() === method && new URL(request.url()).pathname === route
+page.on('request', request => {
+  if (isRoute(request, 'POST', '/gacha/draw')) draws.push(request.postDataJSON())
+  if (isRoute(request, 'GET', '/gacha/history')) histories.push(request)
 })
-// 自检口：GH_NEGCTL=no-history-request 时把这条请求整条掐掉，本跑应当红在「一次都没发生」。
-if (process.env.GH_NEGCTL === 'no-history-request') {
-  await context.route('**/gacha/history*', async (route) => {
-    if (route.request().method() === 'OPTIONS') {
-      await route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' } })
-      return
-    }
-    await route.abort('failed')
-  })
-  console.log('  ⚠️ 负数对照已开启：/gacha/history 被掐断，本跑应当红在「一次都没发生」')
-}
-await page.goto(`${preview.origin}/?panel=gacha`, { waitUntil: 'networkidle' })
-await page.waitForFunction(() => window.cc !== undefined && window.cc.director?.getScene() !== null,
-  null, { timeout: 60_000 })
-await page.waitForTimeout(4500)
-await hideGuideOverlay(page)
+page.on('pageerror', error => errors.push(error.message))
+page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
 
-const failures = []
-const keys = await page.evaluate(readRecruitKeys)
-console.log(`招募面板：${keys.missing ? '找不到（深链没进去）' : `键 ${keys.keys.join(' / ')}`}`)
-if (keys.missing || !keys.keys.includes('history')) {
-  failures.push(`招募面板上没有「抽取记录」那颗键（读到：${keys.keys.join(' / ') || '空'}）`)
+async function click(name, within = 'gacha') {
+  const point = await clickNodeViaCocos(page, { name, within })
+  assert.ok(point.clicked, within + '/' + name + ' 坐标不可验证 ' + point.reason)
+  console.log('CLICK', within, name, point.x, point.y)
+  return point
 }
 
-// 对照组：还没点之前，记录屏必须是关着的 —— 没有这一条，"屏上有记录"可能来自别的地方
-const before = await page.evaluate(readHistoryPanel)
-console.log(`点之前的记录屏：active=${before.active} 文字数=${before.texts.length}`)
-if (before.missing) failures.push('场景里没有 gachaHistory 节点（面板没挂上）')
-if (before.active) failures.push('还没点「抽取记录」，记录屏就已经亮着（对照组失败）')
-const shotClosed = path.resolve(OUT, 'closed.png')
-await page.screenshot({ path: shotClosed })
-
-const clicked = await page.evaluate(clickTabNode, 'history')
-await page.waitForTimeout(1500)
-const opened = await page.evaluate(readHistoryPanel)
-console.log(`点击=${clicked}；打开后 active=${opened.active}`)
-console.log(`屏上文字：${opened.texts.join(' ｜ ')}`)
-const shotOpen = path.resolve(OUT, 'empty.png')
-await page.screenshot({ path: shotOpen })
-
-if (clicked !== true) failures.push('那颗「抽取记录」的键没点到（emit 没命中）')
-if (!opened.active) failures.push('点了「抽取记录」之后记录屏没有亮起来')
-const joined = opened.texts.join(' ｜ ')
-if (!joined.includes('抽取记录')) failures.push(`记录屏上没有标题「抽取记录」（实际：${joined}）`)
-if (!/记录保留 \d+ 天/.test(joined)) failures.push(`记录屏上没有保留天数（实际：${joined}）`)
-if (!joined.includes('还没有抽取记录')) {
-  failures.push(`新号应该是空态「还没有抽取记录」，实际：${joined}`)
+async function requestOnClick(name, method, route) {
+  const [response] = await Promise.all([
+    page.waitForResponse(r => isRoute(r.request(), method, route), { timeout: 8000 }),
+    click(name),
+  ])
+  assert.equal(response.status(), 200, route)
+  const body = await response.json()
+  assert.equal(body.code, 0, route + ' ' + body.msg)
+  return body.data
 }
-// 不许把内部 id 印给玩家（#422 那一族：屏上不出现裸 id）
-if (/pool_|hero_/.test(joined)) failures.push(`记录屏上出现了裸 id：${joined}`)
 
-// 第二段（可选）：真抽一枪，再看记录里有没有那一枪
-let drawNote = '未执行（GH_DRAW != 1）'
-if (WITH_DRAW) {
-  const drew = await page.evaluate(clickTabNode, 'drawOnce')
-  await page.waitForTimeout(2500)
-  await page.evaluate(clickTabNode, 'history')
-  await page.waitForTimeout(1500)
-  const after = await page.evaluate(readHistoryPanel)
-  const afterText = after.texts.join(' ｜ ')
-  const shotDrawn = path.resolve(OUT, 'after-draw.png')
-  await page.screenshot({ path: shotDrawn })
-  if (!drew) {
-    drawNote = '未执行（那颗「抽一次」的键当时点不动，多半是余额不够）'
-  } else if (afterText.includes('还没有抽取记录')) {
-    drawNote = '执行了但记录仍为空'
-    failures.push(`抽了一枪之后记录页仍是空态：${afterText}`)
-  } else if (!afterText.includes('刚刚')) {
-    drawNote = '执行了但首行不是「刚刚」'
-    failures.push(`抽完那一枪的首行应当是「刚刚」，实际：${afterText}`)
-  } else {
-    drawNote = `已执行：${afterText}`
+async function openHistory() {
+  const data = await requestOnClick('history', 'GET', '/gacha/history')
+  await page.waitForFunction(() => {
+    const game = window.cc.director.getScene().getChildByName('Canvas').getChildByName('Game')
+    return game.getChildByName('gachaHistory').activeInHierarchy
+  }, null, { timeout: 5000 })
+  const view = await page.evaluate(readHistoryPanel)
+  assert.ok(view.active)
+  const text = view.texts.join(' ｜ ')
+  assert.match(text, /抽取记录/)
+  assert.ok(text.includes('记录保留 ' + data.retentionDays + ' 天'), text)
+  assert.doesNotMatch(text, /pool_|hero_/)
+  console.log('HISTORY', data.records.length, text)
+  return { records: data.records, text }
+}
+
+async function closeHistory() {
+  await click('CloseButton', 'gachaHistory')
+  await page.waitForFunction(() => {
+    const game = window.cc.director.getScene().getChildByName('Canvas').getChildByName('Game')
+    return game.getChildByName('gachaHistory').activeInHierarchy === false
+  }, null, { timeout: 5000 })
+}
+
+try {
+  if (process.env.GH_NEGCTL === 'no-history-request') {
+    await context.route('**/gacha/history*', route => route.abort('failed'))
   }
-  console.log(`第二段：${drawNote}`)
-  console.log(`SHOT  ${shotDrawn}`)
-}
+  await page.goto(preview.origin + '/?panel=gacha')
+  await page.waitForFunction(() => {
+    const game = window.cc?.director?.getScene()?.getChildByName('Canvas')?.getChildByName('Game')
+    return game?.getChildByName('gacha')?.getChildByName('history')?.activeInHierarchy
+  }, null, { timeout: 60000 })
+  await hideGuideOverlay(page)
+  const before = await page.evaluate(readHistoryPanel)
+  assert.equal(before.missing, false)
+  assert.equal(before.active, false)
+  await page.screenshot({ path: path.resolve(OUT, 'closed.png') })
+  const empty = await openHistory()
+  assert.equal(empty.records.length, 0)
+  assert.match(empty.text, /还没有抽取记录/)
+  await page.screenshot({ path: path.resolve(OUT, 'empty.png') })
 
-// 关闭：这一屏是模态的，关不掉就等于把玩家锁在记录页里
-const closedClick = await page.evaluate(clickTabNode, 'CloseButton')
-await page.waitForTimeout(800)
-const afterClose = await page.evaluate(readHistoryPanel)
-console.log(`点关闭=${closedClick}；关闭后 active=${afterClose.active}`)
-if (closedClick !== true || afterClose.active) {
-  failures.push(`「关闭」没把关掉的屏收起来（点击=${closedClick}，active=${afterClose.active}）`)
-}
+  // 用同一个屏幕点验证遮挡和解除遮挡。在关闭前，底层按钮不得发起写请求。
+  const covered = await click('drawOnce')
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+  assert.ok((await page.evaluate(readHistoryPanel)).active)
+  assert.equal(draws.length, 0, '遮罩穿透到抽取按钮')
+  await closeHistory()
+  assert.equal(draws.length, 0, '关闭记录前已发起抽取')
+  console.log('MASKED draw requests', draws.length)
 
-// 网络层断言（#2521）：屏上有没有字是一件事，那条请求有没有发出去、回没回成功是另一件事。
-// 空态文案也可能是本地拼的，所以「记录查得到」必须有网络层证据。
-const okHistory = historyResponses.filter((r) => r.status === 200 && r.code === 0)
-console.log(`网络层：/gacha/history 共 ${historyResponses.length} 次，其中 code 0 的 ${okHistory.length} 次`)
-if (historyResponses.length === 0) {
-  failures.push('整个流程里 /gacha/history 一次都没被请求过（屏上的空态可能是本地拼的）')
-} else if (okHistory.length === 0) {
-  failures.push(`/gacha/history 请求过 ${historyResponses.length} 次但一次都不是 code 0（status/code：${JSON.stringify(historyResponses)}）`)
+  if (WITH_DRAW) {
+    const point = await page.evaluate(resolveCocosClickPoint, { within: 'gacha', name: 'drawOnce' })
+    assert.ok(point.verified && point.x === covered.x && point.y === covered.y)
+    const [result] = await Promise.all([
+      requestOnClick('drawOnce', 'POST', '/gacha/draw'),
+      page.waitForResponse(r => isRoute(r.request(), 'GET', '/gacha/pools') && draws.length === 1, { timeout: 10000 }),
+    ])
+    assert.equal(draws.length, 1)
+    assert.equal(draws[0].count, 1)
+    assert.equal(result.results.length, 1)
+    // 卡池响应先于 Cocos 重绘到达。等旧按钮销毁且本次结果已绘制，再点新的记录入口。
+    await page.waitForFunction(hero => {
+      const game = window.cc.director.getScene().getChildByName('Canvas').getChildByName('Game')
+      const panel = game.getChildByName('gacha')
+      return panel.getChildByName('history')?.activeInHierarchy
+        && panel.children.some(node => node.activeInHierarchy && node.getComponent('cc.Label')?.string.startsWith(hero))
+    }, result.results[0].name, { timeout: 8000 })
+    await page.screenshot({ path: path.resolve(OUT, 'drawn.png') })
+    const after = await openHistory()
+    await page.screenshot({ path: path.resolve(OUT, 'after-draw.png') })
+    assert.equal(after.records.length, 1)
+    assert.equal(after.records[0].poolId, draws[0].poolId)
+    assert.equal(after.records[0].heroId, result.results[0].heroId)
+    assert.equal(after.records[0].isPity, result.results[0].isPity)
+    assert.match(after.text, /刚刚/)
+    assert.doesNotMatch(after.text, /还没有抽取记录/)
+    assert.ok(after.text.includes(result.results[0].name), '记录未显示实际抽到的武将')
+    await closeHistory()
+  }
+  assert.equal(histories.length, WITH_DRAW ? 2 : 1)
+  assert.equal(draws.length, WITH_DRAW ? 1 : 0)
+  assert.deepEqual(errors, [])
+  console.log('[verify-gacha-history] PASS', { histories: histories.length, draws: draws.length,
+    drawPhase: WITH_DRAW ? 'PASS' : 'NO_RUN (GH_DRAW != 1)', errors })
+} catch (error) {
+  await page.screenshot({ path: path.resolve(OUT, 'failure.png') }).catch(() => {})
+  console.error('[verify-gacha-history] FAIL', { histories: histories.length, draws: draws.length, errors }, error)
+  process.exitCode = 1
+} finally {
+  await browser.close()
+  await preview.close()
 }
-
-await browser.close()
-await preview.close()
-
-console.log(`SHOT  ${shotClosed}`)
-console.log(`SHOT  ${shotOpen}`)
-console.log(`第二段读数：${drawNote}`)
-if (failures.length > 0) {
-  console.error(`[verify-gacha-history] 失败 ${failures.length} 条：`)
-  for (const line of failures) console.error(`  - ${line}`)
-  process.exit(1)
-}
-console.log('[verify-gacha-history] 抽卡记录查得到：入口在、点了能开、空态有话说、关得掉')

@@ -1,0 +1,411 @@
+{
+  "task": "#2999 / #2927 B16 §6 旧端装备清单容量与启动提示适用范围",
+  "verdict": "无参旧端可在初始容量内越过 20480 B。旧格式完整保留，新端分页均合规。B16 #6 整体仍黄。",
+  "candidate": {
+    "branch": "codex/actionable-main-20261205",
+    "server": "0522f78d773f1d39025b650d13257684c2c7e988",
+    "client": "0522f78d773f1d39025b650d13257684c2c7e988",
+    "prePaginationClient": "c90347cb81e0448d1beec2096956833eea9336b5",
+    "previousReceipt": "tmp/acceptance-2998-20261230/acceptance.json",
+    "previousSha256": "f730ad3774a014ee408fa40a12a2da28604014abcb95cc9c7e851d09b983adf8",
+    "newRun": "2026-12-30T02:55:37+08:00",
+    "gitComparisons": "1162 服务端与契约输入，加两版客户端各 39 个编译模块及各自 GameBootstrap.ts、AppRoot.ts，共 1244 项按 Git 内容核对，归一换行后差异 0。"
+  },
+  "scope": {
+    "http": "Spring Boot test / memory / 127.0.0.1 随机端口 / 本地开发身份 / HTTP 200 且 code=0。无真实玩家、生产实例或外部服务。",
+    "bytes": "完整紧凑 UTF-8 JSON 响应体，包括顶层和 data 内的时钟、追踪号、success 和空字段，不计 HTTP 头。identity 无压缩。量具统一用 32 位十六进制 traceId。实际启动代码动态生成追踪号，件数只对应本样本。",
+    "seed": "POST /player/init 新建两个合成号。各从空包开始，以 PlayerBag.add 和实际内存仓库逐件铸造，未恢复超大背包。未穿戴、强化等级 0。各至 100 格，额外一次入包均返回 0，再读仍为原 100 件。未覆盖自然掉落或溢出邮件。",
+    "settings": {
+      "BAG_INITIAL_CAPACITY": 100,
+      "PERF_PAYLOAD_MAX_BYTES": 20480,
+      "RELEASE_LATEST_VERSION": "1.0.0",
+      "RELEASE_MIN_SUPPORTED_VERSION": "1.0.0",
+      "RELEASE_GRAY_PERCENT": "0.05"
+    }
+  },
+  "httpSweep": {
+    "sword": {
+      "cycle": [
+        "eq_iron_sword"
+      ],
+      "profiles": 1,
+      "states": 101,
+      "legacyOver": 17,
+      "firstOver": 84,
+      "previous": 20334,
+      "crossing": 20577,
+      "atCapacity": 24466,
+      "excess": 3986,
+      "pageResponses": 118,
+      "pagePeak": 20440,
+      "pageOver": 0,
+      "firstOverPages": [
+        20439,
+        523
+      ],
+      "fullPageRows": [
+        83,
+        17
+      ],
+      "fullPageBytes": [
+        20440,
+        4413
+      ],
+      "rowsCompared": 5050
+    },
+    "mixed": {
+      "cycle": [
+        "eq_iron_sword",
+        "eq_xuanwu_wall_charm",
+        "eq_pojun_tiger_tally",
+        "eq_wenqu_lighthorse"
+      ],
+      "profiles": 1,
+      "states": 101,
+      "legacyOver": 23,
+      "firstOver": 78,
+      "previous": 20320,
+      "crossing": 20588,
+      "atCapacity": 26366,
+      "excess": 5886,
+      "pageResponses": 124,
+      "pagePeak": 20426,
+      "pageOver": 0,
+      "firstOverPages": [
+        20425,
+        548
+      ],
+      "fullPageRows": [
+        77,
+        23
+      ],
+      "fullPageBytes": [
+        20426,
+        6327
+      ],
+      "rowsCompared": 5050
+    },
+    "rawEnvelopes": 476,
+    "rawManifestSha256": "b6b7de8d4d6ffb0aaaa0fffee6848857e3b68eb9d51483911bdc6f651544a4f9"
+  },
+  "totals": {
+    "states": 202,
+    "legacyOver": 40,
+    "pages": 242,
+    "pageOver": 0,
+    "rowsComparedInOrder": 10100,
+    "rawResponses": {
+      "无参": 202,
+      "分页": 242,
+      "paged=false": 6,
+      "满包再尝试入包后": 2,
+      "两版客户端装备请求": 12,
+      "两版客户端版本检查": 12
+    },
+    "note": "原始信封共 476 份。两个初始化响应未落盘。只按单次响应判断预算，分页合计可大于单包。"
+  },
+  "compatibility": {
+    "sword": [
+      {
+        "build": "old",
+        "mode": "direct",
+        "request": [
+          "/equip/instances"
+        ],
+        "wireBytes": [
+          24466
+        ],
+        "outcome": "ok",
+        "delivered": 100
+      },
+      {
+        "build": "current",
+        "mode": "direct",
+        "request": [
+          "/equip/instances?paged=true",
+          "/equip/instances?offset=83&paged=true"
+        ],
+        "wireBytes": [
+          20440,
+          4413
+        ],
+        "outcome": "ok",
+        "delivered": 100
+      },
+      {
+        "build": "current",
+        "mode": "ignore",
+        "request": [
+          "/equip/instances?paged=true"
+        ],
+        "wireBytes": [
+          24466
+        ],
+        "outcome": "ok",
+        "delivered": 100
+      },
+      {
+        "build": "current",
+        "mode": "late",
+        "request": [
+          "/equip/instances?paged=true",
+          "/equip/instances?offset=83&paged=true"
+        ],
+        "wireBytes": [
+          20440,
+          24466
+        ],
+        "outcome": "network",
+        "delivered": 0
+      }
+    ],
+    "mixed": [
+      {
+        "build": "old",
+        "mode": "direct",
+        "request": [
+          "/equip/instances"
+        ],
+        "wireBytes": [
+          26366
+        ],
+        "outcome": "ok",
+        "delivered": 100
+      },
+      {
+        "build": "current",
+        "mode": "direct",
+        "request": [
+          "/equip/instances?paged=true",
+          "/equip/instances?offset=77&paged=true"
+        ],
+        "wireBytes": [
+          20426,
+          6327
+        ],
+        "outcome": "ok",
+        "delivered": 100
+      },
+      {
+        "build": "current",
+        "mode": "ignore",
+        "request": [
+          "/equip/instances?paged=true"
+        ],
+        "wireBytes": [
+          26366
+        ],
+        "outcome": "ok",
+        "delivered": 100
+      },
+      {
+        "build": "current",
+        "mode": "late",
+        "request": [
+          "/equip/instances?paged=true",
+          "/equip/instances?offset=77&paged=true"
+        ],
+        "wireBytes": [
+          20426,
+          26366
+        ],
+        "outcome": "network",
+        "delivered": 0
+      }
+    ],
+    "direct": "分别调用对应提交的 GameApi 与 NetModule，经 Node HTTP 适配器发真实回环请求。分页前的无参和显式 paged=false 均为完整清单。后者在两组的空包、首超、满包各验证一次。",
+    "ignore": "传输适配层去掉分页参数，模拟旧服忽略查询，实际读取当前服务的无参整包。新端首次接受 100 件，无裁剪，原超限仍在。",
+    "late": "先读分页首包，续页由适配层改取无参整包。客户端返回 network，提示“装备清单已变化，请重新查看”，没有交付部分清单。未启动历史服务端。"
+  },
+  "startup": {
+    "evidence": "两个版本的 GameBootstrap.ts 均在 139 自报 1.0.0，637 登录前传 null 玩家查版，651–653 根据 decideUpdateGate 决定是否提示，阻断分支在 726 root.start 前返回。983 起构造“需要更新”页面。此处核代码与真实 POST 结果，未运行 Cocos 界面。",
+    "source": "ReleaseRulesAssembler.java:173–176 装配配置。ReleaseGate.java:133–136 以严格低于最低版本决定强更。灰度独立。EquipController.java:47–58 按查询参数选清单，不读取启动版本。",
+    "tests": [
+      {
+        "client": "old",
+        "reported": "0.9.9",
+        "source": "HTTP",
+        "decision": {
+          "blocked": true,
+          "notice": "当前版本过低，请更新到最新版本后再进入游戏：旧版本的接口与配置表已不再维护，继续游戏会出现数据异常。",
+          "latest": "1.0.0",
+          "serverSeen": true
+        }
+      },
+      {
+        "client": "old",
+        "reported": "1.0.0",
+        "source": "HTTP",
+        "decision": {
+          "blocked": false,
+          "notice": null,
+          "latest": "1.0.0",
+          "serverSeen": true
+        }
+      },
+      {
+        "client": "old",
+        "reported": "1.0.1",
+        "source": "HTTP",
+        "decision": {
+          "blocked": false,
+          "notice": null,
+          "latest": "1.0.0",
+          "serverSeen": true
+        }
+      },
+      {
+        "client": "old",
+        "reported": "0.9.9",
+        "source": "null",
+        "decision": {
+          "blocked": false,
+          "notice": null,
+          "latest": "0.9.9",
+          "serverSeen": false
+        }
+      },
+      {
+        "client": "old",
+        "reported": "0.9.9",
+        "source": "network",
+        "decision": {
+          "blocked": false,
+          "notice": null,
+          "latest": "0.9.9",
+          "serverSeen": false
+        }
+      },
+      {
+        "client": "old",
+        "reported": "0.9.9",
+        "source": "biz",
+        "decision": {
+          "blocked": false,
+          "notice": null,
+          "latest": "0.9.9",
+          "serverSeen": false
+        }
+      },
+      {
+        "client": "current",
+        "reported": "0.9.9",
+        "source": "HTTP",
+        "decision": {
+          "blocked": true,
+          "notice": "当前版本过低，请更新到最新版本后再进入游戏：旧版本的接口与配置表已不再维护，继续游戏会出现数据异常。",
+          "latest": "1.0.0",
+          "serverSeen": true
+        }
+      },
+      {
+        "client": "current",
+        "reported": "1.0.0",
+        "source": "HTTP",
+        "decision": {
+          "blocked": false,
+          "notice": null,
+          "latest": "1.0.0",
+          "serverSeen": true
+        }
+      },
+      {
+        "client": "current",
+        "reported": "1.0.1",
+        "source": "HTTP",
+        "decision": {
+          "blocked": false,
+          "notice": null,
+          "latest": "1.0.0",
+          "serverSeen": true
+        }
+      },
+      {
+        "client": "current",
+        "reported": "0.9.9",
+        "source": "null",
+        "decision": {
+          "blocked": false,
+          "notice": null,
+          "latest": "0.9.9",
+          "serverSeen": false
+        }
+      },
+      {
+        "client": "current",
+        "reported": "0.9.9",
+        "source": "network",
+        "decision": {
+          "blocked": false,
+          "notice": null,
+          "latest": "0.9.9",
+          "serverSeen": false
+        }
+      },
+      {
+        "client": "current",
+        "reported": "0.9.9",
+        "source": "biz",
+        "decision": {
+          "blocked": false,
+          "notice": null,
+          "latest": "0.9.9",
+          "serverSeen": false
+        }
+      }
+    ],
+    "repeat": "每组均执行两版客户端的相同判断，每版 3 个真实查版和 3 个注入分支。0.9.9 及 1.0.1 是对照输入，两版源码的真实版本均为 1.0.0。",
+    "impact": "成功查版且低于最低支持版本时才触发。两个同号客户端均放行，未发出、网络失败或业务失败也放行。已有会话的无参读取不经过这道启动检查。现有提示无法选择性拦截分页前的同号客户端。"
+  },
+  "validation": {
+    "tools": "Java 17.0.12 / Maven 3.8.7 offline / Node 20.13.0 / TypeScript 5.4.5 strict",
+    "exit": {
+      "syntax01": 0,
+      "ts01-old": 0,
+      "ts01-current": 0,
+      "http01": 0
+    },
+    "junit": {
+      "run": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "client": "每组 16 项观察，包括两版各 6 项启动判断和 4 种清单路径。重复输入不计作新增用例。",
+    "independent": "Python 另读 476 份原始信封并校验长度、追踪、顺序、分页元数据、快照与全部行字段。按两种组合各 0 至 100 件逐行列于 capacity.csv。"
+  },
+  "reproduce": [
+    "锁定上述服务端、前后客户端与配置。只在回环测试环境分别初始化空账号，按 cycle 顺序循环用 PlayerBag.add 每次加一件。",
+    "对每个件数先 GET /equip/instances，再 GET /equip/instances?paged=true，续页传累计 offset 和首包 snapshot，逐包以原始字节长度对比 20480。按顺序将每件全字段同无参列表比对。",
+    "验证旧端过线前后相邻两点及满包。对两版客户端使用 null 玩家查版，另对照失败时的 UpdateGate 返回。量具和数据归档保存在 localEvidence。",
+    "离线复核可在本地 ZIP 解包目录执行 python -B -X utf8 check-evidence.py，只读取已保存的合成响应，不重发请求。"
+  ],
+  "localEvidence": {
+    "directory": "client/temp/qa-01a2c31d/2927",
+    "hashes": {
+      "http01.log": "8c0647c02bd41c593cdab49c9b00f0b08ecf701fe8ea6746499b63754a3dd8f7",
+      "http01.json": "f775edc3cefbfcd9247554f218559c247f5c74fdb2f24a7c01a86cde73e14d93",
+      "verify-inputs.json": "223e05bb37aa6b385d4a0459fd7e81a2b5c1c9912901ce6fea227ec5f1467fdd",
+      "inputs.json": "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64",
+      "ts-old.json": "27652731e3b62937b97b0e19e2fb29bbb3468ef65602e08977e4c3b272d2e4a5",
+      "ts-current.json": "ef5c10995af32b334986dd0bb31847387d7e4b0d0413250d234224b4577c1dc4",
+      "http01/start.json": "ac803bd0dd7558a82f7dbdf5387b9127133285236f3ce21c4d33b44e3edd6624",
+      "http01/mixed-client.json": "9114de5d1d4430d1ada71fd4422b26133a771c4b761ce9347e57511c8e61955c",
+      "http01/sword-client.json": "bcfd763ff9f1ee927030772eb102c5f6b89b92a43bd0bb0e1121251b7d4bdb09",
+      "http01/mixed-sweep.json": "a93ea5cb1af0e95c3cd20805bc48cbfded8e2f02c3dcde8bd34f6351a24e6c31",
+      "http01/sword-sweep.json": "d2a2bead2974c95ab7abb65d34e2d085f0cfd51e2c202d0d9ee33b6e7f464959",
+      "check-evidence.py": "0f61526e2015af011a78f1c39bb0ab1cfcdd2cf78d92fdb270a4ee33f1c789ff",
+      "capacity.csv": "900bd5fc295d4391b0ba05953b1ff2e877b6374199a390cdf902fc6e2f6cd6c1",
+      "checked.json": "5ec99050f51eb2773d6c2d3adfbe4e8a43d054f8e493dc6f0064a53345705a60",
+      "raw-sha256.json": "181575016fcb232869eec89163088179b96a2465634381e248879d77766d816c",
+      "client.cjs": "2879b0a8ef498516dcb86b54c090b8ff3a102819f4cf748dd7c9dd88aad97ab2",
+      "EquipLegacyCapacityLoopbackTest.java": "d8fc903a2ffc5e40b1a24eeed2e4581673b2ffdf925eb6c542c70438d229e2eb",
+      "B16-2999-local-verified.zip": "7fecec2526fc491b48c5e5d7852cee27902d66f61772ec81fd08e38086123bf5"
+    },
+    "zipEntries": 490,
+    "zipScope": "仅本机，包含合成响应、逐件 CSV、量具源码和离线复算脚本。不含初始化响应、凭据、运行环境或生产数据。",
+    "offlineCheck": "初版 ZIP 未纳入本机运行元信息 start.json，脚本误将其当作必需文件，解压复核在第 83 行失败。改为只核原始响应与汇总，同时逐项比对清单哈希和 CSV。最终包 B16-2999-local-verified.zip 另目录解压 490 个文件均同源，离线运行退出 0。初版及失败日志留在本机 readback01-failure，未重跑 HTTP。"
+  },
+  "unchanged": "只增加回执和文档。未改变协议、发版规则、版本号、灰度、背包或响应预算。未截断无参列表。旧端超限仍待兼容与发布决策。",
+  "unverified": "未执行旧批、全量门、完整 Cocos 或微信登录流程、实际提示页显示、真机、真实数据库、线上网关与压缩协商、外部服务或 CI。"
+}

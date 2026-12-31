@@ -1,0 +1,1280 @@
+{
+  "task": "CITY-ART-03 A16 visible layout verification",
+  "sourceAudit": {
+    "currentSourceHead": "3067dde6adcc3abea276bbea487c3a24f2a0739d",
+    "artSha256": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4",
+    "panelSha256": "5e6149a7e7c30703bbbe90daec3e0ac560360681dfb101f0231491d548618eb2",
+    "catalogSha256": "846c590da35a52852f38010fb027d6ce56e1499e4331346047c992b9b11d9793",
+    "guideLayoutSha256": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+    "bootstrapSha256": "d98e207e653d39dbd8f5344a4aa8558eb6363f106688bfe3a7f3d696e0c3972b",
+    "guideSha256": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+    "anchorsSha256": "b31771e8ba909eb0188c339eafdae4ace3e61bd93f807f18528f90eeee1037f4",
+    "isolatedBuildHead": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+    "isolatedWorktreeStatus": "M client/assets/scripts/game/art/ArtFamilies.ts\n M client/assets/scripts/game/city/CityPanel.ts\n M client/assets/scripts/game/city/CitySceneAnchors.ts\n M client/assets/scripts/game/ui/GuideLayout.ts\n M client/assets/scripts/scene/ArtCatalog.ts\n M client/assets/scripts/scene/CityPanelView.ts\n M client/assets/scripts/scene/GameBootstrap.ts\n M client/assets/scripts/scene/GuideView.ts",
+    "primaryCityPanelViewSha256": "6998f82b7c88a153babb2120d52422677e9c2715ef37b1dbb53339b69f4c0b61",
+    "isolatedCityPanelViewSha256": "6998f82b7c88a153babb2120d52422677e9c2715ef37b1dbb53339b69f4c0b61",
+    "fixturePath": "tmp/city-art02-layouts-20261215-run02/south.actual.json",
+    "fixtureSha256": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+    "buildIndexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "buildApplicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+    "runnerSha256": "efde3d01b172bd8a4d4c33eab86e34689c0ed1629583b09bc9871771ae8b68c0",
+    "bundle": [
+      {
+        "Path": "index.html",
+        "Hash": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC"
+      },
+      {
+        "Path": "application.js",
+        "Hash": "359F85DD922E2568AA991AF95A5C356A0102042C8918252987BFBD37F2153EB2"
+      },
+      {
+        "Path": "assets/main/index.js",
+        "Hash": "78013ACB98E0BAD2FFAB5820098D48896725C09431A40A3AE4BACAA3984F806D"
+      },
+      {
+        "Path": "assets/main/config.json",
+        "Hash": "2056597CA3397EA841EAE37084BA5465DAC8587251B19C0EA2700AB477ADB85A"
+      },
+      {
+        "Path": "assets/resources/config.json",
+        "Hash": "10F583F83EE8B0FC962DC1F2FF463249AE9E4CF31DA7E397B042B8A6C741A202"
+      },
+      {
+        "Path": "assets/internal/config.json",
+        "Hash": "ED5FE4286AC7CCC8BC08188296502480F98CF956E74DC04780AFA9B58FC60385"
+      }
+    ]
+  },
+  "build": {
+    "tool": "Cocos Creator 3.8.7",
+    "sourceHead": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+    "wrapperExitCode": 0,
+    "cocosRawExitCode": 36,
+    "missingOrInvalidCount": 0,
+    "profilerDisabled": true
+  },
+  "viewport": {
+    "width": 960,
+    "height": 600,
+    "deviceScaleFactor": 1
+  },
+  "fixture": {
+    "id": "city-art02-midgame-e5a85d2e",
+    "backingStore": "in-memory repositories",
+    "playerId": "P0d0c959894e442a6ae492459e5a85d2e",
+    "sourceHttpStatus": {
+      "playerInit": 200,
+      "builds": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "finalCityList": 200
+    },
+    "realBackendReached": false,
+    "gridSize": 6,
+    "buildings": [
+      {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 8,
+        "gridX": 3,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 5,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 5,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_quarry",
+        "configId": "quarry",
+        "name": "采石场",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 5,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_farm",
+        "configId": "farm",
+        "name": "农田",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 4,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_iron_mine",
+        "configId": "iron_mine",
+        "name": "铁矿场",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 4,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_warehouse",
+        "configId": "warehouse",
+        "name": "仓库",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 4,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_barracks",
+        "configId": "barracks",
+        "name": "兵营",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_stable",
+        "configId": "stable",
+        "name": "马厩",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_archery_range",
+        "configId": "archery_range",
+        "name": "箭场",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_siege_workshop",
+        "configId": "siege_workshop",
+        "name": "攻城工坊",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_drill_ground",
+        "configId": "drill_ground",
+        "name": "校场",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_hospital",
+        "configId": "hospital",
+        "name": "医院",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_academy",
+        "configId": "academy",
+        "name": "学院",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_embassy",
+        "configId": "embassy",
+        "name": "使馆",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      }
+    ],
+    "buildOptions": [],
+    "queues": {
+      "used": 0,
+      "available": 1,
+      "max": 3
+    },
+    "omittedField": "authToken (redacted from the HTTP fixture artifact)"
+  },
+  "state": {
+    "zoom": 0.95,
+    "selectedId": null,
+    "gridSize": 6,
+    "buildings": [
+      {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 8,
+        "gridX": 3,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 5,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 5,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_quarry",
+        "configId": "quarry",
+        "name": "采石场",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 5,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_farm",
+        "configId": "farm",
+        "name": "农田",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 4,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_iron_mine",
+        "configId": "iron_mine",
+        "name": "铁矿场",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 4,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_warehouse",
+        "configId": "warehouse",
+        "name": "仓库",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 4,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_barracks",
+        "configId": "barracks",
+        "name": "兵营",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_stable",
+        "configId": "stable",
+        "name": "马厩",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_archery_range",
+        "configId": "archery_range",
+        "name": "箭场",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_siege_workshop",
+        "configId": "siege_workshop",
+        "name": "攻城工坊",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_drill_ground",
+        "configId": "drill_ground",
+        "name": "校场",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_hospital",
+        "configId": "hospital",
+        "name": "医院",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_academy",
+        "configId": "academy",
+        "name": "学院",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_e5a85d2e_embassy",
+        "configId": "embassy",
+        "name": "使馆",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      }
+    ],
+    "rows": [
+      {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 8,
+        "gridX": 3,
+        "gridY": 3,
+        "title": "主城 Lv8",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 5,
+        "title": "城墙 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 5,
+        "title": "伐木场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_quarry",
+        "configId": "quarry",
+        "name": "采石场",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 5,
+        "title": "采石场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_farm",
+        "configId": "farm",
+        "name": "农田",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 4,
+        "title": "农田 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_iron_mine",
+        "configId": "iron_mine",
+        "name": "铁矿场",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 4,
+        "title": "铁矿场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_warehouse",
+        "configId": "warehouse",
+        "name": "仓库",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 4,
+        "title": "仓库 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_barracks",
+        "configId": "barracks",
+        "name": "兵营",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 3,
+        "title": "兵营 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_stable",
+        "configId": "stable",
+        "name": "马厩",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 3,
+        "title": "马厩 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_archery_range",
+        "configId": "archery_range",
+        "name": "箭场",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 2,
+        "title": "箭场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_siege_workshop",
+        "configId": "siege_workshop",
+        "name": "攻城工坊",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 2,
+        "title": "攻城工坊 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_drill_ground",
+        "configId": "drill_ground",
+        "name": "校场",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 2,
+        "title": "校场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_hospital",
+        "configId": "hospital",
+        "name": "医院",
+        "level": 1,
+        "gridX": 5,
+        "gridY": 1,
+        "title": "医院 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_academy",
+        "configId": "academy",
+        "name": "学院",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 1,
+        "title": "学院 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_e5a85d2e_embassy",
+        "configId": "embassy",
+        "name": "使馆",
+        "level": 1,
+        "gridX": 1,
+        "gridY": 1,
+        "title": "使馆 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      }
+    ],
+    "tiles": [
+      {
+        "gridX": 1,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 3,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 0,
+        "gridY": 2,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 1,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 0,
+        "gridY": 1,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 5,
+        "gridY": 3,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 1,
+        "gridY": 5,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 3,
+        "gridY": 1,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 1,
+        "gridY": 1,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 4,
+        "gridY": 2,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 0,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 0,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 2,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 1,
+        "gridY": 3,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 3,
+        "gridY": 2,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 5,
+        "gridY": 2,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 3,
+        "gridY": 4,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 5,
+        "gridY": 1,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 2,
+        "gridY": 1,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 0,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 3,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 3,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 1,
+        "gridY": 4,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 2,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 0,
+        "gridY": 3,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 1,
+        "gridY": 2,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 5,
+        "gridY": 4,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 5,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 5,
+        "gridY": 5,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 3,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 5,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 2,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      }
+    ],
+    "previews": [],
+    "referenceStage": true,
+    "buildMode": false,
+    "contentWidth": 960,
+    "contentHeight": 600
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/ops/app/version"
+    },
+    {
+      "method": "POST",
+      "path": "/player/init"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power"
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    },
+    {
+      "method": "GET",
+      "path": "/social/helpRequests"
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/gift/popup"
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/world/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    }
+  ],
+  "fallbacks": [
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    }
+  ],
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": {
+    "path": "../ironoath-layout-01a28c8e/c134/600-south-home/city.png",
+    "bytes": 1268447,
+    "sha256": "34f43a07116f63e05dbd7a7f8ba8b5eca9c9b35eafe48329f969fa4caa7f2691"
+  },
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": null,
+  "exit": 0,
+  "finishedAtUtc": "2026-12-22T15:29:12.420Z",
+  "boundaries": {
+    "localFixtureOnly": true,
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "complete": false
+  }
+}

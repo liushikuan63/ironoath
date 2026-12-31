@@ -1,0 +1,97 @@
+{
+  "parent": "0ce88703a50c7529e6fece2b550cea234742d667",
+  "writer": "01a2b4e9-936f-7472-ab6f-9570f236c44c",
+  "at": "2026-12-27T09:13:15+08:00",
+  "sourceBefore": {
+    "contract/proto/pay.schema.json": "69a67efea45993223056bf485ccb4a41a34b9ebe1e45ef8e15add7fb8617b146",
+    "server/game-web/src/main/java/com/ironoath/web/service/PayAppService.java": "2880d9cb0f80d1095d4cea78b3a98a83c0f5789de6b1268ddf4606cce178bf83",
+    "server/game-web/src/test/java/com/ironoath/web/PayEndpointTest.java": "26ccb3d70cae559244b33a923442ebbf2882ab994054e931d159efbaf5306c54",
+    "client/assets/scripts/game/pay/GiftPayFlow.ts": "3120829357ca87e7c0b0b6c8b508fe9f9e5dfb4e62a219b4933573f17296b2ba",
+    "client/tests/GiftPayFlow.test.ts": "afedc9fa7808646b6fd61039dc39839608f874a49cb0a157afb363ab56ae0d4b",
+    "client/assets/scripts/net/NetModule.ts": "1ff3d4b280aa1fcc562bdfc81a70e190209905e6966d6885e7da18e2d3a206ef",
+    "client/assets/scripts/game/session/GameApi.ts": "044d29bc1c102d596b0f0e39dac816017d518bb714197f95c2039d20964cb89c",
+    "client/assets/scripts/game/track/ApiTrackTransport.ts": "1199adedc35c180d25cd30f6ee21e8493d86e64567f78c630fb4bb1a77b61101",
+    "client/assets/scripts/game/track/TrackClient.ts": "787a51c5c6049a06d7592eab1bd0932b1759cb2fae794d2cb6f13de06dd4a328",
+    "client/assets/scripts/game/track/TrackQueue.ts": "4a04b70cf277130f4aeeeb0e16911aab2fe4f53c7f932de0abd008702ebedeb3",
+    "client/tests/TrackClient.test.ts": "a479617a934f4bd610f9dcaa77bc96af59dd89cd4be2464c42c4c2695291eda5",
+    "client/tests/GameApi.test.ts": "802d16f847285d511fcd4d5e144c36ef64467934e94a3c5390959457c1bdaf42",
+    "client/tests/AppRoot.test.ts": "602ace8602b4e37c1f56411bbf7ee1fbfa0a02a9a109d5875202f04dc216f96e",
+    "client/assets/scripts/game/session/AppRoot.ts": "a445a7639cd20411078e6220e3689a9b3fe68d319fd1d34e48e43d3d44a16305",
+    "client/assets/scripts/net/generated/PayProtocol.ts": "9114569e2b724bf9e32dda8b3b3c23b234b4c8c8bd021788fd0c8e0292ef7728",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/OrderStatusResp.java": "2ac70bcd38beb2930015c185fdb3fc77a38743dea7a53d7a44b14673c4c98757"
+  },
+  "sourceAfter": {
+    "contract/proto/pay.schema.json": "a41700453256099dccd60859a3fd8454ee249eec98461d738bb539ad8c21be65",
+    "server/game-web/src/main/java/com/ironoath/web/service/PayAppService.java": "495534bfa8e971f4889b8cdd5a3c9fc5b1a25d1db43c1caaf8836938555a5ba7",
+    "server/game-web/src/test/java/com/ironoath/web/PayEndpointTest.java": "c6a4bf7e0dfd0e4466a8d837b9e4ce248cfeecf626c902c54b64eac35533e546",
+    "client/assets/scripts/game/pay/GiftPayFlow.ts": "59afea48c8d39a635a3fe71010e0e3175dca092f5f734e5e5c52cbe9f29906e0",
+    "client/tests/GiftPayFlow.test.ts": "f8562e44bdc76bd2445669d0fad26f736d9182b8b626d3e980d6dd063c72a5c2",
+    "client/assets/scripts/net/NetModule.ts": "3a55374fb15dfa39ed0437d2d8e555b0d5ec04a21cfdf5f1288a1ba21028c829",
+    "client/assets/scripts/game/session/GameApi.ts": "ff220bf9aa9df00e791fe536568b31f52a069c0b9961746c34d2bbc38746000d",
+    "client/assets/scripts/game/track/ApiTrackTransport.ts": "9772f1a958eb309050a061e0ee7c830fbd3a821de7f8ab1b349bf92233c61fcb",
+    "client/assets/scripts/game/track/TrackClient.ts": "2291c7c70f1aca7da131e2af538b9636817e0e564f6786ec03017c5aa285f8da",
+    "client/assets/scripts/game/track/TrackQueue.ts": "33524def83d9ba64ef04fec03c1de16fac22373cf0027b22250478923de61a91",
+    "client/tests/TrackClient.test.ts": "5c3a2f07906018e9e973ed7a6ed820854746f9de4f866a8ec1a372dc6e6b5371",
+    "client/tests/GameApi.test.ts": "94094d56d92ca900d7187f4f2d1dcaa0856581f690d6d351cf4d8a74f263b198",
+    "client/tests/AppRoot.test.ts": "632efa2cff629453a748e0422e1d29f283e68698cb915ae8061d272215ad5d9f",
+    "client/assets/scripts/game/session/AppRoot.ts": "973b48db6954f85e3a3c7f7952205c6a2125712ffcf1809faa8a20eb4fa85afe",
+    "client/assets/scripts/net/generated/PayProtocol.ts": "cd361d0e5fe948b6a144d072840fdcf3a7cc7e7c17962da4c09242ffc53c63e3",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/OrderStatusResp.java": "636227cd69d424b2dafbf8de51ff39492c1e98bf5bea1fd27d4e656644b1f781"
+  },
+  "details": "查单仅在发货后提供原订单总价 deliveredCents。礼品与月卡按本人订单完成发货触发 pay_success，补单、旧空快照、缺金额及换号不误报，队列按玩家重投。原订单双份 1200 分缺金额、旧档空奖励及客户端漏报均已复核，候选客户端 561 过零跳，运营接收 2、失败 0。",
+  "limits": "复用隔离服务和模拟支付桥数据。本轮离线 npm run gen 503 件中两件生成物变更，双 tsc --noEmit 退 0，生产支付与真机未验。城建及战败埋点另核。",
+  "qa": "01a2b0d5-44d8-7f71-8a69-468102685c29",
+  "baseline": "0409f9913e28b821f6481004ccaf00d6f11b5fde",
+  "patch": "55d562610212fa122250bff57bff7dd0007ab517d4837168a077316152a34678",
+  "reviewedAt": "e9bfc9be19e1d285204018ddf5c9895f471a5aca",
+  "lineHashes": {
+    "3200": "86e9c6a04c295adaa990f7e9c880c5ce6da18bb176541ff05c3db44de3064be4",
+    "3218": "afbc4d09515f37279892fba4e980b11fe2026d3f7916eaecb6070d721b9b0427",
+    "3231": "837c892671d7a52e757a627c9e8930bc314104fae761ac0a4ef99e8d7b175edd",
+    "3768": "0f93feab465fad45c16bcf800c66f0bcc91226eb9d892466e2793a9b5ef1f827",
+    "3937": "0e70e0ba8cc1926ed41b23cd06f6a436d9f2f439d617d649222a212ded53b249",
+    "3992": "79ce2a558a8d0f28910ffdaa51cbcf4ec87327002ec25ae8884cbe229ce27032",
+    "3993": "749884d571e9bda090fca5c6535842a7046a02ff6c61c16e35922c3efa1137db",
+    "3994": "df9156b24c5b7ed3f622163911a83e2f135d77769db1f1058a803c9fb9e49e1d",
+    "4004": "5b4654c1f5d6bcaf24ea0202446da1489fb36da0bb9ace7340cc1e53b5ea43a2",
+    "4127": "c4c376cc844eb49eede90dd45b966dd673deb109deb221cef093abc1e0fd35eb",
+    "4147": "a1c59cc9d8fe63a8cb4618893e6a1bb4c7cd79640f683fb871153065cec3cf47",
+    "4148": "dc65d66096071a6d971ca7fb3670223c5096ff0140f9a93462d5dc2267ba877c",
+    "4170": "bba05f762a071bcdd24a21c69d6555f7f8854c982b89b66dffc3ee5bf738ec90"
+  },
+  "sourceCheckSHA256": "2e48dbaec3e5967928c788a4d4ee8e3cac723f5e415adb342e5e44f1102a3fa0",
+  "reusedRuns": {
+    "3200": 1,
+    "3218": 0,
+    "3992": 1,
+    "3993": 0,
+    "3994": {
+      "exit": 0,
+      "pass": 561,
+      "fail": 0,
+      "skipped": 0
+    },
+    "4004": 0,
+    "4127": 1,
+    "4147": 0,
+    "4148": 0,
+    "4170": 0
+  },
+  "generation": {
+    "counts": [
+      430,
+      26,
+      46,
+      1
+    ],
+    "changed": {
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/OrderStatusResp.java": "636227cd69d424b2dafbf8de51ff39492c1e98bf5bea1fd27d4e656644b1f781",
+      "client/assets/scripts/net/generated/PayProtocol.ts": "cd361d0e5fe948b6a144d072840fdcf3a7cc7e7c17962da4c09242ffc53c63e3"
+    }
+  },
+  "genLog": "dbc4dc32a75909583d6d15a90572f739e8eb1596b218060f2ba2df782ae5b680",
+  "typechecks": {
+    "client/tsconfig.headless.json": 0,
+    "client/tsconfig.testcheck.json": 0
+  }
+}

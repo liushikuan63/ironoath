@@ -1,0 +1,530 @@
+{
+  "startedAtUtc": "2026-12-23T18:24:37.055Z",
+  "sourceHead": "b85d080c9e11791566a6d9c60a3cffd88cb9a83f",
+  "artifactHead": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+  "checkoutHead": "b85d080c9e11791566a6d9c60a3cffd88cb9a83f",
+  "sourceInputs": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "19de83b85eee3beec64e5a39a53be9d14deb6a34f9d7e04e33ecee011d9252b0",
+    "client/assets/scripts/scene/CityPanelView.ts": "575fd93508dfc2831622e71feacccee347c60773917b215ef6d78f4e136b5110",
+    "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+    "client/assets/scripts/scene/GameBootstrap.ts": "d98e207e653d39dbd8f5344a4aa8558eb6363f106688bfe3a7f3d696e0c3972b",
+    "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+    "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+    "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+    "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+  },
+  "build": {
+    "wrapperExit": 0,
+    "cocosRawExit": 36,
+    "missingOrInvalid": 0,
+    "inputDrift": false
+  },
+  "frozenWeb": {
+    "path": "..\\ironoath-layout-01a28c8e\\build-a16\\client\\build\\web-mobile",
+    "fileCount": 340,
+    "manifestSha256": "69109400dd95c8d884849d0656f9606acdbf9fea6c8cfabb4a9dc87b25e6d7bc",
+    "sourceInputs": {
+      "client/assets/scripts/game/city/CitySceneAnchors.ts": "19de83b85eee3beec64e5a39a53be9d14deb6a34f9d7e04e33ecee011d9252b0",
+      "client/assets/scripts/scene/CityPanelView.ts": "575fd93508dfc2831622e71feacccee347c60773917b215ef6d78f4e136b5110",
+      "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+      "client/assets/scripts/scene/GameBootstrap.ts": "d98e207e653d39dbd8f5344a4aa8558eb6363f106688bfe3a7f3d696e0c3972b",
+      "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+      "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+      "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+      "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+    }
+  },
+  "runnerSha256": "81c16a8c77cce5b576cd354a62f52a5f8274cfd9381677cdd58cf2dbd2504211",
+  "bundle": [
+    {
+      "Path": "index.html",
+      "Hash": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC"
+    },
+    {
+      "Path": "application.js",
+      "Hash": "359F85DD922E2568AA991AF95A5C356A0102042C8918252987BFBD37F2153EB2"
+    },
+    {
+      "Path": "assets/main/index.js",
+      "Hash": "F46ED92579FE3995CC77C5CDE95DCDD0272B44285C046423238EAE6B53AD2D1F"
+    },
+    {
+      "Path": "assets/main/config.json",
+      "Hash": "2056597CA3397EA841EAE37084BA5465DAC8587251B19C0EA2700AB477ADB85A"
+    },
+    {
+      "Path": "assets/resources/config.json",
+      "Hash": "10F583F83EE8B0FC962DC1F2FF463249AE9E4CF31DA7E397B042B8A6C741A202"
+    },
+    {
+      "Path": "assets/internal/config.json",
+      "Hash": "ED5FE4286AC7CCC8BC08188296502480F98CF956E74DC04780AFA9B58FC60385"
+    }
+  ],
+  "runtime": {
+    "node": "v20.13.0",
+    "browser": "Playwright Chromium headless",
+    "playwright": "root package lock 1.63.0"
+  },
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "cameraDefaultZoom": {
+    "expected": 0.95,
+    "actual": 0.95,
+    "logicalHeight": 540,
+    "viewport": {
+      "width": 960,
+      "height": 540
+    }
+  },
+  "fixture": {
+    "playerId": "P0d0c959894e442a6ae492459e5a85d2e",
+    "deviceId": "layout-24f0673b-862b-4eab-8af0-eea200392e26",
+    "profile": "test",
+    "backingStore": "in-memory repositories",
+    "layout": "south",
+    "sourceSnapshot": "tmp\\city-art02-layouts-20261215-run02\\south.actual.json",
+    "sourceSnapshotSha256": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+    "emptyBuildGrid": {
+      "gridX": 4,
+      "gridY": 3,
+      "index": 22,
+      "nodeName": "Grid-22"
+    },
+    "backend": "isolated local HTTP/WebSocket response fixture derived from test-profile in-memory snapshot",
+    "realBackendReached": false,
+    "realPlayerDatabase": false,
+    "wechatNative": "NO_RUN"
+  },
+  "apiRequests": [
+    {
+      "method": "POST",
+      "path": "/ops/app/version",
+      "body": {
+        "clientVersion": "1.0.0",
+        "playerId": null
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/player/init",
+      "body": {
+        "requestId": "req-1798050279657-2",
+        "deviceId": "layout-24f0673b-862b-4eab-8af0-eea200392e26",
+        "nickName": "无名君主",
+        "clientTime": 1798050279657,
+        "wxCode": ""
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/army/list",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/stamina",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/player/power",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/gift/popup",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/world/reports",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null
+    }
+  ],
+  "apiResponses": [
+    {
+      "method": "POST",
+      "path": "/ops/app/version",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "POST",
+      "path": "/player/init",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/army/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/gift/popup",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/world/reports",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    }
+  ],
+  "actions": [
+    {
+      "name": "dismissOfflineReport",
+      "visibleBefore": true,
+      "click": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "离线汇总知道了",
+        "x": 480,
+        "y": 356,
+        "engine": {
+          "x": 480,
+          "y": 184
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 480,
+              "y": 184
+            },
+            "css": {
+              "x": 480,
+              "y": 356
+            },
+            "roundTripDrift": 0,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "visibleAfter": false,
+      "screenshotBefore": "00-offline-report-01-before-dismiss.png",
+      "screenshotAfter": "00-offline-report-01-dismissed.png"
+    }
+  ],
+  "unexpectedApiPaths": [],
+  "blockedOrigins": [],
+  "failedRequests": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "states": [],
+  "offlineReports": [
+    {
+      "name": "dismissOfflineReport",
+      "visibleBefore": true,
+      "click": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "离线汇总知道了",
+        "x": 480,
+        "y": 356,
+        "engine": {
+          "x": 480,
+          "y": 184
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 480,
+              "y": 184
+            },
+            "css": {
+              "x": 480,
+              "y": 356
+            },
+            "roundTripDrift": 0,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "visibleAfter": false,
+      "screenshotBefore": "00-offline-report-01-before-dismiss.png",
+      "screenshotAfter": "00-offline-report-01-dismissed.png"
+    }
+  ],
+  "upgrading": {
+    "targetId": "bld_e5a85d2e_barracks",
+    "targetGridNode": "Grid-23",
+    "sha256": "92e6f4581b175d22de8d3fa317a54a6238ae8baf5053459771f81f3b258885f5",
+    "state": {
+      "panel": "city",
+      "status": "升级中",
+      "countdown": "08分59秒",
+      "progress": "40%",
+      "upgrading": true,
+      "paused": false,
+      "collectable": false,
+      "title": "点击建筑查看详情",
+      "selectedStatus": "点建筑查看详情，或点「建造」放置新建筑",
+      "message": "",
+      "selectedId": null,
+      "buildMode": false,
+      "buildPickerActive": false,
+      "rowStatus": "UPGRADING",
+      "targetNameplateVisible": true,
+      "targetPlate": {
+        "x": 351.36,
+        "y": 58.08,
+        "width": 53.76,
+        "height": 26.88
+      },
+      "targetBounds": {
+        "left": 306.8753333333333,
+        "right": 360.70866666666655,
+        "bottom": 46.80099999999999,
+        "top": 64.21766666666662
+      },
+      "detailBuildButton": {
+        "active": false,
+        "activeInHierarchy": false,
+        "hasTouchStart": false,
+        "position": {
+          "x": -380,
+          "y": 13
+        },
+        "size": {
+          "width": 132,
+          "height": 34
+        },
+        "caption": "建造"
+      },
+      "viewport": {
+        "width": 960,
+        "height": 540
+      },
+      "consoleErrors": []
+    }
+  },
+  "result": "SOUTH_BARRACKS_UPGRADING",
+  "inputsAfter": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "19de83b85eee3beec64e5a39a53be9d14deb6a34f9d7e04e33ecee011d9252b0",
+    "client/assets/scripts/scene/CityPanelView.ts": "575fd93508dfc2831622e71feacccee347c60773917b215ef6d78f4e136b5110",
+    "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+    "client/assets/scripts/scene/GameBootstrap.ts": "d98e207e653d39dbd8f5344a4aa8558eb6363f106688bfe3a7f3d696e0c3972b",
+    "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+    "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+    "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+    "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+  },
+  "inputDrift": false,
+  "finishedAtUtc": "2026-12-23T18:24:40.307Z",
+  "exit": 0,
+  "process": {
+    "pid": 24920,
+    "cleanup": {
+      "pageClosed": true,
+      "contextClosed": true,
+      "browserClosed": true,
+      "previewClosed": true
+    }
+  }
+}

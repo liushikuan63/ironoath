@@ -42,7 +42,9 @@ public record ArmyDocument(
          */
         com.ironoath.core.army.AutoTrainPolicy autoTrain,
         List<String> rallyRefunds,
-        Map<String,ArmyState.StrategicWoundReceipt> strategicWounds) {
+        Map<String, ArmyState.StrategicWoundReceipt> strategicWounds,
+        // 缺字段的旧档按首次恢复时的在院兵处理。新档同步保存实际在院数与已开治人数。
+        ArmyState.TreatmentBatch treatmentBatch) {
 
     /** 集合名。集中定义避免各处散落字符串。 */
     public static final String COLLECTION = "army";
@@ -51,13 +53,14 @@ public record ArmyDocument(
         ArmyState.Snapshot s = army.snapshot();
         return new ArmyDocument(playerId, version, s.troops(), s.queue(), s.wounded(),
                 s.treatFinishAt(), s.treatTotalSeconds(), s.treatOriginalSeconds(),
-                s.treatCost(), s.extraSlots(), s.autoTrain(), s.rallyRefunds(),s.strategicWounds());
+                s.treatCost(), s.extraSlots(), s.autoTrain(), s.rallyRefunds(), s.strategicWounds(), s.treatmentBatch());
     }
 
     /** 每次调用都新建一份，所以读出去的不是库里的活对象。 */
     ArmyState toDomain() {
         ArmyState army = ArmyState.fromSnapshot(new ArmyState.Snapshot(troops, queue, wounded, treatFinishAt,
-                treatTotalSeconds, treatOriginalSeconds, treatCost, extraSlots, autoTrain, rallyRefunds,strategicWounds));
+                treatTotalSeconds, treatOriginalSeconds, treatCost, extraSlots, autoTrain, rallyRefunds,
+                strategicWounds, treatmentBatch));
         army.bindRepositoryVersion(version);
         return army;
     }

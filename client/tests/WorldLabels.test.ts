@@ -20,9 +20,10 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { WorldEntity, WorldEntityType } from '../assets/scripts/net/generated/WorldProtocol'
+import { applyResourceNames, currentResourceNames } from '../assets/scripts/game/ui/ResourceNames'
 import {
   CAPTION_PLATE_HEIGHT, captionBox, captionPlateWidth, captionPriority, entityCaption,
-  pickVisibleCaptions,
+  layoutWorldCaptions, pickVisibleCaptions, selectedEntityHint,
 } from '../assets/scripts/game/world/WorldLabels'
 import type { CaptionCandidate, CaptionViewport } from '../assets/scripts/game/world/WorldLabels'
 
@@ -216,6 +217,78 @@ test('结果与输入顺序无关：同一帧重画不能让牌子闪来闪去',
   assert.deepEqual(backward, forward, '倒序输入选出另一批牌 ⇒ 每帧谁先占位是随机的')
 })
 
+test('未传 pinned 和显式 false 等价，不能让低优先级名牌因入池顺序抢位', () => {
+  const resource = plate('r', 'RESOURCE', 0, '粮草')
+  const city = { key: 'c', type: 'CITY' as const, box: captionBox(0, 0, 15, '城池') }
+  assert.deepEqual(keptKeys([resource, city]), ['c'])
+  assert.deepEqual(keptKeys([city, resource]), ['c'])
+})
+
+const mapViewport = { minX: -480, maxX: 480, minY: -108, maxY: 108 }
+const capital = { key: 'capital', type: 'CAPITAL' as const, x: 0, y: 0, size: 45, caption: '中央王城 · 城下' }
+const mine = { key: 'mine', type: 'RESOURCE' as const, x: 0, y: -30, size: 21.6, caption: '铁矿' }
+
+test('王城正下的铁矿、要塞左下的粮草改用下沿，点选邻格也不压住城池', () => {
+  for (const [city, resource] of [
+    [capital, mine],
+    [{ ...capital, type: 'FORTRESS', caption: '东北第一要塞 · 山地' }, { ...mine, x: -30, caption: '粮草' }],
+  ] as const) {
+    for (const selected of [null, city.key, resource.key]) {
+      const { boxes } = layoutWorldCaptions([city, resource], mapViewport, selected)
+      assert.deepEqual(boxes.get(city.key), captionBox(city.x, city.y, city.size, city.caption))
+      const box = boxes.get(resource.key)
+      assert.ok(box && box.y + box.height < resource.y - resource.size / 2)
+      assert.equal(box.x + box.width / 2, resource.x)
+      assert.deepEqual(layoutWorldCaptions([resource, city], mapViewport, selected).boxes, boxes)
+    }
+  }
+})
+
+test('无文字的图标仍会挡牌，实体和行军共用障碍；离屏本体不在净区内留悬空牌', () => {
+  const stone = { ...mine, key: 'stone', y: 0, caption: '' }
+  const monster = { ...mine, type: 'MONSTER' as const, caption: 'Lv2' }
+  const march = { ...mine, type: 'MARCH' as const, size: 27, caption: '3分12秒' }
+  for (const owner of [monster, march]) {
+    const { boxes } = layoutWorldCaptions([stone, owner], mapViewport, null)
+    assert.equal(boxes.size, 1)
+    assert.ok(boxes.get(owner.key)!.y < owner.y)
+  }
+  const outside = { ...mine, y: -120 }
+  const { boxes, selectionHint } = layoutWorldCaptions([outside], mapViewport, outside.key)
+  assert.equal(boxes.size, 0)
+  assert.equal(selectionHint, null)
+})
+
+test('选中本体四方都挤不下时，状态栏保留其文字，移出或被迷雾移除即清空', () => {
+  const cramped = { minX: -28, maxX: 28, minY: -45, maxY: -15 }
+  const { boxes, selectionHint } = layoutWorldCaptions([mine], cramped, mine.key)
+  assert.equal(boxes.size, 0)
+  assert.equal(selectionHint, '铁矿')
+  assert.equal(layoutWorldCaptions([], cramped, mine.key).selectionHint, null)
+  assert.equal(layoutWorldCaptions([mine], cramped, null).selectionHint, null)
+})
+
+test('世界档按当前目标回包提示名称和归属，迷雾移除、换格与旧包不复用先前国家', () => {
+  for (const type of ['GATE', 'CAPITAL', 'FORTRESS'] as const) {
+    const target = entity({ type, displayName: '北关', terrainName: '山地', ownerName: '北境' })
+    const selectedHint = selectedEntityHint(target)
+    assert.equal(selectedHint, '北关 · 山地 · 归属 北境')
+    const marker = { ...capital, type, selectedHint, caption: '' }
+    const visible = layoutWorldCaptions([marker], mapViewport, marker.key)
+    assert.equal(visible.selectionHint, selectedHint)
+    assert.equal(visible.boxes.size, 0)
+    assert.equal(layoutWorldCaptions([marker], mapViewport, mine.key).selectionHint, null)
+    assert.equal(layoutWorldCaptions([{ ...marker, y: 109 }], mapViewport, marker.key).selectionHint, null)
+    assert.equal(layoutWorldCaptions([], mapViewport, marker.key).selectionHint, null)
+    target.ownerName = null
+    assert.equal(selectedEntityHint(target), '北关 · 山地 · 中立')
+    Reflect.deleteProperty(target, 'ownerName')
+    assert.equal(selectedEntityHint(target), '北关 · 山地')
+  }
+  const stone = entity({ type: 'RESOURCE', resourceType: 'STONE' })
+  assert.equal(selectedEntityHint(stone), entityCaption(stone))
+})
+
 test('视口裁剪：顶 HUD、底导航、左右越界和 pinned 牌都不许画进 HUD', () => {
   const viewport: CaptionViewport = { minX: -100, maxX: 100, minY: -80, maxY: 80 }
   assert.deepEqual(keptKeysIn([plateAt('RESOURCE:ok', 'RESOURCE', 0, 0, '石料')], viewport),
@@ -230,4 +303,21 @@ test('视口裁剪：顶 HUD、底导航、左右越界和 pinned 牌都不许�
     [], '右边越界的牌必须裁掉')
   assert.deepEqual(keptKeysIn([plateAt('RESOURCE:pinned', 'RESOURCE', 0, 75, '石料', true)], viewport),
     [], 'pinned 只保证不被同类挤掉，不能突破 HUD 安全区')
+})
+
+
+test('地图资源格在映射缺失与未知类型时仍有中文标签，实体编号和资源类型保留', () => {
+  const previous = Object.entries(currentResourceNames()).map(([type, name]) => ({ type, name }))
+  try {
+    applyResourceNames([])
+    const source = entity({ type: 'RESOURCE', resourceType: 'FUTURE_INTERNAL_RESOURCE' })
+    assert.equal(entityCaption(source), '未知资源')
+    assert.equal(entityCaption(entity({ type: 'RESOURCE', resourceType: 'WOOD' })), '未知资源')
+    assert.equal(source.resourceType, 'FUTURE_INTERNAL_RESOURCE')
+    assert.equal(source.id, 'e1')
+    applyResourceNames([{ type: 'FUTURE_INTERNAL_RESOURCE', name: '服务端新资源名称' }])
+    assert.equal(entityCaption(source), '服务端新资源名称')
+  } finally {
+    applyResourceNames(previous)
+  }
 })

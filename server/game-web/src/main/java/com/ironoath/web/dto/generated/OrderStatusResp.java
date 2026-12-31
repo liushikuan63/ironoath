@@ -12,6 +12,7 @@ import java.util.List;
 public record OrderStatusResp(
         OrderStatus status,   // 订单状态。
         List<PayRewardItem> rewards,   // 已发放的奖励。SUCCESS 但 rewards 为空表示「钱收到了、货还在补单队列里」—— 这是一种必须能表达的状态，否则客户端只能显示「已购买」而玩家什么都还没拿到。
-        Boolean retryQueued)   // 是否已进补单队列。为 true 时客户端应当显示「发货处理中」并给出客服入口，而不是显示失败 —— 钱已经收了，说失败会引发退款投诉。
+        Boolean retryQueued,   // 是否已进补单队列。为 true 时客户端应当显示「发货处理中」并给出客服入口，而不是显示失败 —— 钱已经收了，说失败会引发退款投诉。
+        Long deliveredCents)   // 仅发货完成时返回原订单的总价（分），待支付、未发货或旧响应没有确认金额。
 {
 }

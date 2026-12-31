@@ -47,6 +47,12 @@ public interface PlayerRepository {
     Optional<PlayerSave> findByDeviceId(String deviceId);
 
     /**
+     * 按账号键原子取得登录前的存档副本并将 lastLoginAt 推进到两者较晚的时刻。
+     * 两次并发重登只有一次能读到旧窗口。缺档返回 empty，登录不改变玩法版本。
+     */
+    Optional<PlayerSave> findAndTouchLoginByDeviceId(String deviceId, long now);
+
+    /**
      * 批量按玩家 id 查存档，返回 playerId -> 存档。
      *
      * <p>B08 的目标搜索要读入半径内的全部候选（昵称、活跃时刻、护盾、库存富度、匹配战力），
@@ -118,7 +124,7 @@ public interface PlayerRepository {
     boolean insertIfAbsent(PlayerSave save);
 
     /**
-     * 保存修改。
+     * 保存玩法修改，合并 lastLoginAt 时保留较晚值，避免覆盖读档后发生的登录。
      *
      * @throws IllegalStateException 当乐观锁版本不匹配（说明有并发写入），调用方应重读后重试
      */

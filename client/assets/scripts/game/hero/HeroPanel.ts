@@ -206,15 +206,15 @@ function bondText(key: string, nameById: ReadonlyMap<string, string>): string {
 /**
  * 乘区标签（B06 硬约束 1）。
  *
- * <p>不认识的乘区原样显示而不是丢掉：静默丢掉一行加成，
- * 玩家算出来的总数就会和面板对不上，而这种不一致他会当成数值造假。
+ * <p>未知乘区使用中文回退，仍保留该行来源与数值，
+ * 让玩家能按明细核对总加成。
  */
 export function zoneText(zone: BonusZone | string): string {
   switch (zone) {
     case 'HERO': return '[武将]'
     case 'BOND': return '[缘分]'
     case 'EQUIP_SET': return '[装备套装]'
-    default: return `[${zone}]`
+    default: return '[未知加成类型]'
   }
 }
 

@@ -1,0 +1,20 @@
+{
+  "task": "CITY-ART-06 current-source selected-building detail/HUD review (#2763) 1440x900",
+  "viewport": "1440x900",
+  "originalScreenshot": "tmp/city-art06-current-20261214/run02-1440x900/city-art06-selected-1440x900-main-city.png",
+  "sha256": "77a7321352df9930463331efb8788a235d6a842ffd71d7750aefaa56ea3cfbf7",
+  "review": "At native 1440x900, the Cocos hit selects the main keep; selected title/status and active 升级 control are clear, with all resources, queue and eight navigation entries visible. The selected panel ends at y=786 and navigation starts at y=810 (24px gap). The selected ring, nameplate and control do not obscure selected details or navigation.",
+  "measuredLayout": {
+    "selectionBarBottom": 786,
+    "bottomNavigationTop": 810,
+    "verticalGap": 24,
+    "upgradeButton": {
+      "left": 660,
+      "right": 782.9999999999999,
+      "top": 735,
+      "bottom": 783
+    }
+  },
+  "verdict": "PASS for the bounded 1440x900 selected-building detail/HUD condition.",
+  "reviewMethod": "Manual review of the original full-resolution Cocos Chromium screenshot. No scaled or cropped image was used for the verdict."
+}

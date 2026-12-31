@@ -10,6 +10,7 @@ import com.ironoath.core.hero.HeroAttrs;
 import com.ironoath.core.hero.HeroCalculator;
 import com.ironoath.core.hero.HeroInstance;
 import com.ironoath.core.hero.HeroRoster;
+import com.ironoath.core.hero.Lineup;
 import com.ironoath.web.battle.HeroBattleMapper;
 import com.ironoath.web.service.HeroStatsService;
 import org.junit.jupiter.api.DisplayName;
@@ -77,7 +78,8 @@ class HeroBattleMapperTest {
         assertThat(snapshot.defBonusFixed())
                 .as("统率进防御乘区")
                 .isEqualTo(HeroCalculator.attrToBonus(attrs.command(), heroStats.rules()));
-        assertThat(snapshot.skills()).as("主将两个技能都要进战斗").hasSize(2);
+        assertThat(snapshot.skills()).extracting(SkillSnapshot::skillId)
+                .containsExactly(heroStats.heroCfg(HERO).mainSkill());
     }
 
     @Test
@@ -141,6 +143,23 @@ class HeroBattleMapperTest {
     }
 
     @Test
+    @DisplayName("主将空缺不提升后排站位，副技按自身等级缩放")
+    void deputyUsesOnlyOwnSkillAndLevelAfterEmptySlots() {
+        HeroRoster roster = rosterWith(HERO, 1, 1, 0, 1, 2);
+        var snapshots = mapper.teamSnapshot(PLAYER, Arrays.asList(null, "", HERO), roster).heroes();
+        var sub = configs.get(SkillCfg.class, heroStats.heroCfg(HERO).subSkill());
+        assertThat(snapshots).hasSize(1);
+        assertThat(snapshots.get(0).slot()).isEqualTo(2);
+        assertThat(snapshots.get(0).skills()).singleElement().satisfies(skill -> {
+            assertThat(skill.skillId()).isEqualTo(sub.id());
+            long factor = FixedPoint.add(FixedPoint.ONE, configs.fixedParam("SKILL_LEVEL_VALUE_STEP"));
+            assertThat(skill.valueFixed()).isEqualTo(FixedPoint.mul(sub.value(), factor));
+            assertThat(skill.chanceFixed()).isEqualTo(sub.chance());
+            assertThat(skill.durationRounds()).isEqualTo((int) sub.durationRounds());
+        });
+    }
+
+    @Test
     @DisplayName("武将等级/星级/觉醒会抬高属性，因此也抬高战斗乘区（养成链路真的通到战斗）")
     void heroGrowthReachesTheBattle() {
         HeroSnapshot fresh = mapper.snapshots(PLAYER, List.of(HERO), rosterWith(HERO, 1, 1, 0, 1, 1)).get(0);
@@ -149,6 +168,56 @@ class HeroBattleMapperTest {
                 .as("练了 60 级 4 星 2 觉醒，攻击乘区必须比新抽到时高")
                 .isGreaterThan(fresh.heroBonusFixed());
         assertThat(grown.defBonusFixed()).isGreaterThan(fresh.defBonusFixed());
+    }
+
+    @Test
+    void deputyAloneUsesConfiguredRatioForBothZones() {
+        HeroRoster roster = rosterWith(HERO, 1, 1, 0, 1, 1);
+        var deputy = mapper.snapshots(PLAYER, Arrays.asList(null, HERO), roster).get(0);
+        HeroAttrs attrs = heroStats.finalAttrs(equipLedgers.of(PLAYER), roster.hero(HERO));
+        var rules = heroStats.rules();
+        assertThat(deputy.heroBonusFixed()).isEqualTo(FixedPoint.mul(
+                rules.attrToBonusFixed(attrs.might()), rules.subBonusRatioFixed()));
+        assertThat(deputy.defBonusFixed()).isEqualTo(FixedPoint.mul(
+                rules.attrToBonusFixed(attrs.command()), rules.subBonusRatioFixed()));
+    }
+
+    @Test
+    void battleUsesBondsOfSelectedHeroesOnly() {
+        HeroRoster roster = rosterWith(HERO, 1, 1, 0, 1, 1);
+        String partner = heroStats.heroCfg(HERO).bondWith();
+        roster.obtain(partner);
+        roster.obtain("hero_ssr_01");
+        for (String deputy : List.of(partner, "hero_ssr_01")) {
+            Lineup lineup = new Lineup(0, HERO, List.of(deputy));
+            var expected = heroStats.teamBonus(equipLedgers.of(PLAYER), lineup, roster);
+            var team = mapper.teamSnapshot(PLAYER, Arrays.asList(HERO, null, deputy), roster);
+            assertThat(team.heroes()).extracting(HeroSnapshot::slot).containsExactly(0, 2);
+            assertThat(team.heroes().stream().mapToLong(HeroSnapshot::heroBonusFixed).sum())
+                    .as("武力与实际出战缘分只计一次").isEqualTo(expected.atkFixed());
+            assertThat(team.heroes().stream().mapToLong(HeroSnapshot::defBonusFixed).sum())
+                    .as("统率与实际出战缘分只计一次").isEqualTo(expected.defFixed());
+            assertThat(team.equipSetAtkBonusFixed()).isZero();
+        }
+    }
+
+    @Test
+    void battleCapsBothZonesIndependentlyOfSkillSelection() {
+        // 隔离规则快照压低上限，使正常阵容也能触发封顶。
+        ConfigRegistry view = org.mockito.Mockito.spy(configs.readOnlySnapshot());
+        org.mockito.Mockito.doReturn(1_300L).when(view).fixedParam("HERO_ZONE_CAP");
+        HeroStatsService stats = new HeroStatsService(view);
+        var limited = new HeroBattleMapper(view, stats, equipLedgers, null, null);
+        HeroRoster roster = rosterWith(HERO, 1, 1, 0, 1, 1);
+        String partner = stats.heroCfg(HERO).bondWith();
+        roster.obtain(partner);
+        Lineup lineup = new Lineup(0, HERO, List.of(partner));
+        var expected = stats.teamBonus(equipLedgers.of(PLAYER), lineup, roster);
+        assertThat(expected.capped()).isTrue();
+        var heroes = limited.snapshots(PLAYER, lineup.members(), roster);
+        assertThat(heroes.stream().mapToLong(HeroSnapshot::heroBonusFixed).sum()).isEqualTo(expected.atkFixed());
+        assertThat(heroes.stream().mapToLong(HeroSnapshot::defBonusFixed).sum()).isEqualTo(expected.defFixed());
+        assertThat(heroes).allSatisfy(hero -> assertThat(hero.skills()).hasSize(1));
     }
 
     private static SkillSnapshot firstSkill(List<HeroSnapshot> snapshots) {

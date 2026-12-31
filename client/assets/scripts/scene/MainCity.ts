@@ -169,9 +169,9 @@ export class MainCity extends Component {
         this.cityLevelLabel.string = `主城 ${cityLevel} 级`
       }
     }))
-    this.unsubscribes.push(gameStore.subscribe('nickName', () => {
-      this.refreshBanner(gameStore.getState())
-    }))
+    const refreshBanner = () => this.refreshBanner(gameStore.getState())
+    this.unsubscribes.push(gameStore.subscribe('nickName', refreshBanner))
+    this.unsubscribes.push(gameStore.subscribe('power', refreshBanner))
   }
 
   private refreshAll(state: GameState): void {

@@ -1,0 +1,6 @@
+{
+  "extends": "../../client/tsconfig.headless.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["../../client/assets/scripts/scene/CityPanelView.ts", "../../client/types/cc.d.ts"],
+  "exclude": []
+}

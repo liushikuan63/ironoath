@@ -1,0 +1,107 @@
+{
+  "contract": "#2754 CITY-ART-04 SC3 hit-target behavior",
+  "capturedAtUtc": "2026-12-13T07:57:06.9601115Z",
+  "writerThreadId": "01a267e7-3609-79f1-bc30-9f79fc27f216",
+  "branch": "codex/actionable-main-20261205",
+  "baseHead": "9c592ecc0046f31b0dd86373ebd7f1017fd5f71c",
+  "workingTree": "D:/tmp/ironoath-release-20261205",
+  "scope": "test-only interaction contract backed by production CityPanelView and CitySceneAnchors methods in the Cocos headless fixture; no native rendering, screenshot or real browser touch",
+  "firstRed": {
+    "observed": true,
+    "observedBehavior": "pre-fix touch-start at rear base center through overlapping front plate selected fixture-front; expected fixture-rear",
+    "earlierSuite": "73 tests, 72 pass, 1 fail",
+    "rawLogArtifactPresent": false,
+    "note": "pre-fix RED was observed in the test tool output before the path-runner failure recorded in run01; no standalone durable raw log was written",
+    "pathRunnerFailure": "tmp/city-art04-hit-20261213-run01/test.log",
+    "pathRunnerFailureText": "ERR_UNSUPPORTED_ESM_URL_SCHEME: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'd:'"
+  },
+  "finalMatrix": {
+    "adjacent": {
+      "selected": [
+        "fixture-front",
+        "fixture-rear"
+      ],
+      "registeredPlates": [
+        "p45 (5,4)",
+        "p35 (5,3)"
+      ]
+    },
+    "overlap": {
+      "rear": "p35 (5,3)",
+      "front": "p45 (5,4)",
+      "frontTransparentSpriteTargetSelected": "fixture-rear"
+    },
+    "tallMainCity": {
+      "transparentAreaSelected": null,
+      "neighboringBaseSelected": "fixture-rear"
+    },
+    "foregroundWall": {
+      "neighboringBaseSelected": "fixture-rear"
+    },
+    "edge": {
+      "registeredPlate": "p03 (0,3)",
+      "selected": "fixture-edge"
+    },
+    "excludedSamples": [
+      "p54",
+      "p33"
+    ]
+  },
+  "commands": [
+    {
+      "exitCode": 0,
+      "cwd": "client",
+      "command": "tsc -p tsconfig.test.json --outDir ../tmp/city-art04-hit-20261213-run06/build --pretty false"
+    },
+    {
+      "skipped": 0,
+      "cwd": "client",
+      "pass": 80,
+      "fail": 0,
+      "exitCode": 0,
+      "tests": 80,
+      "durationMs": 46375.0758,
+      "command": "node --test --import ../tmp/city-art04-hit-20261213-run06/build/tests/_resourceNamesSetup.js ../tmp/city-art04-hit-20261213-run06/build/tests/CityPanelViewBuildEntry.test.js ../tmp/city-art04-hit-20261213-run06/build/tests/CitySceneAnchors.test.js"
+    },
+    {
+      "exitCode": 0,
+      "cwd": "client",
+      "command": "npm run typecheck"
+    },
+    {
+      "exitCode": 0,
+      "cwd": "client",
+      "command": "tsc -p ../tmp/city-art04-hit-20261213-run06/tsconfig.scene.json --pretty false"
+    }
+  ],
+  "versions": {
+    "node": "v24.19.0",
+    "typescript": "5.4.5"
+  },
+  "screenshot": "not applicable: headless fixture and no native draw; no screenshot/image inspection claimed",
+  "sourceSha256": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "9eae6df0988ae9de5f9c54709b817229390dfa506f1c6e6f33af079d9343be4e",
+    "client/assets/scripts/scene/CityPanelView.ts": "e2190dc7daa8774eba33b9f92a41571f36a068d472f9ba810d78498f99f0501d",
+    "client/tests/CityPanelViewBuildEntry.test.ts": "c13326299dd2fa881840f4e10445330b826c5fd5c2b3889438cc3b56fd84821b",
+    "client/tests/CitySceneAnchors.test.ts": "a8dea28c125fad85364d46ed94484771a9aadb8539e4f23d1fa55ccf95dbd1c7"
+  },
+  "preservedBoundaries": [
+    "candidate04 REJECTED_VISUAL",
+    "p54 102PASS/1FAIL",
+    "strict G01/B09 FAIL",
+    "runtime 8complete/2PARTIAL/1SKIP/exit2",
+    "research budget 0",
+    "#2749 exit1/PARTIAL_NOT_ACCEPTED",
+    "realBackend/playerDatabase/wechatNative=NO_RUN",
+    "overall visual/project incomplete",
+    "no push/no CI"
+  ],
+  "validatorChecks": {
+    "appendOnly": "node scripts/check-checklist-append-only.js 收口清单.md: exit 0, 5927 prior nonempty lines retained",
+    "rowShape": "node scripts/check-checklist-table.js 收口清单.md: exit 0",
+    "newRows": "node scripts/check-new-table-rows.js over six closeout docs: exit 0, no modified prior rows",
+    "fixtureSuite": "node --test scripts/check-new-table-rows.test.mjs: initial parallel invocation exit 1 with no saved log; sequential rerun run06/check-new-table-rows.test.log exit 0, 10/10",
+    "shellWrapper": "bash scripts/check-checklist-table.sh and bash scripts/check-checklist-append-only.sh could not start: WSL CreateProcessCommon execvpe(/bin/bash) failed; equivalent direct Node checks were run",
+    "finalSequentialRun": "tmp/city-art04-hit-20261213-run06/closeout-validator.log and closeout-validator.exit-code.txt: append-only, table-shape, six-document new-rows, and fixture-suite all exit 0; suite 10/10"
+  }
+}

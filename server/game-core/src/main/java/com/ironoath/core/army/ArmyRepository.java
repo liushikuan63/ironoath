@@ -1,6 +1,8 @@
 package com.ironoath.core.army;
 
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * 职责：军队存档的仓储端口（依赖倒置）。
@@ -17,12 +19,16 @@ public interface ArmyRepository {
 
     Optional<ArmyState> findByPlayerId(String playerId);
 
+    /** 互助列表一次批读所有候选人的军队快照，缺档不返回，调用方只读。 */
+    Map<String, ArmyState> findByPlayerIds(Set<String> playerIds);
+
     /** 原子插入：已存在则返回 false，不覆盖。 */
     boolean insertIfAbsent(String playerId, ArmyState army);
 
     /**
      * 带乐观锁落库。
      *
+     * 写入成功后，必须将新版本绑定到本次传入的军队对象。失败时不可提前绑定。
      * @return 落库后的新版本号
      * @throws IllegalStateException 版本不匹配（说明有并发写覆盖），调用方必须重读重试
      */

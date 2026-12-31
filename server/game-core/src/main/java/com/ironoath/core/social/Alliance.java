@@ -246,6 +246,10 @@ public final class Alliance {
     private String leaderId;
     /** playerId → 职位。LinkedHashMap 保持加入顺序，成员列表因此稳定（客户端不重排）。 */
     private final Map<String, AllianceRole> members = new LinkedHashMap<>();
+    // 每人只保留最后一次变更。限制进出频繁的联盟文档大小，淘汰后旧游标走快照。
+    private static final int MEMBER_CHANGE_LIMIT = 256;
+    private final Map<String, Long> memberChanges = new LinkedHashMap<>();
+    private long memberHistoryStart = 1L;
     /** playerId → 累计贡献值。 */
     private final Map<String, Long> contributions = new LinkedHashMap<>();
     /**
@@ -354,7 +358,7 @@ public final class Alliance {
         }
         members.put(playerId, AllianceRole.MEMBER);
         contributions.put(playerId, 0L);
-        bumpVersion();
+        bumpMemberVersion(playerId);
     }
 
     /** 退出联盟。盟主退出必须先转让或解散。 */
@@ -369,7 +373,7 @@ public final class Alliance {
         }
         contributions.remove(playerId);
         dropDonateLedger(playerId);
-        bumpVersion();
+        bumpMemberVersion(playerId);
     }
 
     /** 踢人。权限位由 PermissionMatrix 裁决，这里只做状态变更。 */
@@ -386,7 +390,7 @@ public final class Alliance {
         }
         contributions.remove(targetId);
         dropDonateLedger(targetId);
-        bumpVersion();
+        bumpMemberVersion(targetId);
     }
 
     /** 转让盟主。 */
@@ -404,7 +408,7 @@ public final class Alliance {
         members.put(leaderId, AllianceRole.OFFICER);
         members.put(newLeaderId, AllianceRole.LEADER);
         leaderId = newLeaderId;
-        bumpVersion();
+        bumpMemberVersion(operatorId, newLeaderId);
     }
 
     /** 任命职位。不能任命高于自己的职位（否则副盟主能造出一个新盟主）。 */
@@ -428,7 +432,7 @@ public final class Alliance {
             throw new IllegalStateException("降级盟主必须走转让，否则联盟会没有盟主");
         }
         members.put(targetId, newRole);
-        bumpVersion();
+        bumpMemberVersion(targetId);
     }
 
     /**
@@ -468,7 +472,7 @@ public final class Alliance {
         fund += definition.fundGained();
         long contribution = contributions.getOrDefault(playerId, 0L) + definition.contributionGained();
         contributions.put(playerId, contribution);
-        bumpVersion();
+        bumpMemberVersion(playerId);
         return new Donation(definition.fundGained(), definition.contributionGained(),
                 fund, contribution, used + 1, dailyCap);
     }
@@ -505,7 +509,7 @@ public final class Alliance {
         }
         long left = held - amount;
         contributions.put(playerId, left);
-        bumpVersion();
+        bumpMemberVersion(playerId);
         return left;
     }
 
@@ -930,6 +934,42 @@ public final class Alliance {
         version++;
     }
 
+    private void bumpMemberVersion(String... playerIds) {
+        bumpVersion();
+        for (String id : playerIds) {
+            memberChanges.remove(id);
+            memberChanges.put(id, version);
+        }
+        while (memberChanges.size() > MEMBER_CHANGE_LIMIT) {
+            String oldest = memberChanges.keySet().iterator().next();
+            memberHistoryStart = memberChanges.remove(oldest);
+        }
+    }
+
+    public record MemberChange(String playerId, long version) {}
+
+    public record MemberHistory(long startVersion, List<MemberChange> changes) {}
+
+    public MemberHistory memberHistory() {
+        return new MemberHistory(memberHistoryStart, memberChanges.entrySet().stream()
+                .map(e -> new MemberChange(e.getKey(), e.getValue())).toList());
+    }
+
+    public record MemberDiff(List<String> changed, List<String> removed) {}
+
+    /** 同一游标可重复读取；离开又重入按最终成员身份下发。 */
+    public MemberDiff memberDiff(long cursor) {
+        if (cursor <= 0 || cursor < memberHistoryStart || cursor > version) {
+            return new MemberDiff(memberIds(), List.of());
+        }
+        List<String> changed = members.keySet().stream()
+                .filter(id -> memberChanges.getOrDefault(id, 0L) > cursor).toList();
+        List<String> removed = memberChanges.entrySet().stream()
+                .filter(e -> e.getValue() > cursor && !members.containsKey(e.getKey()))
+                .map(Map.Entry::getKey).toList();
+        return new MemberDiff(changed, removed);
+    }
+
     private void requireActive() {
         if (isDisbanded()) {
             throw new IllegalStateException("联盟已解散，不能再变更");
@@ -950,6 +990,15 @@ public final class Alliance {
                                    Map<String, Integer> donatedToday, Map<String, Integer> techLevels,
                                    int level, long exp, long fund, int territoryCount, int paidCapTier,
                                    long version, long disbandedAt) {
+        return restore(id, name, tag, leaderId, rules, members, contributions, donatedToday, techLevels,
+                level, exp, fund, territoryCount, paidCapTier, version, disbandedAt, null);
+    }
+
+    public static Alliance restore(String id, String name, String tag, String leaderId, Rules rules,
+                                   Map<String, AllianceRole> members, Map<String, Long> contributions,
+                                   Map<String, Integer> donatedToday, Map<String, Integer> techLevels,
+                                   int level, long exp, long fund, int territoryCount, int paidCapTier,
+                                   long version, long disbandedAt, MemberHistory history) {
         Alliance alliance = new Alliance(id, name, tag, leaderId, rules);
         alliance.members.clear();
         alliance.members.putAll(members);
@@ -966,6 +1015,13 @@ public final class Alliance {
         alliance.paidCapTier = paidCapTier;
         alliance.version = version;
         alliance.disbandedAt = disbandedAt;
+        // 没有历史的存档只能从读到的版本起提供增量。
+        alliance.memberHistoryStart = history == null ? version : history.startVersion();
+        if (history != null) {
+            for (MemberChange change : history.changes()) {
+                alliance.memberChanges.put(change.playerId(), change.version());
+            }
+        }
         return alliance;
     }
 
@@ -977,6 +1033,6 @@ public final class Alliance {
     public Alliance copy() {
         return restore(id, name, tag, leaderId, rules, members, contributions,
                 donatedToday, techLevels, level, exp, fund, territoryCount, paidCapTier,
-                version, disbandedAt);
+                version, disbandedAt, memberHistory());
     }
 }

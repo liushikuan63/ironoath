@@ -7,6 +7,8 @@ import com.ironoath.core.world.Coord;
 import com.ironoath.core.world.FogOfWar;
 import com.ironoath.core.world.WorldRepository;
 import org.springframework.dao.DuplicateKeyException;
+import com.mongodb.client.model.Filters;
+import org.bson.types.ObjectId;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -93,15 +95,13 @@ public final class MongoWorldStore implements WorldRepository {
         if (coord == null) {
             throw new IllegalArgumentException("coord 不得为 null");
         }
-        if (mongo.findById(playerId, WorldCityDocument.class, WorldCityDocument.COLLECTION) != null) {
-            throw new IllegalStateException("玩家已落位，不能重复 placeCity：playerId=" + playerId
-                    + "。要换位置请用 moveCity");
-        }
         try {
             mongo.insert(cityDoc(playerId, coord), WorldCityDocument.COLLECTION);
         } catch (DuplicateKeyException e) {
-            // 走到这里只可能是 coordKey 撞了（_id 上面已经查过）：那一格已被别人占着，
-            // 调用方会向外螺旋再试一格 —— 与内存版 putIfAbsent 返回 false 同一条语义
+            // _id 和 coordKey 都唯一。插入前的查询无法排除同一玩家并发落位。
+            if (cityOf(playerId).isPresent()) {
+                throw new CityAlreadyPlacedException(playerId);
+            }
             return false;
         }
         bumpChunkVersion(coord.chunkKey(chunkSize));
@@ -114,27 +114,22 @@ public final class MongoWorldStore implements WorldRepository {
         if (to == null) {
             throw new IllegalArgumentException("to 不得为 null");
         }
-        WorldCityDocument mine = mongo.findById(playerId, WorldCityDocument.class,
-                WorldCityDocument.COLLECTION);
-        if (mine == null) {
-            // 与内存版同一条：没落位过的人"迁"过来等价于落位（占不到格就 false）
-            return placeCity(playerId, to);
-        }
-        Coord from = toCoord(mine);
-        if (from.equals(to)) {
-            return false;   // 原地迁城没有意义，且下面的唯一索引会把"自己占自己"判成冲突
-        }
+        // 以这次原子替换返回的旧文档为准，避免并发迁城重复刷新同一个起点。
+        // 首次迁城允许插入；原地迁城因坐标条件不匹配，会被已有的 _id 拒绝。
+        WorldCityDocument previous;
         try {
-            mongo.findAndModify(Query.query(Criteria.where("_id").is(playerId)),
+            previous = mongo.findAndModify(
+                    Query.query(Criteria.where("_id").is(playerId).and("coordKey").ne(to.storageKey())),
                     new Update().set("coordKey", to.storageKey()).set("x", to.x()).set("y", to.y()),
+                    FindAndModifyOptions.options().upsert(true).returnNew(false),
                     WorldCityDocument.class, WorldCityDocument.COLLECTION);
         } catch (DuplicateKeyException e) {
-            // 目标格已被占：这一次改档整体失败，文档还停在旧格上（内存版是先占新格再解旧格，
-            // 中间有一个"两个格都指着我"的窗口；这里没有）
             return false;
         }
         bumpChunkVersion(to.chunkKey(chunkSize));
-        bumpChunkVersion(from.chunkKey(chunkSize));
+        if (previous != null) {
+            bumpChunkVersion(toCoord(previous).chunkKey(chunkSize));
+        }
         return true;
     }
 
@@ -144,6 +139,42 @@ public final class MongoWorldStore implements WorldRepository {
         mongo.findAll(WorldCityDocument.class, WorldCityDocument.COLLECTION)
                 .forEach(doc -> out.put(doc.playerId(), toCoord(doc)));
         return Map.copyOf(out);
+    }
+
+    @Override
+    public Map<String, Coord> citiesWithin(Coord center, int radius) {
+        CityRange range = new CityRange(center, radius);
+        long y = center.y();
+        Query query = Query.query(Criteria.where("x").gte(range.minX()).lte(range.maxX())
+                .and("y").gte(Math.max(0L, y - radius)).lte(y + radius));
+        query.fields().include("_id").include("x").include("y");
+        Map<String, Coord> result = new LinkedHashMap<>();
+        List<Object> legacyKeys = new ArrayList<>();
+        for (WorldCityDocument doc : mongo.find(query, WorldCityDocument.class, WorldCityDocument.COLLECTION)) {
+            Coord position = toCoord(doc);
+            if (!range.contains(position)) {
+                continue;
+            }
+            String id = doc.playerId();
+            if (result.put(id, position) != null) {
+                return WorldRepository.super.citiesWithin(center, radius);
+            }
+            // ObjectId 读回时固定转成小写。大写或混合大小写的字符串是另一位玩家。
+            if (ObjectId.isValid(id)) {
+                ObjectId key = new ObjectId(id);
+                if (key.toHexString().equals(id)) {
+                    legacyKeys.add(id);
+                    legacyKeys.add(key);
+                }
+            }
+        }
+        // 旧集合可能同时存有 ObjectId 和同值字符串，其中一座城还可能在范围外。
+        // 按原始 BSON 键批量核对，确有冲突时沿用 allCities 先去重再过滤的次序。
+        if (!legacyKeys.isEmpty() && mongo.getCollection(WorldCityDocument.COLLECTION)
+                .countDocuments(Filters.in("_id", legacyKeys)) > legacyKeys.size() / 2) {
+            return WorldRepository.super.citiesWithin(center, radius);
+        }
+        return Map.copyOf(result);
     }
 
     @Override

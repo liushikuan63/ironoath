@@ -1,0 +1,63 @@
+{
+  "base": "9c2b7a540e9644fb1103b68e26fddd69b543892d",
+  "title": "同一申请人批准与拒绝同时在途，重登后审批退避重发",
+  "result": "首次批准或拒绝均复现同申请人 3 笔，另一个申请人 1 笔。旧审批回执触发新会话补读，同号重登和换号后各多试一次。reviewred01 5 失败，0 取消，0 跳过。",
+  "limits": "仅新合成反例。未修复审批防重和登录隔离，未验名单失效与引擎交互。",
+  "method": "独立编译，AST 只注册本轮入盟决策用例。Node 20.13.0、TS 5.4.5、内存传输、独立合成身份与请求号。服务端依据 SocialAppService.java:582–604。",
+  "tags": [
+    "reviewred01"
+  ],
+  "fixed": false,
+  "files": [
+    "client/tests/AppRoot.test.ts"
+  ],
+  "at": "2026-12-29T22:32:02.005008+08:00",
+  "sha256": {
+    "client/tests/AppRoot.test.ts": "e04bf900267f5a6a41a43b8b0fc6db4f1b0ee4ab8f581333a5f4a3d353db6237"
+  },
+  "evidence": [
+    {
+      "file": "client/temp/qa-01a2c224/2927/reviewred01/proof.json",
+      "sha256": "c1a38a1e4ad50baf047a6f10c1191334db3126298a9c7cb606793d10793e0af9",
+      "tag": "reviewred01",
+      "uuid": "f00ff084-a38c-4796-9f04-575f1b11d217",
+      "hashes": {
+        "client/assets/scripts/game/session/AppRoot.ts": "2e57b711ff47dba553012ae13740368c4bae9f8c5893f77b33015efaef9d3b8d",
+        "client/assets/scripts/game/session/GameApi.ts": "5f98a391d1112ae0f05c7cebc9f54721504ce38d2c07e6c71a74e92ff87c7d3a",
+        "client/assets/scripts/game/social/AllianceDiscovery.ts": "47f419fe57c5a0075e6cf111b29522b9ba5aced58c1809e0984d2ed501338fd5",
+        "client/assets/scripts/scene/SocialPanelView.ts": "aa10727e47425ec6d85ceace2e693d756d03c894196ac1b624a426749394d3af",
+        "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081",
+        "client/tests/AppRoot.test.ts": "e04bf900267f5a6a41a43b8b0fc6db4f1b0ee4ab8f581333a5f4a3d353db6237"
+      },
+      "names": [
+        "入盟决策：批准未决不能再拒绝或重复批准，其他申请人可审",
+        "入盟决策：拒绝未决不能再批准或重复拒绝，其他申请人可审",
+        "入盟决策：同号重登后旧审批回执不补读或解除新审批保护",
+        "入盟决策：拒绝退避时同号重登不重发",
+        "入盟决策：拒绝退避时切换账号不重发"
+      ],
+      "omit": 555,
+      "counts": {
+        "tests": 5,
+        "pass": 0,
+        "fail": 5,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "failures": [
+        "not ok 1 - 入盟决策：批准未决不能再拒绝或重复批准，其他申请人可审",
+        "not ok 2 - 入盟决策：拒绝未决不能再批准或重复拒绝，其他申请人可审",
+        "not ok 3 - 入盟决策：同号重登后旧审批回执不补读或解除新审批保护",
+        "not ok 4 - 入盟决策：拒绝退避时同号重登不重发",
+        "not ok 5 - 入盟决策：拒绝退避时切换账号不重发"
+      ],
+      "compile": 0,
+      "exit": 1,
+      "node": "v20.13.0",
+      "ts": "5.4.5",
+      "runnerSha": "540a0bdd97bc6fb62a0262b484e205b6ae724f58865211d996ee3f99fa5b8ed1",
+      "tapSha": "8c0a4c567afd27c388eb9839878eb8cee9fbf056352d05b962329e5ffdcbaeb7"
+    }
+  ]
+}

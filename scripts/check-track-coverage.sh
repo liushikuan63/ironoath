@@ -1,46 +1,36 @@
 #!/usr/bin/env bash
-# 职责：B16 验收 3「埋点覆盖率：所有关键按钮与漏斗节点均有事件」的机械判定。
-# 依赖：node（本项目的必需工具链），不依赖 python —— Windows 上 python 常常只是
-#       Microsoft Store 的存根，会在某次运行里直接 Permission denied，把卡口红成与代码无关。
-#
-# 硬规则（违反即构建失败）：AppRoot 的每一个**面板动作**都必须打一个点。
-#   为什么以 AppRoot 当 UI 清单：它就是"每个按钮的意图都要经过这里才能变成请求"的机器可读形式，
-#   所以"有动作没埋点"是一个可判定的事实，而不是靠人记得。
-#   漏埋点的后果不报错：看板上那一环永远是 0，没人分得清"没人点"和"忘了接"。
-#
-# 软清单（只报告，不失败）：字典里还没有调用点的事件。它们各自被一个未落地的系统挡着
-#   （引导系统、真实支付、战斗结果回传、离线完成）。为了让清单变绿而发一个假事件，
-#   比少一个事件更糟 —— 看板会以为那一环被测过了。
+# B16 验收 3。AppRoot 公开面板动作缺少埋点时阻断构建，字典中尚无调用的事件仅提示。
+# Node 20 与根项目锁定的 TypeScript。允许指定 AppRoot.ts、TrackEvents.ts、SocialPanelView.ts、GameBootstrap.ts 做反例。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# ⚠️ 可选参数：换一份 AppRoot.ts / TrackEvents.ts 跑（用来验证这条检查真的会红，
-#    而不必改仓库里的客户端源码）。不传时行为与改动前完全一致（模式隔离）。
-# ⚠️ 下面那段 node -e 脚本在**单引号字符串**里 ⇒ 注释只能写在 shell 侧；
-#    ⚠️ 一旦把带单引号的注释写进去，引号配对会被打断 ⇒ bash 会把后半段当命令执行。
-#    ⚠️ 下标注意：node -e 的脚本里，argv[1] 起才是传给脚本的参数。
-node -e '
-const fs = require("fs")
-const path = require("path")
+node - "$@" <<'JS'
+const fs = require('node:fs')
+const path = require('node:path')
+const ts = require('typescript')
 
-const ROOT = process.argv[1] || "client/assets/scripts/game/session/AppRoot.ts"
-const EVENTS = process.argv[2] || "client/assets/scripts/game/track/TrackEvents.ts"
-/**
- * 不是"面板动作"的公开方法 ⇒ 不需要埋点。每条都要写清为什么，不写理由的豁免等于把门关掉。
- *
- * <p>2026-09-19（B22 聊天 UI）两处修正：
- * ① 发现规则原先只认 `^  [a-z]...`，**整类漏掉 async 方法**（`buyGift`、`sendChat` 这些
- *    一个都没被检查过）；现在 `async ` 也认。
- * ② 豁免改成带理由的清单：其中聊天的四个是玩家动作，但 B14 的**字典表里还没有聊天事件**，
- *    而本脚本头部的纪律写着"为了让清单变绿而发一个假事件，比少一个事件更糟" ——
- *    要加得先同步 `数据看板需求.md` §七 的字典表，那是一次独立的埋点批次（收口清单 #200 ⑥）。
- */
+const scripts = 'client/assets/scripts'
+const productionRoot = path.join(scripts, 'game/session/AppRoot.ts')
+const rootFile = process.argv[2] || productionRoot
+const eventsFile = process.argv[3] || path.join(scripts, 'game/track/TrackEvents.ts')
+
+// 每条豁免都需注明原因。聊天入口目前缺少事件定义（收口清单 #200 ⑥），
+// 需先补齐 数据看板需求.md §七 的字典和计数口径，避免伪造或重复上报。
 const SKIP = new Set([
+  "guideProgress", // GuideView 由 onTrack → trackGuideStep 统一打点，onReport 只提交进度。
+  // 集结首读网络耗尽后，重选页签和重开面板共用只读补拉，只调用 refresh('rallies')。
+  // 数据看板需求 §七按发起、加入、退出、取消计数，补拉名单不重复记录这些动作。
+  "retryRallyList",
   "refresh", // 数据拉取而不是玩家动作（登录与首屏各拉一次）
+  // GameBootstrap.update 自动更新社交倒计时，到点只读创建条件。玩家提交由 submitSocialCreate 计一次。
+  "tickDisbandProtection",
+  "closeTech", // 页面意图失效通知，关闭与视图销毁共用，字典没有关闭事件
+  "destroyTechScene", // 场景生命周期清理，由 GameBootstrap.onDestroy 调用
   "bindPush", // 订阅装配：开机接一次，玩家没有对应的按钮
   "afterForeground", // 平台前台回调（wx.onShow），不是按钮
   "showGiftPopup", // 读一次"弹不弹"；真正的展示由 pay_popup_show 记
   "openReport", // 打开回放是读操作，战报的埋点在列表那一侧
+  "dismissReport", // 返回列表、切侦察和面板停用共用，仅作废迟到的回执。实际分享由 shareReport 记录。
   "openChat",
   "selectChatChannel",
   "openConversation",
@@ -79,10 +69,16 @@ const SKIP = new Set([
   // 两处都打会把一次加入记成两次
   "beginRallyCompose",
   "pickMarchUnit",
+  // 随军武将选择与设主将只改本次草稿，派遣事件由 confirmMarch 按命令种类唯一记录。
+  "toggleMarchHero",
+  "setMarchPrimaryHero",
   "cancelMarchCompose",
   // 补兵开窗和取消只准备确认，不开启策略；唯一请求意图在 confirmAutoRefill 记 auto_train。
   "requestAutoRefill",
   "cancelAutoRefill",
+  // 重复出征开窗和取消只准备确认；confirmRepeatMarch 真正派遣时唯一记录 march_send。
+  "repeatLastMarch",
+  "cancelRepeatMarch",
   // B26 S14 同一条口径：换召集层级与调那两个数都是**在编成面板里做选择**，
   // 真正"把兵压上去"那一下在 confirmAllianceRally / confirmSquadRally 里打 `rally_initiate`
   // （参数带 scope=SQUAD/ALLIANCE，层级本身已经分得开）—— 这里再打会把一次发起记成三四次
@@ -124,9 +120,13 @@ const SKIP = new Set([
   "selectGachaPool",
   // 概率公示是一次读（B06 §6 的合规屏），不是玩家意图；要量"有没有人看公示"是独立的埋点设计
   "openGachaProbability",
+  // 公示关闭还用于换号、切池和离页清理，与记录关闭同口径，不能计成新的抽卡意图。
+  "closeGachaProbability",
   // 抽取记录与公示是同一种动作：都是招募面板打开的**一次读**（B15 §三 合规屏，不花钱、不改存档）。
   // 与上面那条同口径 —— 要量"多少玩家核对了自己的记录"是独立的埋点批次，不是在这里补一条
   "openGachaHistory",
+  // 登录切换、离页、销毁和手动关闭共用的记录清理。抽卡意图由 drawGacha 单独上报。
+  "closeGachaHistory",
   // 翻页不是意图：本仓对翻页的既有口径见 `rank_view`（"打开了一张榜单；翻页不单独上报"）。
   // 每翻一页记一条只会让"打开过记录页"的次数被自己的翻页冲垮
   "turnGachaHistoryPage",
@@ -177,64 +177,133 @@ const SKIP = new Set([
   "turnChatPage",
 ])
 
-const lines = fs.readFileSync(ROOT, "utf8").split("\n")
-const methods = []
-let current = null
-let body = []
-const decl = /^ {2}(?:async )?(?!private |get |set |constructor)([a-z][A-Za-z0-9]*)\(/
-for (const line of lines) {
-  const m = line.match(decl)
-  // 只有以 { 收尾的才是实现；接口成员声明（如 Tracker 里的 track(...)）不是动作
-  if (m && line.trimEnd().endsWith("{")) {
-    if (current) methods.push([current, body.some(l => l.includes(".track("))])
-    current = m[1]
-    body = []
-    continue
-  }
-  if (current && /^  \}/.test(line)) {
-    methods.push([current, body.some(l => l.includes(".track("))])
-    current = null
-    body = []
-    continue
-  }
-  if (current) body.push(line)
+function fail(message) {
+  console.error('[check-track-coverage] 失败：' + message)
+  process.exit(1)
 }
 
-const actions = methods.map(([n]) => n).filter(n => !SKIP.has(n))
-const missing = methods.filter(([n, ok]) => !ok && !SKIP.has(n)).map(([n]) => n)
+function parse(file, text = fs.readFileSync(file, 'utf8')) {
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
+  const error = source.parseDiagnostics[0]
+  if (error) {
+    const { line } = source.getLineAndCharacterOfPosition(error.start)
+    fail(file + ':' + (line + 1) + ' ' + ts.flattenDiagnosticMessageText(error.messageText, '\n'))
+  }
+  return source
+}
 
-const dict = fs.readFileSync(EVENTS, "utf8")
-const names = [...dict.matchAll(/^ {2}(\w+): .([a-z_]+).,$/gm)].map(m => [m[1], m[2]])
+function readEvents() {
+  // 旧版三态反例使用 TrackEvents，生产字典使用 TRACK_EVENTS。
+  const declarations = parse(eventsFile).statements.filter(ts.isVariableStatement)
+    .flatMap(statement => statement.declarationList.declarations)
+  const dict = declarations.find(d => ['TRACK_EVENTS', 'TrackEvents'].includes(d.name.text))
+  const value = dict?.initializer && ts.skipOuterExpressions(dict.initializer)
+  if (!value || !ts.isObjectLiteralExpression(value) || !value.properties.length) {
+    fail(eventsFile + ' 未找到非空事件字典')
+  }
+  return value.properties.map(property => {
+    if (!ts.isPropertyAssignment(property) || !property.name.text || !ts.isStringLiteral(property.initializer)) {
+      fail(eventsFile + ' 事件字典应使用明确的键和字符串事件名')
+    }
+    return [property.name.text, property.initializer.text]
+  })
+}
 
-// 事件是否在发要扫整个客户端生产源码：startup 在登录之前、churn 在组件销毁之时，
-// 它们天生不在根里。只扫 AppRoot 会把已经在发的事件报成"没人发"
-const corpusParts = []
-const walk = (dir) => {
+function isAction(member) {
+  if (!ts.isMethodDeclaration(member) || !member.body || ts.isPrivateIdentifier(member.name)) return false
+  const excluded = ts.ModifierFlags.Private | ts.ModifierFlags.Protected | ts.ModifierFlags.Static
+  if (ts.getCombinedModifierFlags(member) & excluded) return false
+  if (!member.name.text) fail('AppRoot 公开方法使用了无法核对的计算属性名')
+  return !SKIP.has(member.name.text)
+}
+
+function isTrackCall(node) {
+  return ts.isCallExpression(node) && node.arguments.length > 0
+    && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'track'
+}
+
+// 礼包和月卡把发点委托给支付流程，回调内通过 this.tracker?.track(name, params) 转发。
+function tracksAction(node) {
+  if (isTrackCall(node)) {
+    const receiver = node.expression.expression
+    if (receiver.kind === ts.SyntaxKind.ThisKeyword) return true
+    if (ts.isPropertyAccessExpression(receiver) && receiver.expression.kind === ts.SyntaxKind.ThisKeyword
+      && receiver.name.text === 'tracker') return true
+  }
+  return ts.forEachChild(node, tracksAction)
+}
+
+const root = parse(rootFile)
+const app = root.statements.find(node => ts.isClassDeclaration(node) && node.name?.text === 'AppRoot')
+if (!app) fail(rootFile + ' 未找到 AppRoot 类')
+const methods = app.members.filter(isAction)
+if (!methods.length) fail('AppRoot 未识别到可检查的公开面板动作')
+const { checkRallies, checkCleanup } = require('./scripts/lib/track-delegation')
+const names = readEvents()
+const all = methods.map(method => method.name.text)
+const delegates = new Set(['quitRally', 'cancelRally'])
+const production = path.resolve(rootFile) === path.resolve(productionRoot)
+const panel = path.join(scripts, 'scene/SocialPanelView.ts')
+const bootstrap = path.join(scripts, 'scene/GameBootstrap.ts')
+const rallies = production || all.some(name => delegates.has(name)) || app.members.some(m => m.name?.text === 'leaveRally')
+const social = production || all.includes('cancelSocialConfirmation')
+let cleanup
+if (rallies || social) {
+  const view = parse(process.argv[4] || panel)
+  const bindings = parse(process.argv[5] || bootstrap)
+  if (rallies) checkRallies(app, all, names, view, bindings, fail)
+  if (social) cleanup = checkCleanup(root, view, bindings, fail)
+}
+const checked = methods.filter(m => !(cleanup && m.name.text === 'cancelSocialConfirmation'))
+const actions = checked.map(m => m.name.text)
+const missing = checked.filter(m => !delegates.has(m.name.text) && !tracksAction(m.body)).map(m => m.name.text)
+if (cleanup) console.log('[check-track-coverage] 已核社交确认清理，未计作独立按钮。')
+
+// 字典只按 track 的第一个参数精确匹配。启动、流失与支付点击在 AppRoot 以外。
+const emitted = new Set()
+function collectEventArgument(argument) {
+  const event = ts.skipOuterExpressions(argument)
+  if (ts.isConditionalExpression(event)) {
+    // 退出和解散共用同一次调用，两条结果都是事件，条件本身不计。
+    collectEventArgument(event.whenTrue)
+    collectEventArgument(event.whenFalse)
+  } else if (ts.isPropertyAccessExpression(event) && ts.isIdentifier(event.expression)
+      && event.expression.text === 'TRACK_EVENTS') {
+    emitted.add(event.name.text)
+  }
+}
+
+function collectEvents(node) {
+  if (isTrackCall(node)) collectEventArgument(node.arguments[0])
+  ts.forEachChild(node, collectEvents)
+}
+
+function walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name)
+    const file = path.join(dir, entry.name)
     if (entry.isDirectory()) {
-      if (entry.name === "generated" || entry.name === "test") continue
-      walk(full)
-    } else if (entry.name.endsWith(".ts")) {
-      corpusParts.push(fs.readFileSync(full, "utf8"))
+      if (entry.name !== 'generated' && entry.name !== 'test') walk(file)
+    } else if (entry.name.endsWith('.ts') && file !== productionRoot) {
+      const text = fs.readFileSync(file, 'utf8')
+      if (cleanup && file !== panel && file !== bootstrap && /onCancelConfirmation|cancelSocialConfirmation/.test(text)
+          && cleanup(parse(file, text))) fail(file + ' 新增社交撤销入口，显式按钮没有事件定义')
+      if (text.includes('TRACK_EVENTS')) collectEvents(parse(file, text))
     }
   }
 }
-walk("client/assets/scripts")
-const corpus = corpusParts.join("\n")
+collectEvents(root)
+walk(scripts)
 
-console.log("[check-track-coverage] UI 动作清单（AppRoot 公开动作）：" + actions.length + " 个")
-console.log("   " + actions.join(", "))
-const unemitted = names.filter(([k]) => !corpus.includes("TRACK_EVENTS." + k))
-if (unemitted.length > 0) {
-  console.log("[check-track-coverage] 字典里尚无调用点的事件（各自被未落地的系统挡着，见收口清单）：")
-  for (const [, v] of unemitted) console.log("   - " + v)
+console.log('[check-track-coverage] UI 动作清单（AppRoot 公开动作）：' + actions.length + ' 个')
+console.log('   ' + actions.join(', '))
+const unemitted = names.filter(([key]) => !emitted.has(key))
+if (unemitted.length) {
+  console.log('[check-track-coverage] 字典里尚无调用点的事件：')
+  for (const [, name] of unemitted) console.log('   - ' + name)
 }
-if (missing.length > 0) {
-  console.error("[check-track-coverage] 失败：" + missing.length + " 个面板动作没有埋点：" + missing.join(", "))
-  console.error("   补 this.track(TRACK_EVENTS.xxx, ...)；没有合适的事件名就先往 TrackEvents.ts 加一个，"
-    + "并同步 数据看板需求.md §七 的字典表。")
-  process.exit(1)
+if (missing.length) {
+  console.error('   请核对埋点调用与 数据看板需求.md §七，新增豁免须在 SKIP 中写明理由。')
+  fail(missing.length + ' 个面板动作没有埋点：' + missing.join(', '))
 }
-console.log("[check-track-coverage] " + actions.length + " 个面板动作全部有事件，覆盖率卡口通过。")
-' "$@"
+console.log('[check-track-coverage] ' + actions.length + ' 个面板动作全部有事件，覆盖率卡口通过。')
+JS

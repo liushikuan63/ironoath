@@ -45,9 +45,13 @@ import com.ironoath.web.reward.RewardNames;
  * 「哪几封可领」是服务端状态，客户端只该说「全领」。带列表的版本会把判断搬到客户端，
  * 于是客户端缓存的列表与服务端的真实状态之间的窗口期就是重复领取的入口。
  *
- * <p>仅含金币与非装备道具的附件按邮件ID接受持久收据，再标已领；重试不重复资产。
- * 旧持久溢出附件保留原业务键。其他附件仍先占格再发货，失败用
- * {@link MailStore#releaseClaim} 退回；这一旧路径尚不具备跨进程中断恢复能力。
+ * <p>非金币普通资源、包含装备的邮件及相关混合附件先在邮件记录中原子接受整封冻结计划，再按稳定邮件ID写资源、金币、材料与装备收据。
+ * 来源为 paid_claim:paid: 或 paid_order:paid_order: 的 OVERFLOW 邮件即使仅含金币或普通堆叠道具，也接受整封计划。
+ * 已有旧附件领取收据的邮件保留原业务键，其余仅含金币或普通堆叠道具的邮件继续使用各自稳定领取收据。
+ * 玩家锁内的列表和领取入口都会惰性续做未结计划；组件收据使进程中断后重放不会重复入账或重铸装备，
+ * 背包容量或资源上限产生的溢出也沿稳定邮件身份恢复。既有 paid_item/paid_items/free_item 等溢出附件
+ * 继续使用原业务键。计划范围之外的附件仍走先占领取状态再发奖、失败后由
+ * {@link MailStore#releaseClaim} 退回的旧路径，该路径没有跨进程中断恢复能力。
  *
  * <p><b>溢出会再生成一封邮件</b>：附件发放时若背包/仓库满了，走的是 B04 的溢出转邮件
  * （{@code RewardContext.toMail}）。它<b>不会在本次请求里循环</b> ——
@@ -141,7 +145,7 @@ public class MailAppService {
         return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
             var resumed = resourceClaims.recover(playerId);
             long now = timeService.serverNow();
-            acquire(req == null ? null : req.requestId(), now);
+            IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
             try {
                 List<MailRecord> snapshot = store.listOf(playerId, timeService.serverNow());
                 int claimed = resumed.size();
@@ -227,7 +231,7 @@ public class MailAppService {
                 LOG.info("一键领取邮件 playerId={} 领到 {} 封、失败 {} 封", playerId, claimed, failed.size());
                 return new MailClaimAllResp(claimed, List.copyOf(rewards), List.copyOf(failed));
             } catch (RuntimeException e) {
-                idempotency.release(req.requestId());
+                idempotency.releaseClaim(requestClaim);
                 throw e;
             }
         });
@@ -246,7 +250,7 @@ public class MailAppService {
     /** 标一封为已读，顺带回新的未读封数（省一次重拉）。 */
     public MailReadResp markRead(String playerId, MailReadReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             String mailId = req.mailId();
             if (mailId == null || mailId.isBlank()) {
@@ -263,7 +267,7 @@ public class MailAppService {
             }
             return new MailReadResp(mailId, unread);
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -274,7 +278,7 @@ public class MailAppService {
      */
     public OpsMailSendResp sendByOps(OpsMailSendReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             if (req.playerId() == null || req.playerId().isBlank()) {
                 throw new BizException(ErrorCode.PARAM_INVALID, "playerId 不得为空");
@@ -304,7 +308,7 @@ public class MailAppService {
                     req.playerId(), mail.mailId(), lines.size(), req.actor(), req.requestId());
             return new OpsMailSendResp(mail.mailId(), mail.expireAt(), lines.size());
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -355,7 +359,7 @@ public class MailAppService {
         }
         String who = playerId == null ? "" : playerId.trim();
         int capped = Math.max(1, Math.min(limit, OPS_MAIL_LIST_MAX));
-        long since = now - window;
+        long since = now - window * 1000L;
         List<MailRecord> records = store.recent(who, since, now, capped);
         List<com.ironoath.web.dto.generated.OpsMailRow> rows = new ArrayList<>(records.size());
         for (MailRecord record : records) {
@@ -415,14 +419,13 @@ public class MailAppService {
         return e.getClass().getSimpleName() + (message == null || message.isBlank() ? "" : "：" + message);
     }
 
-    private void acquire(String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String requestId, long now) {
         if (requestId == null || requestId.isBlank()) {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "写邮件必须带 requestId");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        return idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
     }
 
     private static List<MailReward> rewardViews(List<RewardLine> lines) {

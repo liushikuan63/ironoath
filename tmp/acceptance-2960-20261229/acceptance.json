@@ -1,0 +1,47 @@
+{
+  "issue": 2960,
+  "owner": "01a2c02a-bc04-70b3-97c1-c2ee1e35c27f",
+  "turn": "01a2c02a-bc9b-79f0-be36-03749e2f79f4",
+  "parent": "eb4ada2b81cc14025a95933c2c65507b7a45eaf1",
+  "checked": "2026-12-29T13:08:24+08:00",
+  "scope": "client/temp/qa-01a2c02a/2927/notice01",
+  "summary": "全新合成 16 项，14 红，2 项同号退避恢复通过，0 跳过。重开、换池及换回、刷新换默认池时旧公示或报错仍生效，换号两类回执均报失效。公示和记录在换号后各多发一次，异常公示还会错池展示或暴露池标识。",
+  "remaining": "仅合成传输，待修复。",
+  "status": "REPRODUCED_SYNTHETIC_ONLY",
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "542770fd918da232b74a48f2c8a067383135949d04bfc8cc71397dac6ee6bf42",
+    "client/assets/scripts/game/session/GameApi.ts": "dcc59a93ad0970b2582c0a0357f60e2f124e6f2368754b4d7e7bdfb9b247e28f",
+    "client/assets/scripts/scene/GameBootstrap.ts": "76340f831637ad4b65df2b077e49b7be64feed2c60cb93f50729670ca91a2f1a",
+    "client/assets/scripts/scene/GachaDisclosureView.ts": "f90342f06b26257803e8c1ba2d2426a38d81039686ab60d24520dca37355c02e",
+    "client/tests/AppRoot.test.ts": "f32c46b665806df186f8636212a74be5652994ba4925438c235c76c416f670b6"
+  },
+  "artifacts": {
+    "choose.cjs": "9967d30f22e9699ea0686edc7a7dc34a4260e29b7f681b928f9a3c8979e13c1b",
+    "probe.ps1": "bf9f543e3ce4e9cf9e26a45c3035e42ab1b146b8ebe5c50f3ad90beb28b32650",
+    "red01-filter.json": "2611d808892b6b1722610e22f19979bad6401a9b7b1e0f3ee3b6a338dad07641",
+    "red01-tap.log": "f78512861753650c1f74dc575696324fe4125dc9ed89c0451d987248d6e7ed45",
+    "red01-tsc.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "red01-tsc.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "red01.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "spec.ts.txt": "42afd90fd3115478675d65aeae6f9f1ef014c01220fbed737225fe1e8ce0a6f1"
+  },
+  "runtime": "Node 20.13.0, TypeScript 5.4.5, RoutingHttp",
+  "candidateTest": "5619eaebc0188ad54d756896d01020fc0436776a7534a80402a2e4e269381bc6",
+  "exit": 1,
+  "counts": {
+    "total": 16,
+    "passed": 2,
+    "failed": 14,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "firstError": "ERR_ASSERTION: 同池重开 丢弃旧成功",
+  "retryObserved": [
+    2,
+    2
+  ],
+  "retryExpected": [
+    1,
+    1
+  ]
+}

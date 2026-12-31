@@ -411,6 +411,8 @@ export interface AllianceSyncResp {
   unchanged: boolean
   /** 新增或变化的成员 */
   changedMembers: AllianceMember[]
+  /** 与 changedMembers 一一对应的最终零基位置。成员退出重入时按最新入盟顺序插回，未变化的行保留相对次序。 */
+  changedMemberPositions: number[]
   /** 已离开的成员 id */
   removedMemberIds: string[]
   /** 联盟资金（标量小，每次都给，省得客户端自己累加 diff） */
@@ -962,6 +964,8 @@ export interface SocialCreatePolicyResp {
   squad: SocialCreatePolicy
   /** 联盟创建政策 */
   alliance: SocialCreatePolicy
+  /** 仅当联盟解散保护期阻止创建时返回的服务端到期时间戳（毫秒）。倒计时结束后重新读取创建政策，其他门槛仍由服务端判断。 */
+  disbandProtectedUntil: number | null
   /** 服务端时间戳 */
   serverNow: number
 }

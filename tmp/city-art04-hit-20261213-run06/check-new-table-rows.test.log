@@ -1,0 +1,18 @@
+✔ historical short row remains allowed without an exemption list (501.2159ms)
+✔ new short row fails and names the new row (291.49ms)
+✔ editing a historical short row counts as a new row (247.4452ms)
+✔ new complete row and escaped pipe remain valid (243.3157ms)
+✔ copying an old short row does not gain another historical allowance (271.5008ms)
+✔ a new pipe example inside a fenced code block is not a table row (252.459ms)
+✔ a new checklist row must keep its final pipe (261.5537ms)
+✔ a late implementation row after a heading still uses the existing table header (243.0896ms)
+✔ an unreadable base commit fails even when every current row is full width (235.6383ms)
+✔ hostile inherited Git environment cannot redirect fixture repositories or checker (239.342ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2842.5419

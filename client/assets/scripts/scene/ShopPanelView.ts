@@ -139,6 +139,32 @@ export class ShopPanelView extends Component {
     this.monthlyRows.length = 0
   }
 
+  /** 不能只清缓存。已绘制的池化行和翻页事件也必须立即失效。 */
+  resetShelf(keepPage: boolean): void {
+    this.panel = null
+    if (!keepPage) {
+      this.page = 0
+      this.lastCurrency = null
+    }
+    if (this.monthlyMode) return
+    this.canPrev = this.canNext = false
+    this.rowIds.fill(null)
+    for (const row of this.rowNodes) row.active = false
+    if (this.prevPageButton) this.prevPageButton.active = false
+    if (this.nextPageButton) this.nextPageButton.active = false
+    for (const label of [this.headerLabel, this.balanceLabel, this.noticeLabel]) {
+      if (label) label.string = ''
+    }
+    if (!keepPage) for (const node of this.tabNodes.values()) this.paintTab(node, false)
+  }
+
+  /** 尤其在成功兑换后，重试只读列表，不再发一次兑换。 */
+  showShelfReadFailure(): void {
+    if (this.monthlyMode || !this.noticeLabel) return
+    this.noticeLabel.string = '货架未更新，点击币种页签重试'
+    this.noticeLabel.color = COLOR_WARNING
+  }
+
   /** 装载一整块商店视图（编排层组装好的，本文件不改其中任何判定）。 */
   attach(shopView: ShopView): void {
     // 换币种归零（四个账本是四份不同的货架），买完重拉同一页只 clamp：

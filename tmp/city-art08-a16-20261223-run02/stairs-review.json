@@ -1,0 +1,143 @@
+{
+  "version": "c135-p33-520x193-v2",
+  "root": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art08-a16-20261223-run02",
+  "basis": {
+    "texture": {
+      "name": "building-main-city-v1.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "5d1cda03ae1e618bad7e9f4254ef99ab290313336c8f914239c19a3920505c44",
+      "sill": [
+        195,
+        397
+      ],
+      "lip": [
+        [
+          108,
+          442
+        ],
+        [
+          180,
+          471
+        ]
+      ]
+    },
+    "ground": {
+      "name": "city-base-v2.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf",
+      "landing": [
+        [
+          818,
+          320
+        ],
+        [
+          886,
+          293
+        ],
+        [
+          909,
+          338
+        ],
+        [
+          846,
+          349
+        ]
+      ],
+      "firstEdge": [
+        [
+          844,
+          346
+        ],
+        [
+          907,
+          335
+        ]
+      ],
+      "lastEdge": [
+        [
+          890.5,
+          400
+        ],
+        [
+          954.5,
+          389
+        ]
+      ]
+    },
+    "road": {
+      "segment": [
+        [
+          880,
+          342
+        ],
+        [
+          916,
+          391
+        ]
+      ],
+      "halfWidth": 32
+    },
+    "p33": {
+      "anchor": [
+        520,
+        193
+      ],
+      "footprint": [
+        60,
+        30
+      ],
+      "artWidth": 138,
+      "factor": 1.3
+    },
+    "units": "source px; anchor and footprint in work units; textureScale is source px per sprite px",
+    "projection": "measured icon corners and CityStage; fixed reference polygons, no pixel rendering"
+  },
+  "checked": 6,
+  "passed": 0,
+  "failed": 6,
+  "absent": [],
+  "cases": [
+    {
+      "name": "360-north-art",
+      "errors": [
+        "invalid geometry: CityStage aspect differs from 1536x1024"
+      ]
+    },
+    {
+      "name": "360-starter-art",
+      "errors": [
+        "invalid geometry: CityStage aspect differs from 1536x1024"
+      ]
+    },
+    {
+      "name": "540-north-art",
+      "errors": [
+        "invalid geometry: CityStage aspect differs from 1536x1024"
+      ]
+    },
+    {
+      "name": "540-starter-art",
+      "errors": [
+        "invalid geometry: CityStage aspect differs from 1536x1024"
+      ]
+    },
+    {
+      "name": "600-north-art",
+      "errors": [
+        "invalid geometry: CityStage aspect differs from 1536x1024"
+      ]
+    },
+    {
+      "name": "600-starter-art",
+      "errors": [
+        "invalid geometry: CityStage aspect differs from 1536x1024"
+      ]
+    }
+  ]
+}

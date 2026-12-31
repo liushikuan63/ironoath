@@ -1,0 +1,12 @@
+{
+  "command": "node tmp\\city-art03-camera-20261214-run07\\verify-city-art03-camera.mjs",
+  "cwd": "D:\\tmp\\ironoath-release-20261205",
+  "nodeVersion": "v24.19.0",
+  "startedAtUtc": "2026-12-13T19:39:23.4314678Z",
+  "harnessChange": "expected capture count 10 -> 5; no other source or product change",
+  "output": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art03-camera-20261214-run07",
+  "finishedAtUtc": "2026-12-13T19:39:33.5199344Z",
+  "exitCode": 0,
+  "threadId": "01a267e7-3609-79f1-bc30-9f79fc27f216",
+  "webRoot": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art03-runtime-20261213-e833f0d6\\source-worktree\\client\\build\\web-mobile"
+}

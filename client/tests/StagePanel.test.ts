@@ -22,8 +22,11 @@ import type {
   BossMechanic, ChallengeStageResp, StageEntry, StageListResp, StageReward, SweepResp, UnitRestriction,
 } from '../assets/scripts/net/generated/StageProtocol'
 
-function progress(stars: number, bestRounds: number, clearedAt: number): StageEntry['progress'] {
-  return { stageId: 'stage_01_01', stars, bestRounds, clearedAt, sweepCount: 0 }
+function progress(stars: number, bestRounds: number, clearedAt: number,
+  conditions: Pick<StageEntry['progress'], 'cleared' | 'noLoss' | 'withinRounds'> = {
+    cleared: false, noLoss: false, withinRounds: false,
+  }): StageEntry['progress'] {
+  return { stageId: 'stage_01_01', stars, ...conditions, bestRounds, clearedAt, sweepCount: 0 }
 }
 
 function entry(overrides: Partial<StageEntry> = {}): StageEntry {
@@ -55,6 +58,7 @@ function reward(id: string, name: string, count: number): StageReward {
 function challengeResp(overrides: Partial<ChallengeStageResp> = {}): ChallengeStageResp {
   return {
     reportId: 'r1',
+    defeated: null,
     stars: { cleared: true, noLoss: false, withinRounds: true, total: 2 },
     starsEarned: 2,
     newBest: true,
@@ -62,7 +66,7 @@ function challengeResp(overrides: Partial<ChallengeStageResp> = {}): ChallengeSt
     losses: [{ unitId: 'unit_infantry_t1', name: '重步兵', count: 3 }],
     staminaCost: 6,
     staminaCharged: 6,
-    progress: progress(2, 5, 1700000000000),
+    progress: progress(2, 5, 1700000000000, { cleared: true, noLoss: false, withinRounds: true }),
     serverNow: 1700000000000,
     ...overrides,
   }
@@ -72,6 +76,7 @@ function sweepResp(executed: number, overrides: Partial<SweepResp> = {}): SweepR
   return {
     results: Array.from({ length: executed }, (_, index) => ({
       reportId: `sr${index}`,
+      defeated: null,
       stars: { cleared: true, noLoss: false, withinRounds: true, total: 2 },
       rewards: [reward('GOLD', '金币', 10)],
     })),
@@ -79,7 +84,8 @@ function sweepResp(executed: number, overrides: Partial<SweepResp> = {}): SweepR
     staminaCost: 6 * executed,
     staminaCharged: 6 * executed,
     executed,
-    progress: progress(2, 5, 1700000000000),
+    stopReason: null,
+    progress: progress(3, 5, 1700000000000, { cleared: true, noLoss: true, withinRounds: true }),
     serverNow: 1700000000000,
     ...overrides,
   }
@@ -110,22 +116,61 @@ test('「未挑战」「打过但 0 星」「N 星」三态必须能区分', () 
   const failed = buildStageRow(entry({ attempted: true, progress: progress(0, 0, 0) }))
   assert.notEqual(never.starText, failed.starText)
   assert.notEqual(never.conditionText, failed.conditionText)
+  assert.equal(never.conditionText, '三星条件：通关 / 无损 / 限时')
+  assert.match(failed.conditionText, /✗通关 ✗无损 ✗限时/)
 })
 
-test('星数一律取服务端下发的总数，不从三个布尔值反推、也不从总数反推达成情况', () => {
-  // 2 星可能是「通关 + 限时」而没有无损。列表页拿不到三个布尔值（StageProgressView 只有 stars），
-  // 所以它绝不能声称知道差的是哪一条
+test('两种二星历史按服务端条件分别展示，不能从总数反推缺哪颗星', () => {
+  for (const conditions of [
+    { cleared: true, noLoss: false, withinRounds: true },
+    { cleared: true, noLoss: true, withinRounds: false },
+  ]) {
+    const row = buildStageRow(entry({
+      attempted: true,
+      progress: progress(2, 5, 1700000000000, conditions),
+      roundLimit: 8,
+    }))
+    assert.equal(row.starText, '2 星')
+    assert.match(row.conditionText, /已得 2\/3 星/)
+    assert.ok(row.conditionText.includes(starConditionText(
+      conditions.cleared, conditions.noLoss, conditions.withinRounds)))
+    assert.match(row.conditionText, /历史最少 5 回合/)
+    assert.match(row.conditionText, /上限 8 回合/)
+  }
+})
+
+test('星数取服务端总数，条件只用于展示，不在客户端重新计星', () => {
+  // 故意让总数与布尔值不一致，展示层仍分别信任两个服务端字段，不自行纠正。
   const row = buildStageRow(entry({
     attempted: true,
-    progress: progress(2, 5, 1700000000000),
-    roundLimit: 8,
+    progress: progress(2, 5, 1700000000000, { cleared: true, noLoss: true, withinRounds: true }),
   }))
+  assert.equal(row.starText, '2 星')
   assert.match(row.conditionText, /已得 2\/3 星/)
-  assert.match(row.conditionText, /历史最少 5 回合/)
-  assert.match(row.conditionText, /上限 8 回合/)
-  assert.doesNotMatch(row.conditionText, /无损/, '列表页不得声称知道无损这一条达成没有')
-  assert.doesNotMatch(row.conditionText, /[✓✗]/, '打勾打叉只在有布尔值可用的结算页出现')
+  assert.match(row.conditionText, /✓通关 ✓无损 ✓限时/)
 })
+
+for (const field of ['cleared', 'noLoss', 'withinRounds'] as const) {
+  for (const invalid of ['missing', undefined, null] as const) {
+    test(`历史条件 ${field}=${String(invalid)} 时整组回退旧总星说明`, () => {
+      const legacy: Record<string, unknown> = {
+        ...progress(2, 5, 1700000000000, { cleared: true, noLoss: false, withinRounds: true }),
+      }
+      if (invalid === 'missing') {
+        delete legacy[field]
+      } else {
+        legacy[field] = invalid
+      }
+      const row = buildStageRow(entry({
+        attempted: true,
+        progress: legacy as unknown as StageEntry['progress'],
+      }))
+      assert.equal(row.starText, '2 星')
+      assert.equal(row.conditionText, '已得 2/3 星 · 历史最少 5 回合 · 上限 8 回合')
+      assert.doesNotMatch(row.conditionText, /[✓✗]/)
+    })
+  }
+}
 
 test('结算页有三个布尔值，逐条打勾；三条互相独立，不从总数推', () => {
   // 通关 + 限时，但没有无损 ⇒ total=2。若按 total>=2 反推「无损达成」就会给出假消息
@@ -137,6 +182,18 @@ test('结算页有三个布尔值，逐条打勾；三条互相独立，不从�
     stars: { cleared: true, noLoss: false, withinRounds: true, total: 2 },
   }))
   assert.equal(summary.conditionText, '✓通关 ✗无损 ✓限时')
+})
+
+test('跨次累计的历史三星不覆盖本次二星或失败的条件', () => {
+  const history = progress(3, 5, 1700000000000, { cleared: true, noLoss: true, withinRounds: true })
+  for (const stars of [
+    { cleared: true, noLoss: false, withinRounds: true, total: 2 },
+    { cleared: false, noLoss: false, withinRounds: false, total: 0 },
+  ]) {
+    const summary = buildChallengeSummary(challengeResp({ progress: history, stars }))
+    assert.equal(summary.starsText, '3 星（历史最好）')
+    assert.equal(summary.conditionText, starConditionText(stars.cleared, stars.noLoss, stars.withinRounds))
+  }
 })
 
 // ---------- 解锁与门槛 ----------
@@ -237,18 +294,65 @@ test('损失逐阶级列出且用服务端下发的名字：只给总数的话�
 
 // ---------- 扫荡结算（验收 9） ----------
 
-test('实际执行次数少于请求次数时必须说明，且已执行的奖励照常发放', () => {
-  const summary = buildSweepSummary(sweepResp(7), 10)
+test('少扫时仅展示服务器实际返回的停因和合计奖励', () => {
+  const summary = buildSweepSummary(sweepResp(7, { stopReason: 'INSUFFICIENT_STAMINA' }), 10)
   assert.equal(summary.executedText, '实际扫荡 7 / 10 次')
-  assert.equal(summary.shortfallText, '少扫 3 次：体力不足。已执行的 7 次奖励照常发放')
+  assert.equal(summary.shortfallText, '少扫 3 次：体力不足')
   assert.deepEqual(summary.rewardLines, ['金币 ×70'])
   assert.equal(summary.reportIds.length, 7, '每次扫荡都是一场独立战斗，都要有战报可查')
+  const empty = buildSweepSummary(sweepResp(0, { stopReason: 'NO_ELIGIBLE_TROOPS', totalRewards: [] }), 10)
+  assert.equal(empty.shortfallText, '少扫 10 次：没有符合关卡要求的可出战兵力')
+  assert.deepEqual(empty.rewardLines, [])
+  assert.equal(empty.allWon, false)
+})
+
+test('缺停因、空值和未知停因都不猜原因或向玩家泄露原文', () => {
+  const legacy = sweepResp(1)
+  Reflect.deleteProperty(legacy, 'stopReason')
+  for (const resp of [legacy, sweepResp(1), sweepResp(1, { stopReason: 'UNKNOWN_STOP' })]) {
+    const summary = buildSweepSummary(resp, 10)
+    assert.equal(summary.shortfallText, '少扫 9 次：请检查体力和可出战兵力')
+    assert.equal(summary.allWon, false)
+  }
+})
+
+test('只按本次逐场通关判定统计胜场，历史三星、体力和奖励不能替代战果', () => {
+  const resp = sweepResp(2, { totalRewards: [reward('GOLD', '金币', 10)], staminaCharged: 6 })
+  resp.results[1] = { defeated: null, reportId: 'lost', rewards: [],
+    stars: { cleared: false, noLoss: false, withinRounds: false, total: 0 } }
+  const summary = buildSweepSummary(resp, 2)
+  assert.equal(summary.outcomeText, '胜利 1 次 · 未通关 1 次')
+  assert.equal(summary.allWon, false)
+  assert.deepEqual(summary.reportIds, ['sr0', 'lost'])
+  assert.deepEqual(summary.rewardLines, ['金币 ×10'])
+  assert.equal(summary.staminaText, '体力 应扣 12 / 实扣 6')
+  const paid = buildSweepSummary({ ...resp, totalRewards: [], staminaCharged: 12 }, 2)
+  assert.equal(paid.outcomeText, summary.outcomeText)
+  assert.equal(paid.staminaText, '体力 应扣 12 / 实扣 12')
+  assert.deepEqual(paid.rewardLines, [])
+})
+
+test('逐场数据缺失或通关标记类型错误时不报告胜场或全胜', () => {
+  const mismatch = sweepResp(2, { results: [] })
+  const missing = sweepResp(2)
+  assert.ok(missing.results[1])
+  Reflect.deleteProperty(missing.results[1], 'stars')
+  const malformed = sweepResp(2)
+  assert.ok(malformed.results[1])
+  Reflect.set(malformed.results[1].stars, 'cleared', 'false')
+  for (const resp of [mismatch, missing, malformed]) {
+    const summary = buildSweepSummary(resp, 2)
+    assert.equal(summary.outcomeText, null)
+    assert.equal(summary.allWon, false)
+  }
 })
 
 test('次数足额时不提「少扫」，免得玩家以为出了岔子', () => {
   const summary = buildSweepSummary(sweepResp(10), 10)
   assert.equal(summary.executedText, '实际扫荡 10 / 10 次')
   assert.equal(summary.shortfallText, null)
+  assert.equal(summary.outcomeText, '胜利 10 次 · 未通关 0 次')
+  assert.equal(summary.allWon, true)
   assert.equal(summary.reportIds.length, 10)
 })
 
@@ -262,4 +366,40 @@ test('空列表也能组装（新号第一次打开面板）', () => {
   const list = buildStageList(listResp([]))
   assert.deepEqual(list.rows, [])
   assert.equal(list.lockedCountText, null)
+})
+
+test('未知出战限制和机制显示中文回退，NONE 仍不占说明行', () => {
+  assert.equal(restrictionText('FUTURE_RESTRICTION' as UnitRestriction), '未知出战限制')
+  assert.equal(mechanicText('FUTURE_MECHANIC' as BossMechanic), 'BOSS 机制：未知机制')
+  assert.equal(restrictionText('NONE'), null)
+  assert.equal(mechanicText('NONE'), null)
+  assert.deepEqual(
+    (['REINFORCEMENT', 'SHIELD_PHASE', 'COUNTER_STRIKE'] as BossMechanic[]).map(mechanicText),
+    ['BOSS 机制：增援', 'BOSS 机制：护盾阶段', 'BOSS 机制：反击'],
+  )
+})
+
+test('未知规则不丢关卡行，组装保留关卡标识、服务端顺序、锁定原因与门槛', () => {
+  const unitRestriction = 'FUTURE_RESTRICTION' as UnitRestriction
+  const bossMechanic = 'FUTURE_MECHANIC' as BossMechanic
+  const stages = [
+    entry({ stageId: 'future-open', stageNo: 3, unitRestriction, bossMechanic }),
+    entry({ stageId: 'known-none', stageNo: 1 }),
+    entry({ stageId: 'future-locked', stageNo: 2, unitRestriction, bossMechanic,
+      unlocked: false, lockedReason: '先通关前一关' }),
+  ]
+  const original = JSON.stringify(stages)
+  const view = buildStageList(listResp(stages, 42))
+  assert.equal(view.rows.length, 3)
+  assert.deepEqual(view.rows.map(row => row.stageId), ['future-open', 'known-none', 'future-locked'])
+  assert.deepEqual(view.rows.map(row => row.restrictionText), ['未知出战限制', null, '未知出战限制'])
+  assert.deepEqual(view.rows.map(row => row.mechanicText), ['BOSS 机制：未知机制', null, 'BOSS 机制：未知机制'])
+  assert.deepEqual(view.rows.map(row => row.tappable), [true, true, false])
+  assert.deepEqual(view.rows.map(row => row.lockedReason), [null, null, '先通关前一关'])
+  assert.equal(view.rows[0]?.title, '第 3 关 边境哨站')
+  assert.equal(view.rows[0]?.costText, '体力 6 · 限 8 回合')
+  assert.equal(view.staminaText, '体力 42')
+  assert.equal(view.lockedCountText, '1 个关卡尚未解锁')
+  assert.doesNotMatch(JSON.stringify(view), /FUTURE_RESTRICTION|FUTURE_MECHANIC/)
+  assert.equal(JSON.stringify(stages), original, '请求仍以原关卡和规则为依据')
 })

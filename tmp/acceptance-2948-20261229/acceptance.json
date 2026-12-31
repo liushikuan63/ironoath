@@ -1,0 +1,169 @@
+{
+  "issue": 2948,
+  "owner": "01a2bfac-e4e5-79f1-b43c-421623f2049a",
+  "turn": "01a2bfac-e568-7823-8bff-53398b8bc591",
+  "parent": "a6670ee08be11668b668ea0307025e1af646cb15",
+  "checked": "2026-12-29T10:50:59+08:00",
+  "scope": "client/temp/qa-01a2bfac/2927/track01",
+  "summary": "两份新战报均判守方获胜。手动挑战和扫荡各投递一条 battle_lost，10 批共收 13 条事件，失败 0。两条战败按玩家、请求链路、时间和参数逐条读回。7 个反例未增报，12 个篡改样本均被核对脚本拒绝。",
+  "remaining": "仅隔离内存 HTTP。战斗回执通过合成路由交给客户端，未验设备、MongoDB 和完整按钮清单。powerRatio 仍为空，口径待裁。",
+  "status": "PASS_FOCUSED",
+  "inputs": {
+    "clientSource": 181,
+    "serverSourceAndConfig": 1109,
+    "libraries": 97,
+    "serverBase": "5eb6c3398",
+    "clientBase": "920fb30cd",
+    "sourceDiffToParent": "empty for server, contract, client/assets/scripts and client/tests",
+    "compiled": "前任 mixed01/classes 与 stage01/client/isolated 复制后封存，未重跑旧批，未重新编译产品。"
+  },
+  "environment": "Windows, javac 17.0.12, Spring Boot 3.2.5 test, memory, random port on 127.0.0.1, Node 20.13.0",
+  "verification": [
+    "javac -encoding UTF-8 -parameters -cp <classes,resources,97 local jars> -d . LossDelivery.java",
+    "node --check delivery.cjs",
+    "wire01 下 java -cp <parent,classes,resources,97 local jars> com.ironoath.web.LossDelivery，由 JUnit 启动一次新的 Node 进程",
+    "python -B -X utf8 independent.py"
+  ],
+  "exit": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "junit": {
+    "aborted": 0,
+    "passed": 1,
+    "started": 1,
+    "found": 1,
+    "failures": 0,
+    "skipped": 0
+  },
+  "node": {
+    "node": "v20.13.0",
+    "rules": {
+      "maxBatchSize": 10,
+      "flushIntervalMs": 10000,
+      "maxUnsentBatches": 3
+    },
+    "batches": 10,
+    "accepted": 13,
+    "loss": [
+      {
+        "name": "battle_lost",
+        "ts": 1798510100100,
+        "params": {
+          "battleType": "stage",
+          "stageId": "stage_04_09",
+          "powerRatio": ""
+        }
+      },
+      {
+        "name": "battle_lost",
+        "ts": 1798510110142,
+        "params": {
+          "battleType": "sweep",
+          "stageId": "stage_04_09",
+          "powerRatio": ""
+        }
+      }
+    ],
+    "controls": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "ms": [
+      9999,
+      10000
+    ],
+    "failed": 0,
+    "dropped": 0,
+    "errors": 0
+  },
+  "stage": "stage_04_09",
+  "results": [
+    "DEFENDER",
+    "DEFENDER"
+  ],
+  "path": [
+    "Java HTTP POST /stage/challenge + /stage/sweep",
+    "GET /battle/report x2",
+    "新回执经 RoutingHttp 交给 AppRoot 挑战和扫荡回调，登录、编队和面板为合成路由，手动注入 TrackClient，未运行 GameBootstrap",
+    "TrackClient > ApiTrackTransport > GameApi > NetModule > loopback HTTP POST /ops/track/batch",
+    "OpsController > OpsAppService > TrackFlusher > InMemoryTrackStore",
+    "GET /ops/track/recent?name=battle_lost&limit=20"
+  ],
+  "controls": [
+    "跨入口重复战报",
+    "同扫荡战报",
+    "空战报号",
+    "null 标识",
+    "缺字段",
+    "平局",
+    "胜利"
+  ],
+  "flush": "客户端采版本接口策略，手动 9999 ms 尚未发、10000 ms 发，扫荡调用 onBackground。服务端时钟推进前已存战败 2 条，另有 3 条待刷，读后待刷 0。",
+  "independent": {
+    "matched": [
+      {
+        "batch": 2,
+        "kind": "stage",
+        "traceSha256": "a30bde98058f4269614810b9fab44d4b5491117a30f6c4ab9b185d8f9b795ad9",
+        "clientTs": 1798510100100,
+        "serverTs": 1798510100000,
+        "params": {
+          "battleType": "stage",
+          "stageId": "stage_04_09",
+          "powerRatio": ""
+        }
+      },
+      {
+        "batch": 3,
+        "kind": "sweep",
+        "traceSha256": "763ef4a4b8f6d8ec53880d4122d6b65c004fec53eba5455a6a53bc970ef8d9cc",
+        "clientTs": 1798510110142,
+        "serverTs": 1798510100000,
+        "params": {
+          "battleType": "sweep",
+          "stageId": "stage_04_09",
+          "powerRatio": ""
+        }
+      }
+    ],
+    "rejected": [
+      "traceId",
+      "playerId",
+      "clientTs",
+      "serverTs",
+      "params.powerRatio",
+      "params.stageId",
+      "params.battleType",
+      "duplicate",
+      "missing",
+      "accepted",
+      "winner",
+      "defeated"
+    ],
+    "inputs": 1793
+  },
+  "sha256": {
+    "inputs.json": "b47e3c4173f2f6e677fe8e86b38d54a9d1a849588b00046f3537f3adf538ec52",
+    "LossDelivery.java": "ae51a56162c0f14780d9ac91d8ec996ce29232662053c58ed8ccb0b8a9c8c9ce",
+    "delivery.cjs": "d5e755924e453bf52de9e1c2dbc60e5666dd01302f2e6919b9418833784bdd27",
+    "independent.py": "27eb93b32b622e8bcdcada8b2b559fa0044043b1d3fd83f6511a8f87c466c433",
+    "independent.json": "e933635bc89590e0f44424886e006a83952846681565917265cf39c78bcb9471",
+    "javac.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "javac.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "wire01/client.json": "9bce9d02cde2f1fcfbfb2153da7298d0acb3c16e8a6ab632d8be8b3745e0d673",
+    "wire01/generated.json": "1176fa9192d2cfa20843192d3311c4c0da9d4ddabd85ce80d4dc8b06e11b5889",
+    "wire01/junit.json": "af1fdc3628daf5724dc496ac4aaad49e0afc903a934fd07b307bb7f0fc6876fb",
+    "wire01/observed.json": "9d3e04d97bc74183de1b5b7106ddb821fd67c3da462d6c32cbba2d9989f401da",
+    "wire01/proof.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "wire01/proof.log": "8c623c70e15df5f25ec29e2b630f14c30ada930e719378ec3a295a40952e758e",
+    "wire01/wire.json": "c2ba2c409a90cdd7328363a66619ea481a47494648401dfc210cfb6772bc1fdf"
+  }
+}

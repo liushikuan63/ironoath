@@ -1,0 +1,39 @@
+{
+  "issue": 2967,
+  "owner": "01a2c04b-9522-75a1-8ac4-1a4dc3be1cfc",
+  "turn": "01a2c04b-95a5-7d31-8120-12f3ea8ecd20",
+  "parent": "c6f645bdc2a69ca459867ec83897726ace9094b1",
+  "checked": "2026-12-29T13:51:46+08:00",
+  "scope": "client/temp/qa-01a2c04b/2927/quest01",
+  "summary": "修复 #2966。19 项新合成通过，0 跳过。列表和领奖换号或同号重登均截断重试，迟到回执与等待武将后的收尾不再跨会话。登录失败仍拦旧身份。原会话重试沿用请求键，断连耗尽不入队，业务拒绝仍补拉任务、资源和红点。",
+  "remaining": "仅合成传输。严格类型检查两项通过。常驻任务面板缓存、选将弹窗与旧行待另验，未验真机。",
+  "status": "PASS_FOCUSED_SYNTHETIC_ONLY",
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "c0a5a026b36cda657616b08b83a069043df76d5098376989a3252222429c3cf8",
+    "client/assets/scripts/game/session/GameApi.ts": "06290173f97dd344877f4c65b46503b565a29553a97eeaee50212ea7dd2ab9ca",
+    "client/tests/AppRoot.test.ts": "24b39dd1df8750d8358a0da5dd5b72fbadefb53e10e46a7a4853829ac242ba47"
+  },
+  "artifacts": {
+    "2967-checklist-append-only.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "2967-checklist-append-only.log": "898abd703cb305cd986b4499301cdce337a5245d76a1debb0748a4323bd7ec9f",
+    "2967-checklist-table.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "2967-checklist-table.log": "3cfbe15f9f162c042a8c92c5731df500a502b511e2c73cb84ad26839e5230bb2",
+    "fixed01-selection.json": "288abef4dfaa138a3aa4d57327124cdf47ab829d8b1a0ef7ceaac0d7da8a9b57",
+    "fixed01-tap.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "fixed01-tap.log": "be05a0f75bfac8ef10897e634ba38cceb682e7ca0e56c43f5f488aca8ce7befc",
+    "fixed01-tsc.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "fixed01-tsc.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "isolate.cjs": "48ba01b39cba418a7a1b1514ba9ba5f5df7d5d64628efa67b9e0fd0e4d50b66a",
+    "quest-extra.ts.txt": "2bf599d527d39c4fb4d8b051ca44aaef03396286be29475c8fadafa931af3ee3",
+    "quest-red.ts.txt": "212dc034c6851c00478180f63aa08efc04177f78cd433363ff248147bfe0ec2b",
+    "red01-selection.json": "28083e65c3de82a4ceefbd7e295373f9a1b558e5985767ff10d246e398bd6661",
+    "red01-tap.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "red01-tap.log": "1f00af35608777c43632ea7a7ce546805cc574f7b77168481b62344fc13cbb10",
+    "red01-tsc.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "red01-tsc.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict01-headless.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "strict01-headless.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict01-testcheck.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "strict01-testcheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

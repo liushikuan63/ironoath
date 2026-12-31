@@ -11,7 +11,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  buildOfflineItems, fingerprintOf, offlineReportGate,
+  buildOfflineItems, fingerprintOf, offlineBuildingId, offlineReportGate,
 } from '../assets/scripts/game/offline/OfflineReport'
 import type { OfflineItem, OfflineSources } from '../assets/scripts/game/offline/OfflineReport'
 
@@ -35,15 +35,56 @@ function sources(overrides: Partial<OfflineSources> = {}): OfflineSources {
   }
 }
 
+test('B25 建筑跨到期只计上次登录后至当前的完成，暂停的预计时间无效', () => {
+  const from = NOW_MS - 3 * HOUR
+  const idle = { id: 'b1', configId: 'lumber_camp', name: '伐木场', level: 2, gridX: 1, gridY: 1,
+    status: 'IDLE' as const, finishAt: null, lastFinishedAt: NOW_MS, remainingSeconds: null,
+    progress: 0, startedAt: 0, totalSeconds: 0, helpCount: 0 }
+  const pending = { ...idle, status: 'UPGRADING' as const, lastFinishedAt: null, finishAt: NOW_MS }
+  const batch = (...buildings: OfflineSources['buildings']) => buildOfflineItems(sources({ resources: {}, buildings }))
+  assert.deepEqual(batch({ ...idle, lastFinishedAt: from }, { ...idle, lastFinishedAt: NOW_MS + 1 },
+    { ...pending, finishAt: from }, { ...pending, finishAt: NOW_MS + 1 }, { ...pending, status: 'PAUSED' }), [])
+  assert.deepEqual(batch(idle)[0]?.sourceIds, ['b1:' + NOW_MS])
+  assert.equal(fingerprintOf(batch(pending)), fingerprintOf(batch(idle)))
+  assert.notEqual(fingerprintOf(batch(idle)), fingerprintOf(batch({ ...idle, lastFinishedAt: from + 1 })))
+  const restarted = { ...pending, lastFinishedAt: from + 1, finishAt: NOW_MS + 1 }
+  assert.deepEqual(batch(restarted)[0]?.sourceIds, ['b1:' + (from + 1)])
+  const paused = { ...restarted, status: 'PAUSED' as const, finishAt: NOW_MS - 1 }
+  assert.deepEqual(batch(paused)[0]?.sourceIds, ['b1:' + (from + 1)])
+  assert.deepEqual(batch({ ...idle, id: 'b2' }, paused)[0]?.sourceIds, ['b1:' + (from + 1), 'b2:' + NOW_MS])
+  assert.deepEqual(batch({ ...restarted, finishAt: NOW_MS })[0]?.sourceIds, ['b1:' + NOW_MS])
+})
+
+test('B25 回城只定位同一实例的这次完成，旧记录和同类替代物不选', () => {
+  const idle = { id: 'camp:2', configId: 'lumber_camp', name: '伐木场', level: 2, gridX: 1, gridY: 1,
+    status: 'IDLE' as const, finishAt: null, lastFinishedAt: NOW_MS, remainingSeconds: null,
+    progress: 0, startedAt: 0, totalSeconds: 0, helpCount: 0 }
+  const source = idle.id + ':' + NOW_MS
+  const match = (...rows: OfflineSources['buildings']) => offlineBuildingId(source, rows, NOW_MS)
+  const due = { ...idle, status: 'UPGRADING' as const, finishAt: NOW_MS, lastFinishedAt: null }
+  const replacement = { ...idle, id: 'camp:1' }
+  assert.equal(match(replacement, idle), idle.id)
+  assert.equal(match(due), idle.id)
+  assert.equal(match({ ...due, status: 'PAUSED' }), null)
+  assert.equal(match({ ...idle, status: 'PAUSED', finishAt: NOW_MS + 20_000 }), null)
+  assert.equal(match(), null)
+  assert.equal(match(replacement), null)
+  assert.equal(match({ ...idle, lastFinishedAt: null }), null)
+  assert.equal(match({ ...idle, lastFinishedAt: NOW_MS - 1 }), null)
+  assert.equal(match(idle, idle), null)
+  assert.equal(offlineBuildingId(source, [idle], NOW_MS - 1), null)
+  assert.equal(offlineBuildingId('camp:2', [idle], NOW_MS), null)
+})
+
 test('验收 6：事件类条目逐条对得上面板里那一笔（条数、胜负、跳转目标）', () => {
   const items = buildOfflineItems(sources({
     buildings: [
       { id: 'b1', configId: 'lumber_camp', name: '伐木场', level: 8, gridX: 1, gridY: 1, status: 'UPGRADING',
         finishAt: NOW_MS - 60_000, remainingSeconds: 0, progress: 10000,
-        startedAt: NOW_MS - HOUR, totalSeconds: 3600, helpCount: 0 },
+        startedAt: NOW_MS - HOUR, totalSeconds: 3600, helpCount: 0, lastFinishedAt: null },
       { id: 'b2', configId: 'barracks', name: '兵营', level: 3, gridX: 2, gridY: 2, status: 'IDLE',
         finishAt: null, remainingSeconds: null, progress: 0,
-        startedAt: 0, totalSeconds: 0, helpCount: 0 },
+        startedAt: 0, totalSeconds: 0, helpCount: 0, lastFinishedAt: null },
     ],
     reports: [
       // 窗口内的两封
@@ -68,7 +109,7 @@ test('验收 6：事件类条目逐条对得上面板里那一笔（条数、胜
 
   const byKey = new Map(items.map((i) => [i.key, i]))
   const buildings = items.find((i) => i.key === 'buildings')
-  assert.equal(buildings?.text, '1 座建筑已升级完成', '只数"到点待收割"的那几座（IDLE 的不是）')
+  assert.equal(buildings?.text, '1 座建筑已升级完成', '只数窗口内到点或已结算的建筑')
   assert.equal(buildings?.jump, 'city')
   const battles = items.find((i) => i.key.startsWith('battles:'))
   assert.equal(battles?.text, '2 场战斗', '只数窗口内的战报，窗口之前那封不算')
@@ -81,11 +122,29 @@ test('验收 6：事件类条目逐条对得上面板里那一笔（条数、胜
   assert.equal(byKey.size, items.length, '每条的 key 唯一')
 })
 
+test('离线汇总的平局单列，窗口边界和已看指纹仍按原战报身份判断', () => {
+  const draw: OfflineSources['reports'][number] = {
+    reportId: 'd', battleType: 'PVE', opponentId: null, opponentName: '守军',
+    winner: 'DRAW', won: false, totalRounds: 8, attackerLoss: 10, defenderLoss: 10,
+    createdAt: NOW_MS, expiresAt: NOW_MS + HOUR,
+  }
+  const win = { ...draw, reportId: 'w', winner: 'DEFENDER' as const, won: true, battleType: 'PVP_SOLO' as const }
+  const loss = { ...draw, reportId: 'l', winner: 'DEFENDER' as const }
+  const old = { ...draw, reportId: 'old', createdAt: NOW_MS - 3 * HOUR }
+  const summarize = (...reports: OfflineSources['reports']) => buildOfflineItems(sources({ resources: {}, reports }))
+  const items = summarize(old, draw, win, loss)
+  assert.equal(items[0]?.detail, '胜 1 · 平 1 · 败 1')
+  assert.equal(items[0]?.key, 'battles:3:1')
+  assert.deepEqual(items[0]?.sourceIds, ['d', 'l', 'w'])
+  assert.equal(fingerprintOf(items), fingerprintOf(summarize(win, draw, loss)))
+  assert.equal(summarize(draw)[0]?.detail, '胜 0 · 平 1 · 败 0')
+})
+
 test('验收 6 的边界：资源那一行是"约"的估算，不与任何面板数字做等式', () => {
   const items = buildOfflineItems(sources())
   const res = items.find((i) => i.key === 'resources')
   assert.equal(res?.text, '资源产出（约 3 小时）', '文案里必须写"约"—— 它是 perHour × 窗口，不是流水账')
-  assert.equal(res?.detail, '木材 +600、铁矿 +300',
+  assert.equal(res?.detail, '木材 约+600、铁矿 约+300',
     '按产率算：3 小时 × 200/100；体力不列（它不按产率走）')
   assert.equal(res?.jump, 'city')
 })
@@ -103,7 +162,7 @@ test('资源摘要缺少名称时保留数量并使用人话回退，不向玩�
     pool_unknown: { current: 5000, cap: 20000, protectedAmount: 0, perHour: 200, lastSettle: NOW_MS },
   } }))
   const res = items.find((i) => i.key === 'resources')
-  assert.equal(res?.detail, '未知资源 +600')
+  assert.equal(res?.detail, '未知资源 约+600')
   assert.equal(res?.text, '资源产出（约 3 小时）')
   assert.equal(res?.jump, 'city')
   assert.doesNotMatch(res?.detail ?? '', /pool_unknown/)
@@ -154,6 +213,22 @@ test('验收 7：同一批明细不重复展示；但新出现的那条要能通
   const afterBattle = offlineReportGate({ previousLoginAt: NOW_MS - 3 * HOUR, minIdleMinutes: 10, minItems: 1 },
     withBattle, NOW_MS, gate.fingerprint)
   assert.equal(afterBattle.show, true, '新出现的那一条要能说 —— 否则玩家会漏掉真正的变化')
+})
+
+test('B25 只按有效事件身份和资源窗口识别批次，屏蔽过期动态与钟差', () => {
+  const batch = (eventId: string, expiredId: string, previousLoginAt: number, serverNow = NOW_MS) => {
+    const event = { eventId, type: 'MEMBER_ATTACKED' as const, title: '城池受击', body: null,
+      coord: null, relatedId: null, occurredAt: NOW_MS - HOUR, expired: false }
+    return fingerprintOf(buildOfflineItems(sources({
+      serverNow, offlineReport: { previousLoginAt, minIdleMinutes: 10, minItems: 1 },
+      events: [event, { ...event, eventId: expiredId, expired: true }],
+    })))
+  }
+  const previous = NOW_MS - 3 * HOUR
+  const first = batch('e1', 'old', previous)
+  assert.equal(first, batch('e1', 'another-old', previous, NOW_MS + 120_000))
+  assert.notEqual(first, batch('e2', 'old', previous))
+  assert.notEqual(first, batch('e1', 'old', NOW_MS - 2 * HOUR))
 })
 
 test('验收 7：没有伪称"离线时长"——标题口径是"自上次登录以来"', () => {

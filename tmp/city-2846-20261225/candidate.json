@@ -1,0 +1,269 @@
+{
+  "task": "#2846",
+  "scope": "Adjacent farm and barracks. Candidate before live 1x validation.",
+  "writer": "01a2a9ea-fc06-7e31-8d1b-c5646acd2f69",
+  "parent": "1ba211ba53d3b964c1b9bd7511e16bfa399fa409",
+  "tracked": {
+    "client/assets/scripts/scene/CityPanelView.ts": "a22d8c35afcfe1e71f6719d9651dcd412b719a5eb1bb8d3320f3cec0113e3155",
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "198910b9f5dcc8e758d8b1e816feafad9c2521e17a883810f2d1e89179ee5fe3",
+    "client/tests/CityPanelViewBuildEntry.test.ts": "b6605e980ba6fe2f834d1bf58b0a416e6de1368b4a12195244a7736c8a85784c"
+  },
+  "web": {
+    "parent": "1ba211ba53d3b964c1b9bd7511e16bfa399fa409",
+    "startUtc": "2026-12-24T20:46:51.295+00:00",
+    "finishedUtc": "2026-12-24T20:47:19.212+00:00",
+    "exit": 0,
+    "rawCocos": 36,
+    "missing": 0,
+    "inputs": "2082736ca875bfb8dc3295add65a8c0192cb8cfa44b4027a091e2035c8a982df",
+    "cocos": "fd66185f7164ed12a13ffb87037eafe2350c85a5b952b36c8c206bc5b9a1f364",
+    "wrapper": "1a0f18542361b92488c8fffef86865cddd13a672a20e594679f32e2050cf3132",
+    "served": "b2983c273a96d3a0c915fd14ce17a5b5e0c2816a744f8e75cc0a348213e0126d",
+    "main": "3cfa5256781ae23a801a4599ddf374d9827749e2118113935b4a4fe37141632a",
+    "changed": [
+      "assets/main/index.js"
+    ],
+    "count": 340
+  },
+  "moves": [
+    [
+      25,
+      218,
+      386
+    ],
+    [
+      28,
+      908,
+      398
+    ],
+    [
+      32,
+      212,
+      420,
+      0.82
+    ]
+  ],
+  "firstRed": {
+    "exit": 1,
+    "main": "f7f1715fea1c3b9e983202dad0a42603c76adb443d865d7a403b97090c5ccf96",
+    "passedViews": 15,
+    "failedViews": [
+      "west-540-sequence",
+      "west-360-sequence",
+      "east-360-sequence"
+    ],
+    "clicked": 30,
+    "portsFree": true
+  },
+  "focus": {
+    "red01": {
+      "tests": 273,
+      "pass": 0,
+      "fail": 6,
+      "cancelled": 0,
+      "skipped": 267,
+      "todo": 0
+    },
+    "fifth01": {
+      "tests": 273,
+      "pass": 270,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "red02": {
+      "tests": 273,
+      "pass": 4,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 267,
+      "todo": 0
+    },
+    "neighbor01": {
+      "tests": 273,
+      "pass": 5,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 267,
+      "todo": 0
+    },
+    "neighbor02": {
+      "tests": 273,
+      "pass": 10,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 260,
+      "todo": 0
+    },
+    "neighbor03": {
+      "tests": 273,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 260,
+      "todo": 0
+    },
+    "green01": {
+      "tests": 273,
+      "pass": 273,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "gates": {
+    "static01": {
+      "script": "scripts/check.sh",
+      "exit": 0,
+      "stable": true,
+      "clientCounts": [
+        "# tests 10",
+        "# pass 10",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# tests 1975",
+        "# pass 1975",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# tests 6",
+        "# pass 6",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0",
+        "# tests 606",
+        "# pass 606",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ]
+    },
+    "build01": {
+      "script": "scripts/build.sh",
+      "exit": 0,
+      "stable": true,
+      "clientCounts": [
+        "# tests 1975",
+        "# pass 1975",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0",
+        "# todo 0"
+      ],
+      "suites": 427,
+      "junit": {
+        "tests": 4312,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "fixture": {
+    "strict": "FAIL (148/150 exact event targets)",
+    "counts": {
+      "captures": 152,
+      "errors": 0,
+      "cityWrites": 0,
+      "complete": 34,
+      "starts": 96,
+      "cityReads": 384,
+      "taps": 150,
+      "passedTaps": 148,
+      "zoomPresses": 30
+    },
+    "selectedRightBuilding": 150,
+    "retainedFailures": [
+      "candidate-south-540-old",
+      "candidate-south-600-old"
+    ],
+    "additionalAcademyTaps": 4,
+    "activePlates": 52,
+    "minBarGap": 6,
+    "controls": [
+      {
+        "job": "candidate-west-540-layers",
+        "oldCoveredPct": 58.857,
+        "coveredPct": 1.263,
+        "oldVisibleLossAt8": 57.835,
+        "visibleLossAt8": 1.145
+      },
+      {
+        "job": "candidate-west-360-layers",
+        "oldCoveredPct": 59.476,
+        "coveredPct": 1.899,
+        "oldVisibleLossAt8": 58.384,
+        "visibleLossAt8": 1.587
+      },
+      {
+        "job": "candidate-west-600-layers",
+        "oldCoveredPct": 58.857,
+        "coveredPct": 1.263,
+        "oldVisibleLossAt8": 57.835,
+        "visibleLossAt8": 1.145
+      },
+      {
+        "job": "candidate-east-540-layers",
+        "oldCoveredPct": 72.304,
+        "coveredPct": 15.856,
+        "oldVisibleLossAt8": 70.382,
+        "visibleLossAt8": 15.287
+      },
+      {
+        "job": "candidate-east-360-layers",
+        "oldCoveredPct": 72.775,
+        "coveredPct": 15.445,
+        "oldVisibleLossAt8": 71.24,
+        "visibleLossAt8": 14.776
+      },
+      {
+        "job": "candidate-east-600-layers",
+        "oldCoveredPct": 72.304,
+        "coveredPct": 15.856,
+        "oldVisibleLossAt8": 70.382,
+        "visibleLossAt8": 15.287
+      }
+    ],
+    "notes": "All 26 sampled frames place both plates nearest their respective visible sprite. Source alpha and screenshot controls, no claim of human legibility. Windows OCR on small labels was inconsistent."
+  },
+  "files": {
+    "tmp/battle-2845-20261225/acceptance.json": "2d3a1bc5d11ceac127e66607ce1eeff00403c009c5b8d1f8550567bb2e2420a8",
+    "D:/tmp/iron-oath-run-20261225/city-2846-first-red-01/first-red.json": "dc6483d0029b02f6f3ae08d1f9b905367a62942b2f7f58a1d1ad84125ce58ada",
+    "D:/tmp/ironoath-qa-01a2a3eb-20261225/occlusion-01/result.json": "03546fa4256ffc9b7836fc72941b273cb4e861308aef6c0223af40cb10d4b4a5",
+    "D:/tmp/iron-oath-run-20261225/legal-2846-01/run-20261224T201522205676Z/runner-result.actual.json": "49354686126c02ef32cb5670228c3a817c229f314581faccb931c4562a8d4448",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/web-01/build.json": "5559148df6bebdb1923869962864268a8bddeeae0159daf81562eedd84100839",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/web-01/served.json": "b2983c273a96d3a0c915fd14ce17a5b5e0c2816a744f8e75cc0a348213e0126d",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/web-01/inputs.json": "2082736ca875bfb8dc3295add65a8c0192cb8cfa44b4027a091e2035c8a982df",
+    "D:/tmp/iron-oath-run-20261225/city-2846-qa-recheck/candidate-01/result.json": "5d44cc44362ef6263784df06ebcd4ecbb5d5d7c2ff0a00367857c551a3c81db3",
+    "D:/tmp/iron-oath-run-20261225/city-2846-qa-recheck/candidate-01/review.json": "afb47c6600e4c1001d43d4d38682c5292d52be2e798f1d793cc34c9413e3c85b",
+    "D:/tmp/iron-oath-run-20261225/city-2846-qa-recheck/candidate-01/geometry-review.json": "dc7ef84b59600a7115d873c104d5dde4e6f91d7b78acdfd0d32db04b66ea0bfe",
+    "D:/tmp/iron-oath-run-20261225/city-2846-qa-recheck/candidate-01/session.json": "0416914d526ca9915b89e8513b7ff9e6213da6993176a2c5e53e1975aa77b081",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/red01/focus.log": "d28cc6daa94d3f1ed7616523f0c8eb9e48ddf447f4f5ece3129bd81711f05e9c",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/fifth01/focus.log": "68ad7608f865f8372edaf16d406e1b847c79a0672bf96ae3e549d019ad7122ac",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/red02/focus.log": "6af30259b8a9eb286ffe2507b04a7576d577cb0f98648126717d9d5e9c55776e",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/neighbor01/focus.log": "40c040cd8639c8e32ccd75d45b53a750e7d5d74697b8486e26a30ff2e8826483",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/neighbor02/focus.log": "287cbfc6a42989d5fff9ace8c55b254d64049b6481b28e146afe2d70764d969d",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/neighbor03/focus.log": "d4a3305cad00c6da3f2226a3cc3eae733255cee4575dca4c34dad8603d5c88d7",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/green01/focus.log": "fffe490ba9380f698074f63f1049d2c344e3023d23b68a9baa3ea39c39788c31",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/static01/result.json": "bf5271e8849902747e2e7f4397ce7eee3025512e25fa076dafd73e6429b01b4e",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/static01/gate.log": "92b09fe0e3941d58d1729df813a9834feab93bd7c1332ba8e27cd3fa8fd81dc6",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/build01/result.json": "76193183961ec14a10cf90586ac748a657e5d7c149ea1b78f81e4d81a11379cd",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/build01/gate.log": "74b522ecfa9ae86529595975b62634404613e170938e1fbc955eadcd3dffa611",
+    "D:/tmp/iron-oath-run-20261225/city-2846-01/build01/xml-sha.json": "e177188bdd3e4d40c2a5eda660a3bcef1274cf41379fe9bc8c01034ee1a9939b",
+    "tmp/city-2846-20261225/west-540.png": "88efdf10c55c846265301a112cdd31ec811047132ca39dc35fddf1a649fe2e74",
+    "tmp/city-2846-20261225/east-360.png": "c615560d330e982d03cb58a2a1049db56b5340f5acb5761084ad9dc91e3ed22c",
+    "tmp/city-2846-20261225/pairs.png": "c9d0101aee53c7a0520a5ea581cafde19eeb487c24cad8366e7a5025aae28456"
+  },
+  "limits": [
+    "Two exact-node failures on old south academy. Correct building selected. Original result retained.",
+    "Browser fixture. Local live 1x, full city, economy, performance and release pending.",
+    "Other building permutations at 25/32, manual visual legibility and real devices unverified."
+  ]
+}

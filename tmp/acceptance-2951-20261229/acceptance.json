@@ -1,0 +1,92 @@
+{
+  "issue": 2951,
+  "owner": "01a2bfba-e7d5-7990-92b8-719a332e9821",
+  "turn": "01a2bfba-e852-7231-8984-fb8841eeee1a",
+  "parent": "59b326efe04b02d2cabc40fb86ec2d4f25ea1c37",
+  "checked": "2026-12-29T11:15:20+08:00",
+  "scope": "client/temp/qa-01a2bfba/2927/mail03",
+  "summary": "新增 8 项在修复前均失败，修复后 8/8，零跳过。过期列表及错误不再送到邮件面板，新登录前发起的旧领取在退避后停止，尝试次数由 2 降至 1。另有 3 项同会话断连后均恢复，两类写操作各自沿用同一请求体。",
+  "remaining": "仅 Node 隔离合成，未跑旧批、全量客户端、后端发奖、真机 3G 或画面。旧请求的全局提示归属与 #139 待裁。",
+  "linked": 2950,
+  "runtime": "Node 20.13.0, TypeScript 5.4.5, tsconfig.test.json. Only new test statements and declarations selected. Synthetic IDs independent for each build.",
+  "hashes": {
+    "client/assets/scripts/game/session/AppRoot.ts": "e606bfaf7f3432c9654b4b2a859ad6d6b42885b00ce7a45048ca88ad873da3dd",
+    "client/assets/scripts/game/session/GameApi.ts": "b9afb956c52a60476368d908cb3fb9d1641d073b03a95cbbbf754aafeebe633b",
+    "client/tests/AppRoot.test.ts": "6f361f94c5f070c2d0452c203b8ccfd8ebe9425dfeed10f6ff5893b7903bd611",
+    "red.log": "87a7c2607341605e941cb2713decd38f03ffcf9ae9157526a6fd520ce897c04e",
+    "green.log": "dde3607a9c4b2cb96c8eaff3970b8ce1965aaeeafdd107ba791b12a8fcdff1af",
+    "select-red.log": "09e7985680827bc1dd37e682123cf1d78935dfbb05b130492cc2666eef5eaf25",
+    "select-green.log": "b16647f89df4ef315eeb52faf22f9372b9f9ea7dee6040feb44d9ec795b17af7",
+    "focus.cjs": "68c530eaba323cf72c2993d2bef413a806bdb546d3a8c8fcc9acb3513920ba37",
+    "controls2.cjs": "cc2d44ec9576de6bd6a2fd132bc0d07a6058e0edcb6182d073e62464ab9bc186",
+    "same-session.json": "65942688e9448ca2002fa157c23f1aeaef7494b28636fec00b117eada9bf5d05"
+  },
+  "firstFailure": "controls.cjs cut off a hoisted fixture function, ReferenceError: rallyPolicyBody is not defined before HTTP. controls2.cjs uses declarations selected by TypeScript AST.",
+  "red": {
+    "assertionFailures": 8,
+    "tests": [
+      "not ok 1 - 邮件并发更新后忽略晚到旧列表 read",
+      "not ok 2 - 邮件并发更新后忽略晚到旧列表 claim",
+      "not ok 3 - 邮件并发更新后忽略晚到旧列表 refresh",
+      "not ok 4 - 邮件列表忽略迟到拒绝，当前拒绝照常报告",
+      "not ok 5 - 邮件重新登录后忽略旧会话应答 /mail/list",
+      "not ok 6 - 邮件重新登录后忽略旧会话应答 /mail/read",
+      "not ok 7 - 邮件重新登录后忽略旧会话应答 /mail/claimAll",
+      "not ok 8 - 邮件领取重试前换号，不带新身份投递旧意图"
+    ],
+    "exit": "PowerShell output pipeline truncated after fail count and reported 0. Only TAP assertions used."
+  },
+  "green": {
+    "tscExit": 0,
+    "nodeExit": 0,
+    "tap": [
+      "ok 1 - 邮件并发更新后忽略晚到旧列表 read",
+      "ok 2 - 邮件并发更新后忽略晚到旧列表 claim",
+      "ok 3 - 邮件并发更新后忽略晚到旧列表 refresh",
+      "ok 4 - 邮件列表忽略迟到拒绝，当前拒绝照常报告",
+      "ok 5 - 邮件重新登录后忽略旧会话应答 /mail/list",
+      "ok 6 - 邮件重新登录后忽略旧会话应答 /mail/read",
+      "ok 7 - 邮件重新登录后忽略旧会话应答 /mail/claimAll",
+      "ok 8 - 邮件领取重试前换号，不带新身份投递旧意图",
+      "# tests 8",
+      "# pass 8",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0"
+    ]
+  },
+  "sameSession": [
+    {
+      "route": "/mail/list",
+      "attempts": 2,
+      "signals": [
+        "retry",
+        "recovered"
+      ],
+      "mailDeliveries": 1,
+      "identicalPost": null
+    },
+    {
+      "route": "/mail/read",
+      "attempts": 2,
+      "signals": [
+        "retry",
+        "recovered",
+        "recovered"
+      ],
+      "mailDeliveries": 1,
+      "identicalPost": true
+    },
+    {
+      "route": "/mail/claimAll",
+      "attempts": 2,
+      "signals": [
+        "retry",
+        "recovered",
+        "recovered"
+      ],
+      "mailDeliveries": 1,
+      "identicalPost": true
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "item": 2895,
+  "title": "B12 战报与离线汇总平局",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "15759548c6d15dfe8175d5dcc2e7958ce54af6e0",
+  "time": "2026-12-27T19:31:52+08:00",
+  "owner": "01a2b728-1b60-7a73-8124-c8aaebe727ff",
+  "source": "client/temp/qa-01a2b276/b12-nonempty/draw-after-login.patch",
+  "sha256": "06ff0eb25b74a6284354c3d42f4561ec8b399c700bcbee22d84ef69f5ab456ed",
+  "before": {
+    "client/assets/scripts/game/battle/BattleReportPanel.ts": "7422d35ef5d8aaff904f80614f4512b4903a897a4ec88aaaf200a1b3add5c262",
+    "client/assets/scripts/game/offline/OfflineReport.ts": "562268a3219fa6d194f0503ec8fc01bec9dd2bd2318c3916813e289d0b8f9c57",
+    "client/assets/scripts/scene/BattleReportPanelView.ts": "49b68065b2fe8174215974b68ef38b7806242d8ed7e57534a0eedc745f5e81eb",
+    "client/tests/BattleReportPanel.test.ts": "d4f11fb8ad24e82aec86182ceb168505ad69a437712e5b1e13a37adf92947a75",
+    "client/tests/OfflineReport.test.ts": "0259fb99f4f9f1219d94bd24c98a78f35a9a4ceb6924768d130aa962e50abfb5"
+  },
+  "patchAfter": {
+    "client/assets/scripts/game/battle/BattleReportPanel.ts": "4f4dd1e2c3bb5e1128adf0096797f2723b28b495d21b7193f5352c0bd3220940",
+    "client/assets/scripts/game/offline/OfflineReport.ts": "be00ec86aa9b75703c067cd6f3e0d6993c8d27046ed6f6b732c774a56ba53ad4",
+    "client/assets/scripts/scene/BattleReportPanelView.ts": "00000218f93c29650e0d354fed9ad6fbac8d7d7a310e7557ed9d9dea7929b9ad",
+    "client/tests/BattleReportPanel.test.ts": "3dfe48c1e368a5a7715ab006a10aaa83790d03ea6f80eb47a4e7e8e7ce1c9252",
+    "client/tests/OfflineReport.test.ts": "a9d451f6e783c46a7a975a8b8bb22cf4f17c1eb1b593797256650ab5d0c30fa3"
+  },
+  "after": {
+    "client/assets/scripts/game/battle/BattleReportPanel.ts": "4f4dd1e2c3bb5e1128adf0096797f2723b28b495d21b7193f5352c0bd3220940",
+    "client/assets/scripts/game/offline/OfflineReport.ts": "be00ec86aa9b75703c067cd6f3e0d6993c8d27046ed6f6b732c774a56ba53ad4",
+    "client/assets/scripts/scene/BattleReportPanelView.ts": "00000218f93c29650e0d354fed9ad6fbac8d7d7a310e7557ed9d9dea7929b9ad",
+    "client/tests/BattleReportPanel.test.ts": "3dfe48c1e368a5a7715ab006a10aaa83790d03ea6f80eb47a4e7e8e7ce1c9252",
+    "client/tests/OfflineReport.test.ts": "a9d451f6e783c46a7a975a8b8bb22cf4f17c1eb1b593797256650ab5d0c30fa3"
+  },
+  "result": "战报原把平局计作败场。列表和离线汇总均按服务端 DRAW 单列平局，其余按持有人胜负统计。两项首红，定向 50 过，组合 88 过，AppRoot 按名 29 过、筛除 373。合成 PVE 内存 HTTP 1562 包，1443 场含 17 平，同一编号百次快照及 1×、2×、跳过逐字段核对。当前五路 SHA 一致。",
+  "pending": "复用本机独验。旧版全量列表 18 组中 11 组超限。跨进程、跨版本、多类别与真机另验。",
+  "proof": {
+    "manifest": "client/temp/qa-01a2b276/b12-nonempty/acceptance.json",
+    "manifestSha256": "78ddb273933739fef7254295361bc32d6ef25b4755d103c2a740a74d10f16ffb",
+    "verifiedFiles": 128,
+    "tests": {
+      "red/focused": {
+        "tests": 23,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 21,
+        "todo": 0
+      },
+      "green/focused": {
+        "tests": 50,
+        "pass": 50,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "joint/focused": {
+        "tests": 88,
+        "pass": 88,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "joint/app": {
+        "tests": 402,
+        "pass": 29,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 373,
+        "todo": 0
+      }
+    },
+    "client": {
+      "count": 1443,
+      "drawn": 17,
+      "rounds": 7976,
+      "skills": 11279,
+      "repeats": 100,
+      "readCount": 1562,
+      "speeds": [
+        1,
+        2
+      ],
+      "skip": true,
+      "referenceReportId": "battle_ad3bbb0697644586"
+    },
+    "builds": {
+      "green": {
+        "files": 340,
+        "exit": 36,
+        "missing": 0,
+        "drift": [],
+        "bundle": "50314e9d02400e8327c74217f0156b9bc417bf9229a8629a40424dc1dff866a4"
+      },
+      "joint": {
+        "files": 340,
+        "exit": 36,
+        "missing": 0,
+        "drift": [],
+        "bundle": "f7b44f9b3d00e20118c1f6cdef2cb28015daa5ade3aa94cb75f1325990f09e92"
+      }
+    },
+    "scope": "复用独验，联合版本包含后续矮屏修复。模拟登录及引导，HTTP 为本机 Spring test。",
+    "calls": [
+      "BattleReportPanelView → buildReportList",
+      "AppRoot → buildOfflineItems"
+    ],
+    "beforeLogin": "(previousLoginAt, init.serverNow]",
+    "evidence": "client/temp/qa-01a2b276/b12-nonempty/HANDOFF.md"
+  }
+}

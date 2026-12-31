@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.data.annotation.Id;
 
 import com.ironoath.core.social.Alliance;
+import com.ironoath.web.social.AllianceMemberSync;
 import com.ironoath.core.social.AllianceRole;
 
 /**
@@ -28,6 +29,8 @@ public record AllianceDocument(
         String leaderId,
         List<MemberEntry> members,
         List<MemberEpochEntry> membershipEpochs,
+        Alliance.MemberHistory memberHistory,
+        AllianceMemberSync memberSync,
         List<ContributionEntry> contributions,
         List<DonationEntry> donatedToday,
         List<TechEntry> techLevels,
@@ -79,7 +82,8 @@ public record AllianceDocument(
             techs.add(new TechEntry(entry.getKey(), entry.getValue()));
         }
         return new AllianceDocument(alliance.id(), alliance.name(), alliance.tag(), alliance.leaderId(),
-                members, membershipEpochs, contributions, donations, techs, alliance.level(), alliance.exp(),
+                members, membershipEpochs, alliance.memberHistory(), null, contributions, donations, techs,
+                alliance.level(), alliance.exp(),
                 alliance.fund(), alliance.territoryCount(), alliance.paidCapTier(),
                 alliance.version(), alliance.disbandedAt());
     }
@@ -93,12 +97,14 @@ public record AllianceDocument(
         return updateFields().set("membershipEpochs",membershipEpochs==null?List.of():membershipEpochs);
     }
 
+    // memberSync 独立 CAS 更新，普通联盟写入必须保留它及其游标。
     private org.springframework.data.mongodb.core.query.Update updateFields() {
         return new org.springframework.data.mongodb.core.query.Update()
                 .set("name", name)
                 .set("tag", tag)
                 .set("leaderId", leaderId)
                 .set("members", members)
+                .set("memberHistory", memberHistory)
                 .set("contributions", contributions)
                 .set("donatedToday", donatedToday)
                 .set("techLevels", techLevels)
@@ -128,6 +134,7 @@ public record AllianceDocument(
             techMap.put(tech.techId(), tech.level());
         }
         return Alliance.restore(allianceId, name, tag, leaderId, rules, memberRoles, contributionMap,
-                donatedMap, techMap, level, exp, fund, territoryCount, paidCapTier, version, disbandedAt);
+                donatedMap, techMap, level, exp, fund, territoryCount, paidCapTier, version, disbandedAt,
+                memberHistory);
     }
 }

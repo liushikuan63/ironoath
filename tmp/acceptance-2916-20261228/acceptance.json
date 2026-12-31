@@ -1,0 +1,304 @@
+{
+  "issue": 2916,
+  "title": "B12 与 B09 战报回放和矮屏结算",
+  "parent": "145219930a81d1f9591f91f06b07b923df6af24e",
+  "owner": "01a2b91a-8c2c-7482-94ab-30a377dcbea6",
+  "turn": "01a2b91a-8cbd-7491-9db3-a6bf1e129421",
+  "time": "2026-12-28T04:53:52+08:00",
+  "production": [
+    "client/assets/scripts/scene/BattlePlaybackView.ts"
+  ],
+  "sources": {
+    "client/assets/scripts/scene/BattlePlaybackView.ts": "9767403e133043718da774543fba0119a9c58db810c8a011abc65345e60fbc99",
+    "client/tests/BattlePlaybackViewSpeed.test.ts": "3cd230694a1fe3090a10b180c06831286b6e314c426b8103791ceb24dea1c6a3"
+  },
+  "independent": {
+    "parent": "145219930a81d1f9591f91f06b07b923df6af24e",
+    "sources": {
+      "client\\assets\\scripts\\scene\\BattlePlaybackView.ts": {
+        "client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "9330bd7c3f142e79d5f72c697076a9b59580c909d1a75ce6f29ae42663ffc0ba",
+        "client\\temp\\qa-01a2b605-c36d\\delivery\\combined-b09\\lf-conflicts\\client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "cfefc2c0a0220a60ef2f163eeb032071e74724b46c78fc517a80879a6fba2fa7",
+        "client\\temp\\qa-01a2b605-c36d\\delivery\\combined-b09\\joint\\client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "fc9e9248ca5d3b255d6a3fb8abdcff878fd50d83358d886a63f59e547e1c5741",
+        "client\\temp\\qa-01a2b605-c36d\\delivery\\candidate\\client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "da112f40dfbad8223883bf77406566c075f006d7c53cad62d88f945a19654e2b"
+      },
+      "client\\tests\\BattlePlaybackViewSpeed.test.ts": {
+        "client\\tests\\BattlePlaybackViewSpeed.test.ts": "3be49fcaf5529aebdadd8f713dcbf10de6a02b5df7fa340b5d28b9a7d55cf41c",
+        "client\\temp\\qa-01a2b605-c36d\\delivery\\combined-b09\\lf-conflicts\\client\\tests\\BattlePlaybackViewSpeed.test.ts": "efa8030facb368c6bbfeb5cad9d5c6162bfbd7c0333c8290468eb6a95f3a21f0",
+        "client\\temp\\qa-01a2b605-c36d\\delivery\\combined-b09\\joint\\client\\tests\\BattlePlaybackViewSpeed.test.ts": "c9c83d5a2592fda856585aaef69ca8127cb7cb494397360b9f874086265db4f4",
+        "client\\temp\\qa-01a2b605-c36d\\delivery\\candidate\\client\\tests\\BattlePlaybackViewSpeed.test.ts": "7700e00af49dd8efb95a8b8feba35d396fa3c273f0a3aaeb56f4f7074086817b"
+      }
+    },
+    "patches": {
+      "client\\temp\\qa-01a2b605-c36d\\delivery\\replay-client.patch": "1ffea325685c18ca0892579413798ff7152aa4b5189022cb0e12797022089ed8",
+      "client\\temp\\qa-01a2b3f4\\receipt-b10-01a2b63b\\stage2900\\candidate.patch": "962e49f637f4101dbf92fd0ca66c31bc1aa0583a66d791989c135b098586e763"
+    }
+  },
+  "integration": {
+    "parent": "145219930a81d1f9591f91f06b07b923df6af24e",
+    "sources": {
+      "client/tests/BattlePlaybackViewSpeed.test.ts": "3cd230694a1fe3090a10b180c06831286b6e314c426b8103791ceb24dea1c6a3",
+      "client/assets/scripts/scene/BattlePlaybackView.ts": "9767403e133043718da774543fba0119a9c58db810c8a011abc65345e60fbc99"
+    },
+    "logs": {
+      "red": {
+        "cmd": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "--test",
+          "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b91a\\2916\\joint\\client\\build-test\\tests\\BattlePlaybackViewSpeed.test.js"
+        ],
+        "cwd": "client",
+        "exit": 1,
+        "sha": "ec7a760a0216128c12c9cafb55ba60c210e857d1a16e3829e26fb1b8781a3970",
+        "counts": {
+          "tests": 15,
+          "pass": 12,
+          "fail": 3,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "head": "145219930a81d1f9591f91f06b07b923df6af24e",
+        "inputs": {
+          "client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "128bd7b5863cf2d68f88a40ef83d595ff40605b46e935f1e6e93f0910e3602a3",
+          "client\\tests\\BattlePlaybackViewSpeed.test.ts": "6eb37947cc4dcd8406295569852e8dedd94c96507dbad26a31c28c8950479400"
+        },
+        "time": "2026-12-28T04:25:42+08:00"
+      },
+      "red-initialized": {
+        "cmd": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "--import",
+          "file:///D:/tmp/ironoath-release-20261205/client/temp/qa-01a2b91a/2916/joint/client/build-test/tests/_resourceNamesSetup.js",
+          "--test",
+          "--test-name-pattern=跳过直接|矮屏",
+          "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b91a\\2916\\joint\\client\\build-test\\tests\\BattlePlaybackViewSpeed.test.js"
+        ],
+        "cwd": "client",
+        "exit": 1,
+        "sha": "d132bd1b9edd8814ff30aeacdd98a4cad02896cd3722b0d998284a710c5321fc",
+        "counts": {
+          "tests": 15,
+          "pass": 1,
+          "fail": 2,
+          "cancelled": 0,
+          "skipped": 12,
+          "todo": 0
+        },
+        "head": "145219930a81d1f9591f91f06b07b923df6af24e",
+        "inputs": {
+          "client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "128bd7b5863cf2d68f88a40ef83d595ff40605b46e935f1e6e93f0910e3602a3",
+          "client\\tests\\BattlePlaybackViewSpeed.test.ts": "6eb37947cc4dcd8406295569852e8dedd94c96507dbad26a31c28c8950479400"
+        },
+        "time": "2026-12-28T04:42:42+08:00"
+      },
+      "final-headless": {
+        "cmd": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "client/node_modules/typescript/bin/tsc",
+          "-p",
+          "client/tsconfig.headless.json",
+          "--noEmit"
+        ],
+        "cwd": ".",
+        "exit": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts": {},
+        "head": "145219930a81d1f9591f91f06b07b923df6af24e",
+        "inputs": {
+          "client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "9767403e133043718da774543fba0119a9c58db810c8a011abc65345e60fbc99",
+          "client\\tests\\BattlePlaybackViewSpeed.test.ts": "3cd230694a1fe3090a10b180c06831286b6e314c426b8103791ceb24dea1c6a3"
+        },
+        "time": "2026-12-28T04:49:46+08:00"
+      },
+      "final-testcheck": {
+        "cmd": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "client/node_modules/typescript/bin/tsc",
+          "-p",
+          "client/tsconfig.testcheck.json",
+          "--noEmit"
+        ],
+        "cwd": ".",
+        "exit": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts": {},
+        "head": "145219930a81d1f9591f91f06b07b923df6af24e",
+        "inputs": {
+          "client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "9767403e133043718da774543fba0119a9c58db810c8a011abc65345e60fbc99",
+          "client\\tests\\BattlePlaybackViewSpeed.test.ts": "3cd230694a1fe3090a10b180c06831286b6e314c426b8103791ceb24dea1c6a3"
+        },
+        "time": "2026-12-28T04:49:47+08:00"
+      },
+      "final-compile": {
+        "cmd": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "client/node_modules/typescript/bin/tsc",
+          "-p",
+          "client/tsconfig.test.json",
+          "--outDir",
+          "client\\temp\\qa-01a2b91a\\2916\\updated\\build-test"
+        ],
+        "cwd": ".",
+        "exit": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts": {},
+        "head": "145219930a81d1f9591f91f06b07b923df6af24e",
+        "inputs": {
+          "client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "9767403e133043718da774543fba0119a9c58db810c8a011abc65345e60fbc99",
+          "client\\tests\\BattlePlaybackViewSpeed.test.ts": "3cd230694a1fe3090a10b180c06831286b6e314c426b8103791ceb24dea1c6a3"
+        },
+        "time": "2026-12-28T04:49:46+08:00"
+      },
+      "final-green": {
+        "cmd": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "--import",
+          "file:///D:/tmp/ironoath-release-20261205/client/temp/qa-01a2b91a/2916/updated/build-test/tests/_resourceNamesSetup.js",
+          "--test",
+          "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b91a\\2916\\updated\\build-test\\tests\\BattlePlaybackViewSpeed.test.js",
+          "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b91a\\2916\\updated\\build-test\\tests\\BattlePlayback.test.js",
+          "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b91a\\2916\\updated\\build-test\\tests\\BattleReportPanel.test.js"
+        ],
+        "cwd": "client",
+        "exit": 0,
+        "sha": "68d19e257c420db12164d670cc1349f9181743ea5fbed0c5f468c8f8788288fd",
+        "counts": {
+          "tests": 45,
+          "pass": 45,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "head": "145219930a81d1f9591f91f06b07b923df6af24e",
+        "inputs": {
+          "client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "9767403e133043718da774543fba0119a9c58db810c8a011abc65345e60fbc99",
+          "client\\tests\\BattlePlaybackViewSpeed.test.ts": "3cd230694a1fe3090a10b180c06831286b6e314c426b8103791ceb24dea1c6a3"
+        },
+        "time": "2026-12-28T04:49:47+08:00"
+      },
+      "final/cocos-build": {
+        "cmd": [
+          "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+          "-B",
+          "-X",
+          "utf8",
+          "client\\temp\\qa-01a2b91a\\2916\\final\\cocos.py",
+          "joint"
+        ],
+        "cwd": ".",
+        "exit": 0,
+        "sha": "ca94da4ab024eed247ae89f1a4baa9cfb94e5b197c91304930c6c256894c55c7",
+        "counts": {},
+        "head": "145219930a81d1f9591f91f06b07b923df6af24e",
+        "inputs": {
+          "client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "9767403e133043718da774543fba0119a9c58db810c8a011abc65345e60fbc99",
+          "client\\tests\\BattlePlaybackViewSpeed.test.ts": "3cd230694a1fe3090a10b180c06831286b6e314c426b8103791ceb24dea1c6a3"
+        },
+        "time": "2026-12-28T04:51:10+08:00"
+      },
+      "final/readable": {
+        "cmd": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "client\\temp\\qa-01a2b91a\\2916\\final\\replay-ui.cjs",
+          "joint",
+          "readable",
+          "short",
+          "counter"
+        ],
+        "cwd": ".",
+        "exit": 1,
+        "sha": "a450e7864eef4e0ed8ead6400bf227e8663d6f490f45c5d3f1a81e8cb8298563",
+        "counts": {},
+        "head": "145219930a81d1f9591f91f06b07b923df6af24e",
+        "inputs": {
+          "client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "9767403e133043718da774543fba0119a9c58db810c8a011abc65345e60fbc99",
+          "client\\tests\\BattlePlaybackViewSpeed.test.ts": "3cd230694a1fe3090a10b180c06831286b6e314c426b8103791ceb24dea1c6a3"
+        },
+        "time": "2026-12-28T04:51:11+08:00"
+      },
+      "final/readable02": {
+        "cmd": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "client\\temp\\qa-01a2b91a\\2916\\final\\replay-ui.cjs",
+          "joint",
+          "readable02",
+          "short",
+          "counter"
+        ],
+        "cwd": ".",
+        "exit": 0,
+        "sha": "09bb3d09ed5f4a404f666c348524399cc166bacae862c5f913e5582cd9037add",
+        "counts": {},
+        "head": "145219930a81d1f9591f91f06b07b923df6af24e",
+        "inputs": {
+          "client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "9767403e133043718da774543fba0119a9c58db810c8a011abc65345e60fbc99",
+          "client\\tests\\BattlePlaybackViewSpeed.test.ts": "3cd230694a1fe3090a10b180c06831286b6e314c426b8103791ceb24dea1c6a3"
+        },
+        "time": "2026-12-28T04:52:01+08:00"
+      }
+    },
+    "ui": {
+      "path": "client/temp/qa-01a2b91a/2916/final/joint/readable02",
+      "run": "1b5d66b837453786b10a855772ccdff62e6814d10840c06b6e9cb8adbb8d2daa",
+      "build": "0158d25267e56ac39ff97cf383d3d94b8a03779f30df1b63e44be66f17dc4b7b",
+      "creator": "3.8.7",
+      "exit": 36,
+      "missing": 0,
+      "assets": 340,
+      "changes": [],
+      "input": {
+        "client\\temp\\qa-01a2b605-c36d\\b12-projection\\http\\responses\\counter-page.json": "c7e78a1129c78f3e0a601d558eb853846e77c88519aa48556d1735c3cef82014",
+        "client\\temp\\qa-01a2b605-c36d\\b12-projection\\http\\responses\\counter.json": "ac8b9a4da58655756991d1fb47167cb9a3cbeed6fb1bec0c426aa6f2aab191cb",
+        "client\\temp\\qa-01a2b276\\b12-nonempty\\ui3.cjs": "991fe4529f6edd8d50ff14a7440b7182912bc11dd661fa1eabce1db4607bc69c",
+        "client\\temp\\qa-01a2b243\\city-list.json": "457d4752c585ac506d0ef7c7456b3bbf021b03697a1832418f062c56b0b04a68"
+      },
+      "derived": {
+        "page": "0a755d964d051a6383f5a655bef8b2b42ce071de5e018f9e5278f12f0023971a",
+        "detail": "f4ddc78d957bb98ff67015ae54fd379cb467f850fb76c4d919123495f237d14d",
+        "winner": "DEFENDER",
+        "overflow": 94
+      },
+      "browser": "153.0.8010.12",
+      "script": "5826f51c4ea5e5a306024b48c7bb331ad0a55bdbcb737826deb70e96c197121a",
+      "bundle": "82272407c24dfa52cf7f7285f5151caeaaa57f32e3d699da248afad20a2f09cf",
+      "boot": {
+        "started": true,
+        "panels": 18,
+        "attempted": 18,
+        "missing": ""
+      },
+      "clicks": 10,
+      "steps": 29,
+      "localReplies": 5,
+      "screens": {
+        "offline": "60d214ba5467b449954f106d4dab5775b105be8f2cbb7b60d63bb3dee1d9ccb5",
+        "list": "65d7b3dbf9053a7e0dbef0b7b80d8d117d0d192e96f06a8790937ed4df718fb3",
+        "start": "90c5cf0e6a40cddbb94c4e0f3db6633492ab6d537c46f5e34ce36d13a857d8ac",
+        "skill": "297933620a7a691a21ee45b2fccf0c2c9b326b34f90e33f74e75be4069445fd7",
+        "loss": "f4192d4d767e34d9baa26d0ee7e1961ca76f5225060dcb7bda3c93125ba6c14b",
+        "rise": "ff0ae2cbe6fd9989fbf37107e5530ce07f1ddf1f7ba512a2413d11e78d9c9dfa",
+        "end": "6f0b4b38e293ca4b5090a00e43d465479d8a67f74ab6e8802632195f9fbf8720",
+        "detail": "934c440058a7f44eb61002c0c0225e581af3fe1ea8ed76a3080515f9a7783502",
+        "detail540": "c692ed5d793b2d3b333a4c46717215233358edee0012a2c5b789787b08f3ef70",
+        "settlement": "e5ac01189c86cbc2242e511e8bcf1336601ff5e8766332a57a93f36f9a3e8c2f",
+        "resized": "6f0b4b38e293ca4b5090a00e43d465479d8a67f74ab6e8802632195f9fbf8720",
+        "return": "65d7b3dbf9053a7e0dbef0b7b80d8d117d0d192e96f06a8790937ed4df718fb3",
+        "replay": "56fad47fe54da458b07a4077143d8977bf04fbcaa9d043c366a650d0103c70df",
+        "skip": "6f0b4b38e293ca4b5090a00e43d465479d8a67f74ab6e8802632195f9fbf8720",
+        "returnedAgain": "65d7b3dbf9053a7e0dbef0b7b80d8d117d0d192e96f06a8790937ed4df718fb3"
+      },
+      "errors": [],
+      "warnings": [
+        "[.WebGL-0x4e3400420e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x4e3400420e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x4e3400420e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+        "[.WebGL-0x4e3400420e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+      ],
+      "closed": "ECONNREFUSED",
+      "review": "初版七行 9px，终版 12px。对照已查看的同 SHA 画面并复看改动相位。回合、两列兵种、飘字、胜负、警示与控制键分开。常规高恢复标题。结算、缩放返回及重播跳过同图。"
+    }
+  },
+  "summary": "960×240 结算保留胜负、医院警示与明细入口，缩放保留当前回合。BOSS 新旧值、战报和播放 45/45，严格检查及测试编译通过。Cocos 本地网页合成战报 29 步、10 次点击，七行明细从 9px 提至 12px。",
+  "remaining": "仅本机合成回包。微信真机、线上战报及全量回归未验。"
+}

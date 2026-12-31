@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>铁誓 · 内城布局评审</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#161713;color:#ede7d9;font:15px/1.55 'Microsoft YaHei',sans-serif}main{max-width:960px;width:calc(100% - clamp(20px,6vw,72px));padding:24px 0 48px;margin:auto}
+header,nav,.switch,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font:600 clamp(23px,4vw,32px) 'SimSun',serif;margin:0}p{margin:8px 0 16px}button,a{border:1px solid #686556;background:#262720;border-radius:5px;padding:7px 12px;cursor:pointer;color:inherit;font:inherit;text-decoration:none}button:hover,a:hover{border-color:#f4d7a0}button[aria-pressed=true]{background:#edce91;color:#292214;border-color:#edce91}button:focus-visible,a:focus-visible{outline:2px solid #8fe3dc;outline-offset:2px}nav{margin-bottom:10px}.switch{margin:12px 0}small,footer{color:#c7c4b5}figure{margin:0;position:relative;background:#0d100d;overflow:hidden}img{width:100%;height:auto;display:block}#marks{position:absolute;inset:0;pointer-events:none}.box{position:absolute;border:1.5px solid #ffdc91;outline:1px solid #292213;outline-offset:0;border-radius:2px}.box b{position:absolute;left:-1px;top:-1px;transform:translateY(-100%);padding:1px 5px;background:#ffdc91;color:#181a16;font-size:clamp(10px,1.5vw,13px);white-space:nowrap}.sample{position:absolute;outline:1px solid #8ce2ee}.dot{position:absolute;transform:translate(-50%,-50%);background:#9feeff;border:1px solid #112832;height:7px;width:7px;border-radius:50%}#detail{display:block;min-height:54px;padding:12px 0;color:#f4d296}footer{justify-content:space-between;font-size:13px}#original{padding:4px 10px}.spacer{flex:1}label{white-space:nowrap}input{accent-color:#deb77a}@media(max-width:670px){main{padding-top:15px}button{padding:5px 9px}.switch .spacer{display:none}nav{gap:5px}header{align-items:flex-start}#detail{min-height:76px}}
+button:disabled{opacity:.55;cursor:default}.pin{position:absolute;background:#fff;outline:1px solid #402811;width:6px;height:6px;transform:translate(-50%,-50%);border-radius:50%}#marks[hidden]{display:none}
+.keep b{left:50%;transform:translate(-50%,-100%)}#focus{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0}
+#focus[hidden]{display:none}#crop{position:relative;width:min(256px,100%);aspect-ratio:2;overflow:hidden}
+#crop img{image-rendering:pixelated;position:absolute;width:3000%;max-width:none}
+#crop::after{content:"";position:absolute;left:50%;top:50%;width:3.125%;height:6.25%;outline:2px solid #fff;box-shadow:0 0 0 3px #24170c}
+#focus p{max-width:38ch}#focus nav{max-width:42ch}
+</style></head>
+<body><main><header><h1>铁誓 · 内城布局评审</h1><div aria-label="视口" id="heights" class="switch"></div></header>
+<p id="context"></p><nav id="targets" aria-label="定位建筑"></nav>
+<div class="switch"><div aria-label="存档" id="versions" class="switch" style="margin:0"></div><div class="spacer"></div><label><input id="markers" type="checkbox" checked> 显示标注</label><a id="original" target="_blank" rel="noopener">查看原图</a></div>
+<figure><img id="scene" width="960" height="600" alt=""><div id="marks"></div></figure>
+<output id="detail" aria-live="polite"></output><section id="focus" hidden aria-label="伐木场和马厩边缘点按"><div id="crop"><img id="zoomed" alt="实拍落点放大，白框标出选中的一个像素"></div>
+<div><nav id="points" aria-label="切换实测点"></nav><p id="outcome" aria-live="polite"></p></div></section><footer><span>本地 Chromium 实拍 · Cocos Creator 3.8.7</span><span>用 ← → 切换存档</span></footer></main>
+<script>
+const data = {"360":[{"src":"../city-art04-a16-20261224-run05/360-starter-art/city.png","zoom":0.6,"buildings":[{"boxes":[[452.64,25.2049,77.76,77.76]],"center":[491,99],"level":"1级"},null,null,null,null,null],"probes":[],"ray":[],"count":1},{"src":"360-partial-art/city.png","zoom":0.6,"buildings":[{"boxes":[[452.64,25.2049,77.76,77.76]],"center":[491,99],"level":"8级"},{"boxes":[[385.2595,86.8301,42.025,42.025]],"center":[406,121],"level":"1级"},{"boxes":[[632.4935,85.558,45.2211,45.2211]],"center":[655,123],"level":"1级"},null,{"boxes":[[235.6989,85.2871,46.2342,46.2342]],"center":[258,123],"level":"1级"},{"boxes":[[333.3043,248.784,13.0637,23.1725],[407.424,272.976,16.128,23.184]],"center":[376,273],"level":"1级"}],"probes":[],"ray":[],"count":8},{"src":"../city-art04-a16-20261224-run05/360-north-art/city.png","zoom":0.6,"buildings":[{"boxes":[[452.64,25.2049,77.76,77.76]],"center":[491,99],"level":"8级"},{"boxes":[[385.2595,86.8301,42.025,42.025]],"center":[406,121],"level":"1级"},{"boxes":[[632.4935,85.558,45.2211,45.2211]],"center":[655,123],"level":"1级"},{"boxes":[[428.412,157.1677,47.88,47.88]],"center":[452,201],"level":"1级"},{"boxes":[[235.6989,85.2871,46.2342,46.2342]],"center":[258,123],"level":"1级"},{"boxes":[[333.3043,248.784,13.0637,23.1725],[407.424,272.976,16.128,23.184]],"center":[376,273],"level":"1级"}],"probes":[{"type":"main_city","part":"keep","left":[476,51,483,64],"right":[484,51,488,64],"l":141,"r":103},{"type":"main_city","part":"frontTower","left":[517,67,520,81],"right":[521,67,524,81],"l":138,"r":122},{"type":"barracks","part":"barracks","left":[390,109,400,114],"right":[411,110,417,116],"l":119,"r":74},{"type":"warehouse","part":"warehouse","left":[639,107,652,112],"right":[657,110,667,113],"l":126,"r":78},{"type":"academy","part":"academy","left":[458,174,462,183],"right":[463,174,466,183],"l":125,"r":95},{"type":"farm","part":"farm","left":[252,112,256,118],"right":[257,112,260,117],"l":154,"r":84}],"ray":[[500.78438,85.49925],[508.53,94.53581],[520.3125,103.6875]],"count":15},{"src":"../city-art04-a16-20261224-run05/360-mixed-wing/city.png","zoom":0.6,"buildings":[{"boxes":[[452.64,25.2049,77.76,77.76]],"center":[491,99],"level":"8级"},{"boxes":[[585.514,166.8255,53.932,53.932]],"center":[612,211],"level":"1级"},{"boxes":[[289.032,187.9894,50.16,50.16]],"center":[314,229],"level":"1级"},{"boxes":[[541.728,165.4358,40.128,40.128]],"center":[561,202],"level":"1级"},{"boxes":[[678.4493,169.2484,47.7734,47.7734]],"center":[702,209],"level":"1级"},{"boxes":[[333.3043,248.784,13.0637,23.1725],[407.424,272.976,16.128,23.184]],"center":[376,273],"level":"1级"}],"probes":[],"ray":[],"count":15},{"src":"../city-art04-a16-20261224-run05/360-south-wing/city.png","zoom":0.6,"buildings":[{"boxes":[[452.64,25.2049,77.76,77.76]],"center":[491,99],"level":"8级"},{"boxes":[[663.85,88.4895,53.932,53.932]],"center":[690,133],"level":"1级"},{"boxes":[[283.8826,179.6232,40.8748,40.8748]],"center":[304,213],"level":"1级"},{"boxes":[[621.7513,102.0955,41.3614,41.3614]],"center":[642,140],"level":"1级"},{"boxes":[[538.729,223.6175,46.1261,46.1261]],"center":[561,262],"level":"1级"},{"boxes":[[333.3043,248.784,13.0637,23.1725],[407.424,272.976,16.128,23.184]],"center":[376,273],"level":"1级"}],"probes":[],"ray":[],"count":15}],"540":[{"src":"../city-art04-a16-20261224-run05/540-starter-art/city.png","zoom":0.95,"buildings":[{"boxes":[[439.3568,36,117.7663,117.7663]],"center":[498,148],"level":"1级"},null,null,null,null,null],"probes":[],"ray":[],"count":1},{"src":"540-partial-art/city.png","zoom":0.95,"buildings":[{"boxes":[[439.3568,36,117.7663,117.7663]],"center":[498,148],"level":"8级"},{"boxes":[[329.9942,128.481,66.5395,66.5395]],"center":[363,183],"level":"1级"},{"boxes":[[721.448,126.4669,71.6,71.6]],"center":[757,186],"level":"1级"},null,{"boxes":[[93.1899,126.0379,73.2042,73.2042]],"center":[129,187],"level":"1级"},{"boxes":[[247.7318,384.908,20.6842,36.6898],[365.088,423.212,25.536,36.708]],"center":[316,423],"level":"1级"}],"probes":[],"ray":[],"count":8},{"src":"../city-art04-a16-20261224-run05/540-north-art/city.png","zoom":0.95,"buildings":[{"boxes":[[439.3568,36,117.7663,117.7663]],"center":[498,148],"level":"8级"},{"boxes":[[329.9942,128.481,66.5395,66.5395]],"center":[363,183],"level":"1级"},{"boxes":[[721.448,126.4669,71.6,71.6]],"center":[757,186],"level":"1级"},{"boxes":[[398.319,239.8488,75.81,75.81]],"center":[436,309],"level":"1级"},{"boxes":[[93.1899,126.0379,73.2042,73.2042]],"center":[129,187],"level":"1级"},{"boxes":[[247.7318,384.908,20.6842,36.6898],[365.088,423.212,25.536,36.708]],"center":[316,423],"level":"1级"}],"probes":[{"type":"main_city","part":"keep","left":[475,76,486,95],"right":[487,76,492,95],"l":138,"r":103},{"type":"main_city","part":"frontTower","left":[538,99,541,120],"right":[543,99,547,120],"l":149,"r":113},{"type":"barracks","part":"barracks","left":[338,164,353,172],"right":[370,165,381,174],"l":117,"r":72},{"type":"warehouse","part":"warehouse","left":[732,160,753,168],"right":[760,165,777,170],"l":128,"r":76},{"type":"academy","part":"academy","left":[445,267,451,280],"right":[453,267,458,280],"l":133,"r":91},{"type":"farm","part":"farm","left":[119,168,125,178],"right":[127,168,132,177],"l":148,"r":83}],"ray":[[512.27075,127.31489],[524.00138,141.00062],[543.82813,155.17187]],"count":15},{"src":"../city-art04-a16-20261224-run05/540-mixed-wing/city.png","zoom":0.95,"buildings":[{"boxes":[[439.3568,36,117.7663,117.7663]],"center":[498,148],"level":"8级"},{"boxes":[[647.0638,255.1404,85.3924,85.3924]],"center":[689,325],"level":"1级"},{"boxes":[[177.634,288.6498,79.42,79.42]],"center":[217,355],"level":"1级"},{"boxes":[[577.736,252.9399,63.536,63.536]],"center":[609,311],"level":"1级"},{"boxes":[[794.2114,258.9766,75.6413,75.6413]],"center":[832,322],"level":"1级"},{"boxes":[[247.7318,384.908,20.6842,36.6898],[365.088,423.212,25.536,36.708]],"center":[316,423],"level":"1级"}],"probes":[],"ray":[],"count":15},{"src":"../city-art04-a16-20261224-run05/540-south-wing/city.png","zoom":0.95,"buildings":[{"boxes":[[439.3568,36,117.7663,117.7663]],"center":[498,148],"level":"8级"},{"boxes":[[771.0958,131.1084,85.3924,85.3924]],"center":[813,201],"level":"1级"},{"boxes":[[169.4808,275.4034,64.7184,64.7184]],"center":[201,329],"level":"1级"},{"boxes":[[704.4396,152.6512,65.4889,65.4889]],"center":[737,212],"level":"1级"},{"boxes":[[572.9875,345.061,73.033,73.033]],"center":[609,406],"level":"1级"},{"boxes":[[247.7318,384.908,20.6842,36.6898],[365.088,423.212,25.536,36.708]],"center":[316,423],"level":"1级"}],"probes":[],"ray":[],"count":15}],"600":[{"src":"../city-art04-a16-20261224-run05/600-starter-art/city.png","zoom":0.95,"buildings":[{"boxes":[[416.7531,36,162.9737,162.9737]],"center":[498,191],"level":"1级"},null,null,null,null,null],"probes":[],"ray":[],"count":1},{"src":"600-partial-art/city.png","zoom":0.95,"buildings":[{"boxes":[[416.7531,36,162.9737,162.9737]],"center":[498,191],"level":"8级"},{"boxes":[[329.9942,171.481,66.5395,66.5395]],"center":[363,226],"level":"1级"},{"boxes":[[721.448,169.4669,71.6,71.6]],"center":[757,229],"level":"1级"},null,{"boxes":[[93.1899,169.0379,73.2042,73.2042]],"center":[129,230],"level":"1级"},{"boxes":[[247.7318,427.908,20.6842,36.6898],[365.088,466.212,25.536,36.708]],"center":[316,466],"level":"1级"}],"probes":[],"ray":[],"count":8},{"src":"../city-art04-a16-20261224-run05/600-north-art/city.png","zoom":0.95,"buildings":[{"boxes":[[416.7531,36,162.9737,162.9737]],"center":[498,191],"level":"8级"},{"boxes":[[329.9942,171.481,66.5395,66.5395]],"center":[363,226],"level":"1级"},{"boxes":[[721.448,169.4669,71.6,71.6]],"center":[757,229],"level":"1级"},{"boxes":[[398.319,282.8488,75.81,75.81]],"center":[436,352],"level":"1级"},{"boxes":[[93.1899,169.0379,73.2042,73.2042]],"center":[129,230],"level":"1级"},{"boxes":[[247.7318,427.908,20.6842,36.6898],[365.088,466.212,25.536,36.708]],"center":[316,466],"level":"1级"}],"probes":[{"type":"main_city","part":"keep","left":[467,91,481,118],"right":[483,91,490,118],"l":138,"r":105},{"type":"main_city","part":"frontTower","left":[553,124,557,153],"right":[561,124,566,153],"l":145,"r":114},{"type":"barracks","part":"barracks","left":[338,207,353,215],"right":[370,208,381,217],"l":117,"r":72},{"type":"warehouse","part":"warehouse","left":[732,203,753,211],"right":[760,208,777,213],"l":128,"r":76},{"type":"academy","part":"academy","left":[445,310,451,323],"right":[453,310,458,323],"l":133,"r":91},{"type":"farm","part":"farm","left":[119,211,125,221],"right":[127,211,132,220],"l":148,"r":83}],"ray":[[517.65679,162.36828],[533.8905,181.30761],[543.82813,198.17187]],"count":15},{"src":"../city-art04-a16-20261224-run05/600-mixed-wing/city.png","zoom":0.95,"buildings":[{"boxes":[[416.7531,36,162.9737,162.9737]],"center":[498,191],"level":"8级"},{"boxes":[[647.0638,298.1404,85.3924,85.3924]],"center":[689,368],"level":"1级"},{"boxes":[[177.634,331.6498,79.42,79.42]],"center":[217,398],"level":"1级"},{"boxes":[[577.736,295.9399,63.536,63.536]],"center":[609,354],"level":"1级"},{"boxes":[[794.2114,301.9766,75.6413,75.6413]],"center":[832,365],"level":"1级"},{"boxes":[[247.7318,427.908,20.6842,36.6898],[365.088,466.212,25.536,36.708]],"center":[316,466],"level":"1级"}],"probes":[],"ray":[],"count":15},{"src":"../city-art04-a16-20261224-run05/600-south-wing/city.png","zoom":0.95,"buildings":[{"boxes":[[416.7531,36,162.9737,162.9737]],"center":[498,191],"level":"8级"},{"boxes":[[771.0958,174.1084,85.3924,85.3924]],"center":[813,244],"level":"1级"},{"boxes":[[169.4808,318.4034,64.7184,64.7184]],"center":[201,372],"level":"1级"},{"boxes":[[704.4396,195.6512,65.4889,65.4889]],"center":[737,255],"level":"1级"},{"boxes":[[572.9875,388.061,73.033,73.033]],"center":[609,449],"level":"1级"},{"boxes":[[247.7318,427.908,20.6842,36.6898],[365.088,466.212,25.536,36.708]],"center":[316,466],"level":"1级"}],"probes":[],"ray":[],"count":15}]}
+const types = ["main_city","barracks","warehouse","academy","farm","wall"]
+const names = ["主堡","兵营","仓库","学院","农田","西南门"]
+const $ = id => document.getElementById(id)
+const edge = {"360":{"src":"overlap/360/city.png","samples":[{"point":[352,141],"selected":true},{"point":[353,141],"selected":false},{"point":[359,141],"selected":false},{"point":[360,141],"selected":false},{"point":[341,119],"selected":true},{"point":[355,161],"selected":true}]},"540":{"src":"overlap/540/city.png","samples":[{"point":[278,214],"selected":true},{"point":[279,214],"selected":false},{"point":[288,214],"selected":false},{"point":[289,214],"selected":false},{"point":[260,179],"selected":true},{"point":[281,245],"selected":true}]},"600":{"src":"overlap/600/city.png","samples":[{"point":[278,257],"selected":true},{"point":[279,257],"selected":false},{"point":[288,257],"selected":false},{"point":[289,257],"selected":false},{"point":[260,222],"selected":true},{"point":[281,288],"selected":true}]}}
+const state = {height:600,version:2,target:-1,point:0}
+const edgeNames = ['铭牌末列','铭牌外侧','地块末列','地块外侧','伐木场实色','马厩实色']
+const saves = ['新号','半城','北城','混合','南城']
+const descriptions = [
+  '主堡居高台。蓝点沿门槛、短阶下沿和长阶首沿标出下行方向。',
+  '兵营位于主堡西侧，双坡屋面下悬红旗。西边的木棚是伐木场。',
+  '仓库靠东侧林坡，宽石拱落在通往高台的支路旁。',
+  '学院尖塔在主路西侧，院墙伸向路肩，铭牌留在路外。',
+  '农田在西北林缘，低矮的小屋、麦垄和木篱勾出外沿。',
+  '西南门的两座塔共用一处城墙实例，石路从中穿过。'
+]
+function choices(id, field, labels) {
+  for (const [value, text] of labels) {
+    const button = document.createElement('button')
+    button.textContent = text
+    button.dataset.field = field
+    button.value = value
+    button.onclick = () => { state[field] = value; render() }
+    $(id).append(button)
+  }
+}
+choices('points','point',edgeNames.map((label,i)=>[i,label]))
+choices('heights','height',[600,540,360].map(h=>[h,'960 × '+h]))
+choices('targets','target',[[-1,'全景'],...names.map((n,i)=>[i,n]),[6,'重叠边界']])
+choices('versions','version',saves.map((label,i)=>[i,label]))
+function rect(cls, [x,y,w,h], caption) {
+  const box = document.createElement('div')
+  box.className = cls
+  Object.assign(box.style,{left:x/9.6+'%',top:y/state.height*100+'%',width:w/9.6+'%',height:h/state.height*100+'%'})
+  if(caption){const label=document.createElement('b');label.textContent=caption;box.append(label)}
+  $('marks').append(box)
+}
+function render() {
+  const {height,version} = state
+  const frame = data[height][version]
+  if (state.target===6 ? version!==2 : !frame.buildings[state.target]) state.target = -1
+  const target = state.target
+  for (const el of document.querySelectorAll('button')) {
+    const i = Number(el.value)
+    el.setAttribute('aria-pressed',String(state[el.dataset.field]===i))
+    el.disabled = el.dataset.field==='target' && i>=0 && (i===6 ? version!==2 : !frame.buildings[i])
+  }
+  $('context').textContent=saves[version]+' · 已建 '+frame.count+' 栋 · 默认镜头 '+frame.zoom+' 倍'
+  const detail=target===6
+  const src=detail?edge[height].src:frame.src
+  $('scene').src=src
+  $('scene').height=height
+  $('original').href=src
+  $('scene').alt=saves[version]+'，960 × '+height+'，内城实拍'
+  $('marks').replaceChildren()
+  $('marks').hidden=!$('markers').checked
+  frame.buildings.forEach((b,i)=>{
+    if (!b || (target!==-1 && target!==i)) return
+    b.boxes.forEach((box,j)=>rect(i===0?'box keep':'box',box,i===5?(j?'东塔':'西塔'):names[i]))
+  })
+  let text='金框显示建筑贴图边界。点选建筑，查看基座中心的实际点击位置。'
+  if (version===0) text='新号仅有主堡。西南门两翼的静态墙段没有城防功能，路边保留空地。'
+  $('focus').hidden=!detail || !$('markers').checked
+  if (detail) {
+    const {point:[x,y],selected}=edge[height].samples[state.point]
+    const route=['铭牌','地块','地块','舞台','舞台','舞台'][state.point]
+    const result=selected?(state.point===5?'选中马厩':'选中伐木场'):'未选中建筑'
+    rect('pin',[x,y,6,6])
+    $('zoomed').src=src
+    $('zoomed').style.left=((16-x)*100/32)+'%'
+    $('zoomed').style.top=((8-y)*100/16)+'%'
+    $('outcome').textContent='实点 ('+x+', '+y+') 由'+route+'接收，'+result+'。'
+    text='伐木场与马厩的外框共用一行透明像素。切换落点，白框内显示对应的原图像素。'
+  } else if (target!==-1) {
+    const b=frame.buildings[target]
+    const [x,y]=b.center
+    rect('pin',[x,y,6,6])
+    text=names[target]+' '+b.level+'，白点为基座中心，实点命中自身。'
+    if (version===2) text+=' '+descriptions[target]
+    if (target===0) for (const point of frame.ray) rect('dot',[...point,7,7])
+    for (const p of frame.probes.filter(v=>v.type===types[target])) {
+      for (const [a,b,c,d] of [p.left,p.right]) rect('sample',[a,b,c-a,d-b])
+      text+=' '+(p.part==='frontTower'?'前塔':names[target])+'左、右立面亮度 '+p.l+' / '+p.r+'。'
+    }
+  }
+  $('detail').textContent=$('markers').checked?text:''
+}
+$('markers').onchange=render
+window.addEventListener('keydown',e=>{
+  if (!['ArrowLeft','ArrowRight'].includes(e.key)) return
+  e.preventDefault()
+  state.version=(state.version+(e.key==='ArrowRight'?1:-1)+saves.length)%saves.length
+  render()
+})
+render()
+</script></body></html>

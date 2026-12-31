@@ -1,0 +1,260 @@
+{
+  "task": "#2835 C215 CITY-ART-05",
+  "parent": "ce37b22b6aaa5f25b5b8cf4f54559e55b3b54cf2",
+  "build": {
+    "source": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+    "inputs": 8,
+    "outputs": 6,
+    "main": "33781BE4E4324956E7DDA15B29E73F0CCC2447E07D385F38703F06ED3AA592B1",
+    "wrapper": 0,
+    "raw": 36,
+    "missing": 0,
+    "profiler": false
+  },
+  "runtime": {
+    "node": "v20.13.0",
+    "browser": "Playwright Chromium headless",
+    "playwright": "root package lock 1.63.0",
+    "chromium": "153.0.8010.12"
+  },
+  "manifest": {
+    "path": "..\\ironoath-layout-01a28c8e\\build-a16\\client\\build\\web-mobile",
+    "fileCount": 340,
+    "manifestSha256": "624cd653d3c3e08186c84bd78efd46f1d40c4c3526851de61949e2957d91613d",
+    "sourceInputs": {
+      "client/assets/scripts/game/city/CitySceneAnchors.ts": "19de83b85eee3beec64e5a39a53be9d14deb6a34f9d7e04e33ecee011d9252b0",
+      "client/assets/scripts/scene/CityPanelView.ts": "f5a51bb7fe49757590046d4f18e2262f6417dbfbf9c007cfdc060ec802ef736f",
+      "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+      "client/assets/scripts/scene/GameBootstrap.ts": "d98e207e653d39dbd8f5344a4aa8558eb6363f106688bfe3a7f3d696e0c3972b",
+      "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+      "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+      "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+      "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+    }
+  },
+  "inputs": [
+    {
+      "Hash": "19DE83B85EEE3BEEC64E5A39A53BE9D14DEB6A34F9D7E04E33ECEE011D9252B0",
+      "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\game\\city\\CitySceneAnchors.ts"
+    },
+    {
+      "Hash": "F5A51BB7FE49757590046D4F18E2262F6417DBFBF9C007CFDC060EC802EF736F",
+      "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\scene\\CityPanelView.ts"
+    },
+    {
+      "Hash": "77490E557326348C0078EE8E28937DF02942F8F0C62146379180F14F03C24695",
+      "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\scene\\GuideView.ts"
+    },
+    {
+      "Hash": "D98E207E653D39DBD8F5344A4AA8558EB6363F106688BFE3A7F3D696E0C3972B",
+      "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\scene\\GameBootstrap.ts"
+    },
+    {
+      "Hash": "CFB459C3F946B1A97AC48D4B5ADC79C9566A7FE8E6FE6045AE6658CAD8F0E9DD",
+      "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\game\\ui\\GuideLayout.ts"
+    },
+    {
+      "Hash": "50409033D9FF3467A11B8114A800075FEE447394D5D84856E7C63E9CF0C972FD",
+      "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\scene\\ArtCatalog.ts"
+    },
+    {
+      "Hash": "2CB1A7AB46BEA2FC99B90953723B4FBC64AE203DA40A9A5A6B46B4F19BEEEC82",
+      "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\game\\city\\CityPanel.ts"
+    },
+    {
+      "Hash": "DECA13A1F8494D68FE1D91EF5B33CCE0C67E2EB0B20B8E8980D3F58F15F70DC4",
+      "Path": "D:\\tmp\\ironoath-layout-01a28c8e\\build-a16\\client\\assets\\scripts\\game\\art\\ArtFamilies.ts"
+    }
+  ],
+  "bundle": [
+    {
+      "Path": "index.html",
+      "Hash": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC"
+    },
+    {
+      "Path": "application.js",
+      "Hash": "359F85DD922E2568AA991AF95A5C356A0102042C8918252987BFBD37F2153EB2"
+    },
+    {
+      "Path": "assets/main/index.js",
+      "Hash": "33781BE4E4324956E7DDA15B29E73F0CCC2447E07D385F38703F06ED3AA592B1"
+    },
+    {
+      "Path": "assets/main/config.json",
+      "Hash": "2056597CA3397EA841EAE37084BA5465DAC8587251B19C0EA2700AB477ADB85A"
+    },
+    {
+      "Path": "assets/resources/config.json",
+      "Hash": "10F583F83EE8B0FC962DC1F2FF463249AE9E4CF31DA7E397B042B8A6C741A202"
+    },
+    {
+      "Path": "assets/internal/config.json",
+      "Hash": "ED5FE4286AC7CCC8BC08188296502480F98CF956E74DC04780AFA9B58FC60385"
+    }
+  ],
+  "scope": "Local Chromium Web Mobile with synthetic HTTP/WS on a test-profile partial city. Fixture uses host clock for city reads. No client time overrides.",
+  "baseline": {
+    "archive": "tmp/city-art04-a16-20261224-run05",
+    "receipt": "a535260dd6a717f5f4b673f6e359febb33b2656f08d0cb10839bcc81d84eab6a",
+    "comparison": "tmp/city-art05-a16-20261223-run01",
+    "transactions": "1790a54edfdffddab5a546b3404a63eb375ae35a5c61d6f5c06ce34a22678257"
+  },
+  "totals": {
+    "states": 57,
+    "images": 111,
+    "cityClicks": 75,
+    "dismissals": 15,
+    "drags": 12,
+    "writes": 24,
+    "rejected": 9,
+    "http": 411,
+    "fallbackGets": 180,
+    "clock": 12,
+    "rejectedClockControls": 12
+  },
+  "actions": "transactions.json",
+  "observations": [
+    "三档 19 帧的队列、资源、选中、地块、详情和回执均与 #2823 同口径。取消建造模式和退出建筑选择零写入。确认取消在建后，马厩移除，兵营留一级，各退回投入的六成。",
+    "升级、建造、收取各有成功或预期拒绝。模拟拒绝 3004 来自特意保留的过期可收取画面，服务拒绝后未升级。",
+    "每档马厩与兵营各两次 GET。API 取上整，面板依照视图偏移取下整。记录同次 update 起点、after-draw 终点、实际画布和时差，文字与进度均在时间区间内。错误计时 12/12 被拦。"
+  ],
+  "firstRed": {
+    "next": 2836,
+    "description": "三档收取成功时 SettingsHint 底板盖住详情栏升级按钮。",
+    "evidence": [
+      "360/collect.png",
+      "540/collect.png",
+      "600/collect.png"
+    ]
+  },
+  "commands": [
+    "node <archive>/verify-actions.mjs <C215> <empty capture dir> 360",
+    "node <archive>/verify-actions.mjs <C215> <same dir> 540 600",
+    "node <archive>/audit-actions.mjs <archive>"
+  ],
+  "limitations": "GET 回退已单列。#2749 exit1 PARTIAL_NOT_ACCEPTED 封存。旧客户端二进制经济 A/B、微信 release、真实服务、玩家库及真机未验。",
+  "files": {
+    "360/00-offline-report-01-before-dismiss.png": "e97fc724a4e6caf17e6fd675bdfcc52f0bcb5cb86574bd16b7026294a9482e6c",
+    "360/00-offline-report-01-dismissed.png": "0381748a5d39acb3b4da78a828afd410b58d0d1eee776632b0785dfc64d48026",
+    "360/00-offline-report-02-before-dismiss.png": "1942ca0c6ec4d98c69d29de72c2d23385559f06d266f184798261b0d524f358b",
+    "360/00-offline-report-02-dismissed.png": "b5b8d535ccbb7d5cbcae13877d56aae95218958ed9b2c0038a7aa3dac3c1c7fa",
+    "360/00-offline-report-03-before-dismiss.png": "46c5790a1e01ff70ac9a6116fa3d2caae138733817c8f285666404a7b9bb28ab",
+    "360/00-offline-report-03-dismissed.png": "b5b8d535ccbb7d5cbcae13877d56aae95218958ed9b2c0038a7aa3dac3c1c7fa",
+    "360/00-offline-report-04-before-dismiss.png": "511143f10346dd368c962cea6fbc5206a5898d73f1f7a756478e723b952295d3",
+    "360/00-offline-report-04-dismissed.png": "4fa216f515c9605e0d72f92be673adfd9eba0274099db284e8cee27530018bce",
+    "360/00-offline-report-05-before-dismiss.png": "b0ec2630f8cddc896c17e8079a7367f2f4d81b29bfc55fd494e379c2016fb58e",
+    "360/00-offline-report-05-dismissed.png": "4fa216f515c9605e0d72f92be673adfd9eba0274099db284e8cee27530018bce",
+    "360/barracks-selected.png": "b98a50b8dcd0ba665ad4fd4defe2d194f61185f14e1edb782a3cf91610b7e542",
+    "360/build-after-drag.png": "c1c5852063b61a24259a6fe3316f807af5409a3fde4cd44b28c8977c5a74c126",
+    "360/build-rejected-after-drag.png": "f8de590933f233fb49e10f5ad4d0fd5fee25f75618ef0d4c69b332c9c59a0c88",
+    "360/build-rejected.png": "67e552709ca65490ed9dd7f502603ec29acefebbe11b98c09b0da59b005f61e4",
+    "360/build.png": "fda299340d946ce910068a7376bdacd8cd0749d9ba72022e37968da42d4db328",
+    "360/cancel-build.png": "84dd2c795fa26c8aad59606ee5594f7ff49dd3ff5ec07824b34f0180f444711f",
+    "360/cancel-upgrade.png": "922dc552be1cfb883fb5d774f5b62a450c950916915a53afb3915c9e37d78672",
+    "360/city-art-05-report.actual.json": "f54ee88858f1fe249f2e0cef098852328eae461aa7fff54c670386c2add0a57f",
+    "360/clock-barracks-first.png": "e58e2ff3235d4e384781572daf7392ab24cc96447f49065a512d7be811bfd17a",
+    "360/clock-barracks-second.png": "c7743e9fce0eeaab5548fb9138dcb9d90c2994dc36dc15d2eae035032a53169b",
+    "360/clock-stable-first.png": "9c9e71a15d96d5013b9e3b549ab83f80e2c490a4e1ed753b47eee46dc5e43050",
+    "360/clock-stable-second.png": "32e10a8a043debfe84efe57ef6371bffefe62e047a274cd25454e45b4bb39e18",
+    "360/collect-rejected-selected.png": "f96a5a1c63bbdc4a81c110fc03404b8cebf8fc61dbcfab99f94e53f212f8b4ee",
+    "360/collect-rejected.png": "096bacfa99461f9c938ec23cbeec9797092fb6702e7fee2878e837d7a7483913",
+    "360/collect-selected.png": "f96a5a1c63bbdc4a81c110fc03404b8cebf8fc61dbcfab99f94e53f212f8b4ee",
+    "360/collect.png": "4a3cf0713ba20f7177c7ca2cf64acf5c25b79c7f4f899b956b0a4995cb02ece4",
+    "360/exit-build.png": "0381748a5d39acb3b4da78a828afd410b58d0d1eee776632b0785dfc64d48026",
+    "360/exit-picker-after-drag.png": "c1c5852063b61a24259a6fe3316f807af5409a3fde4cd44b28c8977c5a74c126",
+    "360/exit-picker.png": "0381748a5d39acb3b4da78a828afd410b58d0d1eee776632b0785dfc64d48026",
+    "360/exit.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "360/initial.png": "0381748a5d39acb3b4da78a828afd410b58d0d1eee776632b0785dfc64d48026",
+    "360/picker.png": "3f7fae32c9aeac0136ccbfed318d8c249d2ffdea6e37f96e5cd45d23c89c1eb8",
+    "360/reselect-after-drag.png": "4b627d00e2e9aebc1cb8b467afb219882470f07cc4b40b65cd3d900c45205ddc",
+    "360/select-plot.png": "c74673d9ea04ff33d51e05d127a945ea6b3139ab01ced1bcbf0821441ee5975e",
+    "360/stable-selected.png": "4c7454d908bc9e4245aec5eb95f6874016e9663047c364e964c91365b32e2cf5",
+    "360/stable-slot-reopened.png": "0ec74168de2d8b8a4af63654a28e2a84303e255ecd10faa851a0828f97a05f8f",
+    "360/upgrade-rejected-selected.png": "7c4c845628407c307ac1acdb73d0de658a3fe0017bda225f874c1f70d35e7a1b",
+    "360/upgrade-rejected.png": "e2a0893b3be632838402a562aaac74befb2643944953562c185597efe14d6c13",
+    "360/upgrade.png": "981a983bc7d5ca1aa7e2f8543180f8ecf7d15c358c5fe370eb453bf7717fbb9c",
+    "540/00-offline-report-01-before-dismiss.png": "0cc820a4a06943cbfe706110a0bac0e052a668bdd61dd08c65ed220b14075fff",
+    "540/00-offline-report-01-dismissed.png": "0b112ef1639ae3576d4f669376503813989ec3fa0eaa0b9165676e36032bc22d",
+    "540/00-offline-report-02-before-dismiss.png": "55c87c7e125ec011837704b9f27a3c3016b71e94b7f497ae8e645d6429a5183a",
+    "540/00-offline-report-02-dismissed.png": "34ba3f020a1d85f8512934b86047bd4af0a5183b1d11d4896027e3dd507bacbf",
+    "540/00-offline-report-03-before-dismiss.png": "a8d951813e273f6136a4fe903863e7acea595b13ae6091441b0f00d09d8fe782",
+    "540/00-offline-report-03-dismissed.png": "34ba3f020a1d85f8512934b86047bd4af0a5183b1d11d4896027e3dd507bacbf",
+    "540/00-offline-report-04-before-dismiss.png": "e4346c2f66e179d9b5dc8320bd95573888b3d13587f8dabf9117fb6f76e5a290",
+    "540/00-offline-report-04-dismissed.png": "f0a5415ebdef4df452f66d5ad4e9dacb3c3b9920400770a549a2b512df6a01a8",
+    "540/00-offline-report-05-before-dismiss.png": "e4346c2f66e179d9b5dc8320bd95573888b3d13587f8dabf9117fb6f76e5a290",
+    "540/00-offline-report-05-dismissed.png": "f0a5415ebdef4df452f66d5ad4e9dacb3c3b9920400770a549a2b512df6a01a8",
+    "540/barracks-selected.png": "63645134f719b4728f05546561c1437722e46fbe29ba2e9d8ac4f17b3d57da3c",
+    "540/build-after-drag.png": "83751e88e22b9d33ffd60a03eb7fa9c826b9cdec6a30d4dc4ddc9bcbd3360cc4",
+    "540/build-rejected-after-drag.png": "1f86dc5bfd73ff7fb9429dae7406ba979f3cd05ca084cd7713f61e6b2b2af5bb",
+    "540/build-rejected.png": "23be49b2412b6cb40e2df0259ef30db0a303a921c186d6664b7acbeff5f8633c",
+    "540/build.png": "0f20ec3cd9267b0f354d7a2c6dbe5fa33cb1216d7b799c2d50af13ebe19a05dd",
+    "540/cancel-build.png": "8229db9ab219c432ec57a351575e39242662fb7d0871a2441a107dad58989e71",
+    "540/cancel-upgrade.png": "a476702a83f50275c9d7ef595e982b00ea0d74a86509ac56eba27cf6fc847ff2",
+    "540/city-art-05-report.actual.json": "02750a0f61bf278244abfcf26126e6ac942611adabf4fdb4bd062a4a573e328c",
+    "540/clock-barracks-first.png": "20fea996ad95952d8465f96f5afe4e20f49d9f80c36e1a09afbaedcb1a54f495",
+    "540/clock-barracks-second.png": "f979a0e3e44b1959aab4963312847b5b4170e4fa9f38ee966541da0d972d8891",
+    "540/clock-stable-first.png": "beaa057b398c7ec3f62e3411f5a388669acf80d2cdfb790b3f3ae71ae855631c",
+    "540/clock-stable-second.png": "def8cecce1fc43b98e4e3a53b9b9679ad0abaf33b5887777aebda31d32a4bb27",
+    "540/collect-rejected-selected.png": "cd751fa5b3ac6d10cfe5f0cb3a3c736a93dc6537ec851ac91fd10d5af996d7a7",
+    "540/collect-rejected.png": "e792d0aa117d9e41c031238aa28beff3b4f4eb360dee98e7b30e5cd34a6595f4",
+    "540/collect-selected.png": "cd751fa5b3ac6d10cfe5f0cb3a3c736a93dc6537ec851ac91fd10d5af996d7a7",
+    "540/collect.png": "8d34d33a77f17523a5dc8b4a796828d6fa48ed16d3eb416a83ffc48c406a1326",
+    "540/exit-build.png": "0b112ef1639ae3576d4f669376503813989ec3fa0eaa0b9165676e36032bc22d",
+    "540/exit-picker-after-drag.png": "83751e88e22b9d33ffd60a03eb7fa9c826b9cdec6a30d4dc4ddc9bcbd3360cc4",
+    "540/exit-picker.png": "42495f1c897cba86d3c446feb75612ae67133d450598e344dc77054b206aac84",
+    "540/exit.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "540/initial.png": "0b112ef1639ae3576d4f669376503813989ec3fa0eaa0b9165676e36032bc22d",
+    "540/picker.png": "5eba43450486da34eada797d524726376db8b0318be177908055b32a5ca388e5",
+    "540/reselect-after-drag.png": "1f1a2ac9e2df6d9eba4b69912752c28d7d2b0c7e60a5c80067105d2cb9ee853c",
+    "540/select-plot.png": "784d07d20bca23e29ae93c51bc6c644b75f69c1c9d6b21edb4cfa77cf071d87d",
+    "540/stable-selected.png": "a7d574ed7265de09a844761a81f9659ccdfa7980b6530db1521af57fb1579565",
+    "540/stable-slot-reopened.png": "eb1f949db0fb744bc281d3f74d444300880cbf6af4b9ac00f1ffe03236ca131d",
+    "540/upgrade-rejected-selected.png": "a4b34fad6c63e2ff149773fe9d0a0c933c7b01bad91cdeada1750fa72717e8b3",
+    "540/upgrade-rejected.png": "50ee4049f410cdd0e5b3550335bf9cb7900108abf319f22e90e068576fc16895",
+    "540/upgrade.png": "902e8f36a03809e9fe159eb7de2844c96472d13b4ae863fdc3880e6a2c661e7d",
+    "600/00-offline-report-01-before-dismiss.png": "e254bff72609b535dcbec746e4159dd76cfe624ddc852e930e14660187e2f82d",
+    "600/00-offline-report-01-dismissed.png": "f9550602e1610f4d7f0bee844bd7e8b2184a60df5dae5b57eb223348c4fe74ba",
+    "600/00-offline-report-02-before-dismiss.png": "e744cb18d8f0719b0153e232b628d402f9d883eddfd517ca6cd45a89eb97c9aa",
+    "600/00-offline-report-02-dismissed.png": "2585df11814933dbcc451514b764b7d5e471b03c70ba5c91bf34fe7e361eb01b",
+    "600/00-offline-report-03-before-dismiss.png": "dfb0b26091b5598345cab77709cd0ab7668bc43c8114995b96be8550fba82331",
+    "600/00-offline-report-03-dismissed.png": "2585df11814933dbcc451514b764b7d5e471b03c70ba5c91bf34fe7e361eb01b",
+    "600/00-offline-report-04-before-dismiss.png": "b3836fddfd15205baf0f28b72db2564a73ed7df858aef60eb137e239a63c0429",
+    "600/00-offline-report-04-dismissed.png": "136826eaa960f410b18e18fe77814ff377db946f6068c05fda7ab1a6eecee04b",
+    "600/00-offline-report-05-before-dismiss.png": "51f69a7741283ba0a3dffc90946f37aa8571557cc2f2850c60cd52cb892d14b0",
+    "600/00-offline-report-05-dismissed.png": "136826eaa960f410b18e18fe77814ff377db946f6068c05fda7ab1a6eecee04b",
+    "600/barracks-selected.png": "7a83db2076096ea5ac16a2d5de16efb26876581ec2635010c70807f7d13e2418",
+    "600/build-after-drag.png": "2416906d982e1813eb0a13c5a19dbee18af03b66862c24e41cab1cd0b1d9aac8",
+    "600/build-rejected-after-drag.png": "8ffb529797cebd8672c09100fca91f7280d1cc164d456abc2ebd1f105029b0a9",
+    "600/build-rejected.png": "417a09effd61baa12dde81224d5b2b998113365e6d1a765da2ed9912884c5651",
+    "600/build.png": "0ccb4976a19ea7a24797429833b455fcd5b9544c855bd7d755abaa9703b15622",
+    "600/cancel-build.png": "bfbf3025f0543a71266584009133d2cd6c5d377612d3eb2bc0582ac350993c60",
+    "600/cancel-upgrade.png": "6fc196f907ee72d8063af75e573e17c56c6326277152a0d46fc36ab71c2de3db",
+    "600/city-art-05-report.actual.json": "0298ab7d5a6750dbb9e01e326e6727a18884706253128b7d1c18095ff755e539",
+    "600/clock-barracks-first.png": "c76be0c525c18d7c4c3797a82249b1de02c692dbfe5efaa9beffbefc81ad33f3",
+    "600/clock-barracks-second.png": "4e5f29f62b0dbbd69042c69bde3fb6377a9509035102f92bd2c4f3c5e32bce0e",
+    "600/clock-stable-first.png": "1a97b0bc982a4268fd0aa7fa39b7709b23eced5e0101286409f54e31ccde6cd6",
+    "600/clock-stable-second.png": "6c13f30ff64d7294b3fc01ae27bac97f1b2a0248a54094f43560d8f34f60f98e",
+    "600/collect-rejected-selected.png": "a1b04a51af2c27e1637330cee8e49892257ad746eab9f50f49cbdc5d611cf03d",
+    "600/collect-rejected.png": "ba5574c09d12541e90ea846e7b6adda978bbdabdcfcbabc1159cd882ecb95d00",
+    "600/collect-selected.png": "a1b04a51af2c27e1637330cee8e49892257ad746eab9f50f49cbdc5d611cf03d",
+    "600/collect.png": "383d35da05e5efda945517414e0a8d7a3baf1fb52d702a7f9f98bbc5be60377f",
+    "600/exit-build.png": "f9550602e1610f4d7f0bee844bd7e8b2184a60df5dae5b57eb223348c4fe74ba",
+    "600/exit-picker-after-drag.png": "2416906d982e1813eb0a13c5a19dbee18af03b66862c24e41cab1cd0b1d9aac8",
+    "600/exit-picker.png": "0e6e6475bc165530b42591646177e3327760c5111619399c4722d0092d6f0d87",
+    "600/exit.txt": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "600/initial.png": "f9550602e1610f4d7f0bee844bd7e8b2184a60df5dae5b57eb223348c4fe74ba",
+    "600/picker.png": "35d582bbc249854d11ec1b420eca749375b8512a178d2141bab3dfeae6f8fe57",
+    "600/reselect-after-drag.png": "f43003cb546375518175c07bcea0bb85652a250e4b3c991911d9a67369153445",
+    "600/select-plot.png": "002f5a85a58a0706e4ad9e375e352d0ec23766004666be199d6cce561a1b1877",
+    "600/stable-selected.png": "9cd0d7e8c615f8a544425ef282a2bc5f4ced030b73e022fca19df573ac962ae6",
+    "600/stable-slot-reopened.png": "2a4282c929fa80874419096663f5660179dade2fbaf6dcc8033e87cf21bc7e34",
+    "600/upgrade-rejected-selected.png": "1a9d9356a98cd75bb98955f4a07cb2a7209f92eecec7fa1b62a0395bcf989aee",
+    "600/upgrade-rejected.png": "2108f2024bdbf12f54d89f98fd69555df5ce6ba0621c8026dcd3bb32182284db",
+    "600/upgrade.png": "02b14007a62dba746da906855df2ea3696813f05a333b6210ea230b7ca42c36a",
+    "audit-actions.mjs": "8b7be6a918f588372b5dddd6782750a2f253503aec57bca5f4ce43dd044aec40",
+    "observe-clock.mjs": "adb50d7321ba6925d6b147aa256b1f02c5478e08033a757dd4d3ab245b9f10d6",
+    "transactions.json": "1202c5ef3879ee065ce4cbd4bdb46d1b58ff61b76944e9e5469acc02275be06e",
+    "verify-actions.mjs": "dd8a8ef3ad9fab4aec0febf590cbd9c17106e27483ea2250ac52577a76941eb8"
+  },
+  "workingTreeCrlfSha256": {}
+}

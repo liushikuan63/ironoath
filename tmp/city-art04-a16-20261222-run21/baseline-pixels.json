@@ -1,0 +1,3105 @@
+{
+  "status": "FAIL",
+  "scope": "OFFLINE_LANDSCAPE_PIXELS",
+  "layout": "north",
+  "manifestSha256": "0d22400e6db03c6789c02319b2ce1a6e68dd6bed77203e92f0af786e6284fea0",
+  "viewports": 6,
+  "screenshots": 22,
+  "exposed": 9,
+  "checkedRegions": 132,
+  "failed": [
+    "960x540-zoom-065.png",
+    "960x540-minimum.png",
+    "960x600-zoom-065.png",
+    "960x600-minimum.png",
+    "960x640-zoom-065.png",
+    "960x640-minimum.png",
+    "1440x900-zoom-065.png",
+    "1440x900-minimum.png",
+    "1688x780-minimum.png"
+  ],
+  "limits": {
+    "minVisiblePixels": 100,
+    "minVisibleShare": 0.025,
+    "minSpriteShare": 0.99,
+    "maxDarkShare": 0.2,
+    "maxDarkRun": 3,
+    "maxDominantShare": 0.85,
+    "minChangeShare": 0.005
+  },
+  "frames": [
+    {
+      "screenshot": "960x360-initial.png",
+      "sha256": "2e42a2991d233a4d3ea3cc4730d9533a6bf90c65669e1aea8e0b722070508e95",
+      "zoom": 0.6,
+      "canvas": [
+        960,
+        360
+      ],
+      "reference": [
+        192,
+        -24,
+        768,
+        360
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            192,
+            90
+          ],
+          "visible": 5202,
+          "masked": 12078,
+          "coverage": 1,
+          "dark": 0.0185,
+          "darkRun": 0,
+          "dominant": 0.0825,
+          "dx": 0.8581,
+          "dy": 0.8973,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            192,
+            0,
+            768,
+            90
+          ],
+          "visible": 40040,
+          "masked": 11800,
+          "coverage": 1,
+          "dark": 0.0236,
+          "darkRun": 0,
+          "dominant": 0.0106,
+          "dx": 0.9348,
+          "dy": 0.9592,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            768,
+            0,
+            960,
+            90
+          ],
+          "visible": 10212,
+          "masked": 7068,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.1076,
+          "dx": 0.6055,
+          "dy": 0.7815,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            270,
+            192,
+            360
+          ],
+          "visible": 8478,
+          "masked": 8802,
+          "coverage": 1,
+          "dark": 0.0024,
+          "darkRun": 0,
+          "dominant": 0.016,
+          "dx": 0.9651,
+          "dy": 0.9862,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            192,
+            270,
+            768,
+            360
+          ],
+          "visible": 20736,
+          "masked": 31104,
+          "coverage": 1,
+          "dark": 0.0187,
+          "darkRun": 0,
+          "dominant": 0.0095,
+          "dx": 0.9859,
+          "dy": 0.9873,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            768,
+            270,
+            960,
+            360
+          ],
+          "visible": 7932,
+          "masked": 9348,
+          "coverage": 1,
+          "dark": 0.0199,
+          "darkRun": 0,
+          "dominant": 0.0269,
+          "dx": 0.9764,
+          "dy": 0.9754,
+          "defects": []
+        }
+      ],
+      "failed": []
+    },
+    {
+      "screenshot": "960x360-minimum.png",
+      "sha256": "e6938da5d74966ff23e626f650ca854c45a8b43f06bb7d6b714167415cd05a19",
+      "zoom": 0.6,
+      "canvas": [
+        960,
+        360
+      ],
+      "reference": [
+        192,
+        -24,
+        768,
+        360
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            192,
+            90
+          ],
+          "visible": 5202,
+          "masked": 12078,
+          "coverage": 1,
+          "dark": 0.0185,
+          "darkRun": 0,
+          "dominant": 0.0825,
+          "dx": 0.8581,
+          "dy": 0.8973,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            192,
+            0,
+            768,
+            90
+          ],
+          "visible": 40040,
+          "masked": 11800,
+          "coverage": 1,
+          "dark": 0.0236,
+          "darkRun": 0,
+          "dominant": 0.0106,
+          "dx": 0.9348,
+          "dy": 0.9592,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            768,
+            0,
+            960,
+            90
+          ],
+          "visible": 10212,
+          "masked": 7068,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.1076,
+          "dx": 0.6055,
+          "dy": 0.7815,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            270,
+            192,
+            360
+          ],
+          "visible": 8478,
+          "masked": 8802,
+          "coverage": 1,
+          "dark": 0.0024,
+          "darkRun": 0,
+          "dominant": 0.016,
+          "dx": 0.9651,
+          "dy": 0.9862,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            192,
+            270,
+            768,
+            360
+          ],
+          "visible": 20736,
+          "masked": 31104,
+          "coverage": 1,
+          "dark": 0.0198,
+          "darkRun": 0,
+          "dominant": 0.0095,
+          "dx": 0.9856,
+          "dy": 0.9866,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            768,
+            270,
+            960,
+            360
+          ],
+          "visible": 7932,
+          "masked": 9348,
+          "coverage": 1,
+          "dark": 0.0199,
+          "darkRun": 0,
+          "dominant": 0.0269,
+          "dx": 0.9764,
+          "dy": 0.9754,
+          "defects": []
+        }
+      ],
+      "failed": []
+    },
+    {
+      "screenshot": "960x360-returned-main.png",
+      "sha256": "0e8e868bad0f0cb04de9ef6ac87364261f5149df79076edb9981c3e2ba51e7ae",
+      "zoom": 0.6,
+      "canvas": [
+        960,
+        360
+      ],
+      "reference": [
+        192,
+        -24,
+        768,
+        360
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            192,
+            90
+          ],
+          "visible": 5202,
+          "masked": 12078,
+          "coverage": 1,
+          "dark": 0.0185,
+          "darkRun": 0,
+          "dominant": 0.0825,
+          "dx": 0.8581,
+          "dy": 0.8973,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            192,
+            0,
+            768,
+            90
+          ],
+          "visible": 40040,
+          "masked": 11800,
+          "coverage": 1,
+          "dark": 0.0242,
+          "darkRun": 0,
+          "dominant": 0.0106,
+          "dx": 0.9341,
+          "dy": 0.9588,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            768,
+            0,
+            960,
+            90
+          ],
+          "visible": 10212,
+          "masked": 7068,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.1076,
+          "dx": 0.6055,
+          "dy": 0.7815,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            270,
+            192,
+            360
+          ],
+          "visible": 5598,
+          "masked": 11682,
+          "coverage": 1,
+          "dark": 0.0018,
+          "darkRun": 0,
+          "dominant": 0.0159,
+          "dx": 0.9673,
+          "dy": 0.9865,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            192,
+            270,
+            768,
+            360
+          ],
+          "visible": 12096,
+          "masked": 39744,
+          "coverage": 1,
+          "dark": 0.0231,
+          "darkRun": 0,
+          "dominant": 0.0132,
+          "dx": 0.9877,
+          "dy": 0.9886,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            768,
+            270,
+            960,
+            360
+          ],
+          "visible": 5598,
+          "masked": 11682,
+          "coverage": 1,
+          "dark": 0.0241,
+          "darkRun": 0,
+          "dominant": 0.0316,
+          "dx": 0.9752,
+          "dy": 0.9707,
+          "defects": []
+        }
+      ],
+      "failed": []
+    },
+    {
+      "screenshot": "960x540-initial.png",
+      "sha256": "0d2a69a76fa71702df0d92cb0b03e55003351f531b9f370c9dcb2e7a7fa32928",
+      "zoom": 0.95,
+      "canvas": [
+        960,
+        540
+      ],
+      "reference": [
+        24,
+        -47,
+        936,
+        561
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            24,
+            96
+          ],
+          "visible": 1836,
+          "masked": 468,
+          "coverage": 1,
+          "dark": 0.0038,
+          "darkRun": 0,
+          "dominant": 0.0093,
+          "dx": 0.9586,
+          "dy": 0.9394,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            24,
+            0,
+            936,
+            96
+          ],
+          "visible": 51340,
+          "masked": 36212,
+          "coverage": 1,
+          "dark": 0.0269,
+          "darkRun": 0,
+          "dominant": 0.0268,
+          "dx": 0.8701,
+          "dy": 0.9157,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            936,
+            0,
+            960,
+            96
+          ],
+          "visible": 1952,
+          "masked": 352,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.0097,
+          "dx": 0.9506,
+          "dy": 0.9283,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            444,
+            24,
+            540
+          ],
+          "visible": 2304,
+          "masked": 0,
+          "coverage": 1,
+          "dark": 0.0499,
+          "darkRun": 0,
+          "dominant": 0.0082,
+          "dx": 0.9815,
+          "dy": 0.9796,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            24,
+            444,
+            936,
+            540
+          ],
+          "visible": 38046,
+          "masked": 49506,
+          "coverage": 1,
+          "dark": 0.0242,
+          "darkRun": 0,
+          "dominant": 0.0161,
+          "dx": 0.977,
+          "dy": 0.982,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            936,
+            444,
+            960,
+            540
+          ],
+          "visible": 2304,
+          "masked": 0,
+          "coverage": 1,
+          "dark": 0.003,
+          "darkRun": 0,
+          "dominant": 0.0269,
+          "dx": 0.965,
+          "dy": 0.9734,
+          "defects": []
+        }
+      ],
+      "failed": []
+    },
+    {
+      "screenshot": "960x540-zoom-065.png",
+      "sha256": "37cf3e762645d0d27d5a1cc15b2c6d75da127b3abe9b449cccaca99a8397f86a",
+      "zoom": 0.65,
+      "canvas": [
+        960,
+        540
+      ],
+      "reference": [
+        168,
+        62,
+        792,
+        478
+      ],
+      "verticalExposure": true,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            168,
+            61
+          ],
+          "visible": 1606,
+          "masked": 8642,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 61,
+          "dominant": 0.6096,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "top",
+          "bounds": [
+            168,
+            0,
+            792,
+            61
+          ],
+          "visible": 19369,
+          "masked": 18695,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 61,
+          "dominant": 0.4527,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            792,
+            0,
+            960,
+            61
+          ],
+          "visible": 2617,
+          "masked": 7631,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 61,
+          "dominant": 0.5885,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            479,
+            168,
+            540
+          ],
+          "visible": 2742,
+          "masked": 7506,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 61,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            168,
+            479,
+            792,
+            540
+          ],
+          "visible": 4368,
+          "masked": 33696,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 7,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            792,
+            479,
+            960,
+            540
+          ],
+          "visible": 2742,
+          "masked": 7506,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 61,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        }
+      ],
+      "failed": [
+        "topLeft",
+        "top",
+        "topRight",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ]
+    },
+    {
+      "screenshot": "960x540-minimum.png",
+      "sha256": "122e9932d5262b8a3acca608ae4f335f4a8ac466666f8644ad0b15ac9b788618",
+      "zoom": 0.6,
+      "canvas": [
+        960,
+        540
+      ],
+      "reference": [
+        192,
+        78,
+        768,
+        462
+      ],
+      "verticalExposure": true,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            192,
+            77
+          ],
+          "visible": 4213,
+          "masked": 10571,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 77,
+          "dominant": 0.6665,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "top",
+          "bounds": [
+            192,
+            0,
+            768,
+            77
+          ],
+          "visible": 26755,
+          "masked": 17597,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 77,
+          "dominant": 0.5005,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            768,
+            0,
+            960,
+            77
+          ],
+          "visible": 5920,
+          "masked": 8864,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 77,
+          "dominant": 0.4743,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            463,
+            192,
+            540
+          ],
+          "visible": 5982,
+          "masked": 8802,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 77,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            192,
+            463,
+            768,
+            540
+          ],
+          "visible": 13248,
+          "masked": 31104,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 16,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            768,
+            463,
+            960,
+            540
+          ],
+          "visible": 5982,
+          "masked": 8802,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 77,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        }
+      ],
+      "failed": [
+        "topLeft",
+        "top",
+        "topRight",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ]
+    },
+    {
+      "screenshot": "960x540-returned-main.png",
+      "sha256": "a1442224d8667cb4a038ee166090b72873de7cfd13fcd1c328cb70babafcd6e5",
+      "zoom": 0.95,
+      "canvas": [
+        960,
+        540
+      ],
+      "reference": [
+        24,
+        -47,
+        936,
+        561
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            24,
+            96
+          ],
+          "visible": 1836,
+          "masked": 468,
+          "coverage": 1,
+          "dark": 0.0038,
+          "darkRun": 0,
+          "dominant": 0.0093,
+          "dx": 0.9586,
+          "dy": 0.9394,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            24,
+            0,
+            936,
+            96
+          ],
+          "visible": 51340,
+          "masked": 36212,
+          "coverage": 1,
+          "dark": 0.0269,
+          "darkRun": 0,
+          "dominant": 0.0268,
+          "dx": 0.8701,
+          "dy": 0.9157,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            936,
+            0,
+            960,
+            96
+          ],
+          "visible": 1952,
+          "masked": 352,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.0097,
+          "dx": 0.9506,
+          "dy": 0.9283,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            444,
+            24,
+            540
+          ],
+          "visible": 1800,
+          "masked": 504,
+          "coverage": 1,
+          "dark": 0.0511,
+          "darkRun": 0,
+          "dominant": 0.0072,
+          "dx": 0.9794,
+          "dy": 0.9806,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            24,
+            444,
+            936,
+            540
+          ],
+          "visible": 19692,
+          "masked": 67860,
+          "coverage": 1,
+          "dark": 0.0283,
+          "darkRun": 0,
+          "dominant": 0.0187,
+          "dx": 0.9785,
+          "dy": 0.9836,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            936,
+            444,
+            960,
+            540
+          ],
+          "visible": 1800,
+          "masked": 504,
+          "coverage": 1,
+          "dark": 0.0039,
+          "darkRun": 0,
+          "dominant": 0.0344,
+          "dx": 0.9552,
+          "dy": 0.9692,
+          "defects": []
+        }
+      ],
+      "failed": []
+    },
+    {
+      "screenshot": "960x600-initial.png",
+      "sha256": "b180f05db0b613e2133e669727613a9272f71c66dab5e72279641c3e624da5d2",
+      "zoom": 0.95,
+      "canvas": [
+        960,
+        600
+      ],
+      "reference": [
+        24,
+        -4,
+        936,
+        604
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            24,
+            96
+          ],
+          "visible": 1491,
+          "masked": 813,
+          "coverage": 1,
+          "dark": 0.0288,
+          "darkRun": 0,
+          "dominant": 0.0134,
+          "dx": 0.9453,
+          "dy": 0.9175,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            24,
+            0,
+            936,
+            96
+          ],
+          "visible": 51143,
+          "masked": 36409,
+          "coverage": 1,
+          "dark": 0.0036,
+          "darkRun": 0,
+          "dominant": 0.0573,
+          "dx": 0.7089,
+          "dy": 0.8398,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            936,
+            0,
+            960,
+            96
+          ],
+          "visible": 2304,
+          "masked": 0,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.053,
+          "dx": 0.812,
+          "dy": 0.8768,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            504,
+            24,
+            600
+          ],
+          "visible": 2304,
+          "masked": 0,
+          "coverage": 1,
+          "dark": 0.043,
+          "darkRun": 0,
+          "dominant": 0.0078,
+          "dx": 0.9801,
+          "dy": 0.9814,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            24,
+            504,
+            936,
+            600
+          ],
+          "visible": 38046,
+          "masked": 49506,
+          "coverage": 1,
+          "dark": 0.0298,
+          "darkRun": 0,
+          "dominant": 0.0219,
+          "dx": 0.9783,
+          "dy": 0.9816,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            936,
+            504,
+            960,
+            600
+          ],
+          "visible": 2304,
+          "masked": 0,
+          "coverage": 1,
+          "dark": 0.003,
+          "darkRun": 0,
+          "dominant": 0.043,
+          "dx": 0.938,
+          "dy": 0.9583,
+          "defects": []
+        }
+      ],
+      "failed": []
+    },
+    {
+      "screenshot": "960x600-zoom-065.png",
+      "sha256": "4177554e4984001d1c697bd23e7e22b723ddbe64ee30aa23a3c002716eb2f33c",
+      "zoom": 0.65,
+      "canvas": [
+        960,
+        600
+      ],
+      "reference": [
+        168,
+        92,
+        792,
+        508
+      ],
+      "verticalExposure": true,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            168,
+            91
+          ],
+          "visible": 2008,
+          "masked": 13280,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 91,
+          "dominant": 0.4875,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "top",
+          "bounds": [
+            168,
+            0,
+            792,
+            91
+          ],
+          "visible": 37992,
+          "masked": 18792,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 91,
+          "dominant": 0.5839,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            792,
+            0,
+            960,
+            91
+          ],
+          "visible": 11858,
+          "masked": 3430,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 91,
+          "dominant": 0.7226,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            509,
+            168,
+            600
+          ],
+          "visible": 7782,
+          "masked": 7506,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 91,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            168,
+            509,
+            792,
+            600
+          ],
+          "visible": 23088,
+          "masked": 33696,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 30,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            792,
+            509,
+            960,
+            600
+          ],
+          "visible": 7194,
+          "masked": 8094,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 91,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        }
+      ],
+      "failed": [
+        "topLeft",
+        "top",
+        "topRight",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ]
+    },
+    {
+      "screenshot": "960x600-minimum.png",
+      "sha256": "6d2821d9125ffd0525102db5b5263830be8d173e11a335dbb31fc3e028aa8191",
+      "zoom": 0.6,
+      "canvas": [
+        960,
+        600
+      ],
+      "reference": [
+        192,
+        108,
+        768,
+        492
+      ],
+      "verticalExposure": true,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            192,
+            107
+          ],
+          "visible": 3541,
+          "masked": 17003,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 107,
+          "dominant": 0.5998,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "top",
+          "bounds": [
+            192,
+            0,
+            768,
+            107
+          ],
+          "visible": 43467,
+          "masked": 18165,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 107,
+          "dominant": 0.6601,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            768,
+            0,
+            960,
+            107
+          ],
+          "visible": 17114,
+          "masked": 3430,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 107,
+          "dominant": 0.7517,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            493,
+            192,
+            600
+          ],
+          "visible": 11742,
+          "masked": 8802,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 107,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            192,
+            493,
+            768,
+            600
+          ],
+          "visible": 30528,
+          "masked": 31104,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 46,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            768,
+            493,
+            960,
+            600
+          ],
+          "visible": 10482,
+          "masked": 10062,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 107,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        }
+      ],
+      "failed": [
+        "topLeft",
+        "top",
+        "topRight",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ]
+    },
+    {
+      "screenshot": "960x600-returned-main.png",
+      "sha256": "7d21056480fe2dd8069cfa2ef3ecc21cfa2f84ec6353cc4e1dc0e892df6c460f",
+      "zoom": 0.95,
+      "canvas": [
+        960,
+        600
+      ],
+      "reference": [
+        24,
+        -4,
+        936,
+        604
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            24,
+            96
+          ],
+          "visible": 1491,
+          "masked": 813,
+          "coverage": 1,
+          "dark": 0.0288,
+          "darkRun": 0,
+          "dominant": 0.0134,
+          "dx": 0.9453,
+          "dy": 0.9175,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            24,
+            0,
+            936,
+            96
+          ],
+          "visible": 51143,
+          "masked": 36409,
+          "coverage": 1,
+          "dark": 0.0036,
+          "darkRun": 0,
+          "dominant": 0.0573,
+          "dx": 0.7089,
+          "dy": 0.8398,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            936,
+            0,
+            960,
+            96
+          ],
+          "visible": 2304,
+          "masked": 0,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.053,
+          "dx": 0.812,
+          "dy": 0.8768,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            504,
+            24,
+            600
+          ],
+          "visible": 1800,
+          "masked": 504,
+          "coverage": 1,
+          "dark": 0.0422,
+          "darkRun": 0,
+          "dominant": 0.0072,
+          "dx": 0.9776,
+          "dy": 0.9795,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            24,
+            504,
+            936,
+            600
+          ],
+          "visible": 19692,
+          "masked": 67860,
+          "coverage": 1,
+          "dark": 0.0337,
+          "darkRun": 0,
+          "dominant": 0.0223,
+          "dx": 0.9772,
+          "dy": 0.9793,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            936,
+            504,
+            960,
+            600
+          ],
+          "visible": 1800,
+          "masked": 504,
+          "coverage": 1,
+          "dark": 0.0033,
+          "darkRun": 0,
+          "dominant": 0.055,
+          "dx": 0.9218,
+          "dy": 0.9521,
+          "defects": []
+        }
+      ],
+      "failed": []
+    },
+    {
+      "screenshot": "960x640-initial.png",
+      "sha256": "b56249ab61e45f3f608461509255f7f3658d3d4e760e408d77666a8c0e9e220e",
+      "zoom": 0.95,
+      "canvas": [
+        960,
+        640
+      ],
+      "reference": [
+        -12.8,
+        -4.2667,
+        960,
+        644.2667
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            160,
+            96
+          ],
+          "visible": 2049,
+          "masked": 13311,
+          "coverage": 1,
+          "dark": 0.0737,
+          "darkRun": 0,
+          "dominant": 0.1694,
+          "dx": 0.744,
+          "dy": 0.83,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            160,
+            0,
+            800,
+            96
+          ],
+          "visible": 40959,
+          "masked": 20481,
+          "coverage": 1,
+          "dark": 0.0027,
+          "darkRun": 0,
+          "dominant": 0.0621,
+          "dx": 0.687,
+          "dy": 0.8164,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            800,
+            0,
+            960,
+            96
+          ],
+          "visible": 11930,
+          "masked": 3430,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.0484,
+          "dx": 0.6899,
+          "dy": 0.8216,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            544,
+            160,
+            640
+          ],
+          "visible": 8286,
+          "masked": 7074,
+          "coverage": 1,
+          "dark": 0.0211,
+          "darkRun": 0,
+          "dominant": 0.0193,
+          "dx": 0.9865,
+          "dy": 0.9878,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            160,
+            544,
+            800,
+            640
+          ],
+          "visible": 26880,
+          "masked": 34560,
+          "coverage": 1,
+          "dark": 0.032,
+          "darkRun": 0,
+          "dominant": 0.0234,
+          "dx": 0.978,
+          "dy": 0.9801,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            800,
+            544,
+            960,
+            640
+          ],
+          "visible": 7488,
+          "masked": 7872,
+          "coverage": 1,
+          "dark": 0.0195,
+          "darkRun": 0,
+          "dominant": 0.0465,
+          "dx": 0.9397,
+          "dy": 0.9619,
+          "defects": []
+        }
+      ],
+      "failed": []
+    },
+    {
+      "screenshot": "960x640-zoom-065.png",
+      "sha256": "e834b3b5277fb1eac2e87082635f7f21cd1e450943d2f0a56e6fda98d19d48de",
+      "zoom": 0.65,
+      "canvas": [
+        960,
+        640
+      ],
+      "reference": [
+        147.2,
+        98.1333,
+        812.8,
+        541.8667
+      ],
+      "verticalExposure": true,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            147,
+            97
+          ],
+          "visible": 2023,
+          "masked": 12236,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 97,
+          "dominant": 0.4528,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "top",
+          "bounds": [
+            147,
+            0,
+            813,
+            97
+          ],
+          "visible": 42702,
+          "masked": 21900,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 97,
+          "dominant": 0.6087,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            813,
+            0,
+            960,
+            97
+          ],
+          "visible": 10829,
+          "masked": 3430,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 97,
+          "dominant": 0.7738,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            543,
+            147,
+            640
+          ],
+          "visible": 7887,
+          "masked": 6372,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 97,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            147,
+            543,
+            813,
+            640
+          ],
+          "visible": 28638,
+          "masked": 35964,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 36,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            813,
+            543,
+            960,
+            640
+          ],
+          "visible": 7047,
+          "masked": 7212,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 97,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        }
+      ],
+      "failed": [
+        "topLeft",
+        "top",
+        "topRight",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ]
+    },
+    {
+      "screenshot": "960x640-minimum.png",
+      "sha256": "a279f3da8e23b6da6932306d021950ca98c9263f9d9d27c37cfb8f0b347f1914",
+      "zoom": 0.6,
+      "canvas": [
+        960,
+        640
+      ],
+      "reference": [
+        172.8,
+        115.2,
+        787.2,
+        524.8
+      ],
+      "verticalExposure": true,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            172,
+            114
+          ],
+          "visible": 4704,
+          "masked": 14904,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 114,
+          "dominant": 0.7115,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "top",
+          "bounds": [
+            172,
+            0,
+            788,
+            114
+          ],
+          "visible": 50304,
+          "masked": 19920,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 114,
+          "dominant": 0.6892,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            788,
+            0,
+            960,
+            114
+          ],
+          "visible": 16178,
+          "masked": 3430,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 114,
+          "dominant": 0.7867,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            526,
+            172,
+            640
+          ],
+          "visible": 11886,
+          "masked": 7722,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 114,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            172,
+            526,
+            788,
+            640
+          ],
+          "visible": 36960,
+          "masked": 33264,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 53,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            788,
+            526,
+            960,
+            640
+          ],
+          "visible": 10374,
+          "masked": 9234,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 114,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        }
+      ],
+      "failed": [
+        "topLeft",
+        "top",
+        "topRight",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ]
+    },
+    {
+      "screenshot": "960x640-returned-main.png",
+      "sha256": "c603f8eb553ae5209542cb33afd0c036fa632af5f769aa4189cd6a96242e6f16",
+      "zoom": 0.95,
+      "canvas": [
+        960,
+        640
+      ],
+      "reference": [
+        -12.8,
+        -4.2667,
+        960,
+        644.2667
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            160,
+            96
+          ],
+          "visible": 2049,
+          "masked": 13311,
+          "coverage": 1,
+          "dark": 0.0737,
+          "darkRun": 0,
+          "dominant": 0.1694,
+          "dx": 0.744,
+          "dy": 0.83,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            160,
+            0,
+            800,
+            96
+          ],
+          "visible": 40959,
+          "masked": 20481,
+          "coverage": 1,
+          "dark": 0.0027,
+          "darkRun": 0,
+          "dominant": 0.0621,
+          "dx": 0.687,
+          "dy": 0.8164,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            800,
+            0,
+            960,
+            96
+          ],
+          "visible": 11930,
+          "masked": 3430,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.0484,
+          "dx": 0.6899,
+          "dy": 0.8216,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            544,
+            160,
+            640
+          ],
+          "visible": 4926,
+          "masked": 10434,
+          "coverage": 1,
+          "dark": 0.026,
+          "darkRun": 0,
+          "dominant": 0.026,
+          "dx": 0.9837,
+          "dy": 0.9841,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            160,
+            544,
+            800,
+            640
+          ],
+          "visible": 13440,
+          "masked": 48000,
+          "coverage": 1,
+          "dark": 0.0375,
+          "darkRun": 0,
+          "dominant": 0.026,
+          "dx": 0.9795,
+          "dy": 0.981,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            800,
+            544,
+            960,
+            640
+          ],
+          "visible": 4926,
+          "masked": 10434,
+          "coverage": 1,
+          "dark": 0.0069,
+          "darkRun": 0,
+          "dominant": 0.0706,
+          "dx": 0.9221,
+          "dy": 0.9558,
+          "defects": []
+        }
+      ],
+      "failed": []
+    },
+    {
+      "screenshot": "1440x900-initial.png",
+      "sha256": "caff6655f0d02675487e3f0041e82a0e31d0ce382f4111391c6a73ef91eaa61d",
+      "zoom": 0.95,
+      "canvas": [
+        1440,
+        900
+      ],
+      "reference": [
+        36,
+        -6,
+        1404,
+        906
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            36,
+            144
+          ],
+          "visible": 3299,
+          "masked": 1885,
+          "coverage": 1,
+          "dark": 0.0279,
+          "darkRun": 0,
+          "dominant": 0.0164,
+          "dx": 0.9418,
+          "dy": 0.9176,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            36,
+            0,
+            1404,
+            144
+          ],
+          "visible": 114196,
+          "masked": 82796,
+          "coverage": 1,
+          "dark": 0.0035,
+          "darkRun": 0,
+          "dominant": 0.0579,
+          "dx": 0.71,
+          "dy": 0.8392,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            1404,
+            0,
+            1440,
+            144
+          ],
+          "visible": 5184,
+          "masked": 0,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.0529,
+          "dx": 0.8074,
+          "dy": 0.8712,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            756,
+            36,
+            900
+          ],
+          "visible": 5184,
+          "masked": 0,
+          "coverage": 1,
+          "dark": 0.0436,
+          "darkRun": 0,
+          "dominant": 0.0077,
+          "dx": 0.9792,
+          "dy": 0.9799,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            36,
+            756,
+            1404,
+            900
+          ],
+          "visible": 84108,
+          "masked": 112884,
+          "coverage": 1,
+          "dark": 0.0307,
+          "darkRun": 0,
+          "dominant": 0.0213,
+          "dx": 0.9775,
+          "dy": 0.9812,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            1404,
+            756,
+            1440,
+            900
+          ],
+          "visible": 5184,
+          "masked": 0,
+          "coverage": 1,
+          "dark": 0.0035,
+          "darkRun": 0,
+          "dominant": 0.0411,
+          "dx": 0.9343,
+          "dy": 0.9602,
+          "defects": []
+        }
+      ],
+      "failed": []
+    },
+    {
+      "screenshot": "1440x900-zoom-065.png",
+      "sha256": "7f2350b205016cc71fbb88246356e66554d52c504568a5d579146e0ff858f5e6",
+      "zoom": 0.65,
+      "canvas": [
+        1440,
+        900
+      ],
+      "reference": [
+        252,
+        138,
+        1188,
+        762
+      ],
+      "verticalExposure": true,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            252,
+            137
+          ],
+          "visible": 4345,
+          "masked": 30179,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 137,
+          "dominant": 0.4789,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "top",
+          "bounds": [
+            252,
+            0,
+            1188,
+            137
+          ],
+          "visible": 85341,
+          "masked": 42891,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 137,
+          "dominant": 0.5883,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            1188,
+            0,
+            1440,
+            137
+          ],
+          "visible": 26532,
+          "masked": 7992,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 137,
+          "dominant": 0.7313,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            763,
+            252,
+            900
+          ],
+          "visible": 17386,
+          "masked": 17138,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 137,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            252,
+            763,
+            1188,
+            900
+          ],
+          "visible": 51480,
+          "masked": 76752,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 45,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            1188,
+            763,
+            1440,
+            900
+          ],
+          "visible": 15978,
+          "masked": 18546,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 137,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        }
+      ],
+      "failed": [
+        "topLeft",
+        "top",
+        "topRight",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ]
+    },
+    {
+      "screenshot": "1440x900-minimum.png",
+      "sha256": "a86b6c330b5e6557f4371baf47ffafd75cc08f415da8e6239c50861da5015df7",
+      "zoom": 0.6,
+      "canvas": [
+        1440,
+        900
+      ],
+      "reference": [
+        288,
+        162,
+        1152,
+        738
+      ],
+      "verticalExposure": true,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            288,
+            161
+          ],
+          "visible": 7904,
+          "masked": 38464,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 161,
+          "dominant": 0.6172,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "top",
+          "bounds": [
+            288,
+            0,
+            1152,
+            161
+          ],
+          "visible": 97777,
+          "masked": 41327,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 161,
+          "dominant": 0.6642,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            1152,
+            0,
+            1440,
+            161
+          ],
+          "visible": 38376,
+          "masked": 7992,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 161,
+          "dominant": 0.758,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            739,
+            288,
+            900
+          ],
+          "visible": 26278,
+          "masked": 20090,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 161,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            288,
+            739,
+            1152,
+            900
+          ],
+          "visible": 68256,
+          "masked": 70848,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 69,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            1152,
+            739,
+            1440,
+            900
+          ],
+          "visible": 23334,
+          "masked": 23034,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 161,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        }
+      ],
+      "failed": [
+        "topLeft",
+        "top",
+        "topRight",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ]
+    },
+    {
+      "screenshot": "1440x900-returned-main.png",
+      "sha256": "8343eeb380ca5128805e3f68acf018e15512680c6390257dd240b1a4ccfc50b3",
+      "zoom": 0.95,
+      "canvas": [
+        1440,
+        900
+      ],
+      "reference": [
+        36,
+        -6,
+        1404,
+        906
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            36,
+            144
+          ],
+          "visible": 3299,
+          "masked": 1885,
+          "coverage": 1,
+          "dark": 0.0279,
+          "darkRun": 0,
+          "dominant": 0.0164,
+          "dx": 0.9418,
+          "dy": 0.9176,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            36,
+            0,
+            1404,
+            144
+          ],
+          "visible": 114196,
+          "masked": 82796,
+          "coverage": 1,
+          "dark": 0.0035,
+          "darkRun": 0,
+          "dominant": 0.0579,
+          "dx": 0.71,
+          "dy": 0.8392,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            1404,
+            0,
+            1440,
+            144
+          ],
+          "visible": 5184,
+          "masked": 0,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.0529,
+          "dx": 0.8074,
+          "dy": 0.8712,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            756,
+            36,
+            900
+          ],
+          "visible": 4032,
+          "masked": 1152,
+          "coverage": 1,
+          "dark": 0.0412,
+          "darkRun": 0,
+          "dominant": 0.0069,
+          "dx": 0.977,
+          "dy": 0.9788,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            36,
+            756,
+            1404,
+            900
+          ],
+          "visible": 42188,
+          "masked": 154804,
+          "coverage": 1,
+          "dark": 0.0342,
+          "darkRun": 0,
+          "dominant": 0.0219,
+          "dx": 0.9769,
+          "dy": 0.9795,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            1404,
+            756,
+            1440,
+            900
+          ],
+          "visible": 4032,
+          "masked": 1152,
+          "coverage": 1,
+          "dark": 0.0035,
+          "darkRun": 0,
+          "dominant": 0.0528,
+          "dx": 0.9177,
+          "dy": 0.9526,
+          "defects": []
+        }
+      ],
+      "failed": []
+    },
+    {
+      "screenshot": "1688x780-initial.png",
+      "sha256": "d0406bd0a20134c8d413b2f6d120dba4d531fb57cc17c9f410950320a27956a2",
+      "zoom": 0.7626,
+      "canvas": [
+        1688,
+        780
+      ],
+      "reference": [
+        200.4,
+        -49.6167,
+        1487.6,
+        808.5167
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            200,
+            169
+          ],
+          "visible": 5000,
+          "masked": 28800,
+          "coverage": 1,
+          "dark": 0.0074,
+          "darkRun": 0,
+          "dominant": 0.218,
+          "dx": 0.5197,
+          "dy": 0.7219,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            200,
+            0,
+            1488,
+            169
+          ],
+          "visible": 165161,
+          "masked": 52511,
+          "coverage": 1,
+          "dark": 0.0188,
+          "darkRun": 0,
+          "dominant": 0.0131,
+          "dx": 0.903,
+          "dy": 0.9419,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            1488,
+            0,
+            1688,
+            169
+          ],
+          "visible": 13528,
+          "masked": 20272,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.067,
+          "dx": 0.5773,
+          "dy": 0.7771,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            611,
+            200,
+            780
+          ],
+          "visible": 19400,
+          "masked": 14400,
+          "coverage": 1,
+          "dark": 0.0048,
+          "darkRun": 0,
+          "dominant": 0.0137,
+          "dx": 0.9596,
+          "dy": 0.9824,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            200,
+            611,
+            1488,
+            780
+          ],
+          "visible": 94024,
+          "masked": 123648,
+          "coverage": 1,
+          "dark": 0.02,
+          "darkRun": 0,
+          "dominant": 0.0114,
+          "dx": 0.9783,
+          "dy": 0.9856,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            1488,
+            611,
+            1688,
+            780
+          ],
+          "visible": 16816,
+          "masked": 16984,
+          "coverage": 1,
+          "dark": 0.0144,
+          "darkRun": 0,
+          "dominant": 0.0127,
+          "dx": 0.9759,
+          "dy": 0.9796,
+          "defects": []
+        }
+      ],
+      "failed": []
+    },
+    {
+      "screenshot": "1688x780-minimum.png",
+      "sha256": "69ef52ae916723b4dd4c31d176a0a254119b2895d2a87d9e5e7caaa293fdf823",
+      "zoom": 0.6,
+      "canvas": [
+        1688,
+        780
+      ],
+      "reference": [
+        337.6,
+        52.4,
+        1350.4,
+        727.6
+      ],
+      "verticalExposure": true,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            337,
+            51
+          ],
+          "visible": 3755,
+          "masked": 13432,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 51,
+          "dominant": 0.8442,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "top",
+          "bounds": [
+            337,
+            0,
+            1351,
+            51
+          ],
+          "visible": 20307,
+          "masked": 31407,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 51,
+          "dominant": 0.7715,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            1351,
+            0,
+            1688,
+            51
+          ],
+          "visible": 17187,
+          "masked": 0,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 51,
+          "dominant": 0.7451,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            729,
+            337,
+            780
+          ],
+          "visible": 5994,
+          "masked": 11193,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 51,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            337,
+            729,
+            1351,
+            780
+          ],
+          "visible": 12168,
+          "masked": 39546,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 12,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            1351,
+            729,
+            1688,
+            780
+          ],
+          "visible": 5994,
+          "masked": 11193,
+          "coverage": 0,
+          "dark": 1,
+          "darkRun": 51,
+          "dominant": 1,
+          "dx": 0,
+          "dy": 0,
+          "defects": [
+            "uncovered-projection",
+            "dark-band",
+            "flat-texture"
+          ]
+        }
+      ],
+      "failed": [
+        "topLeft",
+        "top",
+        "topRight",
+        "bottomLeft",
+        "bottom",
+        "bottomRight"
+      ]
+    },
+    {
+      "screenshot": "1688x780-returned-main.png",
+      "sha256": "66d8a1e776225a6e818b5ed454b81ee14dfc61739235e1824de316b790e4620b",
+      "zoom": 0.7626,
+      "canvas": [
+        1688,
+        780
+      ],
+      "reference": [
+        200.4,
+        -49.6167,
+        1487.6,
+        808.5167
+      ],
+      "verticalExposure": false,
+      "samples": [
+        {
+          "name": "topLeft",
+          "bounds": [
+            0,
+            0,
+            200,
+            169
+          ],
+          "visible": 5000,
+          "masked": 28800,
+          "coverage": 1,
+          "dark": 0.0074,
+          "darkRun": 0,
+          "dominant": 0.218,
+          "dx": 0.5197,
+          "dy": 0.7219,
+          "defects": []
+        },
+        {
+          "name": "top",
+          "bounds": [
+            200,
+            0,
+            1488,
+            169
+          ],
+          "visible": 165161,
+          "masked": 52511,
+          "coverage": 1,
+          "dark": 0.0188,
+          "darkRun": 0,
+          "dominant": 0.0131,
+          "dx": 0.903,
+          "dy": 0.9419,
+          "defects": []
+        },
+        {
+          "name": "topRight",
+          "bounds": [
+            1488,
+            0,
+            1688,
+            169
+          ],
+          "visible": 13528,
+          "masked": 20272,
+          "coverage": 1,
+          "dark": 0,
+          "darkRun": 0,
+          "dominant": 0.067,
+          "dx": 0.5773,
+          "dy": 0.7771,
+          "defects": []
+        },
+        {
+          "name": "bottomLeft",
+          "bounds": [
+            0,
+            611,
+            200,
+            780
+          ],
+          "visible": 11800,
+          "masked": 22000,
+          "coverage": 1,
+          "dark": 0.0048,
+          "darkRun": 0,
+          "dominant": 0.0116,
+          "dx": 0.9575,
+          "dy": 0.982,
+          "defects": []
+        },
+        {
+          "name": "bottom",
+          "bounds": [
+            200,
+            611,
+            1488,
+            780
+          ],
+          "visible": 45080,
+          "masked": 172592,
+          "coverage": 1,
+          "dark": 0.0216,
+          "darkRun": 0,
+          "dominant": 0.015,
+          "dx": 0.9806,
+          "dy": 0.9871,
+          "defects": []
+        },
+        {
+          "name": "bottomRight",
+          "bounds": [
+            1488,
+            611,
+            1688,
+            780
+          ],
+          "visible": 11800,
+          "masked": 22000,
+          "coverage": 1,
+          "dark": 0.0184,
+          "darkRun": 0,
+          "dominant": 0.0142,
+          "dx": 0.9746,
+          "dy": 0.978,
+          "defects": []
+        }
+      ],
+      "failed": []
+    }
+  ]
+}

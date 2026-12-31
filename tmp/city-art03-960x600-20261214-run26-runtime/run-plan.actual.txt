@@ -1,0 +1,3 @@
+Task #2761: capture an untouched default city view at 960x600 on exact source commit e78d50154778bdd5ed0385243683cb3bd202c7ba.
+Use the isolated Web build from run25. No zoom, drag, selection, or state-changing input. Record the five existing registered anchors and manually inspect the original PNG for structure and fixed HUD/navigation occlusion. Runtime success means the browser fixture captured and cleaned up; visual acceptance is a separate manual decision.
+The copied #2760 verifier must be read after changing only this task-specific harness: expected source HEAD, viewport 960x600, default zoom 1.5, anchor-presence checks without 360p safe-band bounds, 960x600 screenshot/report labels, and task/exit labels. Fixture routes remain local and in-memory.

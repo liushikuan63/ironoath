@@ -1,0 +1,75 @@
+{
+  "startedAtUtc": "2026-12-16T20:40:51.432Z",
+  "sourceHead": "f11df88e890b1521297df3b49378718ee1788a9a",
+  "artifactHead": "2bffb6ba682b64735d616d49b598dbd1a7f70298",
+  "checkoutHead": "f11df88e890b1521297df3b49378718ee1788a9a",
+  "sourceInputs": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "9eae6df0988ae9de5f9c54709b817229390dfa506f1c6e6f33af079d9343be4e",
+    "client/assets/scripts/scene/CityPanelView.ts": "ac74324c74f76ffb6c73041f5c2ccc4eee0b08b2e45353afc4ce6fb98e1d41ea",
+    "client/assets/resources/ui/generated/city/city-base-v2.png": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf"
+  },
+  "build": {
+    "wrapperExit": 0,
+    "cocosRawExit": 36,
+    "missingOrInvalid": 0,
+    "inputDrift": false
+  },
+  "frozenWeb": {
+    "path": "tmp\\city-art04-hud-20261216-run01\\source-worktree\\client\\build\\web-mobile",
+    "fileCount": 340,
+    "manifestSha256": "af2087d5f7cd9d932665a0d27bc477dd04d4fb0e1822af0bfacb897194d69597",
+    "sourceInputs": {
+      "client/assets/scripts/game/city/CitySceneAnchors.ts": "9eae6df0988ae9de5f9c54709b817229390dfa506f1c6e6f33af079d9343be4e",
+      "client/assets/scripts/scene/CityPanelView.ts": "ac74324c74f76ffb6c73041f5c2ccc4eee0b08b2e45353afc4ce6fb98e1d41ea",
+      "client/assets/resources/ui/generated/city/city-base-v2.png": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf"
+    }
+  },
+  "runtime": {
+    "node": "v20.13.0",
+    "browser": "Playwright Chromium headless",
+    "playwright": "root package lock 1.63.0"
+  },
+  "viewport": {
+    "width": 960,
+    "height": 360
+  },
+  "cameraDefaultZoom": null,
+  "fixture": {
+    "playerId": "Pb8acddb72f1a4558a2136290d347bd68",
+    "deviceId": "layout-4d1bae71-2ea5-4ae2-85a3-27a0c223165f",
+    "profile": "test",
+    "backingStore": "in-memory repositories",
+    "layout": "partial",
+    "sourceSnapshot": "tmp\\city-art02-layouts-20261215-run02\\partial.actual.json",
+    "sourceSnapshotSha256": "eb6f87e4dbd5b549bbe5d66356e51d431621f7e2d06d7c5e75aa76fdf45a5bb5",
+    "backend": "isolated local HTTP/WebSocket response fixture derived from test-profile in-memory snapshot",
+    "realBackendReached": false,
+    "realPlayerDatabase": false,
+    "wechatNative": "NO_RUN"
+  },
+  "apiRequests": [],
+  "apiResponses": [],
+  "actions": [],
+  "unexpectedApiPaths": [],
+  "blockedOrigins": [],
+  "failedRequests": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "states": [],
+  "failure": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'tmp/city-art04-hud-20261216-run01/source-worktree/client/build/web-mobile'\n- 'tmp/city-art07-20261212/webbuild2743/frozen-web2743'",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'tmp/city-art04-hud-20261216-run01/source-worktree/client/build/web-mobile'\n- 'tmp/city-art07-20261212/webbuild2743/frozen-web2743'\n    at main (file:///D:/tmp/ironoath-release-20261205/tmp/city-art07-current-camera-20261217/verify-current-camera.mjs:279:10)\n    at file:///D:/tmp/ironoath-release-20261205/tmp/city-art07-current-camera-20261217/verify-current-camera.mjs:456:9\n    at ModuleJob.run (node:internal/modules/esm/module_job:222:25)\n    at async ModuleLoader.import (node:internal/modules/esm/loader:316:24)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:123:5)"
+  },
+  "finishedAtUtc": "2026-12-16T20:40:51.461Z",
+  "exit": 1,
+  "process": {
+    "pid": 65000,
+    "cleanup": {
+      "pageClosed": false,
+      "contextClosed": false,
+      "browserClosed": false,
+      "previewClosed": false
+    }
+  }
+}

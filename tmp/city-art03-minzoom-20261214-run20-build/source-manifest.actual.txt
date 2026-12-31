@@ -1,0 +1,4 @@
+base=fbed67aa8a43b87d13c78da5dd1dd23e582bf5d2
+copied=client/assets/scripts/scene/CityPanelView.ts
+sha256=
+AB77D069CB493AF1BF9E257DC18C40677A0B9997C20CDB5CD6184855CE8214F6

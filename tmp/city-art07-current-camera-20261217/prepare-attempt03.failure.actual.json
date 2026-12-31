@@ -1,0 +1,7 @@
+{
+  "attempt": 3,
+  "purpose": "prepare the current-camera visual regression harness",
+  "error": "ReferenceError: targetBuilding is not defined at prepare-current-camera-attempt03.mjs:245:32",
+  "outcome": "preparation-only failure; no Cocos browser run started; run01/run02 remain empty",
+  "cause": "the second summary field repeated the same verifier-scope variable leak"
+}

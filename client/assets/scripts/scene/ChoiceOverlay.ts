@@ -39,6 +39,7 @@ export class ChoiceOverlay {
   /** 面板宽：行的色带与两个标签都按它排，写死 700 会让窄面板溢出 */
   private readonly width: number
   private page = 0
+  private revision = 0
   private onPick: ((id: string) => void) | null = null
   private onHide: (() => void) | null = null
   private readonly layoutDialog: () => void
@@ -129,7 +130,13 @@ export class ChoiceOverlay {
     this.raise()
     this.options = Array.from(options)
     this.page = 0
-    this.onPick = onPick
+    // 旧触摸可能在取消或重新选人后才到，不能把旧选项交给新回调。
+    const pick = (id: string) => {
+      if (this.onPick !== pick) return
+      this.hide()
+      onPick(id)
+    }
+    this.onPick = pick
     this.onHide = onHide ?? null
     this.node.active = true
     this.layoutDialog()
@@ -207,6 +214,7 @@ export class ChoiceOverlay {
   }
 
   private renderPage(): void {
+    const revision = ++this.revision
     const pages = this.pageCount()
     this.updatePager('ChoicePrev', this.page > 0, () => { this.page--; this.renderPage() })
     this.updatePager('ChoiceNext', this.page + 1 < pages, () => { this.page++; this.renderPage() })
@@ -235,9 +243,7 @@ export class ChoiceOverlay {
         detail.string = option.detail
       }
       row.on('touch-end', (_event: EventTouch) => {
-        const callback = this.onPick
-        this.hide()
-        callback?.(option.id)
+        if (revision === this.revision) this.onPick?.(option.id)
       }, this)
     }
   }

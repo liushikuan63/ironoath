@@ -1,0 +1,347 @@
+{
+  "masks": {
+    "barracks": "69980a62d0d48062682da2d74f5cadac0cba8104c66b80aed9db439e950ea50e",
+    "farm": "677fa3cad3cdf1c9ade0891042e1f8f54708182f4b7bf30bf95dc83df9471237"
+  },
+  "cases": [
+    {
+      "folder": "360-north-art",
+      "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+      "before": "5879a523db9c06b4f64461d1385aeba06add16e1aedb2c3a407896e06497836e",
+      "after": "04b909eacf5fddddae6d57345a07707555b3c377f35a32e363a0073012e7759e",
+      "outsidePeak": 1,
+      "details": [
+        {
+          "type": "barracks",
+          "grid": [
+            0,
+            2
+          ],
+          "x": 385.25952,
+          "y": 86.83008000000007,
+          "scale": 0.16415999999999986,
+          "changed": 33,
+          "before": 1,
+          "after": 16
+        },
+        {
+          "type": "farm",
+          "grid": [
+            0,
+            1
+          ],
+          "x": 235.69889830476126,
+          "y": 85.28709560327275,
+          "scale": 0.18060235699405291,
+          "changed": 51,
+          "before": 14,
+          "after": 25
+        }
+      ]
+    },
+    {
+      "folder": "360-starter-art",
+      "fixture": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+      "before": "32c746cc3f99a8da8f8837bb65d652710fb2505b294b3f86572d2e12835d5030",
+      "after": "32c746cc3f99a8da8f8837bb65d652710fb2505b294b3f86572d2e12835d5030",
+      "outsidePeak": 0,
+      "details": []
+    },
+    {
+      "folder": "360-mixed-wing",
+      "fixture": "5e1ce807342632b85092ac1a1784bfac8e2f6ffe2e0201aadf684097e3560fad",
+      "before": "36b60fc8714f0bb979970a44fb98527664a0dcc3fbc751bf5086af3bfe2d8dc0",
+      "after": "9f89cd90d96ec4ad15f863f0353f65c907fe85c9e45571bba2e0ecd2a11f0a72",
+      "outsidePeak": 1,
+      "details": [
+        {
+          "type": "farm",
+          "grid": [
+            4,
+            4
+          ],
+          "x": 678.44928,
+          "y": 169.24839000000006,
+          "scale": 0.18661499999999975,
+          "changed": 53,
+          "before": 14,
+          "after": 25
+        },
+        {
+          "type": "barracks",
+          "grid": [
+            4,
+            5
+          ],
+          "x": 585.513984,
+          "y": 166.82553600000006,
+          "scale": 0.21067199999999975,
+          "changed": 48,
+          "before": 0,
+          "after": 26
+        }
+      ]
+    },
+    {
+      "folder": "360-south-wing",
+      "fixture": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+      "before": "b1701e0c053b6b5213c8091658eeb614ff98f1340b779c450cdeaad92977a54f",
+      "after": "a8173c0483f1da5301e064cd26293d07bba602dd33b9cda2811abc46945f98ab",
+      "outsidePeak": 1,
+      "details": [
+        {
+          "type": "barracks",
+          "grid": [
+            5,
+            3
+          ],
+          "x": 663.8499840000001,
+          "y": 88.48953600000004,
+          "scale": 0.21067199999999975,
+          "changed": 47,
+          "before": 0,
+          "after": 24
+        },
+        {
+          "type": "farm",
+          "grid": [
+            5,
+            4
+          ],
+          "x": 538.72896,
+          "y": 223.61748000000006,
+          "scale": 0.18018,
+          "changed": 51,
+          "before": 10,
+          "after": 27
+        }
+      ]
+    },
+    {
+      "folder": "540-north-art",
+      "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+      "before": "4c12d2b13a9e538cf806f379315ae7bfdb41ab7dec496ae0301e718b1baed766",
+      "after": "185fabf1db7db4464f7b38e3364b5279a8ffaa047737d38e0b244d756a68ead7",
+      "outsidePeak": 2,
+      "details": [
+        {
+          "type": "barracks",
+          "grid": [
+            0,
+            2
+          ],
+          "x": 329.99424,
+          "y": 128.48095999999993,
+          "scale": 0.25992000000000015,
+          "changed": 72,
+          "before": 2,
+          "after": 33
+        },
+        {
+          "type": "farm",
+          "grid": [
+            0,
+            1
+          ],
+          "x": 93.18992231587198,
+          "y": 126.03790137184836,
+          "scale": 0.28595373190725043,
+          "changed": 119,
+          "before": 24,
+          "after": 64
+        }
+      ]
+    },
+    {
+      "folder": "540-starter-art",
+      "fixture": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+      "before": "cb7aa48409644825e4496ba9ac2bffb1539eed591af4e8b9ce101b3121e51945",
+      "after": "cb7aa48409644825e4496ba9ac2bffb1539eed591af4e8b9ce101b3121e51945",
+      "outsidePeak": 0,
+      "details": []
+    },
+    {
+      "folder": "540-mixed-wing",
+      "fixture": "5e1ce807342632b85092ac1a1784bfac8e2f6ffe2e0201aadf684097e3560fad",
+      "before": "42c5c4176b0d1d777811b7397c34232dcdf60f9a4a52f9173d3be924ce10f9e2",
+      "after": "e1ae7c1bb1b5d2aa5cfa3a273d5c36797f3c7d42068038078e0ef516ddc802f9",
+      "outsidePeak": 1,
+      "details": [
+        {
+          "type": "farm",
+          "grid": [
+            4,
+            4
+          ],
+          "x": 794.2113599999999,
+          "y": 258.9766175,
+          "scale": 0.2954737500000002,
+          "changed": 128,
+          "before": 29,
+          "after": 69
+        },
+        {
+          "type": "barracks",
+          "grid": [
+            4,
+            5
+          ],
+          "x": 647.063808,
+          "y": 255.14043199999998,
+          "scale": 0.33356399999999997,
+          "changed": 109,
+          "before": 2,
+          "after": 58
+        }
+      ]
+    },
+    {
+      "folder": "540-south-wing",
+      "fixture": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+      "before": "9ae9f4e4428e1cd41992de92d17d3947eeb7e9543b50ef91381ea360699eb942",
+      "after": "5c3cbeb55dcbd03d89d4b617dc5e46773aaa0992d4f457a8dc565ee5924453ad",
+      "outsidePeak": 1,
+      "details": [
+        {
+          "type": "barracks",
+          "grid": [
+            5,
+            3
+          ],
+          "x": 771.0958079999999,
+          "y": 131.108432,
+          "scale": 0.33356399999999997,
+          "changed": 111,
+          "before": 2,
+          "after": 60
+        },
+        {
+          "type": "farm",
+          "grid": [
+            5,
+            4
+          ],
+          "x": 572.98752,
+          "y": 345.06100999999995,
+          "scale": 0.285285,
+          "changed": 121,
+          "before": 25,
+          "after": 59
+        }
+      ]
+    },
+    {
+      "folder": "600-north-art",
+      "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+      "before": "dab2c5fffb48b7c1ee886ba63fd5786278cd36a74dbac1ac39fbd31237457bc9",
+      "after": "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+      "outsidePeak": 0,
+      "details": [
+        {
+          "type": "barracks",
+          "grid": [
+            0,
+            2
+          ],
+          "x": 329.99424,
+          "y": 171.48095999999993,
+          "scale": 0.25992000000000015,
+          "changed": 72,
+          "before": 2,
+          "after": 33
+        },
+        {
+          "type": "farm",
+          "grid": [
+            0,
+            1
+          ],
+          "x": 93.18992231587198,
+          "y": 169.03790137184836,
+          "scale": 0.28595373190725043,
+          "changed": 119,
+          "before": 24,
+          "after": 64
+        }
+      ]
+    },
+    {
+      "folder": "600-starter-art",
+      "fixture": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+      "before": "e69dd479c9a8090735146322f023c42a1cafff8738b1235f1df330fac7f66289",
+      "after": "e69dd479c9a8090735146322f023c42a1cafff8738b1235f1df330fac7f66289",
+      "outsidePeak": 0,
+      "details": []
+    },
+    {
+      "folder": "600-mixed-wing",
+      "fixture": "5e1ce807342632b85092ac1a1784bfac8e2f6ffe2e0201aadf684097e3560fad",
+      "before": "46c4c2f0f8e13a1722d6f9c47932902e04320f16f0d219a4c3c5f5b6be5597b2",
+      "after": "f1804072c13b2f301b9813e3e82e3aa4d36d48d556ad5223b8b899804317ea4a",
+      "outsidePeak": 1,
+      "details": [
+        {
+          "type": "farm",
+          "grid": [
+            4,
+            4
+          ],
+          "x": 794.2113599999999,
+          "y": 301.9766175,
+          "scale": 0.2954737500000002,
+          "changed": 128,
+          "before": 29,
+          "after": 69
+        },
+        {
+          "type": "barracks",
+          "grid": [
+            4,
+            5
+          ],
+          "x": 647.063808,
+          "y": 298.140432,
+          "scale": 0.33356399999999997,
+          "changed": 109,
+          "before": 2,
+          "after": 58
+        }
+      ]
+    },
+    {
+      "folder": "600-south-wing",
+      "fixture": "8bbffb93668003c675f0e25b57492cd5e6ee74301371b65a9274f990986ac4ae",
+      "before": "126b642bc97f3ea37cc7d9ac61dea40785327add5db8df5bef24943d412ad494",
+      "after": "ce9ca01c97104851672138f9b5c9f2f6d994f970df787005f69079c988eb9a7e",
+      "outsidePeak": 1,
+      "details": [
+        {
+          "type": "barracks",
+          "grid": [
+            5,
+            3
+          ],
+          "x": 771.0958079999999,
+          "y": 174.108432,
+          "scale": 0.33356399999999997,
+          "changed": 111,
+          "before": 2,
+          "after": 60
+        },
+        {
+          "type": "farm",
+          "grid": [
+            5,
+            4
+          ],
+          "x": 572.98752,
+          "y": 388.06100999999995,
+          "scale": 0.285285,
+          "changed": 121,
+          "before": 25,
+          "after": 59
+        }
+      ]
+    }
+  ]
+}

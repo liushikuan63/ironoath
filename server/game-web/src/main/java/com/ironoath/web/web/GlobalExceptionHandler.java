@@ -6,6 +6,7 @@ import com.ironoath.common.Result;
 import com.ironoath.common.log.TraceContext;
 import com.ironoath.config.ConfigException;
 import com.ironoath.web.service.CityMainLevelRequirementException;
+import com.ironoath.web.service.DailyLimitReachedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -48,6 +49,10 @@ public class GlobalExceptionHandler {
         // still follows normal diagnostic redaction. The message contains no config/player identifiers.
         if (e instanceof CityMainLevelRequirementException requirement) {
             return new Result<>(e.code(), requirement.playerMessage(), null, null, 0L, null);
+        }
+        // 只有固定枚举和服务端数值构造的日限额异常可公开重置时刻，普通限流仍走通用消息。
+        if (e instanceof DailyLimitReachedException limit) {
+            return new Result<>(e.code(), limit.detail(), null, null, 0L, null);
         }
         // 15013 的“下次可玩”时刻是给玩家看的行动信息。若只放 detail，生产环境的
         // ResultBodyAdvice 会剥离它，客户端只能收到没有时刻的固定 msg。

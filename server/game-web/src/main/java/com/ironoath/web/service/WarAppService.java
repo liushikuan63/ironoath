@@ -255,7 +255,7 @@ public class WarAppService {
      */
     public WarGoalClaimResp claimServerGoal(String playerId, WarGoalClaimReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 requireNationOf(playerId);
@@ -290,7 +290,7 @@ public class WarAppService {
                 }
             });
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -318,7 +318,7 @@ public class WarAppService {
      */
     public WarStatusResp declare(String playerId, WarDeclareReq req) {
         long now = timeService.serverNow();
-        acquire(req == null ? null : req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req == null ? null : req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
                 Nation attacker = requireNationOf(playerId);
@@ -405,7 +405,7 @@ public class WarAppService {
             });
         } catch (RuntimeException e) {
             // 失败要还回幂等键：否则玩家被一次网络抖动挡在"请求重复"里，永远重试不了（与国策那条同一条）
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -434,14 +434,13 @@ public class WarAppService {
     }
 
     /** 幂等键：宣战写的是"开一场仗"这种不可逆动作，重复提交必须挡在门口而不是靠存储层兜。 */
-    private void acquire(String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String requestId, long now) {
         if (requestId == null || requestId.isBlank()) {
             throw new BizException(ErrorCode.REQUEST_ID_MISSING, "国战域的写操作必须带 requestId");
         }
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        return idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
     }
 
     /**

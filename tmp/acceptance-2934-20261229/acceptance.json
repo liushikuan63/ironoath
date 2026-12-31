@@ -1,0 +1,158 @@
+{
+  "title": "B09 关卡胜败平逐次对账",
+  "at": "2026-12-29T07:34:20+08:00",
+  "owner": "01a2bef4-93a0-7003-9886-3da263d20c8f",
+  "turn": "01a2bef4-9425-7310-9097-746a608091ef",
+  "parent": "7a2f4023a3575d5c3aa46e710de6967a73c2ed86",
+  "base": "eb0910919a23c386deec154c7fdd47660e82f545",
+  "summary": "六局回环 HTTP 战报、战败标记、实扣和存档余额一致。战败与战平手动均扣 0，扫荡均扣 1。胜局两路均扣 1。",
+  "limits": "两路败平计费是否统一待裁决。未验证战败界面或同种子战损一致性。",
+  "local": "client/temp/qa-01a2bef4/2927",
+  "evidence": {
+    "run": {
+      "inputs": {
+        "at": "2026-12-29T07:28:53+08:00",
+        "head": "eb0910919a23c386deec154c7fdd47660e82f545",
+        "manifest": "fe65ba35d836a09a51feaf75cdec408c47f96297b0601b1c9b16cd91448b470a",
+        "runtime": "2f5fcffdc2443f4a026bdc54a571050089f047d3cb7dd411c1e35a0575c991f8",
+        "gameApi": "16bfacf384eb1da44fc365170ddecb45bb54b5de426f32870ac25705c1045b29",
+        "classes": "cfb1dd5dab6f787cfbc854b912ed155586cf49af422ebafb98f8e30d47149860",
+        "java": "f6ad3d2a830d60121e797e80307e36dcb724c4e74cf4314293527128fbc19fc2",
+        "args": [
+          "hero",
+          "forge",
+          "draw",
+          "city",
+          "tech",
+          "army",
+          "world",
+          "scout",
+          "stage",
+          "chargeGrid",
+          "guide",
+          "rewards",
+          "mail",
+          "ops",
+          "pay",
+          "social",
+          "expand",
+          "rally",
+          "capital",
+          "warGoal",
+          "policy"
+        ],
+        "jars": 97,
+        "inputs": 1589
+      },
+      "end": {
+        "at": "2026-12-29T07:28:57+08:00",
+        "exit": 0,
+        "log": "2de05af4e45fbe8ea5a7b7ff5674ddfa6de0d40fb9bf32e0da44b30dc962358f",
+        "classes": "cfb1dd5dab6f787cfbc854b912ed155586cf49af422ebafb98f8e30d47149860"
+      }
+    },
+    "prior": "tmp/acceptance-2927-20261229/stage-followup.json",
+    "stage": "stage_01_01",
+    "cases": [
+      {
+        "mode": "manual",
+        "units": 4,
+        "winner": "DEFENDER",
+        "defeated": true,
+        "price": 1,
+        "charged": 0,
+        "stamina": [
+          99,
+          99
+        ],
+        "troops": [
+          4,
+          2
+        ]
+      },
+      {
+        "mode": "sweep",
+        "units": 4,
+        "winner": "DEFENDER",
+        "defeated": true,
+        "price": 1,
+        "charged": 1,
+        "stamina": [
+          99,
+          98
+        ],
+        "troops": [
+          4,
+          3
+        ]
+      },
+      {
+        "mode": "manual",
+        "units": 1,
+        "winner": "DRAW",
+        "defeated": false,
+        "price": 1,
+        "charged": 0,
+        "stamina": [
+          99,
+          99
+        ],
+        "troops": [
+          1,
+          1
+        ]
+      },
+      {
+        "mode": "sweep",
+        "units": 1,
+        "winner": "DRAW",
+        "defeated": false,
+        "price": 1,
+        "charged": 1,
+        "stamina": [
+          99,
+          98
+        ],
+        "troops": [
+          1,
+          1
+        ]
+      },
+      {
+        "mode": "manual",
+        "units": 4600,
+        "winner": "ATTACKER",
+        "defeated": false,
+        "price": 1,
+        "charged": 1,
+        "stamina": [
+          99,
+          98
+        ],
+        "troops": [
+          4600,
+          4600
+        ]
+      },
+      {
+        "mode": "sweep",
+        "units": 4600,
+        "winner": "ATTACKER",
+        "defeated": false,
+        "price": 1,
+        "charged": 1,
+        "stamina": [
+          99,
+          98
+        ],
+        "troops": [
+          4600,
+          4600
+        ]
+      }
+    ],
+    "setup": "真实通关后调整余兵。保留 5000 人超过预备战后余数，改为 4600。",
+    "sameSeed": false,
+    "productDecision": "pending"
+  }
+}

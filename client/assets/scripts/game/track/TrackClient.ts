@@ -44,6 +44,8 @@ export interface CrashInput {
  * （成功 / 失败 / 抛异常三种都要能造出来），而真的发 HTTP 就没法测重投与丢弃了。
  */
 export interface TrackTransport {
+  /** 与本次请求头一致。测试传输可省略，启动前为匿名。 */
+  readonly playerId?: string | null
   /**
    * 发一批埋点。resolve(true) 表示服务端已收下；false 或 reject 都会触发重投。
    *
@@ -61,8 +63,8 @@ export class TrackClient {
   private readonly transport: TrackTransport
   private readonly now: () => number
   private inFlight = 0
-  /** 已经报出去的丢弃批数：与队列里的总数相减就是"这次要补报多少"。 */
-  private reportedDropped = 0
+  /** 已确认或随在途请求报出的丢弃批数。失败时释放本次份额，交给下一批补报。 */
+  private assignedDropped = 0
   /**
    * 在途发送的 promise。`settle()` 等的是它们本身 ——
    * 只看 `inFlight` 计数就只能靠微任务自旋等它变 0，而真的网络请求是在 I/O 阶段回来的，
@@ -92,7 +94,7 @@ export class TrackClient {
    * <p>事件名非法时<b>当场抛</b>，见类注释第 3 条。
    */
   public track(name: string, params: Record<string, string> = {}): void {
-    const batch = this.queue.track({ name, ts: this.now(), params })
+    const batch = this.queue.track({ name, ts: this.now(), params }, this.transport.playerId)
     if (batch !== null) {
       this.send(batch)
     }
@@ -108,7 +110,7 @@ export class TrackClient {
    * <p>重投优先于新批：旧批的数据更接近丢失。
    */
   public tick(): void {
-    const retry = this.queue.takeUnsent()
+    const retry = this.queue.takeUnsent(this.transport.playerId)
     if (retry !== null) {
       this.send(retry)
       return
@@ -171,23 +173,29 @@ export class TrackClient {
   }
 
   private send(batch: TrackBatch): void {
+    // 到期或切后台时也可能已经换号，原批进入同一个有界缓冲，等原玩家回来。
+    if (batch.playerId != null && batch.playerId !== this.transport.playerId) {
+      this.queue.requeue(batch)
+      return
+    }
     this.inFlight++
-    // 丢弃数只在成功发出的那一批里报：随批上报意味着它自己也可能丢，
-    // 而"没发出去"与"发出去但丢了"在计数上必须分开（前者不该被计进看板）
-    const droppedSinceLastReport = this.queue.droppedBatchCount() - this.reportedDropped
+    // 同一帧可以发出多批。发送前先占用本批增量，避免并发批次重复上报。
+    const droppedSinceLastReport = this.queue.droppedBatchCount() - this.assignedDropped
+    this.assignedDropped += droppedSinceLastReport
     const settled = this.transport.sendBatch(batch.events, droppedSinceLastReport).then(
       (ok) => {
         this.inFlight--
         if (ok) {
           this.deliveredBatches++
-          this.reportedDropped += droppedSinceLastReport
         } else {
+          this.assignedDropped -= droppedSinceLastReport
           this.failedBatches++
           this.queue.requeue(batch)
         }
       },
       (error: unknown) => {
         this.inFlight--
+        this.assignedDropped -= droppedSinceLastReport
         this.failedBatches++
         // 网络异常与「服务端明确拒绝」同样处理：都退回重投。
         // 区分它们没有意义 —— 两种情况下这批数据都还没到服务端

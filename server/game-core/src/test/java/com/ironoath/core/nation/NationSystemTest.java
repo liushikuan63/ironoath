@@ -721,6 +721,42 @@ class NationSystemTest {
     }
 
     @Test
+    @DisplayName("围城读档后首次迟读只结至围城截止，筹备时间不占用围城时长")
+    void lateSettlementAfterRestoreStopsAtSiegeDeadline() {
+        WarScoreBoard board = newWar(0L);
+        captureAllGates(board, "n1");
+        long siegeAt = 30 * MINUTE;
+        board.beginSiege(siegeAt);
+        board.captureCapital("n1", siegeAt + 7 * MINUTE);
+        WarScoreBoard restored = WarScoreBoard.fromSnapshot(board.toSnapshot(), board.rules());
+        long deadline = siegeAt + board.rules().durationMillis();
+
+        WarScoreBoard.Result result = restored.settle(deadline + 2 * HOUR);
+
+        assertThat(result.scores().get("n1").occupyScore()).isEqualTo(830L);
+        assertThat(result.scores().get("n1").buildingScore()).isEqualTo(250L);
+        assertThat(result.winnerId()).isEqualTo("n1");
+    }
+
+    @Test
+    @DisplayName("截止前不足一分钟换手，迟读不能补齐新持有国的整分钟")
+    void lateSettlementDoesNotRoundUpPartialMinuteAfterTransfer() {
+        WarScoreBoard board = newWar(0L);
+        captureAllGates(board, "n1");
+        board.beginSiege(0L);
+        board.captureCapital("n1", 0L);
+        long deadline = board.rules().durationMillis();
+        captureAllGates(board, "n2");
+        board.captureCapital("n2", deadline - MINUTE + 1L);
+
+        WarScoreBoard.Result result = board.settle(deadline + 1L);
+
+        assertThat(result.scores().get("n1").occupyScore()).isEqualTo(890L);
+        assertThat(result.scores().get("n2").occupyScore()).isZero();
+        assertThat(result.winnerId()).isEqualTo("n2");
+    }
+
+    @Test
     @DisplayName("筹备超过90分钟后才占齐四关，进入围城时仍获得完整90分钟")
     void lateSiegeStartsItsOwnDurationAndSurvivesSnapshot() {
         WarScoreBoard board = newWar(0L);

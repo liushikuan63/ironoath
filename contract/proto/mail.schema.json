@@ -8,10 +8,11 @@
   "$defs": {
     "MailKind": {
       "type": "string",
-      "description": "邮件来源类别。只有两类是现在真有生产者的：SYSTEM=运营/客服补发（`POST /ops/mail/send`），OVERFLOW=发奖溢出转补发（`RewardPorts.Mailbox`，B04 验收 2）。战报邮件属 B12 §3 那一档，等战报入口落地再加第三种取值 —— 先声明一个没人发的类型就是「有名字没读者」那一族缺口。",
+      "description": "邮件来源类别。SYSTEM 为运营或客服补发，OVERFLOW 为发奖溢出，BATTLE_PASS 为赛季结算或迟到积分恢复时补发的战令奖励。",
       "enum": [
         "SYSTEM",
-        "OVERFLOW"
+        "OVERFLOW",
+        "BATTLE_PASS"
       ]
     },
     "MailReward": {
@@ -103,11 +104,11 @@
           "type": "integer",
           "format": "int64",
           "minimum": 0,
-          "description": "过期时刻（毫秒）= createdAt + `global.MAIL_RETENTION_DAYS`。**下发到期时刻而不是剩余天数**：时钟以服务端为准（铁律 5），而「还剩几天」要玩家自己减。"
+          "description": "过期时刻（毫秒）。以服务端下发的时间为准。战令计划保留受理时的保留期，从首封实际投递时起算。"
         },
         "sourceRef": {
           "type": "string",
-          "description": "归因引用：OVERFLOW 那类写的是发奖来源（quest id、战报 id…），SYSTEM 写操作者。`RewardContext.sourceRef` 的同一条理由 —— 「玩家东西多了/少了」唯一可追的路径就是这个字段。"
+          "description": "归因引用。SYSTEM 记录操作者，OVERFLOW 记录发奖来源，BATTLE_PASS 记录原赛季及奖励线。"
         }
       }
     },
@@ -335,7 +336,7 @@
         },
         "kind": {
           "$ref": "#/$defs/MailKind",
-          "description": "哪一类（SYSTEM=人工补发，OVERFLOW=发奖溢出）。"
+          "description": "来源类别与玩家收件箱一致。"
         },
         "title": {
           "type": "string",
@@ -343,7 +344,7 @@
         },
         "actor": {
           "type": "string",
-          "description": "操作者（工单号或运维账号），从 `sourceRef` 的 `ops:` 前缀剥出来。**OVERFLOW 那类是空串** —— 没有人工操作者，与\"没查这条字段\"是两件事，所以回空串而不是省略。"
+          "description": "人工补发从 sourceRef 的 ops: 前缀后取操作者，溢出和战令补发返回空串。"
         },
         "sourceRef": {
           "type": "string",
@@ -374,7 +375,7 @@
           "type": "integer",
           "format": "int64",
           "minimum": 0,
-          "description": "过期时刻（毫秒）。**读侧只看得到还没过期的那批**：过期即被清，而本端点扫的就是这份存储 —— 超出保留期的补发历史今天不存在，这是设计的事实，不是查询失败。"
+          "description": "过期时刻（毫秒）。查询仅返回有效邮件，留作防重依据的过期战令回执也会被过滤。"
         }
       }
     },

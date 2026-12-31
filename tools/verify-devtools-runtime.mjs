@@ -43,10 +43,67 @@ function verdict(ok, label, detail) {
   }
 }
 
-async function getJson(pathname) {
-  const res = await fetch(`${BACKEND}${pathname}`, { headers: { 'X-Ops-Token': TOKEN } })
+async function getJson(pathname, headers) {
+  const res = await fetch(`${BACKEND}${pathname}`, { headers: { 'X-Ops-Token': TOKEN, ...headers } })
   const body = await res.json().catch(() => null)
-  return { status: res.status, contentType: res.headers.get('content-type') ?? '', body }
+  return { status: res.status, contentType: res.headers.get('content-type') ?? '', body, next: res.headers.get('X-Crash-Stack-Next') }
+}
+
+async function readOps(pathname, headers) {
+  const { status, body, next } = await getJson(pathname, headers)
+  if (status !== 200 || body?.code !== 0 || !body.data) {
+    throw new Error(`读取 ${pathname.split('?')[0]} 失败 (HTTP ${status}, code=${body?.code})`)
+  }
+  return { data: body.data, next }
+}
+
+function hasText(value) {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+function crashRows(page, limit) {
+  const { total, listed, crashes } = page
+  if (!Number.isSafeInteger(total) || total < 0 || listed !== Math.min(total, limit)
+      || !Array.isArray(crashes) || crashes.length !== listed
+      || crashes.some(row => !hasText(row?.traceId) || !Number.isSafeInteger(row.serverTs)
+        || !Number.isSafeInteger(row.stackChars) || row.stackChars < 1)
+      || new Set(crashes.map(row => row.traceId)).size !== listed) {
+    throw new Error('崩溃索引缺行、重复或字段不完整')
+  }
+  // 旧存档的未知版本按看板约定归空串。无法排除同版本崩溃时，给出“无法核验”。
+  if (crashes.some(row => !hasText(row.clientVersion))) {
+    throw new Error('崩溃索引含未知客户端版本，无法核验本版本崩溃数')
+  }
+  return crashes
+}
+
+/** 先取全堆栈再归类，产品帧可能刚好落在后一页。偏移按 Java 和 JS 共用的 UTF-16 长度计。 */
+async function readStack(row) {
+  const url = '/ops/crash/detail?traceId=' + encodeURIComponent(row.traceId)
+  const marker = '...(服务端截断，原长 ' + row.stackChars + ' 字符)'
+  const parts = []
+  let offset = 0
+  while (true) {
+    const headers = offset === 0 ? {} : { 'X-Crash-Stack-Offset': String(offset) }
+    const { data, next } = await readOps(url, headers)
+    if (data.traceId !== row.traceId || data.clientVersion !== row.clientVersion
+        || data.serverTs !== row.serverTs || typeof data.stack !== 'string') {
+      throw new Error('崩溃详情与索引不匹配')
+    }
+    if (next === null) {
+      // 缺失的尾帧可能恰好与分页标记等长。落库时的永久截断标记记录的是截断前长度。
+      if (data.stack.endsWith(marker)) throw new Error('崩溃堆栈缺少续读位置')
+      if (offset + data.stack.length !== row.stackChars) throw new Error('崩溃堆栈长度与索引不匹配')
+      return parts.join('') + data.stack
+    }
+    const end = Number(next)
+    if (!Number.isSafeInteger(end) || end <= offset || end >= row.stackChars
+        || String(end) !== next || data.stack.slice(end - offset) !== marker) {
+      throw new Error('崩溃堆栈续读位置或标记无效')
+    }
+    parts.push(data.stack.slice(0, end - offset))
+    offset = end
+  }
 }
 
 /** 读数前先把运维令牌这条硬前提说清楚：没有它，下面每一条都会以「没数据」的形态假失败。 */
@@ -64,7 +121,7 @@ const CONTROL_PATH = '/no-such-endpoint-for-devtools-check-9x'
 
 async function main() {
   if (!requireToken()) {
-    process.exit(2)
+    return 2
   }
 
   // ---------- 对照组：这台后端真的是本项目吗 ----------
@@ -75,13 +132,14 @@ async function main() {
   if (!controlOk) {
     console.log(lines.join('\n'))
     console.log(`\n=== 判定中止：${BACKEND} 上那台不是本项目后端（或根本没起），后面的读数都不可信 ===`)
-    process.exit(1)
+    return 1
   }
 
   // ---------- 读数 ----------
   const boot = (await getJson('/ops/track/recent?name=boot_check&limit=10')).body?.data ?? null
   const failedPanel = (await getJson('/ops/track/recent?name=panel_load_failed&limit=10')).body?.data ?? null
-  const crashes = (await getJson('/ops/crash/recent?limit=20')).body?.data ?? null
+  const limit = 20
+  const crashes = crashRows((await readOps('/ops/crash/recent?limit=' + limit)).data, limit)
   const dashboard = (await getJson('/ops/crash/dashboard')).body?.data ?? null
 
   const rows = boot?.events ?? []
@@ -94,7 +152,7 @@ async function main() {
     console.log('② 包里的后端地址不是这台（构建时用 WECHAT_BASE_URL 指过来）；')
     console.log('③ 读错了事件名 —— 这条由上面的 eventName 回显排除：空表 + 名字对得上就是真没发生。')
     console.log('\n=== 判定：开发者工具没跑通（无回执）===')
-    process.exit(1)
+    return 1
   }
 
   const p = rows[0].params ?? {}
@@ -117,7 +175,8 @@ async function main() {
     + (failedPanel?.listed ? ' 明细=' + JSON.stringify(failedPanel.events.map(e => e.params)) : ''))
 
   const version = p.clientVersion ?? ''
-  const mine = (crashes?.crashes ?? []).filter(c => c.clientVersion === version)
+  if (!hasText(version)) throw new Error('启动回执缺少客户端版本')
+  const mine = crashes.filter(c => c.clientVersion === version)
   /**
    * 逐条按堆栈归类。**判据只吃"产品自己的崩溃"**：开发者工具会在自己的 appservice 扩展里
    * 打一条对 IDE 本地服务（`/apihelper/assdk`）的 XHR，那条错误一样会撞进全局 onError ——
@@ -131,8 +190,8 @@ async function main() {
   const ours = []
   const ideNoise = []
   for (const row of mine) {
-    const detail = (await getJson(`/ops/crash/detail?traceId=${encodeURIComponent(row.traceId)}`)).body?.data
-    const frames = String(detail?.stack ?? '').split('\n').filter(l => l.trimStart().startsWith('at '))
+    const stack = await readStack(row)
+    const frames = stack.split('\n').filter(l => l.trimStart().startsWith('at '))
     const allIde = frames.length > 0 && frames.every(f => IDE_OWNED.test(f))
     ;(allIde ? ideNoise : ours).push({ ...row, frames })
   }
@@ -154,10 +213,13 @@ async function main() {
   console.log(failures.length === 0
     ? '\n=== 判定：开发者工具跑通（回执可复核，真机项不在射程内）==='
     : `\n=== 判定：没跑通，FAIL ${failures.length} 条 ===`)
-  process.exit(failures.length === 0 ? 0 : 1)
+  return failures.length === 0 ? 0 : 1
 }
 
-main().catch((e) => {
+// 等待 fetch 采样写完，保留验收结果与采集失败两条独立证据。
+try {
+  process.exitCode = await main()
+} catch (e) {
   console.error(`ERROR ${e.message}`)
-  process.exit(2)
-})
+  process.exitCode = 2
+}

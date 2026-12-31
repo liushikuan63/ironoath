@@ -23,7 +23,7 @@
 import { _decorator, Color, Component, EventTouch, Graphics, Label, Node, Size, UITransform, Vec3, sys, view } from 'cc'
 import { exileSnapshot, worldModel, worldRequester } from '../game/world/WorldContext'
 import type { ExileSnapshot } from '../game/world/WorldContext'
-import { exileCanRequest, exileLabel } from '../game/world/ExileAction'
+import { exileCanRequest, exileLabel, validExileConfirmation } from '../game/world/ExileAction'
 import { baseCellPixels, cellPixels } from '../game/world/WorldZoom'
 import {
   WORLD_BUTTON_HEIGHT, worldCaptionViewport, worldMapInputAllowed,
@@ -43,9 +43,8 @@ import {
 } from './ArtCatalog'
 import type { ArtKey } from './ArtCatalog'
 import { applySystemUiFont, capWidth } from './UiFont'
-import {
-  CAPTION_PLATE_HEIGHT, captionBox, captionPlateWidth, entityCaption, pickVisibleCaptions,
-} from '../game/world/WorldLabels'
+import { CAPTION_PLATE_HEIGHT, entityCaption, layoutWorldCaptions, selectedEntityHint } from '../game/world/WorldLabels'
+import type { CaptionBox, WorldCaptionMarker } from '../game/world/WorldLabels'
 import type { Unsubscribe } from '../core/EventBus'
 import { viewportSafeInsets } from './ViewportSafeArea'
 
@@ -301,6 +300,7 @@ export class WorldMap extends Component {
   }
 
   override onDisable(): void {
+    this.exileConfirmUntil = 0
     this.resetGesture()
   }
 
@@ -315,7 +315,6 @@ export class WorldMap extends Component {
       this.actionHint = ''
       this.actionHintUntil = 0
     }
-    this.showHint(this.actionHintUntil === 0 ? null : this.actionHint)
     this.refreshExileCaption()
     this.pumpRequests(model)
     this.render(model.frame(sys.now()), model)
@@ -367,14 +366,15 @@ export class WorldMap extends Component {
    * 否则上一次的半格余量会让「跳到 (100,100)」实际停在 (100.4, 99.7)。
    * 越界坐标由模型自己夹到世界边界，本方法不做判定（铁律 2）。
    */
-  focusCoord(x: number, y: number): void {
+  focusCoord(x: number, y: number): boolean {
     const model = worldModel()
     if (model === null) {
-      return
+      return false
     }
     this.panAccumX = 0
     this.panAccumY = 0
     model.setCenter({ x, y })
+    return model.center().x === x && model.center().y === y
   }
 
   /**
@@ -554,6 +554,8 @@ export class WorldMap extends Component {
     label.string = text
     label.color = COLOR_TEXT
     label.fontSize = 16
+    label.lineHeight = label.fontSize + 6
+    label.enableWrapText = false
     label.overflow = Label.Overflow.SHRINK
     label.verticalAlign = Label.VerticalAlign.CENTER
     return label
@@ -589,6 +591,8 @@ export class WorldMap extends Component {
     label.string = text
     label.color = COLOR_TEXT
     label.fontSize = 16
+    label.lineHeight = label.fontSize + 6
+    label.enableWrapText = false
     label.horizontalAlign = Label.HorizontalAlign.CENTER
     label.verticalAlign = Label.VerticalAlign.CENTER
     label.overflow = Label.Overflow.SHRINK
@@ -631,6 +635,9 @@ export class WorldMap extends Component {
     caption.addComponent(UITransform)
     const label = applySystemUiFont(caption.addComponent(Label))
     label.fontSize = 12
+    label.lineHeight = CAPTION_PLATE_HEIGHT
+    label.overflow = Label.Overflow.SHRINK
+    label.enableWrapText = false
     label.horizontalAlign = Label.HorizontalAlign.CENTER
     label.verticalAlign = Label.VerticalAlign.CENTER
     label.color = COLOR_TEXT
@@ -890,6 +897,8 @@ export class WorldMap extends Component {
       let node = this.drawnTiles.get(tile.key)
       if (node === undefined) {
         node = pool.acquire()
+        // 池化回挂默认排在末尾，换块时会盖住行军轨迹、选中环乃至上一块边缘的图标。
+        node.setSiblingIndex(0)
         this.drawnTiles.set(tile.key, node)
       }
       const size = chunkSize * cell
@@ -976,6 +985,7 @@ export class WorldMap extends Component {
         this.pendingPlates.push({
           refs: this.refs.get(node), key, type: entity.type, size, x, y,
           caption: zoom > 0 ? entityCaption(entity) : '',
+          selectedHint: key === this.selectedKey ? selectedEntityHint(entity) : '',
         })
       }
     }
@@ -986,26 +996,14 @@ export class WorldMap extends Component {
    * 一帧里所有名牌的候选：实体与行军**合在一起判**才藏得干净 ——
    * 行军牌画在实体牌之后，各判各的就留下"自家队伍的 `3分12秒` 压在资源牌上"这种形状。
    */
-  private readonly pendingPlates: {
-    refs: MarkerRefs | undefined
-    key: string
-    type: WorldEntityType
-    size: number
-    x: number
-    y: number
-    caption: string
-  }[] = []
+  private readonly pendingPlates: (WorldCaptionMarker & { refs: MarkerRefs | undefined })[] = []
 
   /** 藏牌口径在 `game/world/WorldLabels.ts`（引擎无关、可单测），这里只负责"按结论画或不画"。 */
   private applyCaptions(cameraX: number, cameraY: number, cell: number): void {
     const viewport = worldCaptionViewport(this.sceneLayout, cameraX, cameraY, cell)
-    const withCaption = this.pendingPlates.filter((entry) => entry.caption !== '')
-    const visible = pickVisibleCaptions(withCaption.map((entry) => ({
-      key: entry.key,
-      type: entry.type,
-      box: captionBox(entry.x, entry.y, entry.size, entry.caption),
-      pinned: entry.key === this.selectedKey,
-    })), viewport)
+    const { boxes, selectionHint } = layoutWorldCaptions(this.pendingPlates, viewport, this.selectedKey)
+    // 极密集时沿用状态行反馈选中项；操作结果优先。迷雾/离屏后不保留上一帧的名字。
+    this.showHint(this.actionHintUntil === 0 ? selectionHint : this.actionHint)
     for (const entry of this.pendingPlates) {
       if (entry.refs === undefined) {
         continue
@@ -1016,7 +1014,7 @@ export class WorldMap extends Component {
         // 顶层仍在同一 MapLayer 本地坐标中，只把原本体位置平移给配对名牌。
         caption.setPosition(new Vec3(entry.x, entry.y, 0))
       }
-      this.drawCaptionPlate(entry.refs, visible.has(entry.key) ? entry.caption : '', entry.size)
+      this.drawCaptionPlate(entry.refs, entry, boxes.get(entry.key))
     }
     // 池中新本体会追加为兄弟节点；名牌在所有实体、行军及轨迹之后统一绘制。
     if (this.captionLayer !== null && this.mapLayer !== null
@@ -1194,16 +1192,15 @@ export class WorldMap extends Component {
   /**
    * 名牌：暗底 + 铜色描边的圆角小牌，文字浮在牌上 —— 同类 SLG 在大地图上标注
    * 昵称/等级的统一语言。以前文字直接压在草地上，缩放一档就糊进地形里读不出来。
-   * 宽度按字数估（CJK 12px 字号 ≈ 每字 13px），上限 150，超长的昵称自然截断在牌内。
+   * 文字与底板共用排好的矩形。长昵称的实际字宽也要限在板内，避免绕开图标后文字仍伸出去。
    */
-  private drawCaptionPlate(refs: MarkerRefs, caption: string, size: number): void {
+  private drawCaptionPlate(refs: MarkerRefs, marker: WorldCaptionMarker, box: CaptionBox | undefined): void {
     const label = refs.label
     const plate = refs.plate
     const plateNode = plate.node
     const plateBox = plateNode.getComponent(UITransform)
-    const y = size / 2 + 11
-    refs.captionNode.active = caption !== ''
-    if (caption === '') {
+    refs.captionNode.active = box !== undefined
+    if (box === undefined) {
       label.string = ''
       plate.enabled = false
       // 板子盒子归零：池化节点会带着上一位的尺寸复用，留着旧盒子就等于"藏起来的牌还在占位"
@@ -1211,11 +1208,15 @@ export class WorldMap extends Component {
       return
     }
     plate.enabled = true
-    label.string = caption
-    label.node.setPosition(new Vec3(0, y, 0))
-    const width = captionPlateWidth(caption)
+    const width = box.width
+    if (label.string !== marker.caption) {
+      label.node.getComponent(UITransform)?.setContentSize(width - 4, box.height)
+      label.string = marker.caption
+    }
+    const center = new Vec3(box.x + width / 2 - marker.x, box.y + box.height / 2 - marker.y, 0)
+    label.node.setPosition(center)
     /**
-     * 板子节点自己承担"画出来的那一块"的几何：节点移到 y、盒子设成 width×板高、图形在自身中心画。
+     * 板子节点自己承担实绘几何，文字与底板位置同步，图形在自身中心画。
      *
      * <p>原来节点停在 (0,0)、图形按 `y-9` 偏着画，于是 `CaptionPlate` 的盒子与实际板子分家；
      * 而 `Caption` 节点的 `UITransform` 由 `Label` 每帧按文字重写（实测 24×50 —— 那是**文字盒**，
@@ -1223,7 +1224,7 @@ export class WorldMap extends Component {
      */
     plateBox?.setAnchorPoint(0.5, 0.5)
     plateBox?.setContentSize(new Size(width, CAPTION_PLATE_HEIGHT))
-    plateNode.setPosition(new Vec3(0, y, 0))
+    plateNode.setPosition(center)
     plate.clear()
     plate.fillColor = COLOR_PLATE
     plate.roundRect(-width / 2, -CAPTION_PLATE_HEIGHT / 2, width, CAPTION_PLATE_HEIGHT, 5)
@@ -1350,9 +1351,7 @@ export class WorldMap extends Component {
       requesting: this.exileRequesting,
       serverNow: snap.serverNow + (sys.now() - this.exileSnapshotAt),
     }
-    if (this.exileConfirmUntil !== 0 && sys.now() >= this.exileConfirmUntil) {
-      this.exileConfirmUntil = 0   // 确认窗口过期：按钮自己回到常态，不需要玩家去取消
-    }
+    this.exileConfirmUntil = validExileConfirmation(facts, this.exileConfirmUntil, sys.now())
     const text = this.exileConfirmUntil !== 0 ? '确认迁城?' : exileLabel(facts)
     if (text !== this.lastExileCaption) {
       this.lastExileCaption = text
@@ -1379,6 +1378,8 @@ export class WorldMap extends Component {
       requesting: this.exileRequesting,
       serverNow: snap.serverNow + (sys.now() - this.exileSnapshotAt),
     }
+    // 触摸可能先于下一帧刷新，发单前也要检查原确认是否仍然有效。
+    this.exileConfirmUntil = validExileConfirmation(facts, this.exileConfirmUntil, sys.now())
     if (!exileCanRequest(facts)) {
       // 灰态下按它，按钮文字本身就是原因（「冷却 2 天 3 小时」「先召回队伍」），不另弹提示
       return

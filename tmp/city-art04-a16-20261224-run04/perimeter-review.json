@@ -1,0 +1,749 @@
+{
+  "status": "PASS",
+  "passed": 9,
+  "clicks": 27,
+  "plotGap": 8.45649473684216,
+  "plaqueGap": 3.0204947368421813,
+  "results": [
+    {
+      "pair": "360-north",
+      "pieces": 75,
+      "plotGap": 8.45649473684216,
+      "plaqueGap": 3.5086649983940674,
+      "land": [
+        {
+          "samples": 423,
+          "wet": 0,
+          "peak": 4
+        },
+        {
+          "samples": 353,
+          "wet": 0,
+          "peak": 5
+        }
+      ],
+      "samples": [
+        {
+          "zone": "west",
+          "point": [
+            200,
+            176
+          ],
+          "pixel": [
+            112,
+            226
+          ],
+          "alpha": 254,
+          "delta": 33,
+          "target": "CityStage"
+        },
+        {
+          "zone": "east",
+          "point": [
+            758,
+            176
+          ],
+          "pixel": [
+            121,
+            156
+          ],
+          "alpha": 254,
+          "delta": 20,
+          "target": "CityStage"
+        },
+        {
+          "zone": "ridge",
+          "point": [
+            660,
+            83
+          ],
+          "pixel": [
+            159,
+            186
+          ],
+          "alpha": 254,
+          "delta": 26,
+          "target": "CityStage"
+        }
+      ],
+      "diff": {
+        "changed": 6297,
+        "courses": [
+          1721,
+          1713,
+          468,
+          1276,
+          388,
+          911,
+          394
+        ],
+        "outside": 0,
+        "plaques": 0
+      },
+      "fallbacks": 21
+    },
+    {
+      "pair": "360-south",
+      "pieces": 75,
+      "plotGap": 8.45649473684216,
+      "plaqueGap": 7.277195543758296,
+      "land": [
+        {
+          "samples": 423,
+          "wet": 0,
+          "peak": 4
+        },
+        {
+          "samples": 353,
+          "wet": 0,
+          "peak": 5
+        }
+      ],
+      "samples": [
+        {
+          "zone": "west",
+          "point": [
+            200,
+            176
+          ],
+          "pixel": [
+            112,
+            226
+          ],
+          "alpha": 254,
+          "delta": 33,
+          "target": "CityStage"
+        },
+        {
+          "zone": "east",
+          "point": [
+            758,
+            176
+          ],
+          "pixel": [
+            121,
+            156
+          ],
+          "alpha": 254,
+          "delta": 20,
+          "target": "CityStage"
+        },
+        {
+          "zone": "ridge",
+          "point": [
+            660,
+            83
+          ],
+          "pixel": [
+            159,
+            186
+          ],
+          "alpha": 254,
+          "delta": 26,
+          "target": "CityStage"
+        }
+      ],
+      "diff": {
+        "changed": 6297,
+        "courses": [
+          1721,
+          1713,
+          468,
+          1276,
+          388,
+          911,
+          394
+        ],
+        "outside": 0,
+        "plaques": 0
+      },
+      "fallbacks": 21
+    },
+    {
+      "pair": "360-mixed",
+      "pieces": 75,
+      "plotGap": 8.45649473684216,
+      "plaqueGap": 3.0204947368421813,
+      "land": [
+        {
+          "samples": 423,
+          "wet": 0,
+          "peak": 4
+        },
+        {
+          "samples": 353,
+          "wet": 0,
+          "peak": 5
+        }
+      ],
+      "samples": [
+        {
+          "zone": "west",
+          "point": [
+            200,
+            176
+          ],
+          "pixel": [
+            112,
+            226
+          ],
+          "alpha": 254,
+          "delta": 33,
+          "target": "CityStage"
+        },
+        {
+          "zone": "east",
+          "point": [
+            758,
+            176
+          ],
+          "pixel": [
+            121,
+            156
+          ],
+          "alpha": 254,
+          "delta": 20,
+          "target": "CityStage"
+        },
+        {
+          "zone": "ridge",
+          "point": [
+            660,
+            83
+          ],
+          "pixel": [
+            159,
+            186
+          ],
+          "alpha": 254,
+          "delta": 26,
+          "target": "CityStage"
+        }
+      ],
+      "diff": {
+        "changed": 6297,
+        "courses": [
+          1721,
+          1713,
+          468,
+          1276,
+          388,
+          911,
+          394
+        ],
+        "outside": 0,
+        "plaques": 0
+      },
+      "fallbacks": 21
+    },
+    {
+      "pair": "540-north",
+      "pieces": 75,
+      "plotGap": 13.38945000000001,
+      "plaqueGap": 5.555402914124073,
+      "land": [
+        {
+          "samples": 423,
+          "wet": 0,
+          "peak": 4
+        },
+        {
+          "samples": 353,
+          "wet": 0,
+          "peak": 5
+        }
+      ],
+      "samples": [
+        {
+          "zone": "west",
+          "point": [
+            37,
+            270
+          ],
+          "pixel": [
+            134,
+            208
+          ],
+          "alpha": 254,
+          "delta": 5,
+          "target": "CityStage"
+        },
+        {
+          "zone": "east",
+          "point": [
+            921,
+            270
+          ],
+          "pixel": [
+            173,
+            211
+          ],
+          "alpha": 254,
+          "delta": 55,
+          "target": "CityStage"
+        },
+        {
+          "zone": "ridge",
+          "point": [
+            765,
+            123
+          ],
+          "pixel": [
+            159,
+            196
+          ],
+          "alpha": 254,
+          "delta": 18,
+          "target": "CityStage"
+        }
+      ],
+      "diff": {
+        "changed": 16586,
+        "courses": [
+          4753,
+          4235,
+          1115,
+          2420,
+          938,
+          2187,
+          2294
+        ],
+        "outside": 0,
+        "plaques": 0
+      },
+      "fallbacks": 21
+    },
+    {
+      "pair": "540-south",
+      "pieces": 75,
+      "plotGap": 13.38945000000001,
+      "plaqueGap": 12.37588506578193,
+      "land": [
+        {
+          "samples": 423,
+          "wet": 0,
+          "peak": 4
+        },
+        {
+          "samples": 353,
+          "wet": 0,
+          "peak": 5
+        }
+      ],
+      "samples": [
+        {
+          "zone": "west",
+          "point": [
+            37,
+            270
+          ],
+          "pixel": [
+            134,
+            208
+          ],
+          "alpha": 254,
+          "delta": 5,
+          "target": "CityStage"
+        },
+        {
+          "zone": "east",
+          "point": [
+            921,
+            270
+          ],
+          "pixel": [
+            173,
+            211
+          ],
+          "alpha": 254,
+          "delta": 55,
+          "target": "CityStage"
+        },
+        {
+          "zone": "ridge",
+          "point": [
+            765,
+            123
+          ],
+          "pixel": [
+            159,
+            196
+          ],
+          "alpha": 254,
+          "delta": 18,
+          "target": "CityStage"
+        }
+      ],
+      "diff": {
+        "changed": 16586,
+        "courses": [
+          4753,
+          4235,
+          1115,
+          2420,
+          938,
+          2187,
+          2294
+        ],
+        "outside": 0,
+        "plaques": 0
+      },
+      "fallbacks": 21
+    },
+    {
+      "pair": "540-mixed",
+      "pieces": 75,
+      "plotGap": 13.38945000000001,
+      "plaqueGap": 4.782449999999926,
+      "land": [
+        {
+          "samples": 423,
+          "wet": 0,
+          "peak": 4
+        },
+        {
+          "samples": 353,
+          "wet": 0,
+          "peak": 5
+        }
+      ],
+      "samples": [
+        {
+          "zone": "west",
+          "point": [
+            37,
+            270
+          ],
+          "pixel": [
+            134,
+            208
+          ],
+          "alpha": 254,
+          "delta": 5,
+          "target": "CityStage"
+        },
+        {
+          "zone": "east",
+          "point": [
+            921,
+            270
+          ],
+          "pixel": [
+            173,
+            211
+          ],
+          "alpha": 254,
+          "delta": 55,
+          "target": "CityStage"
+        },
+        {
+          "zone": "ridge",
+          "point": [
+            765,
+            123
+          ],
+          "pixel": [
+            159,
+            196
+          ],
+          "alpha": 254,
+          "delta": 18,
+          "target": "CityStage"
+        }
+      ],
+      "diff": {
+        "changed": 16586,
+        "courses": [
+          4753,
+          4235,
+          1115,
+          2420,
+          938,
+          2187,
+          2294
+        ],
+        "outside": 0,
+        "plaques": 0
+      },
+      "fallbacks": 21
+    },
+    {
+      "pair": "600-north",
+      "pieces": 75,
+      "plotGap": 13.38945000000001,
+      "plaqueGap": 5.555402914124073,
+      "land": [
+        {
+          "samples": 423,
+          "wet": 0,
+          "peak": 4
+        },
+        {
+          "samples": 353,
+          "wet": 0,
+          "peak": 5
+        }
+      ],
+      "samples": [
+        {
+          "zone": "west",
+          "point": [
+            37,
+            313
+          ],
+          "pixel": [
+            134,
+            208
+          ],
+          "alpha": 254,
+          "delta": 5,
+          "target": "CityStage"
+        },
+        {
+          "zone": "east",
+          "point": [
+            921,
+            313
+          ],
+          "pixel": [
+            173,
+            211
+          ],
+          "alpha": 254,
+          "delta": 55,
+          "target": "CityStage"
+        },
+        {
+          "zone": "ridge",
+          "point": [
+            765,
+            166
+          ],
+          "pixel": [
+            159,
+            196
+          ],
+          "alpha": 254,
+          "delta": 18,
+          "target": "CityStage"
+        }
+      ],
+      "diff": {
+        "changed": 21072,
+        "courses": [
+          4906,
+          4235,
+          1115,
+          2671,
+          938,
+          2187,
+          6376
+        ],
+        "outside": 0,
+        "plaques": 0
+      },
+      "fallbacks": 21
+    },
+    {
+      "pair": "600-south",
+      "pieces": 75,
+      "plotGap": 13.38945000000001,
+      "plaqueGap": 12.37588506578193,
+      "land": [
+        {
+          "samples": 423,
+          "wet": 0,
+          "peak": 4
+        },
+        {
+          "samples": 353,
+          "wet": 0,
+          "peak": 5
+        }
+      ],
+      "samples": [
+        {
+          "zone": "west",
+          "point": [
+            37,
+            313
+          ],
+          "pixel": [
+            134,
+            208
+          ],
+          "alpha": 254,
+          "delta": 5,
+          "target": "CityStage"
+        },
+        {
+          "zone": "east",
+          "point": [
+            921,
+            313
+          ],
+          "pixel": [
+            173,
+            211
+          ],
+          "alpha": 254,
+          "delta": 55,
+          "target": "CityStage"
+        },
+        {
+          "zone": "ridge",
+          "point": [
+            765,
+            166
+          ],
+          "pixel": [
+            159,
+            196
+          ],
+          "alpha": 254,
+          "delta": 18,
+          "target": "CityStage"
+        }
+      ],
+      "diff": {
+        "changed": 21072,
+        "courses": [
+          4906,
+          4235,
+          1115,
+          2671,
+          938,
+          2187,
+          6376
+        ],
+        "outside": 0,
+        "plaques": 0
+      },
+      "fallbacks": 21
+    },
+    {
+      "pair": "600-mixed",
+      "pieces": 75,
+      "plotGap": 13.38945000000001,
+      "plaqueGap": 4.782449999999926,
+      "land": [
+        {
+          "samples": 423,
+          "wet": 0,
+          "peak": 4
+        },
+        {
+          "samples": 353,
+          "wet": 0,
+          "peak": 5
+        }
+      ],
+      "samples": [
+        {
+          "zone": "west",
+          "point": [
+            37,
+            313
+          ],
+          "pixel": [
+            134,
+            208
+          ],
+          "alpha": 254,
+          "delta": 5,
+          "target": "CityStage"
+        },
+        {
+          "zone": "east",
+          "point": [
+            921,
+            313
+          ],
+          "pixel": [
+            173,
+            211
+          ],
+          "alpha": 254,
+          "delta": 55,
+          "target": "CityStage"
+        },
+        {
+          "zone": "ridge",
+          "point": [
+            765,
+            166
+          ],
+          "pixel": [
+            159,
+            196
+          ],
+          "alpha": 254,
+          "delta": 18,
+          "target": "CityStage"
+        }
+      ],
+      "diff": {
+        "changed": 21072,
+        "courses": [
+          4906,
+          4235,
+          1115,
+          2671,
+          938,
+          2187,
+          6376
+        ],
+        "outside": 0,
+        "plaques": 0
+      },
+      "fallbacks": 21
+    }
+  ],
+  "starters": [
+    {
+      "height": 360,
+      "changed": 4819,
+      "courses": [
+        1676,
+        553,
+        449,
+        1276,
+        30,
+        803,
+        391
+      ],
+      "outside": 0,
+      "plaques": 0
+    },
+    {
+      "height": 540,
+      "changed": 12200,
+      "courses": [
+        4663,
+        565,
+        1115,
+        2327,
+        938,
+        1815,
+        2133
+      ],
+      "outside": 0,
+      "plaques": 0
+    },
+    {
+      "height": 600,
+      "changed": 19165,
+      "courses": [
+        4901,
+        2709,
+        1115,
+        2671,
+        938,
+        1811,
+        6329
+      ],
+      "outside": 0,
+      "plaques": 0
+    }
+  ]
+}

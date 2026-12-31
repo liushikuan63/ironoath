@@ -5,10 +5,7 @@ package com.ironoath.web.dto.generated;
 import java.util.List;
 
 /**
- * GET /equip/instances 响应：这个玩家的全部装备实例。整份下发而不分页 —— 与科技树同一条理由：
- * 装备上限是「16 行 × 少量件数」这个量级，而服务端替客户端决定该看哪几件会造出第二个真相。
- * 包里的与穿着的都在这一个数组里（靠 `wornByHeroId` 区分），因为强化对两者都开放：
- * 「穿着的不能强化」这种规则从来没被写进任何文档，而它一旦被客户端猜出来就再也收不掉了。
+ * GET /equip/instances 无参响应及客户端合并后的完整清单。包含穿戴和在包中的全部实例。
  */
 public record EquipInstanceListView(
         List<EquipInstanceView> instances,

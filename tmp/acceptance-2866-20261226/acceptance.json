@@ -1,0 +1,229 @@
+{
+  "runs": {
+    "beds-red": {
+      "parent": "4960b90e68de55d6e9fc9f8f25f465b9280e78fe",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=PlayerCityAttackEndpointTest#occupiedHospital*,GatherInterceptionTest#occupiedHospital*,MonsterHuntEndpointTest#occupiedHospital*",
+        "test"
+      ],
+      "inputs": "8a6c41a02225808262de4720917ac071d2dfd95f3b720354d72dd2ef3ca767e3",
+      "files": 1578,
+      "exit": 1,
+      "logSha": "805a544b43595d3ede0d6c7b12f04e86cc8053f345f7e82e16f639b063b7f26d",
+      "sweeperPid": 29372,
+      "tests": {
+        "GatherInterceptionTest": {
+          "tests": 2,
+          "errors": 0,
+          "failures": 2,
+          "skipped": 0
+        },
+        "MonsterHuntEndpointTest": {
+          "tests": 4,
+          "errors": 4,
+          "failures": 0,
+          "skipped": 0
+        },
+        "PlayerCityAttackEndpointTest": {
+          "tests": 2,
+          "errors": 1,
+          "failures": 1,
+          "skipped": 0
+        }
+      },
+      "drift": []
+    },
+    "beds-red-fixture": {
+      "parent": "4960b90e68de55d6e9fc9f8f25f465b9280e78fe",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=PlayerCityAttackEndpointTest#occupiedHospital*,MonsterHuntEndpointTest#occupiedHospital*",
+        "test"
+      ],
+      "inputs": "1c67248858f8d24799d3d770c61e90e4ae35eacbe85386de23da4c4a9e61a080",
+      "files": 1578,
+      "exit": 1,
+      "logSha": "0df7fd73ba0d4d08e25326219515bd45ff38d6cdddd15815fe9092b313e6ed80",
+      "sweeperPid": 58804,
+      "tests": {
+        "MonsterHuntEndpointTest": {
+          "tests": 4,
+          "errors": 0,
+          "failures": 4,
+          "skipped": 0
+        },
+        "PlayerCityAttackEndpointTest": {
+          "tests": 2,
+          "errors": 0,
+          "failures": 2,
+          "skipped": 0
+        }
+      },
+      "drift": []
+    },
+    "beds-red-monster": {
+      "parent": "4960b90e68de55d6e9fc9f8f25f465b9280e78fe",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=MonsterHuntEndpointTest#occupiedHospital*",
+        "test"
+      ],
+      "inputs": "f66403b6a888e16fb886624eb053cf19f6691634b8ba045e056d7c98ca5f6c56",
+      "files": 1578,
+      "exit": 1,
+      "logSha": "2350301fb38e436619e32e3ab2da9e509e397a3bbc3689b8a15d3e0a5c96dffa",
+      "sweeperPid": 6132,
+      "tests": {
+        "MonsterHuntEndpointTest": {
+          "tests": 4,
+          "errors": 2,
+          "failures": 2,
+          "skipped": 0
+        }
+      },
+      "drift": []
+    },
+    "beds-red-final": {
+      "parent": "4960b90e68de55d6e9fc9f8f25f465b9280e78fe",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=MonsterHuntEndpointTest#occupiedHospitalHunt",
+        "test"
+      ],
+      "inputs": "eb82be74f6a8a37c8177f1ac1652276dad9e109bef1c153006cefd719a8d2db1",
+      "files": 1578,
+      "exit": 1,
+      "logSha": "26ad0830a48a2f24cf157445098d455944831f2435e709c8ec2240a16bb21d78",
+      "sweeperPid": 61880,
+      "tests": {
+        "MonsterHuntEndpointTest": {
+          "tests": 2,
+          "errors": 0,
+          "failures": 2,
+          "skipped": 0
+        }
+      },
+      "drift": []
+    },
+    "beds-green": {
+      "parent": "4960b90e68de55d6e9fc9f8f25f465b9280e78fe",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=PlayerCityAttackEndpointTest,GatherInterceptionTest,MonsterHuntEndpointTest,AdmitWoundedArmyReadCountTest,ArmyStateTest,BattleSimulatorTest",
+        "test"
+      ],
+      "inputs": "52bbb6853a43057d7ed093dcc464d987378283e7c9f979b8ca2637df4bc5ea2c",
+      "files": 1578,
+      "exit": 0,
+      "logSha": "8ee8d50e23e41be2abbe5abfe939c3eb6d74f5c1498c3d86e5ff3a5fa1e5160e",
+      "sweeperPid": 59088,
+      "tests": {
+        "BattleSimulatorTest": {
+          "tests": 25,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "ArmyStateTest": {
+          "tests": 25,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "AdmitWoundedArmyReadCountTest": {
+          "tests": 2,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "GatherInterceptionTest": {
+          "tests": 11,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "MonsterHuntEndpointTest": {
+          "tests": 23,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "PlayerCityAttackEndpointTest": {
+          "tests": 25,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      },
+      "drift": []
+    }
+  },
+  "logsRelativeTo": "client/temp/qa-01a2b1a1",
+  "scope": "JDK 17 offline Maven, Spring test profile, in-memory repositories, ordinary march arrival and direct monster outcome",
+  "red": [
+    "首跑 8 项 3 失败 5 错误。拦采 0/1 床均报 200、攻城满院报 183。城建档未初始化与联盟 FAT 重名，按用例建城及清理组织。",
+    "城战第二批 0/1 床报 182/183。100 兵打一级怪无减员，改 8 兵打五级，混编回执实溢 6/5 内核报 0，行军全灭后已删。末批按无返程核实，野怪 0/1 床均报 6。"
+  ],
+  "green": "城战双方、拦采双方、讨伐与回执共 8 个新增回归。野怪 8 兵全损，满院死亡 8 含溢出 6，余一床死亡 7 含溢出 5。混编余一床实收 1。",
+  "cell": 2866,
+  "subject": "B05/B13 满院与余一床战损",
+  "parent": "4960b90e68de55d6e9fc9f8f25f465b9280e78fe",
+  "integrator": "01a2b1a1-907a-7cb1-91d1-4f9181f6104f",
+  "localOnly": true,
+  "scopeLimit": "内存服务验证，客户端实屏、Mongo 和跨实例并发未验。",
+  "verifiedFiles": {
+    "server/game-core/src/main/java/com/ironoath/core/army/ArmyState.java": "cb4fd6bcd207ac641530d462754a257903a909bed9b03b4b830f1f8e51dd0bda",
+    "server/game-web/src/main/java/com/ironoath/web/battle/MonsterBattleService.java": "7b2ce2e8047bafcc2207963d751dddd0a8daac4bae92c565dd1dfaf3a7fdd3d9",
+    "server/game-web/src/main/java/com/ironoath/web/battle/PlayerCityBattleService.java": "679bfbe44e89339e3111c1623b1eeb0bf8bc08c0c341c0d3d57792c85919b9ff",
+    "server/game-web/src/test/java/com/ironoath/web/BattleHospitalFixture.java": "6e75be48d72a75d2239d937c483efe814f422aedf16d73a0b8dc5311e230eb7e",
+    "server/game-web/src/test/java/com/ironoath/web/GatherInterceptionTest.java": "93c79a57c5e8b12df147743744c59b6b500344052107b134307f1945ce81304a",
+    "server/game-web/src/test/java/com/ironoath/web/MonsterHuntEndpointTest.java": "b8ae41fd093451c5f1059600196dabd80790b034fccf48a07090e0be27725a42",
+    "server/game-web/src/test/java/com/ironoath/web/PlayerCityAttackEndpointTest.java": "7b99a0cc894400a859162a301b0ac5febf0de1f6df595b78ebe0694838b21160"
+  }
+}

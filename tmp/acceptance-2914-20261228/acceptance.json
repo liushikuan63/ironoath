@@ -1,0 +1,114 @@
+{
+  "issue": 2914,
+  "title": "B12 战报中的 BOSS 机制名称与单位",
+  "parent": "60ec9066229f9e9c614986bd9a850e1b04a3ae6c",
+  "owner": "01a2b905-9776-7242-9284-04cbf4839baf",
+  "turn": "01a2b905-983d-73a0-8ce5-69933dd27330",
+  "time": "2026-12-28T03:57:19+08:00",
+  "production": [
+    "BattleController.report -> BattleReportService.open",
+    "BattleReportService.triggerView -> sideOf / skillName / FixedPoint.of",
+    "BattleSimulator -> BossMechanic.TRIGGER_SOURCE"
+  ],
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleReportService.java": "1b9b7e606c5c44b3d1d91204a090e83dab24d87bd700330c4734f3da36581d99",
+    "server/game-web/src/test/java/com/ironoath/web/store/SkillTriggerSideTest.java": "8ba357f5870e0e0f32044f66ce631aa75618cfb53a2f265467a8ab27b771b173"
+  },
+  "independent": {
+    "path": "client/temp/qa-01a2b605-c36d/delivery/server-http/acceptance.json",
+    "sha": "f04cb7acafaddf0e28b2cb7c2ac27f6a370241630cf7085ef2bb7c3ce2cf4918",
+    "filesVerified": 55,
+    "patch": "client/temp/qa-01a2b605-c36d/delivery/boss-after-2900.patch",
+    "patchSha": "03b7d4e732136521cf47b0d27ee61debe791f0cddf9b876876158ec451633af1",
+    "first": {
+      "red1": {
+        "exit": 1,
+        "tests": 4,
+        "passed": 1,
+        "failed": 3,
+        "skipped": 0,
+        "aborted": 0,
+        "containersFailed": 0,
+        "log": "red1/run.log",
+        "logSha": "3d139d9adcac96869d1d5c19e3b6ba42c40a0bb469fee9a4cceb495bd73cbdd5"
+      },
+      "green": {
+        "exit": 0,
+        "tests": 9,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "aborted": 0,
+        "containersFailed": 0,
+        "log": "green/run.log",
+        "logSha": "fcaa48db64a8371603adc87375cf15bfd6ac51ba2021b1aff8f77561b433a7d8"
+      }
+    },
+    "projection": "client/temp/qa-01a2b605-c36d/b12-projection/acceptance.json",
+    "projectionSHA": "0331916ad77ea4ab5c49c78982797efdc46a68089669ac9d69eb70a749d14796",
+    "head": "ba9e95acb1958f313ea87bcf77b9fac5128d97be",
+    "scope": "B12 B22 HTTP, 127.0.0.1, Spring Boot test, memory, fresh local fixtures",
+    "uniqueTriggerCounts": {
+      "ordinary": 27,
+      "boss_counter_strike": 8,
+      "boss_reinforcement": 4,
+      "boss_shield_phase": 5
+    },
+    "detailsCompared": 9,
+    "comparison": "Each owner initial, owner reread and member reread matched entire historical HTTP object after removing traceId, aligning serverNow in three locations, replacing the three BOSS raw IDs with names and converting reinforcement/counter counts to fixed. Also matched projected reference responses. Exact replay request body SHA and message IDs matched. Distinct trace IDs checked.",
+    "http200": 30,
+    "businessCodes": {
+      "0": 21,
+      "5005": 6,
+      "1002": 3
+    },
+    "largestBody": 17211,
+    "limitations": [
+      "Local sequential duplicates in one process and one in-memory alliance only.",
+      "No Mongo, restarts, external services, live users, client, device, or production runs.",
+      "Log reports test account lacks WeChat openid and age data. Content and age checks were skipped. Game configuration warnings retained in run.log."
+    ],
+    "cleanup": {
+      "endpoint": "127.0.0.1",
+      "port": 54588,
+      "afterProcessExit": 10061,
+      "refused": true,
+      "seconds": 2.0511722564697266
+    }
+  },
+  "integration": {
+    "path": "client/temp/qa-01a2b905/2914/green",
+    "base": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+    "prod": 1059,
+    "unchanged": 1016,
+    "verifiedClasses": 1604,
+    "input": "94f01795b1e24f426609362452e915d0f1b40f4c077735036467346b5496a1d7",
+    "result": {
+      "exit": 0,
+      "log": "434102560fe5e6f201dbef066bce46d25e108a2b7861524c6c77e280f4b3cc04",
+      "time": "2026-12-28T03:56:44+08:00",
+      "summary": [
+        "[        44 tests found           ]",
+        "[         0 tests skipped         ]",
+        "[        44 tests started         ]",
+        "[         0 tests aborted         ]",
+        "[        44 tests successful      ]",
+        "[         0 tests failed          ]"
+      ]
+    },
+    "selected": [
+      "com.ironoath.web.store.SkillTriggerSideTest",
+      "com.ironoath.web.store.BattleReportExactRecoveryTest",
+      "com.ironoath.web.store.BattleReportExactTest",
+      "com.ironoath.web.store.BattleReportFatigueTest",
+      "com.ironoath.web.store.BattleReportStoreEquivalenceTest"
+    ],
+    "mongo": {
+      "container": "6be9c6ee951a6e1f535104012a929bd2b49cd72030cfafb59cbfe4ba8ca42127",
+      "exit": 0,
+      "time": "2026-12-28T03:56:45+08:00"
+    }
+  },
+  "summary": "修正守方 BOSS 增援和反击人数误作定点小数的问题，护盾保留实际防御增量。当前 JDK 17 内存与隔离 Mongo 战报回归 44/44，零跳过。复核同源两文件的旧基线内存 HTTP 独验，30 请求中业务成功 21、拒绝 6、重复 3，详情比对 9 份。",
+  "remaining": "客户端旧新回放与 B09 合并、引擎画面待验。HTTP 独验使用本地合成身份，内容与年龄检查跳过，未覆盖重启并发。"
+}

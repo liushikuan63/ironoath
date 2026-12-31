@@ -1,0 +1,55 @@
+{
+  "workspace": "codex/actionable-main-20261205",
+  "at": "2026-12-29T06:54:39+08:00",
+  "parent": "6ca00ac1e6293d2395430a345d1fb5a506d6c7e2",
+  "source": {
+    "server/game-core/src/main/java/com/ironoath/core/power/Tyranny.java": "bdbe75d17f1b7175019da131f98d00a8adbdc3786e509855b10ff9eaaa83b2ed",
+    "server/game-core/src/test/java/com/ironoath/core/power/PowerSystemTest.java": "e8010882bc27b16bb236b2eda6014c9849acd7ede9a9aefea6be3078cdf10708"
+  },
+  "owner": "01a2bed4-e65d-7403-8136-f31f49fd953c",
+  "scope": "JDK 17, local synthetic JUnit, Spring test memory, MockMvc. Both edits compiled together at 6ca00ac1e6293d2395430a345d1fb5a506d6c7e2",
+  "details": "旧版新增四例全红。两倍战力普通加 100、击溃加 200。比值 1.50005 前一单位为 0，到点加 50。定点、圈层和攻城四类 87/87，零跳过。",
+  "limits": "本机合成，与登录改动联合编译。未测冻结包、真实存储或真机。",
+  "red": {
+    "exit": 1,
+    "log": "73156c8cecf4962b366867ea59d4ff4435e41fc041352c5844e4f983bcfe2570",
+    "at": "2026-12-29T06:51:56+08:00",
+    "inputs": "b2258baff121bb3794f03eb5b44cc4ff6a553ffbf77c2be902bc28eeb2d81d4d",
+    "summary": [
+      "STATS found=32 passed=28 failed=4 skipped=0 aborted=0 totalFailures=4"
+    ],
+    "failed": [
+      "FAIL 每单位点数按整数结算，最终增量超出 long 时抛出异常 java.lang.ArithmeticException",
+      "FAIL 验收6：圈层允许的两倍大额战力，普通与击溃分别累积 100、200 java.lang.ArithmeticException",
+      "FAIL 验收6：大额战力比先按四位小数 HALF_UP，再与 1.5 严格比较 java.lang.ArithmeticException",
+      "FAIL 定点战力比或击溃后的暴虐增量超出 long 时抛出异常 java.lang.AssertionError"
+    ],
+    "path": "client/temp/qa-01a2bed4/2927/red3",
+    "tests": [
+      "com.ironoath.core.power.PowerSystemTest"
+    ]
+  },
+  "green": {
+    "exit": 0,
+    "log": "eafcd5c40194efd7040678fab139dc96e1edc7f6c1a27c93196892c26fea980d",
+    "at": "2026-12-29T06:53:30+08:00",
+    "inputs": "215283d6fef6db4e9d6dda63086eaa36e0cf5ef26abd1fa8781865c311700ffb",
+    "summary": [
+      "STATS found=87 passed=87 failed=0 skipped=0 aborted=0 totalFailures=0"
+    ],
+    "failed": [],
+    "path": "client/temp/qa-01a2bed4/2927/green1",
+    "tests": [
+      "com.ironoath.core.power.PowerSystemTest",
+      "com.ironoath.common.num.FixedPointTest",
+      "com.ironoath.web.PlayerCityAttackEndpointTest",
+      "com.ironoath.web.battle.PlayerCityEquipSetAttackReachabilityTest"
+    ]
+  },
+  "tooling": {
+    "launcher": "36e3a460796ed3c534cc7934fa92ed1ccab1fbd4d9bb6ec0d0721401aa0bd217",
+    "runner": "47638e88188fd725e24c8439cc31cf2867acaa429323275962fe7dd7c23e6c3f",
+    "compile": "2b649eae96e36c2911a709b80c0f99892f191e64f4428f8875846344770c3369",
+    "preflight": "red1 launcher compilation failed on two JUnit counter names. red2 power contained only 28 old tests and was discarded. red3 power used 32 with four new cases."
+  }
+}

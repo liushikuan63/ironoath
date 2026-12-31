@@ -1,0 +1,31 @@
+{
+  "exit": 0,
+  "overlay": {
+    "expected": false,
+    "before": false,
+    "click": null,
+    "after": false
+  },
+  "layout": "north",
+  "rows": 15,
+  "requests": 21,
+  "fallbacks": 8,
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": {
+    "path": "tmp/city-art04-tall-20261216-run08/runtime/3-main_city.png",
+    "bytes": 1481388,
+    "sha256": "648c0772c78587f7c0da90d0dbdd9191431b9197ff24374a279aa4ec605ad107"
+  },
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": null,
+  "report": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-tall-20261216-run08\\runtime\\report.actual.json"
+}

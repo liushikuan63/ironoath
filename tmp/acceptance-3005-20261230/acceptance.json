@@ -1,0 +1,366 @@
+{
+  "issue": 3005,
+  "task": "#2927 B16 #3",
+  "owner": "01a2c3dc-9801-7370-83e3-ab029a39a4a5",
+  "turn": "01a2c3dc-98cc-7b30-ad1e-d44829c323fe",
+  "parent": "95726d927511e2cf63b96a3670c43d593c994d84",
+  "checked": "2026-12-30T06:33:33+08:00",
+  "status": "PASS_RALLY_LOCAL_WEB_ONLY",
+  "scope": "本机回环。独立 Spring dev 内存后端，16 级合成双号，开局资源 100000，正常时钟。通过本机 API 组队、训练、集结和重入。仅退出与取消由 Web 真实指针操作。无真实账号、付费或外发。",
+  "inputs": {
+    "receipts": {
+      "tmp/acceptance-2888-20261227/acceptance.json": "715290ae167c16f0eda029a562ca459e955f5025a8609551b8d5c983d000a9a6",
+      "tmp/acceptance-2962-20261229/acceptance.json": "2aa1c51dafbf7d9c85d615aef7a5e38949e1087e440f5bcfcd99f88c2914ccc8",
+      "tmp/acceptance-2999-20261230/acceptance.json": "54bde72e55a6a5814343ae124d3275d02df9227931d40066840e178131341c57",
+      "tmp/acceptance-3000-20261230/acceptance.json": "6515b12c41ed019b0a5aecc08572490c059fef87e390b0732751a5a8ddf0ee80",
+      "tmp/acceptance-3002-20261230/acceptance.json": "0c6a11689172ca51504c783d8d072ce547ba8f90bd8e24b07fe8a273169398ba",
+      "tmp/acceptance-3004-20261230/acceptance.json": "9cf7581914db770cacb1e65f417dd072caa0b051c69fbc508c5432b286ff6ed2"
+    },
+    "web": {
+      "root": "client/temp/qa-01a2c3b9/2927/candidate/client/build/web-mobile",
+      "main": "ed9d711bfbe7da549204cccdef11e95b7fa87c2dd6b34d270312d5469db62b91",
+      "parent": "95726d927511e2cf63b96a3670c43d593c994d84",
+      "modules": {
+        "game/session/GameApi.ts": "34e2de2765ed24f1526320666cd5bc9d8495940e359495525afaf8358f4d8f73",
+        "game/session/AppRoot.ts": "4fd59cc8ef7e316e30c648a2c505a50f07916b9860d4ee26079beedace7e4400",
+        "scene/GameBootstrap.ts": "43d7f8b6f13b9f455363b91bbad4a8b548bf1adb5b19422da3cfe70317b0f0f4",
+        "game/track/TrackEvents.ts": "52ab79eddd33d19fabf1771e1063a4118bd4778b49aaa98e70cd615cc3c94103",
+        "game/track/TrackClient.ts": "2291c7c70f1aca7da131e2af538b9636817e0e564f6786ec03017c5aa285f8da",
+        "game/track/TrackQueue.ts": "33524def83d9ba64ef04fec03c1de16fac22373cf0027b22250478923de61a91",
+        "game/social/RallyPanel.ts": "c373dc463b0bb3a35264671f6f830c52d208c57f6dae9f5cd9d4b30bd28accf5",
+        "scene/SocialPanelView.ts": "6ff955e5a65d025b864cb2363f7a97f9ecd5eb919d4b787ee9967647f2d9a30d"
+      }
+    },
+    "manifests": {
+      "client/temp/qa-01a2c3b9/2927/inputs.json @ client/temp/qa-01a2c3b9/2927/candidate": [
+        637,
+        "0e912bb1b6fbe3d5b0ecd1f592e8f385f9e73d06b19791b5ec1617e953ecd2c9"
+      ],
+      "client/temp/qa-01a2c3b9/2927/tree.json @ client/temp/qa-01a2c3b9/2927/candidate/client/build/web-mobile": [
+        340,
+        "817a936d0ee2d30253c8894e5bf5b65bd5f15dee430c4fcb5d9542dd7be55bae"
+      ],
+      "client/temp/qa-01a2c3b9/2927/inputs.json @ .": [
+        637,
+        "0e912bb1b6fbe3d5b0ecd1f592e8f385f9e73d06b19791b5ec1617e953ecd2c9"
+      ],
+      "client/temp/qa-01a2c31d/2927/inputs.json @ .": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ],
+      "client/temp/qa-01a2c31d/2927/inputs.json @ client/temp/qa-01a2c31d/2927/build": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ]
+    },
+    "backend": {
+      "classesAndResources": 1621,
+      "jars": 96,
+      "sha256": "7144f3f23f0e278edab53ba5786b92883a022f7d057514db3e0b4b63efb166ef"
+    },
+    "tools": {
+      "cocos-click.mjs": "2705f48382165067a34f18f7cf6b95b66fb6e99210b99f4763a8eef1864c7cf6",
+      "guide-overlay.mjs": "40cedab5aa8657b4e4ebde09cfd538e0362f5d88a141b39851e34499dafe6f22",
+      "preview-server.mjs": "092ca393cc43505b92db8d506db688a38cc5dc1efbf6cd738f172d3f71516890",
+      "run.py": "86085f8e80d3d5a70e14f1429e6f190ba72249a484a9b7e55723d540096a17ec",
+      "rally.mjs": "e0494df0a1c3d03b1e1e77653e649cea6f320d93109fad6278dac9889faa3d65",
+      "CityHost.java": "4586339f7c92094b2c788eb4b458b534c0e43903f669604199f5c7bd0b04a430"
+    },
+    "policy": {
+      "TRACK_BATCH_MAX_SIZE": 10,
+      "TRACK_BATCH_FLUSH_SECONDS": 10
+    }
+  },
+  "static": {
+    "command": "Git Bash scripts/check-track-coverage.sh",
+    "baseline": {
+      "gate": "ea4f3dcbd6eaede40967f6c0561c01b8a3868145a548804c7d90d9d5635de6a9",
+      "exit": 1,
+      "actions": 97,
+      "missing": [
+        "quitRally",
+        "cancelRally",
+        "cancelSocialConfirmation"
+      ],
+      "log": "7746471a95ab7b4826d6db0c0a2c1df3e3b9befbb7c91045289592ff84b28b50"
+    },
+    "candidate": {
+      "exit": 0,
+      "actions": 96,
+      "gate": "f466f6f2ef843e064f79d838408cb66e2dd6ab3068185de93fd1305215675872",
+      "helper": "55ebdd901a47ece5575749897b46a7620e23519b7f289fb16875f8f514a86aed",
+      "log": "8c85d963160524d0eb1b8dd6e2214fe8f33360d61ddcc82311ce119215582661",
+      "negative": 25,
+      "cases": [
+        "detached",
+        "row",
+        "binding",
+        "dispatch",
+        "quit-deleted",
+        "cancel-deleted",
+        "quit-wrong",
+        "cancel-wrong",
+        "wrong-id",
+        "call-comment",
+        "dead-call",
+        "duplicate",
+        "condition",
+        "reversed",
+        "quit-lost",
+        "cancel-lost",
+        "params",
+        "wrong-api",
+        "late",
+        "dictionary",
+        "panel-button",
+        "direct-button",
+        "cleanup-event",
+        "same-prefix",
+        "missing-draw"
+      ],
+      "logs": "166a4d2ca03227543f6dd86e72cf06846a332a47b21d3236723ce8c8ae73a36c"
+    },
+    "dictionary": {
+      "exit": 0,
+      "events": 95
+    },
+    "params": {
+      "exit": 0,
+      "events": 68,
+      "advisories": [
+        "building_upgrade_start.buildingId",
+        "building_upgrade_start.gridX",
+        "building_upgrade_start.gridY",
+        "nation_policy_vote.no",
+        "nation_policy_vote.yes"
+      ]
+    },
+    "mapping": "GameBootstrap.ts 1810–1811 → AppRoot.ts 2816–2834。守卫与进行中去重之后，构造业务请求前唯一上报，按原 rallyId 核对按钮、动作、分支、事件值和请求。没有调整时机。",
+    "cleanup": "B16 第 108 行及数据看板 §七。SocialPanelView.ts 310、511、1493 仅停用、切签、翻页。GameBootstrap.ts 1753 接清理。AppRoot.ts 3138、3262、3301、3306、3323、3328 还在权限、成员变更及两次确认流程中清理。没有独立取消确认按钮和事件定义。只排除这些已核路径，显式入口缺口保留，新增直接入口令门失败。未证明任意动态间接调用。"
+  },
+  "runtime": {
+    "node": "v20.13.0",
+    "browser": "153.0.8010.12",
+    "origin": "http://127.0.0.1:63598",
+    "api": "http://127.0.0.1:63594",
+    "end": {
+      "start": "2026-12-30T06:23:42+08:00",
+      "end": "2026-12-30T06:25:48+08:00",
+      "syntax": 0,
+      "javac": 0,
+      "exit": 0,
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "beforeEqualsAfter": true
+    },
+    "shots": "六张 1920×1080 截图和中文 OCR，取消按钮的 OCR 有误字，按行节点原文、UUID、命中、可信指针和操作后提示复核。",
+    "receipts": [
+      {
+        "action": "/rally/quit",
+        "label": "退出",
+        "event": "rally_quit",
+        "params": [
+          "rallyId"
+        ],
+        "preResponse": {
+          "clientTs": 1798583054532,
+          "held": 1798583054533,
+          "queueRead": 1798583054564,
+          "released": 1798583054564,
+          "completed": 1798583054617
+        },
+        "api": {
+          "trace": "trace-1798583054532-3",
+          "status": 200,
+          "code": 0,
+          "rally": "PREPARING",
+          "sha256": "4a8de2c25d14073795f9e888f112e12e00a9e23987aec665123dd8f7e496a6b6"
+        },
+        "batch": {
+          "trace": "trace-1798583065250-3",
+          "status": 200,
+          "code": 0,
+          "result": {
+            "accepted": 1,
+            "failed": 0
+          },
+          "requestSha": "1aeff253eef759bf548fb615253989a985b5554ad183a45bcc01ae630c61fcb4",
+          "responseSha": "ee58ea0e1526748387b5d6773dc69c8fd72f580c8f409a2b86999753aeada20f"
+        },
+        "clicks": 5,
+        "shots": {
+          "quit-idle.png": "d1bd5fd8cfb66b809d553d1eb16aa376deca2cb85733afe6d1d00f2254c1a4f9",
+          "quit-before.png": "829ba18a58d89ba3f807d6746523645c7586694213e1b8161580570b6836b8e3",
+          "quit-after.png": "a2e791a76d8a08961caec099eb712fb8e5a2f1e7803e072f5e717ea1a83128f9"
+        },
+        "errors": 0,
+        "glWarnings": 4
+      },
+      {
+        "action": "/rally/cancel",
+        "label": "取消集结",
+        "event": "rally_cancel",
+        "params": [
+          "rallyId"
+        ],
+        "preResponse": {
+          "clientTs": 1798583114280,
+          "held": 1798583114282,
+          "queueRead": 1798583114312,
+          "released": 1798583114312,
+          "completed": 1798583114346
+        },
+        "api": {
+          "trace": "trace-1798583114280-3",
+          "status": 200,
+          "code": 0,
+          "rally": "CANCELLED",
+          "sha256": "c8f550a90c1f14dfc8707249eab5ce6c4098ea5b45c2cf64ffbc758c83381133"
+        },
+        "batch": {
+          "trace": "trace-1798583125180-3",
+          "status": 200,
+          "code": 0,
+          "result": {
+            "accepted": 1,
+            "failed": 0
+          },
+          "requestSha": "bdc89bf589d020c0c4bf0cbe279e09ed2a454caa7e28ce2aee30198e88bbda0c",
+          "responseSha": "4554ad7d221b6756e50e7140f72b83f3452f9491a65b884f894a8eaf2ec666f4"
+        },
+        "clicks": 5,
+        "shots": {
+          "cancel-idle.png": "105e80398fc37f072d5f90be6aa7eb6c808680efedcfd6d2b4159cc85855723b",
+          "cancel-before.png": "498c95621562bf022e6a909237979232922860900095bf3d3588d3eef19e3779",
+          "cancel-after.png": "c72c5d06e151b006a93473201b7b8c4669cacea863b7c59d2405a7aa424c9922"
+        },
+        "errors": 0,
+        "glWarnings": 0
+      }
+    ],
+    "balance": {
+      "joined": [
+        0,
+        0
+      ],
+      "exited": [
+        0,
+        1
+      ],
+      "rejoined": [
+        0,
+        0
+      ],
+      "cancelled": [
+        1,
+        1
+      ]
+    },
+    "armyOrder": [
+      "leader",
+      "member"
+    ],
+    "audit": {
+      "accepted": 12,
+      "stored": 12,
+      "batches": 4,
+      "windows": [
+        {
+          "phase": "quit-switch",
+          "all": 5,
+          "player": 5,
+          "firstPending": 5
+        },
+        {
+          "phase": "quit-quit",
+          "all": 6,
+          "player": 6,
+          "firstPending": 1
+        },
+        {
+          "phase": "quit-idle-after",
+          "all": 6,
+          "player": 6,
+          "firstPending": 0
+        },
+        {
+          "phase": "cancel-switch",
+          "all": 11,
+          "player": 5,
+          "firstPending": 5
+        },
+        {
+          "phase": "cancel-cancel",
+          "all": 12,
+          "player": 6,
+          "firstPending": 1
+        },
+        {
+          "phase": "cancel-idle-after",
+          "all": 12,
+          "player": 6,
+          "firstPending": 0
+        }
+      ],
+      "rally": [
+        {
+          "name": "rally_quit",
+          "traceId": "trace-1798583065250-3",
+          "clientTs": 1798583054532
+        },
+        {
+          "name": "rally_cancel",
+          "traceId": "trace-1798583125180-3",
+          "clientTs": 1798583114280
+        }
+      ],
+      "rejected": [
+        "missing",
+        "duplicate",
+        "other-player",
+        "wrong-trace",
+        "wrong-id",
+        "opposite",
+        "dropped",
+        "untrusted",
+        "late",
+        "wrong-button"
+      ]
+    },
+    "notes": "4 批分别为 5、1、5、1。10 条为两次启动伴随事件，目标各一。切签与操作后空等未新增目标。按玩家、traceId、时间、名称和参数逐条消耗存储记录。首读可在缓冲，按原时钟等待，不强刷。"
+  },
+  "failures": [
+    "首次搭建 /city/upgrade 3007 地块不可用，固定坐标撞主城。改读空格及建筑 id，另建 run02。",
+    "pwsh 未加载 WinRT OCR，Windows PowerShell 读回 6 张。",
+    "退出后首次 PID 查询仍命中 1，未确定身份。随后 CIM 两个 PID 均无记录，三个端口无监听，两个 Host 均正常退出。"
+  ],
+  "archive": {
+    "path": "client/temp/qa-01a2c3dc/2927/B16-3005-local.zip",
+    "sha256": "cd62bb178bc214f2ab5bbe7909ce6bd86319b5153dcbcd87ce723b4fab9768cc",
+    "members": 117,
+    "shaChecks": 116,
+    "readback": 0,
+    "manifest": "0c5305d843ff9c56e5aa51f9569359161a3cc4969f6596f4fa94bbd6d2350546"
+  },
+  "commands": [
+    "python -B -X utf8 tmp/acceptance-3005-20261230/negative.py <fresh-local-dir>",
+    "python -B -X utf8 tmp/acceptance-3005-20261230/run.py <fresh-local-dir>",
+    "Windows PowerShell read-screen.ps1 -Root <capture-dir>",
+    "python -B -X utf8 tmp/acceptance-3005-20261230/verify.py <capture-dir>"
+  ],
+  "remaining": "静态覆盖不等于全部按钮实测。未实点独立撤销确认、停用、翻页，未验微信、真机、MongoDB、全量及发布。成员端 4 条 WebGL 性能警告，无控制台错误。字典、#139、发布设置与 #2846 第26段独立道路掩码缺口保留。",
+  "documentChecks": {
+    "ledgerRefs": {
+      "exit": 1,
+      "baselineExit": 1,
+      "identical": true,
+      "sha": "2aa1792e855a5c48a83c9ecaeae064250bff413c8f35f17493e92e366ef66451",
+      "missing": [
+        "验收矩阵.md #2931",
+        "验收矩阵.md #2907"
+      ]
+    },
+    "table": 0,
+    "appendOnly": 0,
+    "danglingTests": 0
+  }
+}

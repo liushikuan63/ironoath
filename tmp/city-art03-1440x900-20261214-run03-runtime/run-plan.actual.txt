@@ -1,0 +1,8 @@
+#2762 bounded current-source CITY-ART-03 review
+
+Source commit: 613e57e1c6c2d22b210ef762bef531d63e237f7b (clean detached worktree).
+Build: Cocos Creator 3.8.7, scripts/build-webmobile.sh, output isolated to run01-build/source-worktree/client/build/web-mobile.
+Browser: Playwright Chromium, 1440x900, deviceScaleFactor=1; in-memory HTTP/WS fixture only.
+Interactions: none; verify untouched startup camera zoom=0.95 and Cocos logical content=960x600, with no selected building, then screenshot.
+Scope: visually inspect the five registered CitySceneAnchors plus HUD/navigation; no game-state writes or real services.
+Closeout: preserve historical #2756 failure and all project-level acceptance boundaries.

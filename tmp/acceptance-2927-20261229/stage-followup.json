@@ -1,0 +1,134 @@
+{
+  "scope": "Local synthetic web-mobile and JUnit only. No native devices, production, user data or publication.",
+  "owner": "01a2bea5-ddf6-7911-bdc6-2168b173d2c5",
+  "turn": "01a2bea5-de95-7b43-8a3b-4280cef6f6f8",
+  "parent": "b73b1b8bfe913bd031878242fa1d40a6febbddd4",
+  "base": "b73b1b8bfe913bd031878242fa1d40a6febbddd4",
+  "at": "2026-12-29T06:04:46+08:00",
+  "summary": "原批因无武将两次退 1。合成号抽卡、布阵和训练后 86/86，挑战 A 八条执行，仅一请求一回执。延迟回读时重复点击只购买一次，金币 50→0，体力 100→108，购买次数 0→1。",
+  "limits": "本局未败，未实测战败扣费。三路 1004 限额来自夹具。取证时 102 项按原批单独统计，微信和真机未验。",
+  "identity": {
+    "sources": 23,
+    "inputs": 633,
+    "assets": 340,
+    "main": "9c289825ece1a65763be0b0f38403af17a15b0f1fbd6f0ffb3903d1449cd4821",
+    "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+    "jar": "fb82f80b5b32502c68214f5699855b27c6a1076e4a497b6fc0f1cfbf7d55606a"
+  },
+  "batchAtRead": {
+    "returned": 100,
+    "counts": {
+      "0": 86,
+      "TIMEOUT": 3,
+      "1": 3,
+      "PREREQ": 7,
+      "NO-RUN": 1
+    },
+    "original": {
+      "verify-stage-summary-runtime.mjs": {
+        "exit": "1",
+        "log": "d14e9ac5cf96cd7a51fcb859b64d5893b96ac3177797f3128f2327206635c16e",
+        "retry": true,
+        "probe": "84e1f681d80b5aa7da33829ca6a8ee7dac69c694fcc605f5417bd48b880616ca"
+      }
+    },
+    "firstLogs": {
+      "verify-stage-summary-runtime.mjs": "c126bef7db4621e0c6a378a7f813106796e35e0a5b2fcdc319e70535ffb1d4a8"
+    }
+  },
+  "results": {
+    "probes": [
+      "verify-stage-summary-runtime.mjs"
+    ],
+    "checks": {
+      "checks": 86,
+      "fail": 0,
+      "A": 8,
+      "calls": 1,
+      "replies": 1,
+      "matched": true,
+      "http": 200,
+      "code": 0,
+      "stage": "stage_01_01",
+      "defeated": false,
+      "staminaCharged": 0,
+      "stamina": [
+        100,
+        100
+      ],
+      "sha": "ac1fb01b43b2b18c03339282ece5cf501ab99cf6d7bca854b8c61426f251ca0a"
+    },
+    "log": "3533bca165c0cc5559eca29647d29292c44578e77cbf32745bca9d1327308ea5",
+    "source": "b969b2cab8fbb1b97968688b78075951abdff732acc05284bcceef50b9fd64ed",
+    "ui": {
+      "city": {
+        "posts": 2,
+        "before": {
+          "current": 100,
+          "cap": 108,
+          "gold": 50,
+          "bought": 0
+        },
+        "after": {
+          "current": 100,
+          "cap": 108,
+          "gold": 50,
+          "bought": 0
+        },
+        "result": "971f6016a918b81ab8bae2c9dcac555ef8547be508037f917c379db1772f32f4",
+        "type": "injected 1004, local browser"
+      },
+      "stage": {
+        "posts": 1,
+        "before": {
+          "current": 100,
+          "cap": 108,
+          "gold": 50,
+          "bought": 0
+        },
+        "after": {
+          "current": 100,
+          "cap": 108,
+          "gold": 50,
+          "bought": 0
+        },
+        "result": "cdaba80613e10760d354d6db61123629df46fa6fe83ee75da43ae2c26b3dfcd0",
+        "type": "injected 1004, local browser"
+      },
+      "buy": {
+        "posts": 1,
+        "before": {
+          "current": 100,
+          "cap": 108,
+          "gold": 50,
+          "bought": 0
+        },
+        "after": {
+          "current": 108,
+          "cap": 108,
+          "gold": 0,
+          "bought": 1
+        },
+        "result": "8c04ad5edc831944a2e1b1bbfa6ad4c2ab77a30ce07df622034337fb5cdc5c9c",
+        "type": "real purchase, delayed balance"
+      },
+      "ad": {
+        "posts": 1,
+        "before": {
+          "current": 108,
+          "cap": 108,
+          "gold": 0,
+          "bought": 1
+        },
+        "after": {
+          "current": 108,
+          "cap": 108,
+          "gold": 0,
+          "bought": 1
+        },
+        "result": "0beaff62a3f0bb136614c9eade2965bcbd96a0f670f168ded2e64efd72398632",
+        "type": "injected 1004, local browser"
+      }
+    }
+  }
+}

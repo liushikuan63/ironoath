@@ -8,6 +8,6 @@ package com.ironoath.web.dto.generated;
 public record PityRule(
         long ssrPity,   // 累计多少抽未出 SSR 则必出
         long srPity,
-        long ssrUpGuarantee)   // 限定池专用：连续多少次 SSR 非 UP 后，下一次 SSR 必为 UP。0 表示该池无 UP 保底（标准池）
+        long ssrUpGuarantee)   // 命中UP武将所属档位的强保阈值，支持SR或SSR。n>0时连续n-1次命中该档但非UP，则下一次命中该档必为UP；1表示每次该档均为UP，0表示关闭。字段名保留兼容。逐武将rateFixed包含此强保的综合影响
 {
 }

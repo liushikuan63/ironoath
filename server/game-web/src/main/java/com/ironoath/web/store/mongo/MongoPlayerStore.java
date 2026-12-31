@@ -127,6 +127,15 @@ public final class MongoPlayerStore implements PlayerRepository {
     }
 
     @Override
+    public Optional<PlayerSave> findAndTouchLoginByDeviceId(String deviceId, long now) {
+        if (deviceId == null) return Optional.empty();
+        // findAndModify 默认返回更新前的文档。回拨或同刻登录也要读到已有账号。
+        var previous = mongo.findAndModify(Query.query(Criteria.where("deviceId").is(deviceId)),
+                new Update().max("lastLoginAt", now), PlayerDocument.class, PlayerDocument.COLLECTION);
+        return Optional.ofNullable(previous).map(PlayerDocumentMapper::toDomain);
+    }
+
+    @Override
     public OptionalLong findMatchPower(String playerId) {
         if (playerId == null) return OptionalLong.empty();
         PlayerMatchPowerDocument doc = mongo.findOne(matchPowerQuery(playerId),
@@ -253,7 +262,7 @@ public final class MongoPlayerStore implements PlayerRepository {
         Update update = new Update()
                 .set("nickName", doc.nickName())
                 .set("avatarId", doc.avatarId())
-                .set("lastLoginAt", doc.lastLoginAt())
+                .max("lastLoginAt", doc.lastLoginAt())
                 .set("lastBotCalibrationAt", doc.lastBotCalibrationAt())
                 .set("cityLevel", doc.cityLevel())
                 .set("resources", doc.resources())

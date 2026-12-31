@@ -1,0 +1,314 @@
+{
+  "task": "#2852",
+  "writer": "01a2b017-ed60-7f32-8083-64f49a643356",
+  "scope": "Offline stage service / isolated B09 seven-day production service test",
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": "f75d043b29a214a392fec12cc66a527d60f10a1097543a8aa485ae58f6761f6b",
+    "server/game-web/src/test/java/com/ironoath/web/battle/StageEquipSetProductionTest.java": "08961fea3c6ffaa7410de65b3fb2357f551debe6ae51100f06663b9b172dc47f"
+  },
+  "red": {
+    "phase": "webTierRed",
+    "base": "bc1baf8892f11cb33138d828b8c8eb672770464a",
+    "sha256": "1b491d8bcf61a0bdc134491f1f270aed5fd3ece3546b641c355034ab65358b5a",
+    "files": 1575,
+    "args": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=StageEquipSetProductionTest#changingOnlyAttackerTierMustNotChangeStageDefense+changingOnlyEnemyTierMustChangeStageDefense+chapterBossUsesItsOwnStatsAndMechanic",
+      "test"
+    ],
+    "exit": 1,
+    "sweepExit": 0,
+    "tests": [
+      {
+        "name": "com.ironoath.web.battle.StageEquipSetProductionTest",
+        "tests": 3,
+        "failures": 3,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "counts": {
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0
+    },
+    "xml": {
+      "TEST-com.ironoath.web.battle.StageEquipSetProductionTest.xml": "0a88354f091d7bc06d8a73257153e62d8a85be4c396a24a5298268e6e7b843e3"
+    },
+    "path": "client/temp/qa-season-01a2b017/webTierRed",
+    "resultSha256": "b2d509525fd942e1c5c3a2318d83f4988227acc5aef3b587e0eb3bbd52e19dc6"
+  },
+  "green": {
+    "phase": "webTierGreen",
+    "base": "bc1baf8892f11cb33138d828b8c8eb672770464a",
+    "sha256": "03cc5ee0859271f3c155d7a8bbe69f1dd49d4c3471725e8d63ee94995bce993c",
+    "files": 1575,
+    "args": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=StageEquipSetProductionTest,StageEndpointTest,StageContractParityTest,StageListSinglePlayerReadTest,StageChallengePlayerReadCountTest,StageExecuteTechReadCountTest,StageEquipDropTest,StageUnitRuleTest,StageConfigPrinciplesTest,StageZeroPayAcceptanceTest,BattleRulesAssemblerBossTest,BossMechanicTest,BossMechanicAssemblyTest",
+      "test"
+    ],
+    "exit": 0,
+    "sweepExit": 0,
+    "tests": [
+      {
+        "name": "com.ironoath.battle.BossMechanicAssemblyTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.battle.BossMechanicTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.config.StageConfigPrinciplesTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.config.StageZeroPayAcceptanceTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.core.stage.StageUnitRuleTest",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.battle.BattleRulesAssemblerBossTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.battle.StageEquipSetProductionTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.service.StageChallengePlayerReadCountTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.service.StageEquipDropTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.service.StageExecuteTechReadCountTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.service.StageListSinglePlayerReadTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.StageContractParityTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "name": "com.ironoath.web.StageEndpointTest",
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "counts": {
+      "tests": 100,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "xml": {
+      "TEST-com.ironoath.battle.BossMechanicAssemblyTest.xml": "e8491b68ff0cc7a6f8152fdfdf2de4751e1daa0ae74d0f7afc7d9645efa66ee8",
+      "TEST-com.ironoath.battle.BossMechanicTest.xml": "55344af786d70806b3aa5182c895f03029a79298ad1f1da766652da58c7838fe",
+      "TEST-com.ironoath.config.StageConfigPrinciplesTest.xml": "4d0b9698955f85459f8f98392aa11308c7b5655e507801402f94fddd6fa1868f",
+      "TEST-com.ironoath.config.StageZeroPayAcceptanceTest.xml": "5b6bded9b4e9da3052b040795fa4560c387cb9558889b81070e498978d079344",
+      "TEST-com.ironoath.core.stage.StageUnitRuleTest.xml": "54e4f2cf7c7c68ca64bb2817a9e3a47ae0e716d95bcc8ee62d95706dff0cc36a",
+      "TEST-com.ironoath.web.battle.BattleRulesAssemblerBossTest.xml": "54d6b6a5bddf18818edb1e37de2dc785fc22b072718e0f18cbac4abee2cfff27",
+      "TEST-com.ironoath.web.battle.StageEquipSetProductionTest.xml": "c59f66b9fdfa6e6f96ec05bcf063532c537350a710606381bed57391f5ed1923",
+      "TEST-com.ironoath.web.service.StageChallengePlayerReadCountTest.xml": "fcbfeb06f604aba2668a3756828d8c848da4028e3086ce4b449117eba8c5b2b8",
+      "TEST-com.ironoath.web.service.StageEquipDropTest.xml": "ec23eb4154786fe0d332cf0bcbe88e36cbf0fe610e35d23dd8774222a07e02c3",
+      "TEST-com.ironoath.web.service.StageExecuteTechReadCountTest.xml": "4c5b12ebfa9c831dea8160eff3d4f7a2eed63a095b2ce74e556419bd3ef3e0cc",
+      "TEST-com.ironoath.web.service.StageListSinglePlayerReadTest.xml": "41fe246c2e38fc9b41e8d84f3d8bfd897c0e4bc03ff8b9937bbad367fb720cdf",
+      "TEST-com.ironoath.web.StageContractParityTest.xml": "38607840657802b797249240d4b9c9008231871d8e3971d892a80fb5eeb4be38",
+      "TEST-com.ironoath.web.StageEndpointTest.xml": "68a5d183b25c5e0680332feb1435841107b0b53b8454e03330dd8cd9cc0777b5"
+    },
+    "path": "client/temp/qa-season-01a2b017/webTierGreen",
+    "resultSha256": "1a874f6f0555765b2f0c9de05298868aeebeed76cbc52e0a2f05254acad79301"
+  },
+  "sevenDay": {
+    "phase": "b09TierNew",
+    "base": "bc1baf8892f11cb33138d828b8c8eb672770464a",
+    "sha256": "03cc5ee0859271f3c155d7a8bbe69f1dd49d4c3471725e8d63ee94995bce993c",
+    "files": 1575,
+    "args": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=B09SevenDayReachabilityIT#recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets",
+      "-Dironoath.g01.revision=bc1baf8892f11cb33138d828b8c8eb672770464a+sha256:03cc5ee0859271f3c155d7a8bbe69f1dd49d4c3471725e8d63ee94995bce993c",
+      "-Dironoath.g01.evidenceDir=D:/tmp/ironoath-release-20261205/client/temp/qa-season-01a2b017/b09TierNew/experiment",
+      "test"
+    ],
+    "exit": 1,
+    "sweepExit": 0,
+    "tests": [
+      {
+        "name": "com.ironoath.web.economy.B09SevenDayReachabilityIT",
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "counts": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "xml": {
+      "TEST-com.ironoath.web.economy.B09SevenDayReachabilityIT.xml": "c93c5a33c043afd2ad3b092b676c184af7832a132e0c25048096d5a3f9b6200f"
+    },
+    "path": "client/temp/qa-season-01a2b017/b09TierNew",
+    "resultSha256": "3b51e40e030a5e2d5d507625c271c21edefb0f33a14105dce06cb50508d485b8"
+  },
+  "criteria": {
+    "observed": true,
+    "day": 7,
+    "requiredStageCount": 30,
+    "met": false,
+    "completedStrategies": []
+  },
+  "summarySha256": "629cf5ab1661495f46a84812c82175b0bcd1e22444a19e149d75f6fc2ca345b1",
+  "filter": "bossMechanic NONE, first round skills empty. Sum count * (defenseFixed + roundHalfUp(hpFixed * 0.2)), fixed unit 10000.",
+  "prior": [
+    {
+      "path": "client/temp/qa-heal-01a2b003/b09Standard/experiment/timeline.jsonl",
+      "sha": "21528a7947005d1038e75414d876392d149dd9b8b10e6721987ca69335f67ff3",
+      "counts": {
+        "challenges": 473,
+        "eligible": 91,
+        "matchesAttacker": 91,
+        "matchesStage": 10
+      },
+      "examples": [
+        {
+          "seq": 3356,
+          "stage": "stage_01_02",
+          "actual": 2330526,
+          "expected": 2310000,
+          "fromAttacker": 2330526
+        },
+        {
+          "seq": 3376,
+          "stage": "stage_01_04",
+          "actual": 2947368,
+          "expected": 2920000,
+          "fromAttacker": 2947368
+        },
+        {
+          "seq": 3814,
+          "stage": "stage_01_02",
+          "actual": 2327646,
+          "expected": 2310000,
+          "fromAttacker": 2327646
+        }
+      ]
+    },
+    {
+      "path": "client/temp/qa-heal-01a2b003/b09NoSiege/experiment/timeline.jsonl",
+      "sha": "4626121af2a099c2670d6717c95be54f9f9d87cd22947dd0b34de9a6e474e17a",
+      "counts": {
+        "challenges": 480,
+        "eligible": 89,
+        "matchesAttacker": 89,
+        "matchesStage": 7
+      },
+      "examples": [
+        {
+          "seq": 4017,
+          "stage": "stage_01_02",
+          "actual": 2327646,
+          "expected": 2310000,
+          "fromAttacker": 2327646
+        },
+        {
+          "seq": 4027,
+          "stage": "stage_01_03",
+          "actual": 2703528,
+          "expected": 2680000,
+          "fromAttacker": 2703528
+        }
+      ]
+    }
+  ],
+  "candidate": {
+    "path": "client/temp/qa-season-01a2b017/b09TierNew/experiment/timeline.jsonl",
+    "sha": "f3fd89ae6127b814590344d668de43f40500ba5602fc8a6f97c90fbcefc76cbd",
+    "counts": {
+      "challenges": 489,
+      "eligible": 97,
+      "matchesAttacker": 4,
+      "matchesStage": 97
+    },
+    "examples": []
+  }
+}

@@ -212,6 +212,80 @@ class StrategicCombatSlotTest {
         assertThatThrownBy(()->original.target().defender().troops().clear()).isInstanceOf(UnsupportedOperationException.class);
     }
 
+    private void verifyNonzeroAttackSetFrozenCombatRoundTrip(boolean completed) {
+        var source=battle(2381,true);var original=source.input();
+        var originalAttacker=original.attacker();var originalDefender=original.defender();
+        var attacker=new ArmySide(originalAttacker.sideId(),originalAttacker.heroes(),originalAttacker.units(),
+                originalAttacker.techBonus(),originalAttacker.equipBonusFixed(),originalAttacker.formation(),
+                originalAttacker.hospitalCapacity(),originalAttacker.orgBonus(),originalAttacker.members(),600L);
+        var defender=new ArmySide(originalDefender.sideId(),originalDefender.heroes(),originalDefender.units(),
+                originalDefender.techBonus(),originalDefender.equipBonusFixed(),originalDefender.formation(),
+                originalDefender.hospitalCapacity(),originalDefender.orgBonus(),originalDefender.members(),1500L);
+        var input=new BattleInput(attacker,defender,original.terrain(),original.seed(),original.battleType(),
+                original.modifierAttacker(),original.modifierDefender(),original.attackerUnitStats(),
+                original.defenderUnitStats(),original.rules(),original.defenderStore(),original.defenderMechanic());
+        var result=BattleSimulator.simulate(input);
+        var factory=new BattleArmyFactory(ConfigRegistry.loadFromDirectory(Path.of("contract/config")));
+        var attack=factory.freezeStrategicCasualtiesFromIdentity(March.fromSnapshot(source.attacker().march()),
+                source.attacker().marchVersion(),source.attacker().rally(),result,
+                StrategicRallyCasualties.Side.ATTACKER,source.attacker().hospitalCapacities());
+        var defense=factory.freezeStrategicCasualtiesFromIdentity(March.fromSnapshot(source.defender().march()),
+                source.defender().marchVersion(),source.defender().rally(),result,
+                StrategicRallyCasualties.Side.DEFENDER,source.defender().hospitalCapacities());
+        var frozen=new CapturedStrategicBattle(source.formatVersion(),source.happenedAt(),source.configurationFingerprint(),
+                source.target(),input,result,attack,defense,Map.of(),Map.of());
+        var plan=TargetOperationStore.CombatPlan.create(frozen,1);
+        var expected=TargetOperationStore.Snapshot.combat(1,false,plan);var store=store(Backend.MONGO);
+        assertThat(store.compareAndSet(expected,0)).isTrue();
+        if(completed){expected=TargetOperationStore.Snapshot.combat(2,true,plan);assertThat(store.compareAndSet(expected,1)).isTrue();}
+        var collection=db.template().getCollection(TargetOperationDocument.COLLECTION);
+        var id=new Document("_id","gate_north");var before=collection.find(id).first();assertThat(before).isNotNull();
+        var loaded=new MongoTargetOperationStore(db.template()).findByTargetId("gate_north").orElseThrow();
+        assertThat(loaded).isEqualTo(expected);var restored=loaded.combatPlan().battle();
+        assertThat(restored.input().attacker().equipSetAtkBonusFixed()).isEqualTo(600L);
+        assertThat(restored.input().defender().equipSetAtkBonusFixed()).isEqualTo(1500L);
+        assertThat(restored.input().attacker().equipBonusFixed()).isEqualTo(originalAttacker.equipBonusFixed());
+        assertThat(restored.input().defender().equipBonusFixed()).isEqualTo(originalDefender.equipBonusFixed());
+        assertThat(BattleSimulator.simulate(restored.input())).isEqualTo(restored.result());
+        assertThat(collection.find(id).first()).isEqualTo(before);
+        assertThat(collection.deleteOne(id).getDeletedCount()).isEqualTo(1);
+    }
+
+    @ParameterizedTest @org.junit.jupiter.params.provider.CsvSource({"false,false","false,true","true,false","true,true"})
+    void legacyFrozenCombatBsonWithoutAttackSetBonusReadsWithoutRewriting(boolean completed,boolean explicitNull) {
+        verifyNonzeroAttackSetFrozenCombatRoundTrip(completed);
+        var frozen=battle(2380);var plan=TargetOperationStore.CombatPlan.create(frozen,1);
+        var expected=TargetOperationStore.Snapshot.combat(1,false,plan);var store=store(Backend.MONGO);
+        assertThat(store.compareAndSet(expected,0)).isTrue();
+        if(completed){expected=TargetOperationStore.Snapshot.combat(2,true,plan);assertThat(store.compareAndSet(expected,1)).isTrue();}
+        var collection=db.template().getCollection(TargetOperationDocument.COLLECTION);
+        var id=new Document("_id","gate_north");
+        var legacyFields=new Document("state.combatPlan.battle.input.attacker.equipSetAtkBonusFixed",explicitNull?null:1)
+                .append("state.combatPlan.battle.input.defender.equipSetAtkBonusFixed",explicitNull?null:1);
+        var changed=collection.updateOne(id,new Document(explicitNull?"$set":"$unset",legacyFields));
+        assertThat(changed.getMatchedCount()).isEqualTo(1);assertThat(changed.getModifiedCount()).isEqualTo(1);
+        var before=collection.find(id).first();assertThat(before).isNotNull();
+        var rawInput=before.get("state",Document.class).get("combatPlan",Document.class)
+                .get("battle",Document.class).get("input",Document.class);
+        if(explicitNull){
+            assertThat(rawInput.get("attacker",Document.class)).containsEntry("equipSetAtkBonusFixed",null);
+            assertThat(rawInput.get("defender",Document.class)).containsEntry("equipSetAtkBonusFixed",null);
+        }else{
+            assertThat(rawInput.get("attacker",Document.class)).doesNotContainKey("equipSetAtkBonusFixed");
+            assertThat(rawInput.get("defender",Document.class)).doesNotContainKey("equipSetAtkBonusFixed");
+        }
+
+        var loaded=new MongoTargetOperationStore(db.template()).findByTargetId("gate_north").orElseThrow();
+        assertThat(loaded).isEqualTo(expected);assertThat(loaded.kind()).isEqualTo(TargetOperationStore.Kind.COMBAT);
+        var restored=loaded.combatPlan().battle();
+        assertThat(restored.input().attacker().equipSetAtkBonusFixed()).isZero();
+        assertThat(restored.input().defender().equipSetAtkBonusFixed()).isZero();
+        assertThat(restored.input().attacker().equipBonusFixed()).isEqualTo(frozen.input().attacker().equipBonusFixed());
+        assertThat(restored.input().defender().equipBonusFixed()).isEqualTo(frozen.input().defender().equipBonusFixed());
+        assertThat(BattleSimulator.simulate(restored.input())).isEqualTo(restored.result());
+        assertThat(collection.find(id).first()).isEqualTo(before);
+    }
+
     @Test void malformedMixedOrMissingPayloadAndWrongTargetCannotBecomeAbsence() {
         var battle=TargetOperationStore.CombatPlan.create(battle(2380),1);
         var withdrawal=TargetOperationStoreTest.plan("ambiguous",1,120);

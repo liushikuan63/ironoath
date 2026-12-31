@@ -345,6 +345,23 @@ class SeasonLedgerStoreEquivalenceTest {
 
     // ---------- 夹具 ----------
 
+    @Test
+    void receiptKeySurvivesRestartAndSpendingWithoutChangingHistoricalRows() {
+        for (var store : bothStores()) {
+            var legacy = record("legacy", 2, SeasonTier.Tier.GOLD, 400L, 200L);
+            var current = new Record("winner", 1, SeasonTier.Tier.KING, 500, 250, "season:" + SEASON + ":winner");
+            assertThat(store.recordIfAbsent(SEASON, legacy)).isTrue();
+            assertThat(store.recordIfAbsent(SEASON, current)).isTrue();
+            assertThat(store.spend(SEASON, "winner", 100)).isTrue();
+            var reader = store instanceof MongoSeasonLedger ? newMongoStore() : store;
+            assertThat(reader.find(SEASON, "legacy")).isEqualTo(legacy);
+            assertThat(reader.find(SEASON, "winner")).isEqualTo(current);
+            assertThat(reader.spentOf(SEASON, "winner")).isEqualTo(100);
+            assertThat(reader.goldClaims(SEASON)).containsExactly(current);
+            assertThat(reader.goldClaims(OTHER)).isEmpty();
+        }
+    }
+
     private List<SeasonLedgerStore> bothStores() {
         requireMongo();
         return List.of(new InMemorySeasonLedger(), newMongoStore());

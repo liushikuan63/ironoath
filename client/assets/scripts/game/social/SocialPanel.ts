@@ -276,12 +276,12 @@ export function buildAllianceSection(alliance: AllianceView | null,
     techs: alliance.techs,
     members: members.map((member: AllianceMember): SocialMemberRow => ({
       id: member.id,
-      name: member.name,
+      name: socialPlayerName(member.id, member.name),
       roleText: allianceRoleText(member.role),
       role: String(member.role),
       powerText: `战力 ${member.power}`,
-      activeText: activeText(member.lastActiveAt, alliance.serverNow),
-      inactive: alliance.serverNow - member.lastActiveAt > INACTIVE_MILLIS,
+      activeText: member.lastActiveAt === 0 ? '活跃时间未知' : activeText(member.lastActiveAt, alliance.serverNow),
+      inactive: member.lastActiveAt !== 0 && alliance.serverNow - member.lastActiveAt > INACTIVE_MILLIS,
       // 名字由服务端下发（`squadName`），不拿 `squadId` 去拼：客户端没有小队表，
       // 拼出来就是「分队 squad_17」这种玩家读不懂的黑话；漏字段或字面占位符都按无分队处理。
       squadText: typeof member.squadName !== 'string' || member.squadName.trim() === ''
@@ -331,7 +331,7 @@ export function channelText(channel: ChatChannel): string {
     case 'ALLIANCE': return '联盟'
     case 'SQUAD': return '小队'
     case 'PRIVATE': return '私聊'
-    default: return channel
+    default: return '未知频道'
   }
 }
 
@@ -373,7 +373,7 @@ export function allianceRoleText(role: AllianceRole | string): string {
     case 'OFFICER': return '副盟主'
     case 'ELDER': return '长老'
     case 'MEMBER': return '成员'
-    default: return String(role)
+    default: return '未知职位'
   }
 }
 
@@ -424,6 +424,11 @@ export function eventTypeText(type: SocialEventType | string): string {
 /** 定点比例 → 文本，用于展示「已加速 20%」。 */
 export function speedupText(fixed: number): string {
   return FixedPoint.percentText(fixed)
+}
+
+/** 旧服在缺档时把编号填进昵称。在线的关注对象仍有时间戳，不能单靠时间判定。 */
+export function socialPlayerName(id: string, name: string): string {
+  return name === id ? '未知玩家' : name
 }
 
 function activeText(lastActiveAt: number, serverNow: number): string {

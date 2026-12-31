@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import com.ironoath.core.social.Squad;
 import com.ironoath.web.dto.generated.HelpTargetKind;
+import com.ironoath.web.service.PlayerDtoMapper;
 import com.ironoath.web.store.memory.InMemoryPlayerStore;
 import com.ironoath.web.store.memory.InMemorySocialStore;
 
@@ -49,6 +50,25 @@ class HelpRequestRegistrarTest {
                 .as("没有队也没有盟 ⇒ 不登记（裁决：求助必须有队或盟）")
                 .isEmpty();
         assertThat(store.helpRequest("help_1")).isEmpty();
+    }
+
+    @Test
+    void missingRequesterHasTheSameSafeNameInTheRequestAndNotification() {
+        var store = new InMemorySocialStore();
+        var squad = Squad.create("sq_help", "测试队", "P-requester", squadRules());
+        squad.join("P-peer", 5);
+        store.saveSquad(squad, 0L);
+        registrarOf(store).registerSavedArmy("help_missing", "P-requester", HelpTargetKind.TRAINING,
+                "unit_infantry_t1", "训练步兵", 1_788_000_600_000L, 1_788_000_000_000L);
+
+        var request = store.helpRequest("help_missing").orElseThrow();
+        assertThat(request.fromPlayerId()).isEqualTo("P-requester");
+        assertThat(request.fromPlayerName()).isEqualTo(PlayerDtoMapper.UNKNOWN_PLAYER_NAME);
+        assertThat(store.unreadEvents("P-peer")).singleElement().satisfies(event -> {
+            assertThat(event.type()).isEqualTo("HELP_REQUESTED");
+            assertThat(event.relatedId()).isEqualTo(request.requestId());
+            assertThat(event.title()).isEqualTo("未知玩家 请求帮助：训练步兵");
+        });
     }
 
     @Test

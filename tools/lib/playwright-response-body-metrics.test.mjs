@@ -546,36 +546,43 @@ test('installed Playwright: real API/browser bodies, route fixtures, upstream fe
   const browserGateSeen = deferred()
   const browserGateRelease = deferred()
   const hits = []
-  const server = await fixture(async (request, reply) => {
-    const url = new URL(request.url, 'http://fixture.invalid')
-    hits.push({ path: url.pathname, method: request.method })
-    if (url.searchParams.has('gate')) {
-      const isBrowser = url.searchParams.get('gate') === 'browser'
-      const seen = isBrowser ? browserGateSeen : gateSeen
-      seen.resolve()
-      await (isBrowser ? browserGateRelease : gateRelease).promise
-    }
-    if (url.pathname === '/document') {
-      reply.setHeader('content-type', 'text/html')
-      reply.end('<!doctype html><title>Metrics fixture</title>')
-    } else if (url.searchParams.has('reject')) {
-      reply.statusCode = 403
-      reply.end(envelope({}, 0))
-    } else if (url.searchParams.has('application')) reply.end(envelope({}, 1001))
-    else {
-      reply.setHeader('content-type', 'application/json')
-      reply.setHeader('content-encoding', 'gzip')
-      reply.setHeader('content-length', String(compressed.length))
-      reply.end(request.method === 'HEAD' ? undefined : compressed)
-    }
-  })
-  const foreign = await fixture((request, reply) => reply.end(body))
   const require = createRequire(import.meta.url)
+  // Resolve the optional test runtime before opening fixture servers. When CI forgot to install
+  // the root gate dependencies, module resolution used to fail here after listen(), leaving the
+  // servers alive and the Node test worker hung instead of reporting the missing prerequisite.
   const playwright = require('playwright')
-  const { metrics, records } = collect(playwright, { backend: server.origin, drainTimeoutMs: 10000 })
+  let server
+  let foreign
+  let metrics
+  let records
   let browser
   const apis = []
   try {
+    server = await fixture(async (request, reply) => {
+      const url = new URL(request.url, 'http://fixture.invalid')
+      hits.push({ path: url.pathname, method: request.method })
+      if (url.searchParams.has('gate')) {
+        const isBrowser = url.searchParams.get('gate') === 'browser'
+        const seen = isBrowser ? browserGateSeen : gateSeen
+        seen.resolve()
+        await (isBrowser ? browserGateRelease : gateRelease).promise
+      }
+      if (url.pathname === '/document') {
+        reply.setHeader('content-type', 'text/html')
+        reply.end('<!doctype html><title>Metrics fixture</title>')
+      } else if (url.searchParams.has('reject')) {
+        reply.statusCode = 403
+        reply.end(envelope({}, 0))
+      } else if (url.searchParams.has('application')) reply.end(envelope({}, 1001))
+      else {
+        reply.setHeader('content-type', 'application/json')
+        reply.setHeader('content-encoding', 'gzip')
+        reply.setHeader('content-length', String(compressed.length))
+        reply.end(request.method === 'HEAD' ? undefined : compressed)
+      }
+    })
+    foreign = await fixture((request, reply) => reply.end(body))
+    ;({ metrics, records } = collect(playwright, { backend: server.origin, drainTimeoutMs: 10000 }))
     await t.test('direct API verbs and compressed UTF-8 bytes; failed envelopes remain unsuccessful', async () => {
       const api = await playwright.request.newContext({ baseURL: server.origin })
       apis.push(api)
@@ -718,7 +725,9 @@ test('installed Playwright: real API/browser bodies, route fixtures, upstream fe
     browserGateRelease.resolve()
     // Every temporary fixture and Playwright owner created by this test is closed here.
     try { await Promise.all(apis.map((api) => api.dispose())) } finally {
-      try { if (browser) await browser.close() } finally { await Promise.all([server.close(), foreign.close()]) }
+      try { if (browser) await browser.close() } finally {
+        await Promise.all([server, foreign].filter(Boolean).map((owner) => owner.close()))
+      }
     }
   }
 })

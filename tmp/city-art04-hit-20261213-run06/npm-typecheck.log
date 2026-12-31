@@ -1,0 +1,3 @@
+
+> ironoath-client@0.1.0 typecheck
+> tsc -p tsconfig.headless.json --noEmit && tsc -p tsconfig.testcheck.json

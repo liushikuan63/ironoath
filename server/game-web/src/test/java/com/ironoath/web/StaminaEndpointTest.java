@@ -1,23 +1,30 @@
 package com.ironoath.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.common.json.JsonUtils;
+import com.ironoath.common.time.DayKey;
+import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.ResourceCfg;
 import com.ironoath.core.city.BuildingInstance;
 import com.ironoath.core.city.BuildingStatus;
 import com.ironoath.core.city.CityRepository;
 import com.ironoath.core.city.CityState;
+import com.ironoath.core.limit.DailyCounter;
 import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.player.PlayerResourceState;
 import com.ironoath.core.player.PlayerSave;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.dto.generated.StaminaBuyReq;
+import com.ironoath.web.lock.InJvmPlayerLock;
 import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.web.service.StaminaService;
 import com.ironoath.web.store.memory.InMemoryCityStore;
+import com.ironoath.web.store.memory.InMemoryIdempotencyStore;
 import com.ironoath.web.store.memory.InMemoryPlayerStore;
+import com.ironoath.web.web.GlobalExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,9 +38,11 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -217,7 +226,7 @@ class StaminaEndpointTest {
     }
 
     @Test
-    @DisplayName("达到每日上限后给明确提示「明日重置」，而不是静默失败或一个空列表")
+    @DisplayName("体力购买达到上限后在公开消息中给出北京时间的下一次重置时刻")
     void dailyLimitIsAnnouncedNotSilent() throws Exception {
         String playerId = newPlayer();
         drainStamina(playerId);
@@ -233,9 +242,38 @@ class StaminaEndpointTest {
 
         JsonNode root = postRoot(BUY_URL, playerId, new StaminaBuyReq(newRequestId(), 1));
         assertThat(root.get("code").asInt()).isEqualTo(ErrorCode.RATE_LIMITED.code());
-        assertThat(root.get("msg").asText() + root.get("detail").asText())
-                .as("B09 验收 3 的口径：次数耗尽必须明确说明何时重置")
-                .contains("明日");
+        assertThat(root.get("msg").asText())
+                .matches("今日体力购买次数已用完（" + limit + " 次），(今日|明日)北京时间 04:00 重置");
+        assertThat(root.path("detail").isNull()).isTrue();
+    }
+
+    @Test
+    @DisplayName("体力占次中途遇到限额时退回已占次数，04:00 前提示今日重置")
+    void contentionRefundsQuotaAndAnnouncesTodayReset() {
+        long now = Instant.parse("2026-12-31T19:59:59.999Z").toEpochMilli();
+        long limit = configs.longParam("STAMINA_BUY_DAILY_LIMIT");
+        String player = newPlayer();
+        var counter = new DailyCounter() {
+            int reserved;
+            @Override public long used(String scope, String ownerId, String dayKey) { return 0; }
+            @Override public boolean tryConsume(String scope, String ownerId, String dayKey, long max) {
+                assertThat(dayKey).isEqualTo(DayKey.of(now));
+                if (reserved > 0) return false;
+                reserved++;
+                return true;
+            }
+            @Override public void refund(String scope, String ownerId, String dayKey) { reserved--; }
+        };
+        var requests = new InMemoryIdempotencyStore();
+        var service = new StaminaService(configs, null, null, new InJvmPlayerLock(), requests, counter,
+                new TimeService(() -> now));
+        BizException failure = catchThrowableOfType(
+                () -> service.buy(player, new StaminaBuyReq(newRequestId(), 2)), BizException.class);
+        assertThat(failure.errorCode()).isEqualTo(ErrorCode.RATE_LIMITED);
+        assertThat(counter.reserved).isZero();
+        assertThat(requests.size()).isZero();
+        assertThat(new GlobalExceptionHandler().handleBiz(failure).withoutDetail().msg())
+                .isEqualTo("今日体力购买次数已用完（" + limit + " 次），今日北京时间 04:00 重置");
     }
 
     @Test

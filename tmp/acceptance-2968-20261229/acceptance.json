@@ -1,0 +1,31 @@
+{
+  "artifacts": {
+    "2968-checklist-append-only.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "2968-checklist-append-only.log": "32e1ec4f537fcb386ed22ce15cd511f200c200aec995618fc36ef629afaf59c9",
+    "2968-checklist-table.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "2968-checklist-table.log": "aeb9b6236a81be796334935f8896bb239e82143b5be2a56da68ff76633120d74",
+    "base01.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "prepare.cjs": "3a6a26c0a04eaf0476447566e3a92512693998f89a94a117bf6bf701f48cd3db",
+    "red01.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "red01.tap": "02a5179a4576d9d86298d65e01c2dc538a41dc99665ea3c115687c401b409c72",
+    "red02.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "red02.tap": "4dc7faa26026162eacc53b523e19398e300bd60d6cc8074b3205892add1bafeb",
+    "scene.cjs": "c7e918043b591924c0c38e97858e32b5056861415fc63c1e9ae82bb4a8712cb8",
+    "scene2.cjs": "ff5e63fc5ebcc564803b05e80ff8a3b956ee3de76c4d6423d90403ab80308562"
+  },
+  "checked": "2026-12-29T14:05:25+08:00",
+  "issue": 2968,
+  "owner": "01a2c05e-62c9-7c73-aa87-78a0c04f909a",
+  "parent": "051a62c17833027a6b715876e7afdac48bed74a5",
+  "remaining": "仅场景替身与合成传输，共 13 项有效失败。未验引擎、真机或真实发奖。",
+  "scope": "client/temp/qa-01a2c05e/2927",
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "c0a5a026b36cda657616b08b83a069043df76d5098376989a3252222429c3cf8",
+    "client/assets/scripts/scene/GameBootstrap.ts": "1e74989c6d2e3eb9dac3fcc130c92ff3a182ff84aa6f3267681f4715b25ff3db",
+    "client/assets/scripts/scene/QuestPanelView.ts": "79b37b7b29a1bc21feabdd77397bcda3fd7d56efa042b0659c90499006b9b6a6"
+  },
+  "status": "FAIL_FOCUSED_SYNTHETIC",
+  "summary": "可见、隐藏及延迟加载均有旧状态。旧行与旧确认回调可借新会话领取，登录前、未决和失败后活动读写各产生 5 次合成请求与 1 次埋点。首跑 9 项有效失败，另 4 项先误计查询次数，改按增量重测 4 项仍红，过滤 9 项。",
+  "turn": "01a2c05e-6360-7930-8fea-ac2e0c3f7c4e",
+  "verification": "Node 20.13.0 + TS 5.4.5. Compiled isolated AppRoot harness, excluded all 424 historical blocks. red01 cases 5–13 and red02 cases 1–4. red01 counted 4 vs 2 because two extra scope requests were made. red02 compared with per-case baseline. Synthetic transport and Cocos stand-ins only."
+}

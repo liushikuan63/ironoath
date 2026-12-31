@@ -1,0 +1,774 @@
+{
+  "issue": 3008,
+  "task": "#2927 B16 #2 关卡列表弱网 Web",
+  "parent": "a43663bc2ae06e57b713331ad33adc3b9c5cd50b",
+  "owner": "01a2c43a-6769-7503-ae45-6e85d14e6781",
+  "turn": "01a2c43a-67f4-7b20-a691-78a539abe59b",
+  "source": {
+    "client/assets/scripts/scene/GameBootstrap.ts": "b18c1cee891a6d1500754248064def3d7b91369da73dda34a6656806933d6bf9",
+    "client/assets/scripts/game/session/AppRoot.ts": "c520cbf486cedcb933236de46285304618ba3571e266f92f0e5844141341ff75",
+    "client/tests/GameBootstrapNavRefresh.test.ts": "dfdbc4ddb0998e4d9a8d11eed8f18b88dc91435fe9c1ac19c52795479a9ec873",
+    "client/tests/AppRoot.test.ts": "89e705036a91aa2bb4ba499295704fc78cefe256bac08e361dd851d1fb3b8253"
+  },
+  "inputs": {
+    "base": "a43663bc2ae06e57b713331ad33adc3b9c5cd50b",
+    "reuse": {
+      "tmp/acceptance-2946-20261229/acceptance.json": "520d8ac91647857bd4bbaa3b7b533de3f8c86f44c62a70ebf646c1c9b23df0ff",
+      "tmp/acceptance-3002-20261230/acceptance.json": "0c6a11689172ca51504c783d8d072ce547ba8f90bd8e24b07fe8a273169398ba",
+      "tmp/acceptance-3004-20261230/acceptance.json": "9cf7581914db770cacb1e65f417dd072caa0b051c69fbc508c5432b286ff6ed2",
+      "tmp/acceptance-3007-20261230/acceptance.json": "67751816e1b31c9ba2d5e7d6062c3e26e8e62e2a81d942a1c15ce6c5f015c770"
+    },
+    "inputs": {
+      "3007src": [
+        637,
+        "7837d83d6619a6a6425598dfcb93c0e558f80de6250b3485ee2fdb9526a54e42"
+      ],
+      "3007web": [
+        340,
+        "e48f63137db9f20cc270ebe074c1747b37493bdbc910f4a8ff5e3e6eb95815ed"
+      ],
+      "client\\temp\\stage-web-01a2c43a\\final\\candidate": [
+        637,
+        "a88e2ca90be45ec009fe039afd9ce559102eb0020311105edfad4bb0cc517ac2"
+      ],
+      ".": [
+        637,
+        "a88e2ca90be45ec009fe039afd9ce559102eb0020311105edfad4bb0cc517ac2"
+      ],
+      "web": [
+        340,
+        "1e5ea391f932b0eba05575a3cffd34b23a0b6545d835bbdcde55895d44bde972"
+      ],
+      "server .": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ],
+      "server client\\temp\\qa-01a2c31d\\2927\\build": [
+        1162,
+        "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+      ]
+    },
+    "build": {
+      "root": "client/temp/stage-web-01a2c43a/final/candidate/client/build/web-mobile",
+      "changed": [
+        "assets/main/index.js"
+      ],
+      "finalTree": "1e5ea391f932b0eba05575a3cffd34b23a0b6545d835bbdcde55895d44bde972",
+      "log": "83a0af019aff4471bf488dcbd9a78bf8709c3b29eb0ea2172db4b6d54f06ea4d",
+      "main": "586c7bec7397d256e2677eeb1ec87e56d7dcde71d19ea23cb74b9f9c287dcf88",
+      "manifest": "a88e2ca90be45ec009fe039afd9ce559102eb0020311105edfad4bb0cc517ac2",
+      "wrapper": "1a0f18542361b92488c8fffef86865cddd13a672a20e594679f32e2050cf3132"
+    },
+    "runtime": {
+      "classesAndResources": 1621,
+      "jars": 96,
+      "sha256": "7144f3f23f0e278edab53ba5786b92883a022f7d057514db3e0b4b63efb166ef"
+    },
+    "tools": {
+      "CityHost.java": "4586339f7c92094b2c788eb4b458b534c0e43903f669604199f5c7bd0b04a430",
+      "run.py": "a7cc55ef22c269c3fc2525d5f52cf530572aa37f2d4c169fc29fbfd9b7819b5a",
+      "stage.mjs": "2d08d721dfac440c2abd746e13d40dd5c4e812b70e9b40e6949c314fe0af954d",
+      "guide-overlay.mjs": "40cedab5aa8657b4e4ebde09cfd538e0362f5d88a141b39851e34499dafe6f22",
+      "cocos-click.mjs": "2705f48382165067a34f18f7cf6b95b66fb6e99210b99f4763a8eef1864c7cf6",
+      "preview-server.mjs": "092ca393cc43505b92db8d506db688a38cc5dc1efbf6cd738f172d3f71516890"
+    }
+  },
+  "summary": "原包预拉耗尽后重选和回城再进各等 5 秒均无 GET，接回主动刷新，启动补通知不重复请求。过渡包拒绝摘要暴露合成标识，关卡列表 2000 改用服务端公开文案。最终断连、503 后第三次成功，四次断连耗尽后实点恢复 50 关。旧列表晚 601 ms，仍显示主城 2 级。业务拒绝一次无重试。",
+  "reuse": "复核 #2946 逻辑回执 5/5，未重跑。旧夹具为两次重试，本次以实发版本配置 5000 ms 和最多三次重试为准。复用 #3007 实点量具、#3004 CityHost 与 #3002 已核后端。每轮前后复验 637 项客户端输入、340 项产物、1162 项服务端输入、1621 项运行文件和 96 个依赖。两次构建每次仅主脚本变化。",
+  "method": "每版两名独立合成玩家，预览时只重写 HTTP 和 WS 的本机地址。Playwright 在关卡 GET 注入连接重置，本机中继单次 503 不转发。正常回复逐字节比对。一次请求在中继换为不存在的合成玩家，真实服务端返回 HTTP 200 和业务码 2000。使用 Cocos 节点定位与浏览器可信鼠标事件，回城后各隐藏一次引导遮罩。仅 API 限速，主动断连在节流之前。暂扣真实旧包，给同一合成号补资源、升级并用合成金币加速主城，再实点取得新包。未直接调用客户端业务方法。",
+  "browser": "153.0.8010.12",
+  "profile": {
+    "latency": 400,
+    "downloadThroughput": 50000,
+    "uploadThroughput": 50000,
+    "connectionType": "cellular3g"
+  },
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "runtime": {
+    "start": "2026-12-30T08:13:39+08:00",
+    "end": "2026-12-30T08:14:17+08:00",
+    "syntax": 0,
+    "javac": 0,
+    "exit": 0,
+    "log": "bcb82667015dfb60e4ca50fe37e6cb6a03b48a18bb1bab4bf08d2b1cfeb75977",
+    "beforeEqualsAfter": true
+  },
+  "archive": {
+    "file": "client/temp/stage-web-01a2c43a/B16-3008-local.zip",
+    "entries": 129,
+    "bytes": 10279763,
+    "sha256": "a877df7250f2a11541535b5d6d12e9a7f58adf4bd0d1cf8173f1254d363103a3",
+    "verifiedFiles": 128,
+    "replayed": [
+      1,
+      1,
+      0
+    ]
+  },
+  "evidence": {
+    "baseline01": [
+      {
+        "mode": "cold",
+        "defects": [
+          "reopen-no-list-after-click",
+          "reenter-no-list-after-click"
+        ],
+        "attempts": 4,
+        "clicks": 6,
+        "screens": 4,
+        "replies": 0,
+        "http": [
+          {
+            "phase": "boot",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "boot",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "boot",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "boot",
+            "result": "net::ERR_CONNECTION_RESET"
+          }
+        ],
+        "ui": {
+          "given-up": {
+            "at": 1798589235303,
+            "header": "",
+            "extra": null,
+            "summary": "暂时无法操作",
+            "message": "网络不通：Failed to fetch",
+            "notice": "网络不稳定，重试 3 次仍未接通，请检查网络",
+            "png": "cold-given-up.png",
+            "noticeAfter": "网络不稳定，重试 3 次仍未接通，请检查网络"
+          },
+          "initial": {
+            "at": 1798589236032,
+            "header": "",
+            "extra": null,
+            "summary": "暂时无法操作",
+            "message": "网络不通：Failed to fetch",
+            "notice": null,
+            "png": "cold-initial.png",
+            "noticeAfter": null
+          },
+          "reopen-missing": {
+            "at": 1798589241781,
+            "header": "",
+            "extra": null,
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "cold-reopen-missing.png",
+            "noticeAfter": null
+          },
+          "reenter-missing": {
+            "at": 1798589247533,
+            "header": "",
+            "extra": null,
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "cold-reenter-missing.png",
+            "noticeAfter": null
+          }
+        }
+      },
+      {
+        "mode": "live",
+        "defects": [
+          "mixed-no-list-after-click"
+        ],
+        "attempts": 1,
+        "clicks": 2,
+        "screens": 2,
+        "replies": 1,
+        "http": [
+          {
+            "phase": "boot",
+            "result": 0
+          }
+        ],
+        "ui": {
+          "initial": {
+            "at": 1798589253960,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "live-initial.png",
+            "noticeAfter": null
+          },
+          "mixed-missing": {
+            "at": 1798589259699,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "live-mixed-missing.png",
+            "noticeAfter": null
+          }
+        }
+      }
+    ],
+    "candidate01": [
+      {
+        "mode": "cold",
+        "defects": [],
+        "attempts": 6,
+        "clicks": 6,
+        "screens": 4,
+        "replies": 2,
+        "http": [
+          {
+            "phase": "boot",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "boot",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "boot",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "boot",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "reopen",
+            "result": 0
+          },
+          {
+            "phase": "reenter",
+            "result": 0
+          }
+        ],
+        "ui": {
+          "given-up": {
+            "at": 1798589444728,
+            "header": "",
+            "extra": null,
+            "summary": "暂时无法操作",
+            "message": "网络不通：Failed to fetch",
+            "notice": "网络不稳定，重试 3 次仍未接通，请检查网络",
+            "png": "cold-given-up.png",
+            "noticeAfter": "网络不稳定，重试 3 次仍未接通，请检查网络"
+          },
+          "initial": {
+            "at": 1798589445446,
+            "header": "",
+            "extra": null,
+            "summary": "暂时无法操作",
+            "message": "网络不通：Failed to fetch",
+            "notice": null,
+            "png": "cold-initial.png",
+            "noticeAfter": null
+          },
+          "recovered": {
+            "at": 1798589447016,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "cold-recovered.png",
+            "noticeAfter": null
+          },
+          "reentered": {
+            "at": 1798589448675,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "cold-reentered.png",
+            "noticeAfter": null
+          }
+        }
+      },
+      {
+        "mode": "live",
+        "defects": [
+          "private-detail-visible"
+        ],
+        "attempts": 12,
+        "clicks": 14,
+        "screens": 8,
+        "replies": 6,
+        "http": [
+          {
+            "phase": "boot",
+            "result": 0
+          },
+          {
+            "phase": "mixed",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "mixed",
+            "result": 503
+          },
+          {
+            "phase": "mixed",
+            "result": 0
+          },
+          {
+            "phase": "exhaust",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "exhaust",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "exhaust",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "exhaust",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "manual",
+            "result": 0
+          },
+          {
+            "phase": "business",
+            "result": 2000
+          },
+          {
+            "phase": "old",
+            "result": 0
+          },
+          {
+            "phase": "new",
+            "result": 0
+          }
+        ],
+        "ui": {
+          "initial": {
+            "at": 1798589454560,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "live-initial.png",
+            "noticeAfter": null
+          },
+          "retry": {
+            "at": 1798589456024,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": "网络不稳定，正在重试（第 2 次）",
+            "png": "live-retry.png",
+            "noticeAfter": "网络不稳定，正在重试（第 2 次）"
+          },
+          "mixed-ok": {
+            "at": 1798589458076,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "live-mixed-ok.png",
+            "noticeAfter": null
+          },
+          "exhausted": {
+            "at": 1798589462531,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": null,
+            "summary": "暂时无法操作",
+            "message": "网络不通：Failed to fetch",
+            "notice": null,
+            "png": "live-exhausted.png",
+            "noticeAfter": null
+          },
+          "manual": {
+            "at": 1798589464074,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "live-manual.png",
+            "noticeAfter": null
+          },
+          "rejected": {
+            "at": 1798589465061,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": null,
+            "summary": "暂时无法操作",
+            "message": "存档不存在：missing-9a61310b50f265cdf9eb0c9b957f1d07",
+            "notice": null,
+            "png": "live-rejected.png",
+            "noticeAfter": null
+          },
+          "new": {
+            "at": 1798589467067,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前2级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "live-new.png",
+            "noticeAfter": null
+          },
+          "late": {
+            "at": 1798589467721,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前2级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "live-late.png",
+            "noticeAfter": null
+          }
+        },
+        "lateMs": 641
+      }
+    ],
+    "candidate02": [
+      {
+        "mode": "cold",
+        "defects": [],
+        "attempts": 6,
+        "clicks": 6,
+        "screens": 4,
+        "replies": 2,
+        "http": [
+          {
+            "phase": "boot",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "boot",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "boot",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "boot",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "reopen",
+            "result": 0
+          },
+          {
+            "phase": "reenter",
+            "result": 0
+          }
+        ],
+        "ui": {
+          "given-up": {
+            "at": 1798589632904,
+            "header": "",
+            "extra": null,
+            "summary": "暂时无法操作",
+            "message": "网络不通：Failed to fetch",
+            "notice": "网络不稳定，重试 3 次仍未接通，请检查网络",
+            "png": "cold-given-up.png",
+            "noticeAfter": "网络不稳定，重试 3 次仍未接通，请检查网络"
+          },
+          "initial": {
+            "at": 1798589633591,
+            "header": "",
+            "extra": null,
+            "summary": "暂时无法操作",
+            "message": "网络不通：Failed to fetch",
+            "notice": null,
+            "png": "cold-initial.png",
+            "noticeAfter": null
+          },
+          "recovered": {
+            "at": 1798589635179,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "cold-recovered.png",
+            "noticeAfter": null
+          },
+          "reentered": {
+            "at": 1798589636946,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "cold-reentered.png",
+            "noticeAfter": null
+          }
+        }
+      },
+      {
+        "mode": "live",
+        "defects": [],
+        "attempts": 12,
+        "clicks": 14,
+        "screens": 8,
+        "replies": 6,
+        "http": [
+          {
+            "phase": "boot",
+            "result": 0
+          },
+          {
+            "phase": "mixed",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "mixed",
+            "result": 503
+          },
+          {
+            "phase": "mixed",
+            "result": 0
+          },
+          {
+            "phase": "exhaust",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "exhaust",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "exhaust",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "exhaust",
+            "result": "net::ERR_CONNECTION_RESET"
+          },
+          {
+            "phase": "manual",
+            "result": 0
+          },
+          {
+            "phase": "business",
+            "result": 2000
+          },
+          {
+            "phase": "old",
+            "result": 0
+          },
+          {
+            "phase": "new",
+            "result": 0
+          }
+        ],
+        "ui": {
+          "initial": {
+            "at": 1798589642950,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "live-initial.png",
+            "noticeAfter": null
+          },
+          "retry": {
+            "at": 1798589644634,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": "网络不稳定，正在重试（第 2 次）",
+            "png": "live-retry.png",
+            "noticeAfter": "网络不稳定，正在重试（第 2 次）"
+          },
+          "mixed-ok": {
+            "at": 1798589646454,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "live-mixed-ok.png",
+            "noticeAfter": null
+          },
+          "exhausted": {
+            "at": 1798589650822,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": null,
+            "summary": "暂时无法操作",
+            "message": "网络不通：Failed to fetch",
+            "notice": "网络不稳定，重试 3 次仍未接通，请检查网络",
+            "png": "live-exhausted.png",
+            "noticeAfter": null
+          },
+          "manual": {
+            "at": 1798589652410,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前1级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "live-manual.png",
+            "noticeAfter": null
+          },
+          "rejected": {
+            "at": 1798589653584,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": null,
+            "summary": "暂时无法操作",
+            "message": "玩家不存在",
+            "notice": null,
+            "png": "live-rejected.png",
+            "noticeAfter": null
+          },
+          "new": {
+            "at": 1798589655617,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前2级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "live-new.png",
+            "noticeAfter": null
+          },
+          "late": {
+            "at": 1798589656216,
+            "header": "关卡 50 个 · 50 个关卡尚未解锁",
+            "extra": "需主城5级，当前2级",
+            "summary": null,
+            "message": null,
+            "notice": null,
+            "png": "live-late.png",
+            "noticeAfter": null
+          }
+        },
+        "lateMs": 601
+      }
+    ]
+  },
+  "legend": "http.result 为业务码、503 或连接重置。raw 包与时间戳、点击、上下屏快照、OCR 在压缩包对应版本下。每版以 run.json 的 requests、wire、states、shots 关联。时间为毫秒。",
+  "notice": "首屏耗尽时截图有三次未接通提示，稍后顶部提示清空，关卡摘要还在。最终热态耗尽截图前有顶部提示，截图后消失，OCR 仅确认关卡失败摘要。沿用独立请求可清顶栏的策略，不据此判列表恢复。网络摘要仍含浏览器的 Failed to fetch。没有验证真实请求超时触发。",
+  "red": "baseline01 采集退出 1，重选、回城再进和已有列表重选均未发请求。candidate01 采集退出 0，但 HTTP 与 OCR 复判为 1，合成标识出现在摘要。candidate02 退出 0，显示玩家不存在。未把采集成功视同判定通过。",
+  "tests": "导航首红 13 项中 2 项失败，分别为缺关卡刷新与旧测试夹具缺 closeGachaProbability，仅补夹具。中间包 1110 过。会话首红 1086 项中 1 项失败，拒绝文案含内部标识。最终导航、AppRoot、关卡布局合计 1111 过，失败、取消、跳过均 0。两次双类型与独立 Cocos 构建退出 0。12 个证据反例均拒绝。",
+  "related": {
+    "main": "586c7bec7397d256e2677eeb1ec87e56d7dcde71d19ea23cb74b9f9c287dcf88",
+    "runs": [
+      {
+        "probe": "verify-stage-summary-runtime.mjs",
+        "sha": "84e1f681d80b5aa7da33829ca6a8ee7dac69c694fcc605f5417bd48b880616ca",
+        "log": "6b0822b7ab9a9f7aedb92d2130a0ab41a58094428f3a91c7eb9ac5a9048f0d2e",
+        "exit": 0,
+        "originLogged": true,
+        "backendVariable": "BACKEND_ORIGIN",
+        "skips": 0
+      },
+      {
+        "probe": "verify-army-queue.mjs",
+        "sha": "415ef06365281023158215b51603e56b2660cbc9f940fbfb7eb4de2e6844c6a0",
+        "log": "ab352b778cb353f553f9d67800eb7708962ba227e53bbd7e350bf546f189ff61",
+        "exit": 0,
+        "originLogged": true,
+        "backendVariable": "BACKEND_ORIGIN",
+        "skips": 0
+      },
+      {
+        "probe": "verify-gacha-history.mjs",
+        "sha": "23140b85b8cc25f8d9117ae6fe89c34b74e0c965de63d713202a2dc680fc35ae",
+        "log": "579f663315e1c8b2cd9151feea05a7889b8cf2eb7b79b9c27f43c46517b4d207",
+        "exit": 0,
+        "originLogged": false,
+        "backendVariable": "BACKEND_ORIGIN",
+        "skips": 0
+      },
+      {
+        "probe": "verify-gacha-runtime.mjs",
+        "sha": "a942c9968ce40e737d4338f8d04514bc608612a653b41afdbdabd757dc90c496",
+        "log": "06610aa870406bbb483b837e0a4c97749dcb8f26230270423976dbeba9a6c879",
+        "exit": 0,
+        "originLogged": true,
+        "backendVariable": "GACHA_BACKEND",
+        "skips": 0
+      },
+      {
+        "probe": "verify-mail-read-runtime.mjs",
+        "sha": "ecf1b636c97281f532dfe4af6f71f775684e36494db38359e686fcb7b51803d4",
+        "log": "9ef6e4f6c8f298bf9fa2c5265c48e74ba91c4b66271eb5400e17831a137c1e70",
+        "exit": 0,
+        "originLogged": true,
+        "backendVariable": "BACKEND_ORIGIN",
+        "skips": 0
+      },
+      {
+        "probe": "verify-rank-runtime.mjs",
+        "sha": "f351a29630d2c0e4aa8999c84efa969744d26d7381c03b59335518a052334816",
+        "log": "30c82ad3d550036783ae5e3cdd1bf27d31f6b2148f44a7757004db3f905108b0",
+        "exit": 0,
+        "originLogged": true,
+        "backendVariable": "RANK_BACKEND",
+        "skips": 0
+      },
+      {
+        "probe": "verify-social-create-runtime.mjs",
+        "sha": "9ff38f431e0f99c1ee1561919b317634b0cd9af8405d9dc0257a3922d96a70c4",
+        "log": "2721632a2e7203a7863da1dbcce08a4946b968fb2ded1516f22f12247691dcdf",
+        "exit": 0,
+        "originLogged": true,
+        "backendVariable": "SOCIAL_CREATE_BACKEND",
+        "skips": 0
+      },
+      {
+        "probe": "verify-social-permission-runtime.mjs",
+        "sha": "28469171dc4b4c661d837396fbb8e893bc74443b064df30091fc03f987d553bc",
+        "log": "9fac9ff55e583f8ce47968a3ac859757134a00c8ae75e101266eb5d62824db14",
+        "exit": 0,
+        "originLogged": true,
+        "backendVariable": "SOCIAL_PERM_BACKEND",
+        "skips": 0
+      },
+      {
+        "probe": "verify-world-leave.mjs",
+        "sha": "0a9974f7d0160e07bd6f937d5e72e536a83abce12158b186ab91352fd76e1b90",
+        "log": "b51b4222604e3f153be51ffcd747e4191ebf26587d72bd67a19de5869c02dad6",
+        "exit": 0,
+        "originLogged": false,
+        "backendVariable": "BACKEND_ORIGIN",
+        "skips": 0
+      },
+      {
+        "probe": "verify-panel-reachability.mjs",
+        "sha": "38255cb0cfcf6ace7777b4ca16a64f463da8324d18277f0b4576aa7dc0b7d967",
+        "log": "6aff1421b9d2095330ed67ff399711783d8992424e1b0be8ed44b8b6b78e8334",
+        "exit": 0,
+        "originLogged": false,
+        "backendVariable": "PAGING_BACKEND",
+        "skips": 0
+      }
+    ],
+    "backend": "http://127.0.0.1:55974",
+    "stopped": true,
+    "serverExit": 0,
+    "unchanged": true
+  },
+  "relatedLimits": "同一候选串行跑 10 份关联探针，退出均为 0。关卡摘要 79 过，无武将，完整挑战 A 支 8 项未执行。招募历史只查不抽，邮件未实等 30 天或注入坏附件和存储故障。两份社交探针含夹具相位。招募历史、世界离开及面板可达性按各自环境变量指定后端，日志未回显源地址。skips 字段仅数字面 SKIP，不含这些分支。",
+  "limits": "仅本机合成号、dev 内存服与 Chromium Web。非运营商 3G，未验微信、真机、MongoDB、生产与全量。不改 #139、全局提示、奖励规则与 #2846 第26段独立道路掩码缺口。 B16 #2 保持黄。只在本地提交。",
+  "commands": [
+    "Git Bash 以 Node 20.13.0 执行 bash scripts/check-client-typecheck.sh。完整编译与测试命令见压缩包 final/green.ps1。",
+    "运行需 release 当前目录与原本机隔离缓存。从 release 根执行 python -B -X utf8 tmp/acceptance-3008-20261230/run.py <新的输出目录> client/temp/stage-web-01a2c43a/final。",
+    "解压后在包根用 Python 3 和 Pillow 分别运行 python -B -X utf8 verify.py baseline01、python -B -X utf8 verify.py candidate01、python -B -X utf8 verify.py candidate02。前两次必须打印对应缺陷并退出 1，末次退出 0。"
+  ]
+}

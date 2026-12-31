@@ -1,0 +1,2314 @@
+{
+  "task": "CITY-ART-04 wall gate interaction #2806",
+  "sourceAudit": {
+    "currentSourceHead": "32dea9130c76da4c461d4809f922eda677800afa",
+    "artSha256": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4",
+    "panelSha256": "5e6149a7e7c30703bbbe90daec3e0ac560360681dfb101f0231491d548618eb2",
+    "catalogSha256": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+    "guideLayoutSha256": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+    "bootstrapSha256": "d98e207e653d39dbd8f5344a4aa8558eb6363f106688bfe3a7f3d696e0c3972b",
+    "guideSha256": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+    "anchorsSha256": "66b743799d026aa0e6005e700b018fa152de1468367bc6f2f95e14858a0351db",
+    "isolatedBuildHead": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+    "isolatedWorktreeStatus": "M client/assets/scripts/game/art/ArtFamilies.ts\n M client/assets/scripts/game/city/CityPanel.ts\n M client/assets/scripts/game/city/CitySceneAnchors.ts\n M client/assets/scripts/game/ui/GuideLayout.ts\n M client/assets/scripts/scene/ArtCatalog.ts\n M client/assets/scripts/scene/CityPanelView.ts\n M client/assets/scripts/scene/GameBootstrap.ts\n M client/assets/scripts/scene/GuideView.ts",
+    "primaryCityPanelViewSha256": "2bb18b129e2f26c9a3557b2f9607fa2066c5a844c3195c53ecc54e5a93b7c2bc",
+    "isolatedCityPanelViewSha256": "2bb18b129e2f26c9a3557b2f9607fa2066c5a844c3195c53ecc54e5a93b7c2bc",
+    "fixturePath": "tmp/city-art04-wall-overlap-20261216-run04/wall-overlap-http-fixture.actual.json",
+    "fixtureSha256": "0cd8d93b53d7106273513ce63e7397141c64c705614282808e7819a642ed818d",
+    "buildIndexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "buildApplicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+    "runnerSha256": "991b5125a3f390f588266637d9758db8c5fb6cfc339c91a35808a17a40f05944",
+    "bundle": [
+      {
+        "Path": "index.html",
+        "Hash": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC"
+      },
+      {
+        "Path": "application.js",
+        "Hash": "359F85DD922E2568AA991AF95A5C356A0102042C8918252987BFBD37F2153EB2"
+      },
+      {
+        "Path": "assets/main/index.js",
+        "Hash": "FDCF568CB75942881E9606A33051E1E0314195501904DDDD282AAF51B53942C1"
+      },
+      {
+        "Path": "assets/main/config.json",
+        "Hash": "2056597CA3397EA841EAE37084BA5465DAC8587251B19C0EA2700AB477ADB85A"
+      },
+      {
+        "Path": "assets/resources/config.json",
+        "Hash": "10F583F83EE8B0FC962DC1F2FF463249AE9E4CF31DA7E397B042B8A6C741A202"
+      },
+      {
+        "Path": "assets/internal/config.json",
+        "Hash": "ED5FE4286AC7CCC8BC08188296502480F98CF956E74DC04780AFA9B58FC60385"
+      }
+    ],
+    "northPath": "tmp/city-art02-layouts-20261215-run02/north.actual.json",
+    "northSha256": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2"
+  },
+  "build": {
+    "tool": "Cocos Creator 3.8.7",
+    "sourceHead": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+    "wrapperExitCode": 0,
+    "cocosRawExitCode": 36
+  },
+  "viewport": {
+    "width": 960,
+    "height": 540,
+    "deviceScaleFactor": 1
+  },
+  "fixture": {
+    "variant": "built",
+    "id": "city-wall-built-d347bd68",
+    "backingStore": "in-memory repositories",
+    "playerId": "Pb8acddb72f1a4558a2136290d347bd68",
+    "initialCity": "north.cityListResponse",
+    "initialCityClock": 1797711664000,
+    "gridX": 0,
+    "gridY": 0,
+    "buildingId": "bld_d347bd68_wall",
+    "sourceHttpStatus": 200,
+    "sourceWallBuild": {
+      "httpStatus": 200,
+      "serverNow": 1797711164000,
+      "data": {
+        "buildingId": "bld_d347bd68_wall",
+        "level": 1,
+        "finishAt": 1797711214000,
+        "cost": [
+          {
+            "type": "WOOD",
+            "amount": 300
+          },
+          {
+            "type": "STONE",
+            "amount": 1200
+          },
+          {
+            "type": "IRON",
+            "amount": 100
+          }
+        ],
+        "powerDelta": 7
+      }
+    },
+    "recordedWriteDataReplayed": [],
+    "simulated": {
+      "playerInit": "Replay profile at the chosen city snapshot time with matching resources and calculated completed-level power",
+      "cityWrites": [
+        "/city/upgrade",
+        "/city/pause",
+        "/city/resume",
+        "/city/cancel"
+      ],
+      "refreshes": [
+        "city/list",
+        "city/harvest-learning",
+        "player/power",
+        "resource/detail",
+        "social/reddot"
+      ],
+      "clock": "Fixed, no elapsed construction, pause duration, or passive accrual between writes",
+      "pause": "PAUSED has remainingSeconds = 0, restoring within the same tick resumes at 50 s",
+      "production": "Pending output on all four completed producers, no manual collections",
+      "additional": "Local envelopes and ancillary panels including guide, WebSocket, power and red dots"
+    },
+    "actions": [
+      {
+        "path": "/city/upgrade",
+        "configId": "wall",
+        "gridX": null,
+        "gridY": null,
+        "requestIdPresent": true
+      },
+      {
+        "path": "/city/pause",
+        "buildingId": "bld_d347bd68_wall",
+        "requestIdPresent": true
+      },
+      {
+        "path": "/city/resume",
+        "buildingId": "bld_d347bd68_wall",
+        "requestIdPresent": true
+      },
+      {
+        "path": "/city/cancel",
+        "buildingId": "bld_d347bd68_wall",
+        "requestIdPresent": true
+      }
+    ],
+    "refreshes": [
+      {
+        "endpoint": "/city/upgrade",
+        "received": [
+          {
+            "method": "POST",
+            "path": "/city/upgrade"
+          },
+          {
+            "method": "GET",
+            "path": "/city/list"
+          },
+          {
+            "method": "GET",
+            "path": "/city/harvest-learning"
+          },
+          {
+            "method": "GET",
+            "path": "/player/power"
+          },
+          {
+            "method": "GET",
+            "path": "/social/reddot"
+          }
+        ],
+        "receipt": {
+          "buildingId": "bld_d347bd68_wall",
+          "level": 2,
+          "cost": [
+            {
+              "type": "WOOD",
+              "amount": 300
+            },
+            {
+              "type": "STONE",
+              "amount": 1200
+            },
+            {
+              "type": "IRON",
+              "amount": 100
+            }
+          ],
+          "finishAt": 1797711714000,
+          "powerDelta": 9
+        },
+        "queues": {
+          "used": 1,
+          "available": 1,
+          "max": 3
+        },
+        "resources": {
+          "WOOD": {
+            "current": 8823,
+            "cap": 52000,
+            "protectedAmount": 10400,
+            "perHour": 320,
+            "lastSettle": 1797711660250
+          },
+          "STONE": {
+            "current": 9822,
+            "cap": 52000,
+            "protectedAmount": 10400,
+            "perHour": 320,
+            "lastSettle": 1797711656500
+          },
+          "IRON": {
+            "current": 8169,
+            "cap": 42000,
+            "protectedAmount": 8400,
+            "perHour": 160,
+            "lastSettle": 1797711642125
+          },
+          "GRAIN": {
+            "current": 28960,
+            "cap": 62000,
+            "protectedAmount": 12400,
+            "perHour": 640,
+            "lastSettle": 1797711661500
+          },
+          "GOLD": {
+            "current": 200,
+            "cap": 1000000,
+            "protectedAmount": 0,
+            "perHour": 0,
+            "lastSettle": 1797711664000
+          },
+          "STAMINA": {
+            "current": 114,
+            "cap": 114,
+            "protectedAmount": 0,
+            "perHour": 10,
+            "lastSettle": 1797711664000
+          }
+        },
+        "wall": {
+          "id": "bld_d347bd68_wall",
+          "configId": "wall",
+          "name": "城墙",
+          "level": 1,
+          "gridX": 0,
+          "gridY": 0,
+          "status": "UPGRADING",
+          "finishAt": 1797711714000,
+          "remainingSeconds": 50,
+          "progress": 0,
+          "startedAt": 1797711664000,
+          "totalSeconds": 50,
+          "helpCount": 0
+        },
+        "harvest": {
+          "resources": [
+            {
+              "type": "WOOD",
+              "name": "木材",
+              "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_lumber_camp"
+            },
+            {
+              "type": "STONE",
+              "name": "石料",
+              "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_quarry"
+            },
+            {
+              "type": "IRON",
+              "name": "铁矿",
+              "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_iron_mine"
+            },
+            {
+              "type": "GRAIN",
+              "name": "粮草",
+              "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_farm"
+            },
+            {
+              "type": "GOLD",
+              "name": "金币",
+              "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+              "manualRequired": false,
+              "manuallyCollected": false,
+              "collectableBuildingId": null
+            },
+            {
+              "type": "STAMINA",
+              "name": "体力",
+              "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+              "manualRequired": false,
+              "manuallyCollected": false,
+              "collectableBuildingId": null
+            }
+          ],
+          "collectAllUnlocked": false,
+          "requiredMainLevel": 12,
+          "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。",
+          "serverNow": 1797711664000
+        },
+        "detail": {
+          "power": {
+            "displayPower": 298,
+            "matchPower": 72,
+            "peakPower": 90
+          },
+          "currentMatchPower": 0,
+          "peakMemoryFloor": 72,
+          "breakdown": {
+            "building": 298,
+            "troops": 0,
+            "heroes": 0,
+            "tech": 0,
+            "equipment": 0
+          },
+          "serverNow": 1797711664000
+        },
+        "reddot": {
+          "nodes": [],
+          "leafCount": 0,
+          "serverNow": 1797711664000
+        }
+      },
+      {
+        "endpoint": "/city/pause",
+        "received": [
+          {
+            "method": "POST",
+            "path": "/city/pause"
+          },
+          {
+            "method": "GET",
+            "path": "/city/list"
+          },
+          {
+            "method": "GET",
+            "path": "/city/harvest-learning"
+          },
+          {
+            "method": "GET",
+            "path": "/social/reddot"
+          }
+        ],
+        "receipt": {
+          "buildingId": "bld_d347bd68_wall",
+          "status": "PAUSED",
+          "remainingSeconds": 0
+        },
+        "queues": {
+          "used": 1,
+          "available": 1,
+          "max": 3
+        },
+        "resources": {
+          "WOOD": {
+            "current": 8823,
+            "cap": 52000,
+            "protectedAmount": 10400,
+            "perHour": 320,
+            "lastSettle": 1797711660250
+          },
+          "STONE": {
+            "current": 9822,
+            "cap": 52000,
+            "protectedAmount": 10400,
+            "perHour": 320,
+            "lastSettle": 1797711656500
+          },
+          "IRON": {
+            "current": 8169,
+            "cap": 42000,
+            "protectedAmount": 8400,
+            "perHour": 160,
+            "lastSettle": 1797711642125
+          },
+          "GRAIN": {
+            "current": 28960,
+            "cap": 62000,
+            "protectedAmount": 12400,
+            "perHour": 640,
+            "lastSettle": 1797711661500
+          },
+          "GOLD": {
+            "current": 200,
+            "cap": 1000000,
+            "protectedAmount": 0,
+            "perHour": 0,
+            "lastSettle": 1797711664000
+          },
+          "STAMINA": {
+            "current": 114,
+            "cap": 114,
+            "protectedAmount": 0,
+            "perHour": 10,
+            "lastSettle": 1797711664000
+          }
+        },
+        "wall": {
+          "id": "bld_d347bd68_wall",
+          "configId": "wall",
+          "name": "城墙",
+          "level": 1,
+          "gridX": 0,
+          "gridY": 0,
+          "status": "PAUSED",
+          "finishAt": 1797711714000,
+          "remainingSeconds": 0,
+          "progress": 0,
+          "startedAt": 1797711664000,
+          "totalSeconds": 50,
+          "helpCount": 0
+        },
+        "harvest": {
+          "resources": [
+            {
+              "type": "WOOD",
+              "name": "木材",
+              "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_lumber_camp"
+            },
+            {
+              "type": "STONE",
+              "name": "石料",
+              "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_quarry"
+            },
+            {
+              "type": "IRON",
+              "name": "铁矿",
+              "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_iron_mine"
+            },
+            {
+              "type": "GRAIN",
+              "name": "粮草",
+              "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_farm"
+            },
+            {
+              "type": "GOLD",
+              "name": "金币",
+              "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+              "manualRequired": false,
+              "manuallyCollected": false,
+              "collectableBuildingId": null
+            },
+            {
+              "type": "STAMINA",
+              "name": "体力",
+              "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+              "manualRequired": false,
+              "manuallyCollected": false,
+              "collectableBuildingId": null
+            }
+          ],
+          "collectAllUnlocked": false,
+          "requiredMainLevel": 12,
+          "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。",
+          "serverNow": 1797711664000
+        },
+        "detail": null,
+        "reddot": {
+          "nodes": [],
+          "leafCount": 0,
+          "serverNow": 1797711664000
+        }
+      },
+      {
+        "endpoint": "/city/resume",
+        "received": [
+          {
+            "method": "POST",
+            "path": "/city/resume"
+          },
+          {
+            "method": "GET",
+            "path": "/city/list"
+          },
+          {
+            "method": "GET",
+            "path": "/city/harvest-learning"
+          },
+          {
+            "method": "GET",
+            "path": "/social/reddot"
+          }
+        ],
+        "receipt": {
+          "buildingId": "bld_d347bd68_wall",
+          "status": "UPGRADING",
+          "remainingSeconds": 50,
+          "finishAt": 1797711714000
+        },
+        "queues": {
+          "used": 1,
+          "available": 1,
+          "max": 3
+        },
+        "resources": {
+          "WOOD": {
+            "current": 8823,
+            "cap": 52000,
+            "protectedAmount": 10400,
+            "perHour": 320,
+            "lastSettle": 1797711660250
+          },
+          "STONE": {
+            "current": 9822,
+            "cap": 52000,
+            "protectedAmount": 10400,
+            "perHour": 320,
+            "lastSettle": 1797711656500
+          },
+          "IRON": {
+            "current": 8169,
+            "cap": 42000,
+            "protectedAmount": 8400,
+            "perHour": 160,
+            "lastSettle": 1797711642125
+          },
+          "GRAIN": {
+            "current": 28960,
+            "cap": 62000,
+            "protectedAmount": 12400,
+            "perHour": 640,
+            "lastSettle": 1797711661500
+          },
+          "GOLD": {
+            "current": 200,
+            "cap": 1000000,
+            "protectedAmount": 0,
+            "perHour": 0,
+            "lastSettle": 1797711664000
+          },
+          "STAMINA": {
+            "current": 114,
+            "cap": 114,
+            "protectedAmount": 0,
+            "perHour": 10,
+            "lastSettle": 1797711664000
+          }
+        },
+        "wall": {
+          "id": "bld_d347bd68_wall",
+          "configId": "wall",
+          "name": "城墙",
+          "level": 1,
+          "gridX": 0,
+          "gridY": 0,
+          "status": "UPGRADING",
+          "finishAt": 1797711714000,
+          "remainingSeconds": 50,
+          "progress": 0,
+          "startedAt": 1797711664000,
+          "totalSeconds": 50,
+          "helpCount": 0
+        },
+        "harvest": {
+          "resources": [
+            {
+              "type": "WOOD",
+              "name": "木材",
+              "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_lumber_camp"
+            },
+            {
+              "type": "STONE",
+              "name": "石料",
+              "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_quarry"
+            },
+            {
+              "type": "IRON",
+              "name": "铁矿",
+              "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_iron_mine"
+            },
+            {
+              "type": "GRAIN",
+              "name": "粮草",
+              "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_farm"
+            },
+            {
+              "type": "GOLD",
+              "name": "金币",
+              "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+              "manualRequired": false,
+              "manuallyCollected": false,
+              "collectableBuildingId": null
+            },
+            {
+              "type": "STAMINA",
+              "name": "体力",
+              "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+              "manualRequired": false,
+              "manuallyCollected": false,
+              "collectableBuildingId": null
+            }
+          ],
+          "collectAllUnlocked": false,
+          "requiredMainLevel": 12,
+          "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。",
+          "serverNow": 1797711664000
+        },
+        "detail": null,
+        "reddot": {
+          "nodes": [],
+          "leafCount": 0,
+          "serverNow": 1797711664000
+        }
+      },
+      {
+        "endpoint": "/city/cancel",
+        "received": [
+          {
+            "method": "POST",
+            "path": "/city/cancel"
+          },
+          {
+            "method": "GET",
+            "path": "/city/list"
+          },
+          {
+            "method": "GET",
+            "path": "/city/harvest-learning"
+          },
+          {
+            "method": "GET",
+            "path": "/resource/detail"
+          },
+          {
+            "method": "GET",
+            "path": "/social/reddot"
+          }
+        ],
+        "receipt": {
+          "buildingId": "bld_d347bd68_wall",
+          "refund": [
+            {
+              "type": "WOOD",
+              "amount": 180
+            },
+            {
+              "type": "STONE",
+              "amount": 720
+            },
+            {
+              "type": "IRON",
+              "amount": 60
+            }
+          ]
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "resources": {
+          "WOOD": {
+            "current": 9003,
+            "cap": 52000,
+            "protectedAmount": 10400,
+            "perHour": 320,
+            "lastSettle": 1797711660250
+          },
+          "STONE": {
+            "current": 10542,
+            "cap": 52000,
+            "protectedAmount": 10400,
+            "perHour": 320,
+            "lastSettle": 1797711656500
+          },
+          "IRON": {
+            "current": 8229,
+            "cap": 42000,
+            "protectedAmount": 8400,
+            "perHour": 160,
+            "lastSettle": 1797711642125
+          },
+          "GRAIN": {
+            "current": 28960,
+            "cap": 62000,
+            "protectedAmount": 12400,
+            "perHour": 640,
+            "lastSettle": 1797711661500
+          },
+          "GOLD": {
+            "current": 200,
+            "cap": 1000000,
+            "protectedAmount": 0,
+            "perHour": 0,
+            "lastSettle": 1797711664000
+          },
+          "STAMINA": {
+            "current": 114,
+            "cap": 114,
+            "protectedAmount": 0,
+            "perHour": 10,
+            "lastSettle": 1797711664000
+          }
+        },
+        "wall": {
+          "id": "bld_d347bd68_wall",
+          "configId": "wall",
+          "name": "城墙",
+          "level": 1,
+          "gridX": 0,
+          "gridY": 0,
+          "status": "IDLE",
+          "finishAt": null,
+          "remainingSeconds": 0,
+          "progress": 10000,
+          "startedAt": 0,
+          "totalSeconds": 0,
+          "helpCount": 0
+        },
+        "harvest": {
+          "resources": [
+            {
+              "type": "WOOD",
+              "name": "木材",
+              "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_lumber_camp"
+            },
+            {
+              "type": "STONE",
+              "name": "石料",
+              "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_quarry"
+            },
+            {
+              "type": "IRON",
+              "name": "铁矿",
+              "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_iron_mine"
+            },
+            {
+              "type": "GRAIN",
+              "name": "粮草",
+              "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+              "manualRequired": true,
+              "manuallyCollected": false,
+              "collectableBuildingId": "bld_d347bd68_farm"
+            },
+            {
+              "type": "GOLD",
+              "name": "金币",
+              "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+              "manualRequired": false,
+              "manuallyCollected": false,
+              "collectableBuildingId": null
+            },
+            {
+              "type": "STAMINA",
+              "name": "体力",
+              "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+              "manualRequired": false,
+              "manuallyCollected": false,
+              "collectableBuildingId": null
+            }
+          ],
+          "collectAllUnlocked": false,
+          "requiredMainLevel": 12,
+          "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。",
+          "serverNow": 1797711664000
+        },
+        "detail": {
+          "resources": [
+            {
+              "type": "WOOD",
+              "current": 9003,
+              "cap": 52000,
+              "protectedAmount": 10400,
+              "perHour": 320,
+              "lastSettle": 1797711660250,
+              "full": false,
+              "breakdown": [
+                {
+                  "source": "领地基础产出",
+                  "amount": 200,
+                  "isPercent": false
+                },
+                {
+                  "source": "伐木场 Lv1",
+                  "amount": 120,
+                  "isPercent": false
+                },
+                {
+                  "source": "科技、国家、国策与要塞加成",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                },
+                {
+                  "source": "联盟加成",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                },
+                {
+                  "source": "道具 buff",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                }
+              ]
+            },
+            {
+              "type": "STONE",
+              "current": 10542,
+              "cap": 52000,
+              "protectedAmount": 10400,
+              "perHour": 320,
+              "lastSettle": 1797711656500,
+              "full": false,
+              "breakdown": [
+                {
+                  "source": "领地基础产出",
+                  "amount": 200,
+                  "isPercent": false
+                },
+                {
+                  "source": "采石场 Lv1",
+                  "amount": 120,
+                  "isPercent": false
+                },
+                {
+                  "source": "科技、国家、国策与要塞加成",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                },
+                {
+                  "source": "联盟加成",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                },
+                {
+                  "source": "道具 buff",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                }
+              ]
+            },
+            {
+              "type": "IRON",
+              "current": 8229,
+              "cap": 42000,
+              "protectedAmount": 8400,
+              "perHour": 160,
+              "lastSettle": 1797711642125,
+              "full": false,
+              "breakdown": [
+                {
+                  "source": "领地基础产出",
+                  "amount": 100,
+                  "isPercent": false
+                },
+                {
+                  "source": "铁矿场 Lv1",
+                  "amount": 60,
+                  "isPercent": false
+                },
+                {
+                  "source": "科技、国家、国策与要塞加成",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                },
+                {
+                  "source": "联盟加成",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                },
+                {
+                  "source": "道具 buff",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                }
+              ]
+            },
+            {
+              "type": "GRAIN",
+              "current": 28960,
+              "cap": 62000,
+              "protectedAmount": 12400,
+              "perHour": 640,
+              "lastSettle": 1797711661500,
+              "full": false,
+              "breakdown": [
+                {
+                  "source": "领地基础产出",
+                  "amount": 400,
+                  "isPercent": false
+                },
+                {
+                  "source": "农田 Lv1",
+                  "amount": 240,
+                  "isPercent": false
+                },
+                {
+                  "source": "科技、国家、国策与要塞加成",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                },
+                {
+                  "source": "联盟加成",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                },
+                {
+                  "source": "道具 buff",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                }
+              ]
+            },
+            {
+              "type": "GOLD",
+              "current": 200,
+              "cap": 1000000,
+              "protectedAmount": 0,
+              "perHour": 0,
+              "lastSettle": 1797711664000,
+              "full": false,
+              "breakdown": [
+                {
+                  "source": "科技、国家、国策与要塞加成",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                },
+                {
+                  "source": "联盟加成",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                },
+                {
+                  "source": "道具 buff",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                }
+              ]
+            },
+            {
+              "type": "STAMINA",
+              "current": 114,
+              "cap": 114,
+              "protectedAmount": 0,
+              "perHour": 10,
+              "lastSettle": 1797711664000,
+              "full": true,
+              "breakdown": [
+                {
+                  "source": "领地基础产出",
+                  "amount": 10,
+                  "isPercent": false
+                },
+                {
+                  "source": "科技、国家、国策与要塞加成",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                },
+                {
+                  "source": "联盟加成",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                },
+                {
+                  "source": "道具 buff",
+                  "amount": 0,
+                  "isPercent": true,
+                  "percentFixed": 0
+                }
+              ]
+            }
+          ],
+          "serverNow": 1797711664000
+        },
+        "reddot": {
+          "nodes": [],
+          "leafCount": 0,
+          "serverNow": 1797711664000
+        }
+      }
+    ],
+    "distinctRequestIds": 4,
+    "realBackendReached": false,
+    "gridSize": 6,
+    "buildings": [
+      {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 8,
+        "gridX": 3,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_quarry",
+        "configId": "quarry",
+        "name": "采石场",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_farm",
+        "configId": "farm",
+        "name": "农田",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_iron_mine",
+        "configId": "iron_mine",
+        "name": "铁矿场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_warehouse",
+        "configId": "warehouse",
+        "name": "仓库",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_barracks",
+        "configId": "barracks",
+        "name": "兵营",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_stable",
+        "configId": "stable",
+        "name": "马厩",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_archery_range",
+        "configId": "archery_range",
+        "name": "箭场",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_siege_workshop",
+        "configId": "siege_workshop",
+        "name": "攻城工坊",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_drill_ground",
+        "configId": "drill_ground",
+        "name": "校场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_hospital",
+        "configId": "hospital",
+        "name": "医院",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_academy",
+        "configId": "academy",
+        "name": "学院",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 4,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_embassy",
+        "configId": "embassy",
+        "name": "使馆",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 4,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      }
+    ],
+    "buildOptions": [],
+    "queues": {
+      "used": 0,
+      "available": 1,
+      "max": 3
+    },
+    "omittedField": "authToken (redacted from the HTTP fixture artifact)"
+  },
+  "phases": [
+    {
+      "phase": "initial",
+      "sha256": "253ae256b2aaa20cf3cabbab1ad8edc7904154cf70a77d49bb0c4d7fa0a1dd93",
+      "actions": 0
+    },
+    {
+      "phase": "selected",
+      "sha256": "c993f0ebb983cb7b2954ca12b07b280c28d049909c95bd379cfa3259ac8bac58",
+      "actions": 0
+    },
+    {
+      "phase": "upgrading",
+      "sha256": "be4bbd16ba57fd256ee22518faf0829eb1ece15be155d5ad2438a884e8212c06",
+      "actions": 1
+    },
+    {
+      "phase": "paused",
+      "sha256": "cf98cde30d5835fbadb0ebbf74d434223e4681815334862dae007ceb41e7fa91",
+      "actions": 2
+    },
+    {
+      "phase": "resumed",
+      "sha256": "be4bbd16ba57fd256ee22518faf0829eb1ece15be155d5ad2438a884e8212c06",
+      "actions": 3
+    },
+    {
+      "phase": "cancelled",
+      "sha256": "b0653e76466a5f9a225dcb7ca180d6cfc5b3507726eb8c5420d85a2743c291e3",
+      "actions": 4
+    }
+  ],
+  "state": {
+    "zoom": 0.95,
+    "selectedId": "bld_d347bd68_wall",
+    "gridSize": 6,
+    "buildings": [
+      {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 8,
+        "gridX": 3,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_quarry",
+        "configId": "quarry",
+        "name": "采石场",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 0,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_farm",
+        "configId": "farm",
+        "name": "农田",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_iron_mine",
+        "configId": "iron_mine",
+        "name": "铁矿场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_warehouse",
+        "configId": "warehouse",
+        "name": "仓库",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 1,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_barracks",
+        "configId": "barracks",
+        "name": "兵营",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_stable",
+        "configId": "stable",
+        "name": "马厩",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_archery_range",
+        "configId": "archery_range",
+        "name": "箭场",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_siege_workshop",
+        "configId": "siege_workshop",
+        "name": "攻城工坊",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_drill_ground",
+        "configId": "drill_ground",
+        "name": "校场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_hospital",
+        "configId": "hospital",
+        "name": "医院",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_academy",
+        "configId": "academy",
+        "name": "学院",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 4,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_d347bd68_embassy",
+        "configId": "embassy",
+        "name": "使馆",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 4,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      }
+    ],
+    "rows": [
+      {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 8,
+        "gridX": 3,
+        "gridY": 3,
+        "title": "主城 Lv8",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 0,
+        "title": "城墙 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_lumber_camp",
+        "configId": "lumber_camp",
+        "name": "伐木场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 0,
+        "title": "伐木场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_quarry",
+        "configId": "quarry",
+        "name": "采石场",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 0,
+        "title": "采石场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_farm",
+        "configId": "farm",
+        "name": "农田",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 1,
+        "title": "农田 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_iron_mine",
+        "configId": "iron_mine",
+        "name": "铁矿场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 1,
+        "title": "铁矿场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_warehouse",
+        "configId": "warehouse",
+        "name": "仓库",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 1,
+        "title": "仓库 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_barracks",
+        "configId": "barracks",
+        "name": "兵营",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 2,
+        "title": "兵营 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_stable",
+        "configId": "stable",
+        "name": "马厩",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 2,
+        "title": "马厩 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_archery_range",
+        "configId": "archery_range",
+        "name": "箭场",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 2,
+        "title": "箭场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_siege_workshop",
+        "configId": "siege_workshop",
+        "name": "攻城工坊",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 3,
+        "title": "攻城工坊 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_drill_ground",
+        "configId": "drill_ground",
+        "name": "校场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 3,
+        "title": "校场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_hospital",
+        "configId": "hospital",
+        "name": "医院",
+        "level": 1,
+        "gridX": 4,
+        "gridY": 3,
+        "title": "医院 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_academy",
+        "configId": "academy",
+        "name": "学院",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 4,
+        "title": "学院 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_d347bd68_embassy",
+        "configId": "embassy",
+        "name": "使馆",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 4,
+        "title": "使馆 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      }
+    ],
+    "tiles": [
+      {
+        "gridX": 1,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 3,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 0,
+        "gridY": 2,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 4,
+        "gridY": 1,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 0,
+        "gridY": 1,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 2,
+        "gridY": 0,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 5,
+        "gridY": 3,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 1,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 1,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 1,
+        "gridY": 1,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 2,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 0,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 0,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 2,
+        "gridY": 2,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 1,
+        "gridY": 3,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 2,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 5,
+        "gridY": 2,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 5,
+        "gridY": 1,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 1,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 0,
+        "gridY": 4,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 4,
+        "gridY": 3,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 1,
+        "gridY": 2,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 3,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 4,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 4,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 1,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 0,
+        "gridY": 3,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 5,
+        "gridY": 4,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 5,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 0,
+        "gridY": 0,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": false,
+        "levelLabel": true,
+        "nameLabel": true
+      },
+      {
+        "gridX": 5,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 0,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 3,
+        "gridY": 5,
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false
+      },
+      {
+        "gridX": 2,
+        "gridY": 4,
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true
+      }
+    ],
+    "previews": [],
+    "referenceStage": true,
+    "buildMode": false,
+    "contentWidth": 960,
+    "contentHeight": 540
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/ops/app/version"
+    },
+    {
+      "method": "POST",
+      "path": "/player/init"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power"
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    },
+    {
+      "method": "GET",
+      "path": "/social/helpRequests"
+    },
+    {
+      "method": "GET",
+      "path": "/gift/popup"
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/world/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/guide/script"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    },
+    {
+      "method": "POST",
+      "path": "/city/upgrade"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "POST",
+      "path": "/city/pause"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "POST",
+      "path": "/city/resume"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "POST",
+      "path": "/city/cancel"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    }
+  ],
+  "fallbacks": [
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    }
+  ],
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": {
+    "file": "cancelled.png",
+    "sha256": "b0653e76466a5f9a225dcb7ca180d6cfc5b3507726eb8c5420d85a2743c291e3"
+  },
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": null,
+  "exit": 0,
+  "finishedAtUtc": "2026-12-22T18:23:41.283Z",
+  "boundaries": {
+    "localFixtureOnly": true,
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "complete": false
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "views": 15,
+  "identified": 72,
+  "labels": 84,
+  "edges": 18,
+  "images": [
+    "north-360.png",
+    "north-540.png",
+    "edge-540.png",
+    "north-600.png",
+    "building-0.png",
+    "building-1.png",
+    "building-2.png",
+    "building-3.png",
+    "building-4.png"
+  ],
+  "errors": [],
+  "chromium": "153.0.8010.12"
+}

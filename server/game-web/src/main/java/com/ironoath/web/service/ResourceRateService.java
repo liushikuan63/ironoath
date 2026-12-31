@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,7 +40,8 @@ import java.util.TreeSet;
  * <p><b>分段结算是本类最关键的正确性要求</b>：产率在每次升级完成时发生阶跃。
  * 若把整个离线窗口都按读档时的等级追溯，玩家只要挂机就能白拿一段高等级产量
  * （升级在完成时刻就已经生效，但读档发生在很久之后）。
- * 因此按 {@link CityState#pendingFinishTimes} 逐段结算：先结算到完成时刻、再收割、再结算到下一段。
+ * 因此按城建与个人科技的完成时刻逐段结算：先按旧状态结算到完成时刻，
+ * 再同时应用到点变化，最后按新状态进入下一段。
  *
  * <p><b>升级中的建筑不计产率</b>（B03 §2：升级中建筑不产资源）。收割后它按新等级计入，
  * 从完成时刻起算，所以既不会少给也不会重复给。
@@ -151,6 +153,13 @@ public class ResourceRateService {
     private Rates compute(CityState city,PlayerTech tech,String playerId,long at,boolean beforeFortressBoundary,
             com.ironoath.web.nation.StrategicFortressOutputReadScope fortressScope,
             com.ironoath.web.nation.NationOutputReadScope.MembershipTimeline membershipTimeline) {
+        return compute(city, tech, playerId, at, beforeFortressBoundary, fortressScope, membershipTimeline, Map.of());
+    }
+
+    private Rates compute(CityState city, PlayerTech tech, String playerId, long at, boolean beforeFortressBoundary,
+            com.ironoath.web.nation.StrategicFortressOutputReadScope fortressScope,
+            com.ironoath.web.nation.NationOutputReadScope.MembershipTimeline membershipTimeline,
+            Map<String, PlayerTech> deferredTech) {
         if (city == null) {
             throw new IllegalArgumentException("city 不得为 null");
         }
@@ -185,9 +194,10 @@ public class ResourceRateService {
                                 cfg.name() + " Lv" + b.level(), perHour));
                     }
                 }
-                // 仓库容量：capBase 走与产量同一条曲线，使「能囤几小时」与等级无关（见 building.json designNote）
-                if (cfg.capBase() > 0L && res.kind() == ResourceCfg.Kind.BASE && b.level() > 0
-                        && !b.isUpgrading()) {
+                // 容量沿用已完成等级，升级/暂停不能撤回已有仓储而令存货超过上限。
+                // level 在完工时才递增，0 级新建尚无容量。只有产率需要按升级状态暂停。
+                // capBase 与产量共用曲线，使可储时长不随等级改变（见 building.json designNote）。
+                if (cfg.capBase() > 0L && res.kind() == ResourceCfg.Kind.BASE && b.level() > 0) {
                     capacity += FixedPoint.round(Formula.buildingOutput(
                             FixedPoint.of(cfg.capBase()), b.level(), outputExponent));
                 }
@@ -199,7 +209,7 @@ public class ResourceRateService {
             // 编一个值才是"做了但不算数"（明细结构与 Σ==总量 的不变量都不受影响）。
             // 国策和要塞是后续相加项（同类加成相加成总率、作用于基础一次）。
             // 国策的 OUTPUT 一行管四种资源，所以这里传的是 playerId 而不是 res.id()。
-            long resourceOutputPercent = techEffects.outputPercent(res.id(), tech)
+            long resourceOutputPercent = techEffects.outputPercent(res.id(), deferredTech.getOrDefault(res.id(), tech))
                     + nationTechBonuses.outputPercent(res.id(), playerId, nationRead);
             // 同一次计算复用首次读取的国策值（0 也是有效值）；下一次 compute 重新读取。
             // 留在原消费位置懒读取，空资源列表或前置失败不会新增身份/国策访问。
@@ -304,32 +314,122 @@ public class ResourceRateService {
         Set<Long> outputChanges=Set.copyOf(changes);
         var boundaries=new TreeSet<Long>(city.pendingFinishTimes(now));
         boundaries.addAll(outputChanges);
+        PlayerTech initialTech = player.tech();
+        Map<String, PlayerTech> deferredTech = deferredTechResources(player, now);
+        if (player.tech().isResearching() && player.tech().finishAt() <= now) {
+            boundaries.add(player.tech().finishAt());
+        }
+        Long previousBoundary = null;
 
         // 逐个完成时刻切段：先按「收割前」的产率结算到该时刻，再收割，再进入下一段。
         // 这样升级带来的产率阶跃只影响它真正生效之后的时间。
         for (long milestone : boundaries) {
-            Segment seg = settleTo(player,city,milestone,outputChanges.contains(milestone),fortressScope,membershipTimeline);
+            Segment seg = settleTo(player,city,milestone,outputChanges.contains(milestone),fortressScope,membershipTimeline,
+                    previousBoundary, deferredTech);
             accumulate(credited, seg.credited());
             List<String> done = city.collectFinished(milestone);
+            PlayerTech.Completion completedTech = player.tech().settled(milestone);
+            if (completedTech != null) {
+                player.setTech(completedTech.tech());
+                LOG.info("研究完成 playerId={} tech={} 新等级={} 完成时刻={}",
+                        player.playerId(), completedTech.techId(), completedTech.level(), milestone);
+            }
+            previousBoundary = milestone;
             harvested.addAll(done);
             if (!done.isEmpty()) {
                 LOG.info("分段结算触发收割 playerId={} 完成时刻={} 建筑={}",
                         player.playerId(), milestone, done);
             }
         }
-        Segment tail = settleTo(player,city,now,false,fortressScope,membershipTimeline);
+        Segment tail = settleTo(player,city,now,false,fortressScope,membershipTimeline,previousBoundary,deferredTech);
         accumulate(credited, tail.credited());
+        Rates finalRates = tail.rates();
+        if (!deferredTech.isEmpty()) {
+            finalRates = ratesAfterTechChange(tail.rates(), initialTech, player.tech(), deferredTech.keySet());
+            for (Map.Entry<String, PlayerResourceState> entry : player.resources().entrySet()) {
+                player.putResource(entry.getKey(), refreshedState(entry.getKey(), entry.getValue(), finalRates, now));
+            }
+        }
 
         for (Map.Entry<String, PlayerResourceState> e : player.resources().entrySet()) {
             states.put(e.getKey(), e.getValue());
         }
-        return new Settlement(states, credited, harvested, tail.rates());
+        return new Settlement(states, credited, harvested, finalRates);
+    }
+
+    /**
+     * Refresh cached rates after a city action whose old side was already settled to {@code now}.
+     * The caller holds the player lock and persists both player and city after the state change.
+     * This boundary is explicit, so earned fractions can be rebased without guessing from old saves.
+     */
+    public void refreshAfterSettledCityChange(PlayerSave player, CityState city, long now) {
+        Rates rates = compute(city, player.tech(), player.playerId(), now);
+        for (Map.Entry<String, PlayerResourceState> entry : player.resources().entrySet()) {
+            player.putResource(entry.getKey(), refreshedState(entry.getKey(), entry.getValue(), rates, now));
+        }
+    }
+
+    /** Reuse the consumed segment's organization bonuses after a research item has already been removed. */
+    public void refreshAfterSettledTechChange(PlayerSave player, PlayerTech previousTech, Rates settledRates, long now) {
+        Rates rates = ratesAfterTechChange(settledRates, previousTech, player.tech(), settledRates.breakdowns().keySet());
+        for (Map.Entry<String, PlayerResourceState> entry : player.resources().entrySet()) {
+            player.putResource(entry.getKey(), refreshedState(entry.getKey(), entry.getValue(), rates, now));
+        }
+    }
+
+    /** Only the personal technology contribution changes. Preserve every other line from this settlement. */
+    private Rates ratesAfterTechChange(Rates settledRates, PlayerTech previousTech, PlayerTech currentTech,
+                                      Set<String> resourceIds) {
+        Map<String, ResourceOutputCalculator.Breakdown> breakdowns = new LinkedHashMap<>(settledRates.breakdowns());
+        for (String id : resourceIds) {
+            long change = techEffects.outputPercent(id, currentTech) - techEffects.outputPercent(id, previousTech);
+            if (change == 0L) continue;
+            var previous = breakdowns.get(id);
+            List<ResourceOutputCalculator.Line> lines = new ArrayList<>();
+            long total = 0L;
+            for (var line : previous.lines()) {
+                if (line.isPercent() && "科技、国家、国策与要塞加成".equals(line.source())) {
+                    long percent = line.percentFixed() + change;
+                    long amount = FixedPoint.round(FixedPoint.mul(FixedPoint.of(previous.baseSubtotal()), percent));
+                    line = ResourceOutputCalculator.Line.percent(line.source(), amount, percent);
+                }
+                lines.add(line);
+                total += line.amount();
+            }
+            breakdowns.put(id, new ResourceOutputCalculator.Breakdown(lines, total));
+        }
+        return new Rates(breakdowns, settledRates.caps());
+    }
+
+    private PlayerResourceState refreshedState(String id, PlayerResourceState state, Rates rates, long now) {
+        long perHour = rates.perHour(id);
+        return new PlayerResourceState(state.current(), rates.cap(id), protectedAmountOf(id, rates),
+                perHour, rebaseSettlementCursor(state, perHour, now));
+    }
+
+    /**
+     * Older saves and cached-rate wallet writes may already have consumed time past a pending finishAt.
+     * Keep each such resource on its old technology through this call, including known city/output segments.
+     * At now, rebase only its uncredited fraction. Past credited output cannot be reconstructed or replayed.
+     */
+    private Map<String, PlayerTech> deferredTechResources(PlayerSave player, long now) {
+        PlayerTech tech = player.tech();
+        if (!tech.isResearching() || tech.finishAt() > now) {
+            return Map.of();
+        }
+        Map<String, PlayerTech> deferred = new LinkedHashMap<>();
+        for (Map.Entry<String, PlayerResourceState> entry : player.resources().entrySet()) {
+            if (entry.getValue().lastSettle() > tech.finishAt()) {
+                deferred.put(entry.getKey(), tech);
+            }
+        }
+        return deferred;
     }
 
     /**
      * 只读地把存档里的资源结算到 {@code now}，返回视图用的状态表。
      *
-     * <p><b>与 {@link #settle} 的三点差别：不收割到点的升级、不写回存档、不加锁。</b>
+     * <p><b>与 {@link #settle} 的差别：仅投影到点的城建与科技、不写回源状态、不加锁。</b>
      * 本方法服务于「只要一份自洽快照」的读路径 —— 典型是登录响应：它把 {@code serverNow}
      * 与资源放在同一份载荷里，若资源停留在上次结算的时刻，客户端就会拿一个旧存量配一个新时刻，
      * 而 B00 要求客户端从不结算，它没法自己补上这段时间的产出。
@@ -348,25 +448,45 @@ public class ResourceRateService {
         if (player == null) {
             throw new IllegalArgumentException("settledView 需要玩家存档");
         }
-        Rates rates=null;
+        CityState viewCity = city == null ? null : CityState.fromSnapshot(city.snapshot());
+        PlayerTech viewTech = player.tech();
         var fortressScope=player.resources().isEmpty()?com.ironoath.web.nation.StrategicFortressOutputReadScope.empty()
                 :com.ironoath.web.nation.StrategicFortressOutputReadScope.capture(configs,targetOccupations);
         var membershipTimeline=player.resources().isEmpty()?null:nationTechBonuses.outputMembershipTimeline(player.playerId(),now);
-        Map<String, PlayerResourceState> out = new LinkedHashMap<>();
+        Map<String, PlayerResourceState> out = new LinkedHashMap<>(player.resources());
         long firstSettle=player.resources().values().stream().mapToLong(PlayerResourceState::lastSettle).min().orElse(now);
         var changes=new TreeSet<Long>(fortressScope.changeTimes(Math.min(firstSettle,now),now));
         if(membershipTimeline!=null)changes.addAll(membershipTimeline.changeTimes(Math.min(firstSettle,now),now));
-        var boundaries=List.copyOf(changes);
-        for(long boundary:boundaries) {
-            rates=city==null?null:compute(city,player.tech(),player.playerId(),boundary,true,fortressScope,membershipTimeline);
-            settleViewSegment(player,out,rates,boundary);
+        var boundaries = new TreeSet<Long>(changes);
+        Map<String, PlayerTech> deferredTech = viewCity == null ? Map.of() : deferredTechResources(player, now);
+        if (viewCity != null) {
+            boundaries.addAll(viewCity.pendingFinishTimes(now));
+            if (viewTech.isResearching() && viewTech.finishAt() <= now) boundaries.add(viewTech.finishAt());
         }
-        rates = city == null ? null : compute(city,player.tech(),player.playerId(),now,false,fortressScope,membershipTimeline);
-        settleViewSegment(player,out,rates,now);
+        Long previousBoundary = null;
+        for (long boundary : boundaries) {
+            Rates rates = viewCity == null ? null : compute(viewCity, viewTech, player.playerId(), boundary,
+                    changes.contains(boundary), fortressScope, membershipTimeline, deferredTech);
+            settleViewSegment(player,out,rates,boundary,previousBoundary);
+            if (viewCity != null) {
+                viewCity.collectFinished(boundary);
+                PlayerTech.Completion completedTech = viewTech.settled(boundary);
+                if (completedTech != null) viewTech = completedTech.tech();
+            }
+            previousBoundary = boundary;
+        }
+        Rates rates = viewCity == null ? null : compute(viewCity, viewTech, player.playerId(), now,
+                false, fortressScope, membershipTimeline, deferredTech);
+        settleViewSegment(player,out,rates,now,previousBoundary);
+        if (!deferredTech.isEmpty()) {
+            Rates finalRates = ratesAfterTechChange(rates, player.tech(), viewTech, deferredTech.keySet());
+            out.replaceAll((id, state) -> refreshedState(id, state, finalRates, now));
+        }
         return java.util.Collections.unmodifiableMap(out);
     }
 
-    private void settleViewSegment(PlayerSave player,Map<String,PlayerResourceState> out,Rates rates,long at) {
+    private void settleViewSegment(PlayerSave player,Map<String,PlayerResourceState> out,Rates rates,long at,
+                                  Long previousBoundary) {
         for (Map.Entry<String, PlayerResourceState> e : player.resources().entrySet()) {
             String id = e.getKey();
             PlayerResourceState s = out.getOrDefault(id,e.getValue());
@@ -374,7 +494,7 @@ public class ResourceRateService {
             long cap = rates == null ? s.cap() : rates.cap(id);
             long perHour = rates == null ? s.perHour() : rates.perHour(id);
             ResourceSettlement.Result r = ResourceSettlement.settle(
-                    s.current(), cap, perHour, s.lastSettle(), at);
+                    s.current(), cap, perHour, rebaseSettlementCursor(s,perHour,previousBoundary), at);
             if (r.heldOverCap()) {
                 LOG.warn("资源持有量超过容量上限：本次停止产出且不清仓，请检查哪条路径漏了封顶"
                                 + " playerId={} 资源={} 持有={} 上限={}",
@@ -392,17 +512,20 @@ public class ResourceRateService {
     /** 用「当前城建状态」的产率与容量，把所有资源结算到时刻 t 并写回存档。 */
     private Segment settleTo(PlayerSave player,CityState city,long t,boolean beforeFortressBoundary,
             com.ironoath.web.nation.StrategicFortressOutputReadScope fortressScope,
-            com.ironoath.web.nation.NationOutputReadScope.MembershipTimeline membershipTimeline) {
-        Rates rates=compute(city,player.tech(),player.playerId(),t,beforeFortressBoundary,fortressScope,membershipTimeline);
+            com.ironoath.web.nation.NationOutputReadScope.MembershipTimeline membershipTimeline,
+            Long previousBoundary, Map<String, PlayerTech> deferredTech) {
+        Rates rates=compute(city,player.tech(),player.playerId(),t,beforeFortressBoundary,fortressScope,membershipTimeline,deferredTech);
         Map<String, Long> credited = new LinkedHashMap<>();
         // player.resources() 返回快照副本，遍历期间写回不会触发并发修改
         for (Map.Entry<String, PlayerResourceState> e : player.resources().entrySet()) {
             String id = e.getKey();
             PlayerResourceState s = e.getValue();
+            // Past milestones must not overwrite an already consumed cursor's cached rate or units.
+            if (t < s.lastSettle()) continue;
             long perHour = rates.perHour(id);
             long cap = rates.cap(id);
             ResourceSettlement.Result r = ResourceSettlement.settle(
-                    s.current(), cap, perHour, s.lastSettle(), t);
+                    s.current(), cap, perHour, rebaseSettlementCursor(s,perHour,previousBoundary), t);
             long gain = r.current() - s.current();
             if (gain > 0L) {
                 credited.put(id, gain);
@@ -411,6 +534,26 @@ public class ResourceRateService {
                     r.current(), cap, protectedAmountOf(id, rates), perHour, r.lastSettle()));
         }
         return new Segment(credited, rates);
+    }
+
+    /**
+     * Carry an already settled segment's fractional output across its known rate boundary.
+     * Reusing the old residual milliseconds at the new rate can mint a whole unit without time passing.
+     * Millisecond storage rounds the converted residual down, losing less than one new-rate millisecond.
+     * A zero-rate segment retains the core settlement's existing discard-fraction behavior.
+     * The first segment has no known boundary and keeps its original cursor, including old zero-rate saves.
+     */
+    static long rebaseSettlementCursor(PlayerResourceState state, long perHour, Long previousBoundary) {
+        if (previousBoundary == null || state.lastSettle() >= previousBoundary || state.perHour() == perHour) {
+            return state.lastSettle();
+        }
+        if (state.perHour() == 0L || perHour == 0L) {
+            return previousBoundary;
+        }
+        BigInteger boundary = BigInteger.valueOf(previousBoundary);
+        BigInteger residualMillis = boundary.subtract(BigInteger.valueOf(state.lastSettle()))
+                .multiply(BigInteger.valueOf(state.perHour())).divide(BigInteger.valueOf(perHour));
+        return boundary.subtract(residualMillis).longValueExact();
     }
 
     private static void accumulate(Map<String, Long> total, Map<String, Long> part) {

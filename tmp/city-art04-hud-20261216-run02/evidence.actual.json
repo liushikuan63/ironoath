@@ -1,0 +1,216 @@
+{
+  "task": "#2774 CITY-ART-04 north-edge base hit precedence over Research HUD",
+  "recordedAtUtc": "2026-12-16T02:37:48.582Z",
+  "contract": {
+    "path": "art-src/内城场景美术_VibeCoding规格.md",
+    "lines": "186",
+    "requirement": "每栋基座中心命中自身；透明区域/遮挡墙不抢点；至少覆盖相邻、重叠、高塔、边缘4类点击样例"
+  },
+  "scope": "one registered north-edge siege_workshop base center under the active TechOpenButton, plus its unobstructed button area in the headless regression",
+  "sourceChange": {
+    "path": "client/assets/scripts/scene/CityPanelView.ts",
+    "sha256": "ac74324c74f76ffb6c73041f5c2ccc4eee0b08b2e45353afc4ce6fb98e1d41ea",
+    "behavior": "TechOpenButton touch routes the UI location through registered base selection first; opens Research only when no occupied base was hit; selectBuildingAt now returns a boolean."
+  },
+  "testChange": {
+    "path": "client/tests/CityPanelViewBuildEntry.test.ts",
+    "testName": "#2774 native topmost routing must preserve the north-edge base center under the research control",
+    "verifies": [
+      "the real production hierarchy places the target base center inside TechOpenButton bounds",
+      "base-center touch selects the instance and does not open Research",
+      "an unobstructed part of the same button still opens Research"
+    ]
+  },
+  "red": {
+    "phase": "pre-fix focused regression",
+    "exitCode": 1,
+    "fail": 1,
+    "pass": 0,
+    "assertion": "a base-center touch routed through the overlapping research button must not open its panel",
+    "expected": false,
+    "actual": true,
+    "capture": "observed before the production fix; original output was in the native execution stream, not separately persisted as a raw log"
+  },
+  "setupFailure": {
+    "run": "tmp/city-art04-hud-20261216-run01",
+    "exitCode": 1,
+    "phase": "browser verifier preflight, before Chromium launch",
+    "exactError": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'M client/assets/scripts/scene/CityPanelView.ts'\n- ' M client/assets/scripts/scene/CityPanelView.ts'\n",
+    "classification": "harness-only whitespace expectation: .trim() yielded M client/assets/scripts/scene/CityPanelView.ts; expected a leading-space porcelain form; browser was never launched"
+  },
+  "build": {
+    "creator": "Cocos Creator 3.8.7",
+    "sourceHead": "2bffb6ba682b64735d616d49b598dbd1a7f70298",
+    "patchedSourceSha256": "ac74324c74f76ffb6c73041f5c2ccc4eee0b08b2e45353afc4ce6fb98e1d41ea",
+    "processExitCode": 36,
+    "outputPostconditions": {
+      "tool": "Cocos Creator 3.8.7",
+      "sourceHead": "2bffb6ba682b64735d616d49b598dbd1a7f70298",
+      "cocosCreatorProcessExitCode": 36,
+      "outputPresent": true,
+      "missingOrInvalidCount": 0,
+      "profilerDisabled": true,
+      "command": "CocosCreator.exe --project <isolated-worktree>/client --build platform=web-mobile;debug=false;showFPS=false;startScene=<Boot UUID> --force"
+    },
+    "stdoutPath": "tmp/city-art04-hud-20261216-run01/cocos.stdout.log",
+    "stdoutSha256": "4b49ac4d62aa29cdf7c623c6065031fde0e27934cdd9875fcaa2138b5389dfae",
+    "stdoutBytes": 158471,
+    "stdoutArchivePath": "tmp/city-art04-hud-20261216-run01/cocos.stdout.log.zip",
+    "stdoutArchiveSha256": "4b3bb7d154a3fa757de56925bfb08a5ca262605d0cf2e4453ce3cf65958ecf44",
+    "stdoutArchiveBytes": 16616,
+    "stderrPath": "tmp/city-art04-hud-20261216-run01/cocos.stderr.log",
+    "terminalEvidence": "Cocos stdout records build task(web-mobile) Finished in (19 s)ms; index.html and application.js exist and were used by the browser verifier",
+    "indexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "applicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+    "stderr": [
+      "构建参数 mainBundleCompressionType (merge_dep) 校验失败,  compression type(undefined) is invalid for this platform!, 将会使用默认值 \"merge_dep\"",
+      "构建参数 debug (\"false\") 校验失败, typeof debug should be boolean but get false, 将会使用默认值 false"
+    ],
+    "profilerDisabled": true
+  },
+  "sourceAndFixture": {
+    "sourceHead": "2bffb6ba682b64735d616d49b598dbd1a7f70298",
+    "buildHead": "2bffb6ba682b64735d616d49b598dbd1a7f70298",
+    "fixture": "tmp/city-art02-layouts-20261215-run02/north.actual.json",
+    "fixtureSha256": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+    "fixtureSource": "test-profile/in-memory north city; no auth token persisted"
+  },
+  "runtime": {
+    "path": "tmp/city-art04-hud-20261216-run02/runtime/report.actual.json",
+    "exitCode": 0,
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1
+    },
+    "logicalViewport": "960x600",
+    "layout": "north",
+    "rows": 15,
+    "requests": 21,
+    "fallbacks": 8,
+    "deniedWrites": [],
+    "blocked": [],
+    "failed": [],
+    "pageErrors": [],
+    "consoleErrors": [],
+    "cleanup": {
+      "pageClosed": true,
+      "contextClosed": true,
+      "browserClosed": true,
+      "previewClosed": true
+    },
+    "target": {
+      "id": "bld_d347bd68_siege_workshop",
+      "configId": "siege_workshop",
+      "name": "攻城工坊",
+      "title": "攻城工坊 Lv1",
+      "statusText": "空闲",
+      "gridX": 0,
+      "gridY": 3,
+      "base": {
+        "x": 200.16,
+        "y": 657.7799999999997
+      },
+      "label": {
+        "x": 200.16,
+        "y": 676.7799999999997
+      },
+      "hitNode": "Grid-18"
+    },
+    "click": {
+      "clicked": true,
+      "verified": true,
+      "reason": null,
+      "node": "Grid-18",
+      "x": 200.16000000000003,
+      "y": 657.7799999999999,
+      "engine": {
+        "x": 200.16000000000003,
+        "y": 242.2200000000001
+      },
+      "dpr": 1,
+      "camera": "Camera",
+      "attempts": [
+        {
+          "camera": "Camera",
+          "engine": {
+            "x": 200.16000000000003,
+            "y": 242.2200000000001
+          },
+          "css": {
+            "x": 200.16000000000003,
+            "y": 657.7799999999999
+          },
+          "roundTripDrift": 5.684341886080802e-14,
+          "roundTripOk": true,
+          "hitTest": true,
+          "insideCanvas": true
+        }
+      ],
+      "compare": []
+    },
+    "hudHit": {
+      "active": true,
+      "center": {
+        "x": 150,
+        "y": 646.4999999999999
+      },
+      "width": 198,
+      "height": 51,
+      "containsBase": true
+    },
+    "selected": {
+      "selectedId": "bld_d347bd68_siege_workshop",
+      "selectedTitle": "攻城工坊 Lv1",
+      "selectedStatus": "空闲"
+    },
+    "techRequestsBefore": 0,
+    "techRequestsAfter": 0,
+    "researchPanelActiveAfterClick": false
+  },
+  "validation": {
+    "cwd": "client",
+    "compile": "D:/Java/nodejs/node20.13.0/node.exe ./node_modules/typescript/bin/tsc -p tsconfig.test.json",
+    "compileExitCode": 0,
+    "testSourceSha256": "1c360da6180e9b0f1e967ee04ea9d3dbf7fe07f5cb292854284786a10dd55fac",
+    "emittedTestSha256": "2d7690467981cefbbd3d58cf3187e0f3cd3d6d326f51554c31ce3356c6331904",
+    "command": "D:/Java/nodejs/node20.13.0/node.exe --test --test-reporter=tap --test-reporter-destination=../tmp/city-art04-hud-20261216-run02/recompiled-tests.tap --import ./build-test/tests/_resourceNamesSetup.js build-test/tests/CityPanelViewBuildEntry.test.js build-test/tests/CityPanel.test.js",
+    "log": "recompiled-tests.tap",
+    "logSha256": "6e132ad38313207b292fa9109bdfeadde05c257e06a60523e5204b2c58f0b35f",
+    "exitCode": 0,
+    "total": 102,
+    "pass": 102,
+    "fail": 0,
+    "skipped": 0,
+    "durationMs": 49047.6675,
+    "earlierFocused": {
+      "command": "D:/Java/nodejs/node20.13.0/node.exe --test --test-name-pattern='2774 native topmost' --import ./build-test/tests/_resourceNamesSetup.js build-test/tests/CityPanelViewBuildEntry.test.js",
+      "exitCode": 0,
+      "total": 76,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 75
+    },
+    "headlessTypecheckExitCode": 0,
+    "testcheckAfterFinalEditExitCode": 0
+  },
+  "testRunOrdering": "client-tests.log and both earlier focused logs used the old JavaScript without the free-button assertion. After emitting the final TypeScript with tsconfig.test.json, recompiled-tests.tap records both branches in #2774, test 29 of 102.",
+  "toolingAttempts": "tmp/city-art04-hud-20261216-run02/tooling-attempts.actual.json",
+  "screenshot": {
+    "path": "tmp/city-art04-hud-20261216-run02/runtime/city-art04-hud-interception-regression-1440x900.png",
+    "bytes": 2126317,
+    "sha256": "b25921a4ff8ed3b60cb2df2cffc6969315b68e20f068536544ace3606337af48",
+    "manualReview": "correct siege_workshop detail/status visible; Research modal remained closed"
+  },
+  "limits": {
+    "verdict": "PASS_EDGE_BASE_HIT_ONLY",
+    "cityArt04Complete": false,
+    "overallVisualAcceptance": false,
+    "visibleIssue": "the fixed bottom detail panel continues to cover lower building plaques",
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "projectComplete": false,
+    "push": false
+  }
+}

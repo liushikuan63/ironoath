@@ -8,8 +8,9 @@ import java.util.List;
  * POST /stage/challenge 响应体。
  */
 public record ChallengeStageResp(
-        String reportId,   // 战报 id，可用 GET /battle/report 取完整回放。战斗结果本身不在这里重复下发 —— 逐回合数据只在玩家点开回放时才需要
+        String reportId,   // 战报 id，可用 GET /battle/report 取完整回放。逐回合数据在玩家点开回放时获取
         StageStars stars,
+        Boolean defeated,   // 本场仅守方胜为 true，攻方胜与平局均为 false。旧回执缺失时胜负未知，不能根据是否通关推算战败。
         int starsEarned,   // 本次获得的星数（不是历史最好）
         boolean newBest,   // 本次是否刷新了历史最好成绩。客户端据此播放「新纪录」动效
         List<StageReward> rewards,

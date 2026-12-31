@@ -1,0 +1,20 @@
+{
+  "task": "CITY-ART-06 current-source selected-building detail/HUD review (#2763) 960x360",
+  "viewport": "960x360",
+  "originalScreenshot": "tmp/city-art06-current-20261214/run01-960x360/city-art06-selected-960x360-main-city.png",
+  "sha256": "e8f7485a46aab08ab4cd554e15fcdf3845f39d632e780322686e1dab10a6ac21",
+  "review": "At native 960x360, the resources and queue remain above the scene. The Cocos hit selects the main keep; the selected panel shows 主城 Lv3, 空闲 and an active 升级 button. All eight navigation entries are visible. The selected panel ends at y=284 and navigation starts at y=300 (16px gap). Text and buttons remain readable in the original screenshot.",
+  "measuredLayout": {
+    "selectionBarBottom": 284,
+    "bottomNavigationTop": 300,
+    "verticalGap": 16,
+    "upgradeButton": {
+      "left": 440,
+      "right": 522,
+      "top": 250,
+      "bottom": 282
+    }
+  },
+  "verdict": "PASS for the bounded 960x360 selected-building detail/HUD condition.",
+  "reviewMethod": "Manual review of the original full-resolution Cocos Chromium screenshot. No scaled or cropped image was used for the verdict."
+}

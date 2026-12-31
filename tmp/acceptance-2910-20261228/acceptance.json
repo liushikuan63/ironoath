@@ -1,0 +1,214 @@
+{
+  "issue": 2910,
+  "title": "B01 新设备建号与跨期释放核对占用凭据",
+  "parent": "db5ef5ab490917bcb7a7d8d0414b766dd719e7bb",
+  "owner": "01a2b8cc-a3bd-7d60-ab4c-6ef9ccae7e57",
+  "turn": "01a2b8cc-a486-7322-955e-512ff2e6573a",
+  "time": "2026-12-28T02:57:17+08:00",
+  "production": [
+    "PlayerInitService",
+    "IdempotencyStore",
+    "InMemoryIdempotencyStore",
+    "MongoIdempotencyStore",
+    "RequestIdDocument"
+  ],
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/service/CityAppService.java": "19a48cea1f19f208f02e9fdf3208a4f9223726cf4076cc2a028247ee6bd84011",
+    "server/game-web/src/test/java/com/ironoath/web/CitySelectedUpgradeTest.java": "f2d8fba2b6a223844a540339c28366bfee2f85a1272f3e7bc8ac4cbc1a306f0d",
+    "server/game-web/src/main/java/com/ironoath/web/activity/ActivityAppService.java": "bd9eca6f6a2bc17822a865a1c3a3f5db5c7186202f1e6799ac1a45b547e66516",
+    "server/game-web/src/main/java/com/ironoath/web/guide/GuideAppService.java": "98d03c0b9b49026c74d8cbc5ef25da41feb292484d675168b04871e97102c421",
+    "server/game-web/src/main/java/com/ironoath/web/levelreward/LevelRewardAppService.java": "c857bdb9a9dd779e7e46043e9cd2c99859b31ee081b2f3da8ce7942245f1917e",
+    "server/game-web/src/main/java/com/ironoath/web/mail/MailAppService.java": "2be3db0ecfad39aafcb26e52f393ab7ae5372724a41740da3d314f6a1aecc73b",
+    "server/game-web/src/main/java/com/ironoath/web/service/MarchAppService.java": "e6005a7f28c03f0fd803fc62595570dfe1df84104fbe4de6964c22625d7f315b",
+    "server/game-web/src/main/java/com/ironoath/web/service/NationAppService.java": "619c11906a480bdcccc207c6acbef2e9a49ee20926d22df3c73c77954ccfddb1",
+    "server/game-web/src/main/java/com/ironoath/web/pay/PaidClaimsAppService.java": "1302a72def8f2e22cac9a18545db9f1b2080d4b432669dd9c64091075c9716d3",
+    "server/game-web/src/main/java/com/ironoath/web/service/PayAppService.java": "b434b0dc5d0c4943ea552f1975079895255c78e013e8f0c11ab91826ddb55d4f",
+    "server/game-web/src/main/java/com/ironoath/web/quest/QuestAppService.java": "36fb8d8f88e301118e6dba59e85bc58df20834b28e41b8035164afb4ca2e23c7",
+    "server/game-web/src/main/java/com/ironoath/web/service/ShopAppService.java": "572410c588f94b9b2414f0af73b2debeeb2130fd7b19ce145492ce55fb119903",
+    "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": "9a721b4535461411c48037d34a7aead9c600dda1568e1da2936872c33c48bb91",
+    "server/game-web/src/main/java/com/ironoath/web/service/WarAppService.java": "0e67b94d77aa614dc5367ce9d4d758fe33ad119ff410a76f74571a2dcb7dbe33",
+    "server/game-web/src/main/java/com/ironoath/web/service/HeroAppService.java": "4e2ad9c40c176f77719d4f3318b14963acf438e370458a636e6fd71f61a2dfef",
+    "server/game-web/src/test/java/com/ironoath/web/quest/QuestStateRefreshConsumerTest.java": "e180bfe6570597d38ed4e50a7bf88d6c38818562f1b896606f40e03ad3399824",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "7cb1fc40628ad86386fe8ea2af013620a92321b8dffe18f238e0c49d2d82667d",
+    "server/game-web/src/main/java/com/ironoath/web/equip/EquipAppService.java": "ad1de61f74bb9bdbeea5dd82a9314b09fddc560a24e43f69702c8280c88c7f1f",
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": "15587e870c27681d23e6192e0b63e0ba391779fa97810fa964920edba4ca3716",
+    "server/game-web/src/main/java/com/ironoath/web/service/ArmyAppService.java": "06fe702f4c483712a0ccca50727167c2f6116bd64312f450a3dfc570889e59b6",
+    "server/game-web/src/main/java/com/ironoath/web/service/BagAppService.java": "918c0cfa630a78300869593bea376697302280c86808bd805fd3bcd661aeef1d",
+    "server/game-web/src/main/java/com/ironoath/web/service/CapitalMigrationService.java": "1da83215d992d1d6a059f260d7ad45b80c22be2da745703a64c6524aaa67a797",
+    "server/game-web/src/main/java/com/ironoath/web/service/ExileAppService.java": "07aa05b75b1d879533bdf2906bced5513769e84112e95b0711e7652f916054a8",
+    "server/game-web/src/main/java/com/ironoath/web/service/GachaAppService.java": "5e5b033555a0ad53cfceeb50505719601d9fac4673bf7d69ed4e581ce46e920f",
+    "server/game-web/src/main/java/com/ironoath/web/service/StaminaService.java": "98d169b4f67a8f93e852766f4ee2e2aa1d59f0fe7812f1d663bf3bb6e02d4406",
+    "server/game-web/src/main/java/com/ironoath/web/tech/TechAppService.java": "367717c0969f11adfc2b30566e9ede2afd7736b73a10739cdf2e5770d0771b04",
+    "server/game-web/src/test/java/com/ironoath/web/InitClaimOwnershipTest.java": "2bc28e764a1c8e794bdb466d1f0ceba136b82a7249d06073b5dd0d145d9981ef",
+    "server/game-web/src/test/java/com/ironoath/web/ClaimBoundaryTest.java": "d2a2abf8a7be8fb5577c8362759be2d5cf96eb6acbfb213f88aef4ad682c940f",
+    "server/game-web/src/test/java/com/ironoath/web/store/RequestClaimTest.java": "d4d0f06a54370a33b4c4d42d9fc80135909e81951bba74f391de4d7c3072f93e",
+    "server/game-web/src/main/java/com/ironoath/web/service/PlayerInitService.java": "7b7375fcfdf4166daa6314ea828df6286205886c5f3c2933d170fbb7fd8a0444",
+    "server/game-core/src/main/java/com/ironoath/core/idempotency/IdempotencyStore.java": "efdbd9cd41949d5a9a058213d298669fd8868e29301c9f67e0f0c41af05b9ffa",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/RequestIdDocument.java": "3b0cf962826b8233f813d498eca697037c5519475bea22860e5134213aab5e3b",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryIdempotencyStore.java": "cfb6193fed428d976f827e59e5d60296e19d062001753f9db7e3827016a6efa7",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoIdempotencyStore.java": "b40ed6c3f5530682d99d25bcba34c18de463aa4722e9fad37b6e80b224dfdf75"
+  },
+  "independent": {
+    "client/temp/qa-01a2b381/season-2869/joint/initred02": {
+      "log": "15ecbfc9c9eb55825c8554a33aaa56a1528e858ccbdc20aa839580905bdc04be",
+      "result": "c799c31c455d33319236bf16e33042d70e2cca4c465f6372b2f420099f1a0c27",
+      "tests": "TOTAL 7 7 3 4 0 0 0",
+      "failures": [
+        "RESULT FAILED [engine:junit-jupiter]/[class:com.ironoath.web.InitClaimOwnershipTest]/[method:lostInsertAcknowledgementKeepsClaimForInsertedPlayer()]",
+        "RESULT FAILED [engine:junit-jupiter]/[class:com.ironoath.web.InitClaimOwnershipTest]/[method:duplicateInitsCannotReleaseInFlightClaim()]",
+        "RESULT FAILED [engine:junit-jupiter]/[class:com.ironoath.web.InitClaimOwnershipTest]/[method:missingDeviceCannotReleaseAcceptedReport()]",
+        "RESULT FAILED [engine:junit-jupiter]/[class:com.ironoath.web.InitClaimOwnershipTest]/[method:firstLookupFailureBeforeWriteAllowsImmediateSameIdRetry()]"
+      ]
+    },
+    "client/temp/qa-01a2b381/season-2869/joint/claim_red01": {
+      "log": "4b246bdb13af2df74d472d6edb3c89a2d42cd19dbab3e6c3406d289e3fd98098",
+      "result": "bce52510d0206b2957f019d80e6ea18c1b32936f13502b55fbca6be1a13f94b6",
+      "tests": "TOTAL 2 2 0 2 0 0 0",
+      "failures": [
+        "RESULT FAILED [engine:junit-jupiter]/[class:com.ironoath.web.ClaimBoundaryTest]/[method:lateContentRejectionCannotReleaseRenewedReport()]",
+        "RESULT FAILED [engine:junit-jupiter]/[class:com.ironoath.web.ClaimBoundaryTest]/[method:lateNewPlayerPreparationFailureCannotReleaseRenewedReport()]"
+      ]
+    }
+  },
+  "integration": {
+    "path": "client/temp/qa-01a2b8cc/2910/green",
+    "base": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+    "prod": 1058,
+    "unchanged": 1027,
+    "verifiedClasses": 1604,
+    "input": "5a43bb73061eb9f30558328a31b93870d9a14ab97142531c45315f31b2d204bd",
+    "result": {
+      "exit": 0,
+      "log": "a90202a4944b9d31fe4cef3050f464e072081c9cf28e8470c662ecff42acc69c",
+      "time": "2026-12-28T02:55:54+08:00",
+      "summary": [
+        "[        81 tests found           ]",
+        "[         0 tests skipped         ]",
+        "[        81 tests started         ]",
+        "[         0 tests aborted         ]",
+        "[        81 tests successful      ]",
+        "[         0 tests failed          ]"
+      ]
+    },
+    "selected": [
+      "com.ironoath.web.store.RequestClaimTest",
+      "com.ironoath.web.InitClaimOwnershipTest",
+      "com.ironoath.web.ClaimBoundaryTest",
+      "com.ironoath.web.CitySelectedUpgradeTest",
+      "com.ironoath.web.quest.QuestStateRefreshConsumerTest",
+      "com.ironoath.web.PlayerInitTest",
+      "com.ironoath.web.store.RequestIdExpiryTest",
+      "com.ironoath.web.ContentSecurityRejectionTest",
+      "com.ironoath.web.ReportBlockEndpointTest"
+    ],
+    "mongo": {
+      "container": "b39064334f3cb059783fffc7acae2644476eda37615c99a6a4004897ec35abe7",
+      "exit": 0,
+      "time": "2026-12-28T02:55:55+08:00"
+    }
+  },
+  "summary": "无档重放误删他人占用，迟到的送检或建号失败会删掉续占。独验原建号 7 例中 4 败，迟释放 2 例均败。25 个服务 31 处占用、74 处按凭据释放，当前内存、隔离 Mongo 7 及 MockMvc 联验 81 过，零失败、中止、跳过。",
+  "remaining": "旧版无凭据接口仅兼容旧记录。未验新旧进程混跑、此版本双进程、全套、真机及七日。",
+  "sites": {
+    "server/game-web/src/main/java/com/ironoath/web/service/CityAppService.java": [
+      6,
+      7
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/activity/ActivityAppService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/guide/GuideAppService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/levelreward/LevelRewardAppService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/mail/MailAppService.java": [
+      1,
+      3
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/MarchAppService.java": [
+      1,
+      3
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/NationAppService.java": [
+      1,
+      10
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/pay/PaidClaimsAppService.java": [
+      1,
+      2
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/PayAppService.java": [
+      1,
+      2
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/quest/QuestAppService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/ShopAppService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": [
+      1,
+      2
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/WarAppService.java": [
+      1,
+      2
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/HeroAppService.java": [
+      1,
+      2
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": [
+      1,
+      25
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/equip/EquipAppService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/ArmyAppService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/BagAppService.java": [
+      2,
+      2
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/CapitalMigrationService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/ExileAppService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/GachaAppService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/StaminaService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/tech/TechAppService.java": [
+      1,
+      1
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/PlayerInitService.java": [
+      1,
+      1
+    ]
+  }
+}

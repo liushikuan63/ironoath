@@ -59,6 +59,8 @@ export interface TrackQueueRules {
 
 /** 一批待发送的事件。reason 用于日志：出问题时「为什么这批被发出去了」是第一个要回答的问题。 */
 export interface TrackBatch {
+  /** 仅供本地分批和重投，玩家身份仍由请求头提供。 */
+  readonly playerId?: string | null
   readonly events: TrackEventDraft[]
   readonly reason: string
 }
@@ -68,6 +70,7 @@ export class TrackQueue {
   private readonly queue: TrackEventDraft[] = []
   private readonly unsent: TrackBatch[] = []
   /** 队首事件的入队时刻。攒批的时间窗从第一条算起，而不是从上一次发送后算起 */
+  private owner: string | null = null
   private oldestAt = 0
   private batchCount = 0
   private droppedBatches = 0
@@ -96,7 +99,7 @@ export class TrackQueue {
    *
    * @returns 若这次入队触发了一批，返回该批；否则返回 null
    */
-  public track(event: TrackEventDraft): TrackBatch | null {
+  public track(event: TrackEventDraft, playerId: string | null = null): TrackBatch | null {
     if (event === null || event === undefined) {
       throw new Error('event 不得为空')
     }
@@ -107,6 +110,11 @@ export class TrackQueue {
       throw new Error(`事件 ${event.name} 的时间戳必须是有限数，实际=${String(event.ts)}：`
         + '非有限值会让攒批窗口的比较结果永远是 false，于是这一批永远不发')
     }
+    // 登录前的启动事件可跟随首次登录。已经绑定玩家的批次不能混入新号。
+    if (this.owner !== null && this.owner !== playerId) {
+      this.requeue(this.flush('切换玩家'))
+    }
+    this.owner = playerId
     if (this.queue.length === 0) {
       this.oldestAt = event.ts
     }
@@ -172,13 +180,15 @@ export class TrackQueue {
   }
 
   /** 取出一批待重投的旧批次。没有则返回 null。优先于新攒的批：旧批的数据更接近丢失。 */
-  public takeUnsent(): TrackBatch | null {
-    const batch = this.unsent.shift()
-    return batch === undefined ? null : batch
+  public takeUnsent(playerId: string | null = null): TrackBatch | null {
+    const index = this.unsent.findIndex(batch => batch.playerId == null || batch.playerId === playerId)
+    if (index < 0) return null
+    return this.unsent.splice(index, 1)[0] ?? null
   }
 
   private flush(reason: string): TrackBatch {
-    const batch: TrackBatch = { events: this.queue.slice(), reason }
+    const batch: TrackBatch = { events: this.queue.slice(), reason, playerId: this.owner }
+    this.owner = null
     this.queue.length = 0
     this.oldestAt = 0
     this.batchCount++

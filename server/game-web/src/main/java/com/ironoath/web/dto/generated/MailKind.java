@@ -3,9 +3,10 @@
 package com.ironoath.web.dto.generated;
 
 /**
- * 邮件来源类别。只有两类是现在真有生产者的：SYSTEM=运营/客服补发（`POST /ops/mail/send`），OVERFLOW=发奖溢出转补发（`RewardPorts.Mailbox`，B04 验收 2）。战报邮件属 B12 §3 那一档，等战报入口落地再加第三种取值 —— 先声明一个没人发的类型就是「有名字没读者」那一族缺口。
+ * 邮件来源类别。SYSTEM 为运营或客服补发，OVERFLOW 为发奖溢出，BATTLE_PASS 为赛季结算或迟到积分恢复时补发的战令奖励。
  */
 public enum MailKind {
     SYSTEM,
-    OVERFLOW
+    OVERFLOW,
+    BATTLE_PASS
 }

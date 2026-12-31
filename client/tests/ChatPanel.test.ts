@@ -22,7 +22,7 @@ import {
   CHAT_LOCAL_HISTORY_FALLBACK_MAX, CHAT_PAGE_ROWS, mergeChatHistory,
   parseSharedReport, SOCIAL_CHAT_RATE_LIMITED,
 } from '../assets/scripts/game/social/ChatPanel'
-import type { ChatMessageView, SocialEventView } from '../assets/scripts/net/generated/SocialProtocol'
+import type { ChatChannel, ChatMessageView, SocialEventView } from '../assets/scripts/net/generated/SocialProtocol'
 
 function message(messageId: string, sentAt: number, overrides: Partial<ChatMessageView> = {}): ChatMessageView {
   return {
@@ -140,6 +140,35 @@ test('页面数据：私聊未选会话画会话列表，选中后画消息，�
   const world = buildChatPanel({ ...base, channel: 'WORLD', peerId: null })
   assert.equal(world.canSend, true)
   assert.equal(world.hintText, '世界频道 · 所有人可见')
+})
+
+test('频道空态：已知频道沿用文案，未知频道只显示一次频道且保留原频道值', () => {
+  const base = {
+    peerId: null, messages: [], events: [], myPlayerId: 'me',
+    peerNames: new Map<string, string>(), offsetMs: 0, localNow: 0, sentSeq: 0, notice: null,
+    blockedCount: 0, friends: [], page: 0, hasMoreOlder: false,
+  }
+  const knownChannels = [
+    ['WORLD', '还没有世界频道的消息'],
+    ['ALLIANCE', '还没有联盟频道的消息'],
+    ['SQUAD', '还没有小队频道的消息'],
+    ['PRIVATE', '还没有人给你发过私信'],
+  ] as const
+  for (const [channel, emptyText] of knownChannels) {
+    const panel = buildChatPanel({ ...base, channel })
+    assert.equal(panel.emptyText, emptyText)
+    assert.equal(panel.channel, channel)
+  }
+  const privateChat = buildChatPanel({ ...base, channel: 'PRIVATE', peerId: 'p1' })
+  assert.equal(privateChat.emptyText, '还没有私聊频道的消息')
+
+  const channel = 'FUTURE_CHANNEL' as ChatChannel
+  const unknown = buildChatPanel({ ...base, channel })
+  assert.equal(unknown.emptyText, '还没有未知频道的消息')
+  assert.equal(unknown.hintText, '未知频道')
+  assert.equal(unknown.channel, channel)
+  assert.deepEqual(unknown.messages, [])
+  assert.equal(unknown.canSend, true)
 })
 
 test('页面数据：notice 进提示行且按告警色画（失败原因是玩家唯一看得见的落点）', () => {
@@ -342,4 +371,22 @@ test('本地缓存上限用服务端下发的那个数，不是客户端写死�
   // 客户端写死的那份（200）只在**还没收到服务端的值**时兜底。
   const fallback = mergeChatHistory([], incoming)
   assert.equal(fallback.length, 12, '兜底上限 200 大于这批 12 条 ⇒ 全部保留')
+})
+
+test('旧服缺档关注行隐藏编号，零时间不换算天数，在线优先于活跃时刻', () => {
+  const data = buildChatPanel({
+    channel: 'PRIVATE', peerId: null, messages: [], events: [], myPlayerId: 'me',
+    peerNames: new Map(), offsetMs: 0, localNow: 1_700_000_060_000, sentSeq: 0, notice: null,
+    blockedCount: 0, page: 0, hasMoreOlder: false,
+    friends: [
+      { playerId: 'P_MISSING', name: 'P_MISSING', online: false, lastSeenAt: 0 },
+      { playerId: 'P_KNOWN', name: '山岚', online: false, lastSeenAt: 0 },
+      { playerId: 'P_ONLINE', name: 'P_ONLINE', online: true, lastSeenAt: 1_700_000_060_000 },
+    ],
+  })
+  assert.deepEqual(data.friends.map(f => [f.peerId, f.name, f.presenceText]), [
+    ['P_MISSING', '未知玩家', '活跃时间未知'],
+    ['P_KNOWN', '山岚', '活跃时间未知'],
+    ['P_ONLINE', '未知玩家', '在线'],
+  ])
 })

@@ -21,6 +21,7 @@
 |---|---|
 | 静态门（58 道）+ 客户端单测 | `bash scripts/check.sh` |
 | 服务端 JUnit + 客户端单测 | `bash scripts/test.sh`（等价 `mvn -f server/pom.xml test`） |
+| B09 七日生产专项（显式执行） | `source scripts/env.sh && mvn -f server/pom.xml -pl game-web -am -Dtest=B09SevenDayReachabilityIT -Dsurefire.failIfNoSpecifiedTests=false test`，证据和G01入口见 `DEVELOPMENT.md` |
 | 全量构建（含契约生成） | `bash scripts/build.sh` |
 | 契约/配置表重生成（改 `contract/` 后必跑） | `npm run gen` |
 | 前台产物 | `bash scripts/build-webmobile.sh` |
@@ -30,6 +31,8 @@
 
 **「全绿」的判据**：同一轮跑完 `check.sh` + `test.sh`（或 `mvn test`）+ headless 构建 + 真启动/探针，
 并记录各条退出码与读数。**只跑单测不能说玩家闭环完成。**
+
+G01观测回归通过与B09七日达标分别验收。默认Surefire不自动发现`*IT`，B09目标及相关成长实验变更须显式跑上表专项并读本次目标XML，未执行或失败照实记录，不能以普通门禁替代。
 
 运行时探针的**后端变量名不统一**（`BACKEND_ORIGIN` / `MARCH_BACKEND` / `SOCIAL_CREATE_BACKEND` /
 `ART_VERIFY_BACKEND` / `EQUIP_BACKEND` …）：传错会**静默回退到 8080**，跑出一片假红 —— 先读每份探针首行的

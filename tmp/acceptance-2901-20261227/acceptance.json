@@ -1,0 +1,150 @@
+{
+  "item": "2901",
+  "title": "B08 单人和集结战力带整数端点",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "ba9e95acb1958f313ea87bcf77b9fac5128d97be",
+  "time": "2026-12-27T22:27:55+08:00",
+  "owner": "01a2b7be-8c17-7db1-a963-dc5338e000bf",
+  "source": "client/temp/qa-world-01a2afd4/b08/radius/band-edges/01-band-guard.patch",
+  "sha256": "dd28fb177a3b9601ebc6f8a7ba50f36f0daa50149c09c20124f08ad70bedfad8",
+  "before": {
+    "server/game-core/src/main/java/com/ironoath/core/power/PowerBandGuard.java": "2d73232de392d4f1cdf77192d0c8c75e174ea73ab420744997249d84aac97a67",
+    "server/game-core/src/test/java/com/ironoath/core/power/PowerSystemTest.java": "96d4255bcc992931562be0a54024ae2df4537dcadb34be89dac8822d816821db"
+  },
+  "patchAfter": {
+    "server/game-core/src/main/java/com/ironoath/core/power/PowerBandGuard.java": "1b3e7f6e09f08b5090644b1bca4f773154ea30508cfb6fda67d8216547da0bd7",
+    "server/game-core/src/test/java/com/ironoath/core/power/PowerSystemTest.java": "a18c8d3a7826ab3faac9c26bb3666fa76fe4a577063fa9023cfb39cd9699ad04"
+  },
+  "after": {
+    "server/game-core/src/main/java/com/ironoath/core/power/PowerBandGuard.java": "1b3e7f6e09f08b5090644b1bca4f773154ea30508cfb6fda67d8216547da0bd7",
+    "server/game-core/src/test/java/com/ironoath/core/power/PowerSystemTest.java": "a18c8d3a7826ab3faac9c26bb3666fa76fe4a577063fa9023cfb39cd9699ad04"
+  },
+  "result": "战力 1001 的 16 人集结曾放行 125，战力 100000 的 50 人集结下限曾为 7070。按配置与定点 √N 一次算完，下限向上取整、上限向下取整，分别回到 126、7072。保留展示倍率，最终越界报错。独验 10 项首红 6 项，修后 10 过、零跳。两路 SHA 一致。当前源码再用十进制独立核 3 组倍率、1 至 50 人、10 档战力，共 1500 个区间和 7500 次出击判定通过。",
+  "pending": "本机 Java 17。搜索大数另格，联机和真机另验。",
+  "proof": {
+    "manifest": "client/temp/qa-world-01a2afd4/b08/radius/band-edges/acceptance.json",
+    "manifestSha256": "f662d94bbabd0c35f49c8d2fedec58e2da79778c2fd7a8c5d4f883e3d4adf4b6",
+    "baseline": "15759548c6d15dfe8175d5dcc2e7958ce54af6e0",
+    "originalChecks": {
+      "guard-red": {
+        "results": {
+          "found": 10,
+          "started": 10,
+          "succeeded": 4,
+          "failed": 6,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailures": 0
+        },
+        "exit": 1,
+        "log": "guard-red/junit.log",
+        "sha256": "8c66556ac4335e3ac3680dbab40b25154f2027004c0b9222f562461d159ec5de",
+        "inputs": {
+          "path": "guard-red/inputs.json",
+          "sha256": "c3c34662f3006362ddc9b99be890467ec6f206c6886b8f7d1adafeca720378b6"
+        },
+        "selected": [
+          "PowerSystemTest#rallyBoundsRoundInward(long,int,long,long)",
+          "PowerSystemTest#rallyDoesNotRoundRatiosBeforeCalculatingLimits",
+          "PowerSystemTest#zeroPowerCannotAttackOrSlipUnderPositiveRallyFloor",
+          "PowerSystemTest#powerRangeRetainsLongPrecision"
+        ]
+      },
+      "guard-green": {
+        "results": {
+          "found": 10,
+          "started": 10,
+          "succeeded": 10,
+          "failed": 0,
+          "skipped": 0,
+          "aborted": 0,
+          "containerFailures": 0
+        },
+        "exit": 0,
+        "log": "guard-green/junit.log",
+        "sha256": "459a01076c9be8220e365d5fc1765542126e42fbe44c40258e6bdc0c69ac5413",
+        "inputs": {
+          "path": "guard-green/inputs.json",
+          "sha256": "775cc13e54a3cecf96a3841773ac551da51665181c4fa431213ed5634e437618"
+        },
+        "selected": [
+          "PowerSystemTest#rallyBoundsRoundInward(long,int,long,long)",
+          "PowerSystemTest#rallyDoesNotRoundRatiosBeforeCalculatingLimits",
+          "PowerSystemTest#zeroPowerCannotAttackOrSlipUnderPositiveRallyFloor",
+          "PowerSystemTest#powerRangeRetainsLongPrecision"
+        ]
+      }
+    },
+    "currentInputSha256": {
+      "server/game-core/src/main/java/com/ironoath/core/power/PowerBandGuard.java": "1b3e7f6e09f08b5090644b1bca4f773154ea30508cfb6fda67d8216547da0bd7",
+      "server/game-core/src/test/java/com/ironoath/core/power/PowerSystemTest.java": "a18c8d3a7826ab3faac9c26bb3666fa76fe4a577063fa9023cfb39cd9699ad04",
+      "server/game-common/src/main/java/com/ironoath/common/num/FixedPoint.java": "8bdea63133e084b91e57cb4019561f4e33294aa0b867207ca23a2ee943a6dee9",
+      "server/game-common/src/main/java/com/ironoath/common/num/BigDecimalMath.java": "b2da86ad19062aa24962ef27c006bfba338fcf80944b6c7e7f97b7ddb74618d3",
+      "server/game-common/src/main/java/com/ironoath/common/rng/Rng.java": "faff4733153dd6b7b2031ade4ae1dfa32b1e8ece6fd04736262b23c5edfeed65",
+      "server/game-core/src/main/java/com/ironoath/core/power/PowerCalculator.java": "6be87fcc2745970369b54cf004adb5f7762366f928810eaddc66eeeb0f7480df",
+      "server/game-core/src/main/java/com/ironoath/core/power/Tyranny.java": "c4b70d1707b86a46e1904e3e36f6e0a6657f6ee880d7b7a19ba73c8d028a7568",
+      "server/game-core/src/main/java/com/ironoath/core/power/Protection.java": "646f8f775567acff0a96ff895d703e233bce0543a529c4034a465126a2ad6638",
+      "server/game-core/src/main/java/com/ironoath/core/world/Coord.java": "35b3761e4fa5ba1f2389b09c8eb3f7817768f7f9e706d512fa01f67a7ded034e",
+      "server/game-web/src/main/java/com/ironoath/web/service/AttackGuardService.java": "f4b8a7684d55544c5d574e335678d137421ee7e3451557840267b664bfa6dfc9",
+      "server/game-web/src/main/java/com/ironoath/web/service/PowerService.java": "83a57d3bd76b988c667ccc02b30411e7e9685005a9e28ed7fa40c837b5696436",
+      "server/game-core/src/main/java/com/ironoath/core/hero/Lineup.java": "0b940666260edfb2b1549cf8c57325f859938489191161a38307d4cdee6a8c9d"
+    },
+    "rule": "Let F = FixedPoint.sqrt(FixedPoint.of(N)) for live rules, FixedPoint.of(N) in the linear regression. Integer endpoints use ceil(P * configuredLower / F) and floor(P * configuredUpper * F / SCALE^2). Keep rounded multiplier fields for display. Positive P is in every valid interval by Rules lower<=1<=upper and F>=SCALE. Final out-of-long endpoints raise ArithmeticException. Zero attacker rejected.",
+    "additionalIntegration": {
+      "source": "import com.ironoath.core.power.PowerBandGuard;\nimport java.math.BigDecimal;\nimport java.math.RoundingMode;\n\npublic class CheckRallyEnvelope {\n    public static void main(String[] args) {\n        int checked = 0;\n        for (long[] ratios : new long[][]{{5000, 20000}, {3751, 15001}, {9999, 10001}}) {\n            var rules = new PowerBandGuard.Rules(ratios[0], ratios[1], true);\n            for (int n = 1; n <= 50; n++) {\n                var root = BigDecimal.valueOf(n).sqrt(java.math.MathContext.DECIMAL128)\n                        .setScale(4, RoundingMode.DOWN);\n                for (long power : new long[]{1, 2, 3, 7, 11, 127, 9999, 40001, 987654321, 500000000000000001L}) {\n                    var lower = BigDecimal.valueOf(power).multiply(BigDecimal.valueOf(ratios[0], 4))\n                            .divide(root, 0, RoundingMode.CEILING).longValueExact();\n                    var upper = BigDecimal.valueOf(power).multiply(BigDecimal.valueOf(ratios[1], 4))\n                            .multiply(root).setScale(0, RoundingMode.FLOOR).longValueExact();\n                    var band = PowerBandGuard.bandOf(power, n, rules);\n                    assert band.lowerBound() == lower && band.upperBound() == upper : band;\n                    for (long target : new long[]{lower - 1, lower, power, upper, upper + 1}) {\n                        var result = PowerBandGuard.check(power, target, n, rules);\n                        assert result.allowed() == (lower <= target && target <= upper) : result;\n                        assert result.allowed() || !result.message().isBlank();\n                        checked++;\n                    }\n                }\n            }\n        }\n        System.out.println(\"ratios=3 sizes=50 powers=10 bands=1500 checks=\" + checked);\n    }\n}",
+      "sourceSha": "b5b6dd43af995b47b8511b4552a1d2db8d21cb51025f03f5d593a551d62b2ac0",
+      "inputs": {
+        "server/game-core/src/main/java/com/ironoath/core/power/PowerBandGuard.java": "1b3e7f6e09f08b5090644b1bca4f773154ea30508cfb6fda67d8216547da0bd7",
+        "server/game-common/src/main/java/com/ironoath/common/num/FixedPoint.java": "8bdea63133e084b91e57cb4019561f4e33294aa0b867207ca23a2ee943a6dee9",
+        "server/game-common/src/main/java/com/ironoath/common/num/BigDecimalMath.java": "b2da86ad19062aa24962ef27c006bfba338fcf80944b6c7e7f97b7ddb74618d3",
+        "server/game-common/src/main/java/com/ironoath/common/rng/Rng.java": "faff4733153dd6b7b2031ade4ae1dfa32b1e8ece6fd04736262b23c5edfeed65",
+        "server/game-core/src/main/java/com/ironoath/core/power/PowerCalculator.java": "6be87fcc2745970369b54cf004adb5f7762366f928810eaddc66eeeb0f7480df",
+        "server/game-core/src/main/java/com/ironoath/core/power/Tyranny.java": "c4b70d1707b86a46e1904e3e36f6e0a6657f6ee880d7b7a19ba73c8d028a7568",
+        "server/game-core/src/main/java/com/ironoath/core/power/Protection.java": "646f8f775567acff0a96ff895d703e233bce0543a529c4034a465126a2ad6638",
+        "server/game-core/src/main/java/com/ironoath/core/world/Coord.java": "35b3761e4fa5ba1f2389b09c8eb3f7817768f7f9e706d512fa01f67a7ded034e",
+        "server/game-core/src/main/java/com/ironoath/core/hero/Lineup.java": "0b940666260edfb2b1549cf8c57325f859938489191161a38307d4cdee6a8c9d"
+      },
+      "execution": [
+        {
+          "command": [
+            "D:\\Java\\jdk\\microsoft-jdk-17\\bin\\javac.exe",
+            "--release",
+            "17",
+            "-encoding",
+            "UTF-8",
+            "-proc:none",
+            "-d",
+            "client\\temp\\qa-01a2b7be\\2901\\integration",
+            "server/game-core/src/main/java/com/ironoath/core/power/PowerBandGuard.java",
+            "server/game-common/src/main/java/com/ironoath/common/num/FixedPoint.java",
+            "server/game-common/src/main/java/com/ironoath/common/num/BigDecimalMath.java",
+            "server/game-common/src/main/java/com/ironoath/common/rng/Rng.java",
+            "server/game-core/src/main/java/com/ironoath/core/power/PowerCalculator.java",
+            "server/game-core/src/main/java/com/ironoath/core/power/Tyranny.java",
+            "server/game-core/src/main/java/com/ironoath/core/power/Protection.java",
+            "server/game-core/src/main/java/com/ironoath/core/world/Coord.java",
+            "server/game-core/src/main/java/com/ironoath/core/hero/Lineup.java",
+            "client\\temp\\qa-01a2b7be\\2901\\integration\\CheckRallyEnvelope.java"
+          ],
+          "exit": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "file": "client/temp/qa-01a2b7be/2901/integration/compile.log",
+          "result": ""
+        },
+        {
+          "command": [
+            "D:\\Java\\jdk\\microsoft-jdk-17\\bin\\java.exe",
+            "-ea",
+            "-cp",
+            "client\\temp\\qa-01a2b7be\\2901\\integration",
+            "CheckRallyEnvelope"
+          ],
+          "exit": 0,
+          "sha256": "b6410e1ec941b71b538926dfdc39fe6127af18cb5b2e99c609480ab542510add",
+          "file": "client/temp/qa-01a2b7be/2901/integration/run.log",
+          "result": "ratios=3 sizes=50 powers=10 bands=1500 checks=7500\r\n"
+        }
+      ]
+    }
+  }
+}

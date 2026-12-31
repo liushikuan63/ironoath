@@ -1,0 +1,8 @@
+{
+  "reviewedOriginal": "tmp/city-art03-960x600-20261214-run38-runtime/city-art03-default-overview-960x600.png",
+  "sha256": "bf3693bc59b8e9b79f2d2abc456b2cd4549d30b8e1999ce51f97fb8008e480ba",
+  "viewport": "960x600",
+  "defaultZoom": 1.0,
+  "review": "The five structures are larger, but the farm/nameplate is crowded against the bottom navigation and lacks reliable clearance.",
+  "verdict": "PARTIAL_FAIL for bottom-safe legibility; retained as a bounded candidate iteration"
+}

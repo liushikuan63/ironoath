@@ -1,0 +1,29 @@
+{
+  "attempts": [
+    {
+      "command": "node --check tmp/city-art04-tall-20261216-run06/record-evidence.mjs",
+      "exitCode": 1,
+      "error": "Invalid regular expression flags",
+      "cause": "Unescaped slashes in a path pattern; original script preserved as record-evidence.run01-broken.mjs.",
+      "classification": "evidence-generator tooling only"
+    },
+    {
+      "command": "PowerShell update of record-evidence.mjs",
+      "exitCode": 1,
+      "error": "Invalid pattern 'assert.match(red2.error' at offset 23. Not enough )'s.",
+      "classification": "patch-script tooling only; corrected generator was still written and syntax checked again"
+    },
+    {
+      "command": "node --check tmp/city-art04-tall-20261216-run06/record-evidence.mjs",
+      "exitCode": 1,
+      "error": "SyntaxError: Invalid or unexpected token",
+      "cause": "PowerShell here-string edit inserted a literal newline inside a JavaScript string.",
+      "classification": "evidence-generator tooling only"
+    },
+    {
+      "command": "node --check tmp/city-art04-tall-20261216-run06/record-evidence.mjs; node tmp/city-art04-tall-20261216-run06/record-evidence.mjs",
+      "exitCode": 0,
+      "result": "Generator syntax and report/screenshot hash assertions passed; evidence.actual.json and visual-review.actual.json created."
+    }
+  ]
+}

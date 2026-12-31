@@ -94,3 +94,8 @@ export function exileConfirmText(f: ExileFacts): string {
 export function exileCanRequest(f: ExileFacts): boolean {
   return exileAvailability(f) === 'ready'
 }
+
+/** 在外、冷却或请求中都会作废本次确认。恢复可用后，旧点击不能代替玩家重新确认。 */
+export function validExileConfirmation(f: ExileFacts, until: number, localNow: number): number {
+  return until > localNow && exileCanRequest(f) ? until : 0
+}

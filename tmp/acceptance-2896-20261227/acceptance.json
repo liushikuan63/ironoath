@@ -1,0 +1,151 @@
+{
+  "item": 2896,
+  "title": "B12 矮屏战报翻页",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "87e02dbf7843f016df2e21ecbbc874251e439be0",
+  "time": "2026-12-27T19:40:16+08:00",
+  "owner": "01a2b728-1b60-7a73-8124-c8aaebe727ff",
+  "source": "client/temp/qa-01a2b276/b12-nonempty/pager.patch",
+  "sha256": "3b9a9bd319dccfcec54f18c20c98ea9c1a98947040114f74d59487591a4d8794",
+  "before": {
+    "client/assets/scripts/scene/BattleReportPanelView.ts": "00000218f93c29650e0d354fed9ad6fbac8d7d7a310e7557ed9d9dea7929b9ad"
+  },
+  "patchAfter": {
+    "client/assets/scripts/scene/BattleReportPanelView.ts": "0747588462cfdedccd4cdf07b7a4745246b7edf51e517e73802307c522e7d9f1"
+  },
+  "after": {
+    "client/assets/scripts/scene/BattleReportPanelView.ts": "0747588462cfdedccd4cdf07b7a4745246b7edf51e517e73802307c522e7d9f1"
+  },
+  "result": "1440×360 点下一页曾进入设置。翻页键底边进入底栏时，改放标题两侧，页码挪到页签左侧。复用 Cocos 3.8.7 双构建，原退出 36，各 340 件、缺失 0。1280×720 与 1440×360 实点 6 和 9 次，各加载 18 面板、错误 0、ReadPixels 提示 4。当前控件与联合候选 SHA 一致。",
+  "pending": "本机 Playwright，战报体取自合成 HTTP，启动为夹具。矮屏回放文字、BOSS 与真机另验。",
+  "proof": {
+    "manifest": "client/temp/qa-01a2b276/b12-nonempty/acceptance.json",
+    "manifestSha256": "78ddb273933739fef7254295361bc32d6ef25b4755d103c2a740a74d10f16ffb",
+    "builds": {
+      "green": {
+        "files": 340,
+        "exit": 36,
+        "missing": 0,
+        "drift": [],
+        "bundle": "50314e9d02400e8327c74217f0156b9bc417bf9229a8629a40424dc1dff866a4"
+      },
+      "joint": {
+        "files": 340,
+        "exit": 36,
+        "missing": 0,
+        "drift": [],
+        "bundle": "f7b44f9b3d00e20118c1f6cdef2cb28015daa5ade3aa94cb75f1325990f09e92"
+      }
+    },
+    "ui": {
+      "green/draw01": {
+        "viewport": [
+          1280,
+          720
+        ],
+        "complete": true,
+        "clicks": 3,
+        "verified": {
+          "started": true,
+          "panels": 18,
+          "attempted": 18,
+          "missing": ""
+        },
+        "screens": [
+          "offline",
+          "list",
+          "page2",
+          "start",
+          "playing",
+          "end"
+        ],
+        "errors": [],
+        "webglReadPixels": 4,
+        "close": "ECONNREFUSED"
+      },
+      "green/short01": {
+        "viewport": [
+          1440,
+          360
+        ],
+        "complete": false,
+        "clicks": 2,
+        "verified": {
+          "started": true,
+          "panels": 18,
+          "attempted": 18,
+          "missing": ""
+        },
+        "screens": [
+          "offline",
+          "list",
+          "page2"
+        ],
+        "errors": [],
+        "webglReadPixels": 4,
+        "close": "ECONNREFUSED"
+      },
+      "joint/short02": {
+        "viewport": [
+          1440,
+          360
+        ],
+        "complete": true,
+        "clicks": 9,
+        "verified": {
+          "started": true,
+          "panels": 18,
+          "attempted": 18,
+          "missing": ""
+        },
+        "screens": [
+          "offline",
+          "list",
+          "page2",
+          "page3",
+          "page4",
+          "page5",
+          "start",
+          "playing",
+          "end",
+          "return"
+        ],
+        "errors": [],
+        "webglReadPixels": 4,
+        "close": "ECONNREFUSED"
+      },
+      "joint/normal01": {
+        "viewport": [
+          1280,
+          720
+        ],
+        "complete": true,
+        "clicks": 6,
+        "verified": {
+          "started": true,
+          "panels": 18,
+          "attempted": 18,
+          "missing": ""
+        },
+        "screens": [
+          "offline",
+          "list",
+          "page2",
+          "start",
+          "playing",
+          "end",
+          "return"
+        ],
+        "errors": [],
+        "webglReadPixels": 4,
+        "close": "ECONNREFUSED"
+      }
+    },
+    "reviewed": {
+      "green/short01/page2.png": "5dadcbd7681ebab8df43182e16e47d0bbdbcc4670160ebf530bd62831e6547c9",
+      "joint/short02/page2.png": "4f0ad504c6f745008c6ee2cbeec2fea1e98f2b80908b7ecbc0afb83967f5cda5",
+      "joint/normal01/list.png": "c30b0c06c582efcd9c27412a310a61b8b1be5cc2cbaa9f231c5d05278fbff1db"
+    },
+    "scope": "复用 128 件原件中的联合版和首红截图。首红位于设置页，修后矮屏第 2/23 页两键在上，常屏第 1/6 页两键在下。"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "scope": "Local synthetic web-mobile and JUnit only. No native devices, production, user data or publication.",
+  "owner": "01a2bea5-ddf6-7911-bdc6-2168b173d2c5",
+  "turn": "01a2bea5-de95-7b43-8a3b-4280cef6f6f8",
+  "parent": "7f80e2f385ec071795152a6ef883ecbfdd999252",
+  "base": "b73b1b8bfe913bd031878242fa1d40a6febbddd4",
+  "at": "2026-12-29T06:04:46+08:00",
+  "summary": "独立编译当前输入和两份回归测试，核对九个类来源。四个测试类共 105 项，83 过、22 失败、零跳过。控制规则重载时机，预期 200，实得 1400 或 -2。",
+  "limits": "隔离测试已复现，未修复。待校验配置缺键、整榜合计上界、单版快照和跨季入账前的响应容量。未测线上并发。",
+  "identity": {
+    "sources": 23,
+    "inputs": 633,
+    "assets": 340,
+    "main": "9c289825ece1a65763be0b0f38403af17a15b0f1fbd6f0ffb3903d1449cd4821",
+    "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+    "jar": "fb82f80b5b32502c68214f5699855b27c6a1076e4a497b6fc0f1cfbf7d55606a"
+  },
+  "batchAtRead": {
+    "returned": 100,
+    "counts": {
+      "0": 86,
+      "TIMEOUT": 3,
+      "1": 3,
+      "PREREQ": 7,
+      "NO-RUN": 1
+    },
+    "original": {},
+    "firstLogs": {}
+  },
+  "results": {
+    "red": [
+      "RESULT found=105 passed=83 failed=22 skipped=0 aborted=0 errors=22"
+    ],
+    "log": "e1624f892b8adc4a8cd9a5144a10e2fe98049e9311dc131e2c4ab80dc0b6682a",
+    "isolated": true,
+    "inputs": "2d4dd6984902664e309cc4adb11ba28408f58a3a0dafdd727f0072c721088af1"
+  }
+}

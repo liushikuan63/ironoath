@@ -1,0 +1,121 @@
+{
+  "task": "#2840",
+  "scope": "LOCAL_WECHAT_RELEASE_BUILD_ONLY",
+  "parent": "48f971e3899c0306c29838207e4c12f97fb46286",
+  "sourceHashes": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "64b412c557cbc4f374e2b48c28cfe266bbcb3d71802776632fb028136040a504",
+    "client/assets/scripts/scene/CityPanelView.ts": "18763787c272d1c1ed2b1f2d3f70769c6e3fda140c86aa061db6ee7cfc4ed8c6",
+    "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+    "client/assets/scripts/scene/GameBootstrap.ts": "a466c729dbce368ad9cc315b342a0c4af987b9d06ea3f1c879cfe93f521f2b94",
+    "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+    "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+    "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+    "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4",
+    "client/tests/CityPanelViewBuildEntry.test.ts": "ceec753315e29c52f2a061db10c5447b4435e15bbffe17f70ae416ae62bf67a4",
+    "scripts/build-webmobile.sh": "07674f7b2446728a14450620fbbc32b1f5e8d81ba79e4b8a2c89cd540f45639e",
+    "contract/config/global.json": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+    "scripts/check-wechat-artifact.sh": "17a61166b7d689e666de10946eef90af066167882da7bc1b6e4c3c5011b66ad6",
+    "scripts/build-wechatgame.sh": "190a47df0b6a90ff7873e85f2af79893696651711eb89efc636f0355ac4e40ea",
+    "scripts/patch-wechat-config.mjs": "230cadc84c3e6056b960ae53652168a8e2c0e4e00897e82686666bb62bbe2023",
+    "scripts/patch-wechat-backend.mjs": "a2b27daaee9ece5edac474ccd2750e498ed6c88b92f0329ec5db830eaff32e97",
+    "scripts/patch-wechat-global.mjs": "0e7c2975a3511709cdcb5ee9fa1146ed85393efce7afe4f0865122335d2d8606",
+    "scripts/patch-wechat-orientation.mjs": "a0ea0f01777ce62507e32b6d347b7993b5a72a4e3501e9c54128014950044085",
+    "scripts/patch-wechat-adapter.mjs": "bde95ab56b17ddbcbdf2dedd5614eaf8a6cec8b95f3e6499e19bbc759488908e"
+  },
+  "startedUtc": "2026-12-24T10:57:04.504838+00:00",
+  "checkedUtc": "2026-12-24T11:00:40.407564+00:00",
+  "creator": "3.8.7",
+  "node": "v20.13.0",
+  "command": "C:/Program Files/Git/bin/bash.exe scripts/build-wechatgame.sh",
+  "debug": false,
+  "showFPS": false,
+  "WECHAT_RELEASE_BUILD": true,
+  "appidMatches2838": true,
+  "deviceOrientation": "landscape",
+  "urlCheck": true,
+  "backend": "http://localhost:8080",
+  "cocosExit": 36,
+  "wrapperExit": 0,
+  "localLog": "D:/tmp/iron-oath-run-20261224/five-2840-release-01/build.log",
+  "logSha256": "3c9d8a8a2d49dc372b5ba54f7084376dd16a3632b090f30dbcb8bbe385de2e7f",
+  "inventory": {
+    "root": "D:/tmp/ironoath-release-20261205/client/build/wechatgame",
+    "fileCount": 345,
+    "firstPackageBytes": 3162335,
+    "subpackageBytes": 4382148,
+    "totalPackageBytes": 7544483
+  },
+  "manifestSha256": "43db87119f875489b6d41b9c07965ec84ecaa43c270948e568ca08eb1f7b7b07",
+  "comparedTo2838": {
+    "previousManifest": "0f9b51702174fc46febce329e23adff73e7b3fcbc40561b1a6b26458a966bd10",
+    "count": 345,
+    "changed": [
+      "assets/main/index.js"
+    ],
+    "mainBefore": "b28ecf842dd7b26e42343a5abbfb7b6401de8eca76f665ee68aa310db538e0fc",
+    "mainAfter": "233f2eecb5906e0faf209ccd009056b305e85c876306f40f61d8e722d3c63f9e",
+    "deltaBytes": 919
+  },
+  "budgets": {
+    "PERF_FIRST_PACKAGE_MAX_BYTES": 4194304,
+    "PERF_TOTAL_PACKAGE_MAX_BYTES": 31457280
+  },
+  "independentChecks": [
+    {
+      "case": "release",
+      "changedKey": null,
+      "thresholdBytes": null,
+      "configSha256": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "exit": 0,
+      "output": [
+        "[check-wechat-artifact] 方向：landscape ✓",
+        "[check-wechat-artifact] DevTools 全局适配补丁：存在 ✓",
+        "[check-wechat-artifact] global 别名兼容补丁：存在 ✓",
+        "[check-wechat-artifact] 本次是 false 构建；首包：3.02MB（预算 4.00MB，来源 global.PERF_FIRST_PACKAGE_MAX_BYTES）｜分包：4.18MB｜整包：7.19MB（预算 30.00MB，来源 global.PERF_TOTAL_PACKAGE_MAX_BYTES）",
+        "[check-wechat-artifact] 分包目录存在，不计入首包判定；整包由主包与全部分包合计判定。",
+        "[check-wechat-artifact] 微信小游戏产物检查通过。"
+      ]
+    },
+    {
+      "case": "first-size-minus-one",
+      "changedKey": "PERF_FIRST_PACKAGE_MAX_BYTES",
+      "thresholdBytes": 3162334,
+      "configSha256": "ba826599077f60f1a7c85ce9b899227d9f7f1a2c2665c3e21ae9002c236d66fb",
+      "exit": 1,
+      "output": [
+        "[check-wechat-artifact] 方向：landscape ✓",
+        "[check-wechat-artifact] DevTools 全局适配补丁：存在 ✓",
+        "[check-wechat-artifact] global 别名兼容补丁：存在 ✓",
+        "[check-wechat-artifact] 本次是 false 构建；首包：3.02MB（预算 3.02MB，来源 global.PERF_FIRST_PACKAGE_MAX_BYTES）｜分包：4.18MB｜整包：7.19MB（预算 30.00MB，来源 global.PERF_TOTAL_PACKAGE_MAX_BYTES）",
+        "[check-wechat-artifact] 分包目录存在，不计入首包判定；整包由主包与全部分包合计判定。",
+        "[check-wechat-artifact][FAIL] release 首包 3.02MB 超过 3.02MB。",
+        "  先看构成：cocos-js/（引擎）与 assets/（图集）各占多少，再决定裁剪引擎模块还是把资源分包。"
+      ]
+    },
+    {
+      "case": "total-size-minus-one",
+      "changedKey": "PERF_TOTAL_PACKAGE_MAX_BYTES",
+      "thresholdBytes": 7544482,
+      "configSha256": "d08ceefdc90d92220e2c54013deb24ae6b7f9cb5fe45b3192c9c3c93319c30ce",
+      "exit": 1,
+      "output": [
+        "[check-wechat-artifact] 方向：landscape ✓",
+        "[check-wechat-artifact] DevTools 全局适配补丁：存在 ✓",
+        "[check-wechat-artifact] global 别名兼容补丁：存在 ✓",
+        "[check-wechat-artifact] 本次是 false 构建；首包：3.02MB（预算 4.00MB，来源 global.PERF_FIRST_PACKAGE_MAX_BYTES）｜分包：4.18MB｜整包：7.19MB（预算 7.19MB，来源 global.PERF_TOTAL_PACKAGE_MAX_BYTES）",
+        "[check-wechat-artifact] 分包目录存在，不计入首包判定；整包由主包与全部分包合计判定。",
+        "[check-wechat-artifact][FAIL] release 整包 7.19MB 超过 7.19MB 预算。",
+        "  整包预算来自 PERF_TOTAL_PACKAGE_MAX_BYTES，主包与全部分包均计入。"
+      ]
+    }
+  ],
+  "notRun": [
+    "DevTools/native",
+    "physical devices",
+    "WeChat upload",
+    "production services",
+    "player data",
+    "CI",
+    "push"
+  ]
+}

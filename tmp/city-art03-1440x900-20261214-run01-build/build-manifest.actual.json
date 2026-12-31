@@ -1,0 +1,20 @@
+{
+  "task": "#2762 current-source isolated Cocos Web build",
+  "sourceHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+  "branch": "codex/actionable-main-20261205",
+  "worktree": "tmp/city-art03-1440x900-20261214-run01-build/source-worktree",
+  "worktreeMode": "detached clean checkout of committed source",
+  "command": "C:\\Program Files\\Git\\bin\\bash.exe scripts/build-webmobile.sh",
+  "tool": "Cocos Creator 3.8.7",
+  "wrapperExitCode": 0,
+  "cocosRawExitCode": 36,
+  "missingOrInvalidCount": 0,
+  "profilerDisabled": true,
+  "rawLog": "tmp/city-art03-1440x900-20261214-run01-build/cocos-build.raw.log",
+  "rawLogSha256": "3e814d51f5386132ae3919e5ac15d6d92e9298e7172de4bbbe20bf9dcf973b378",
+  "artifacts": {
+    "client/build/web-mobile/index.html": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "client/build/web-mobile/application.js": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2"
+  },
+  "firstSandboxAttempt": "Denied at log-file redirection before Cocos launched; preserved as an environment attempt, then the same isolated build command completed under the approved elevated execution."
+}

@@ -571,4 +571,101 @@ class PaySystemTest {
                 .as("清理后全局冷却也不再生效（间隔要大于 10 分钟冷却）").isTrue();
         // 首充时刻现在住 PlayerPaid（持久真值），forget 不再也不该动它
 }
+
+    @Test
+    void paidOrderAcceptanceEnvelopeAndFrozenDecisionSurviveSnapshots() {
+        long acceptedAt = 1_800_000_000_000L;
+        var order = newOrder("ordinary-order", 600, 1);
+        assertThatThrownBy(() -> order.acceptDelivery(acceptedAt))
+                .isInstanceOf(IllegalStateException.class);
+        order.confirmCallback("ordinary-transaction", true, acceptedAt);
+        order.acceptDelivery(acceptedAt);
+        var envelope = order.deliveryPlan();
+        assertThat(envelope.frozen()).isFalse();
+        assertThat(envelope.kind()).isNull();
+        assertThat(envelope.mailExpireAt()).isZero();
+        assertThat(envelope.businessKey()).isEqualTo("paid_order:ordinary-order");
+        assertThat(PayOrder.fromSnapshot(order.snapshot()).deliveryPlan()).isEqualTo(envelope);
+
+        var reward = new com.ironoath.core.reward.RewardItem(
+                com.ironoath.core.reward.RewardType.RESOURCE, "GOLD", 17);
+        var line = new PaidOrderPlan.Entry(reward,
+                new com.ironoath.core.reward.FrozenMailReward(reward, false, 0), null, null);
+        var frozen = envelope.withContext(PaidOrderPlan.Kind.GIFT, null)
+                .freeze(List.of(line), acceptedAt + DAY);
+        order.updateDeliveryPlan(frozen);
+        assertThat(PayOrder.fromSnapshot(order.snapshot()).deliveryPlan()).isEqualTo(frozen);
+        assertThat(envelope.reconcile(frozen)).isEqualTo(frozen);
+        assertThat(frozen.reconcile(envelope)).isEqualTo(frozen);
+        var differentWindow = envelope.withContext(PaidOrderPlan.Kind.GIFT, null)
+                .freeze(List.of(line), acceptedAt + 2 * DAY);
+        assertThatThrownBy(() -> frozen.reconcile(differentWindow)).isInstanceOf(IllegalStateException.class);
+        assertThat(frozen.entries()).containsExactly(line);
+        assertThatThrownBy(() -> frozen.entries().add(line)).isInstanceOf(UnsupportedOperationException.class);
+        order.updateDeliveryPlan(frozen);
+        assertThatThrownBy(() -> order.updateDeliveryPlan(frozen.freeze(List.of(line), acceptedAt + 2 * DAY)))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> order.updateDeliveryPlan(PaidOrderPlan.accepted(
+                "other-order", order.line().productId(), acceptedAt)))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> order.updateDeliveryPlan(PaidOrderPlan.accepted(
+                order.orderId(), "other-product", acceptedAt)))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> envelope.requireEvolution(PaidOrderPlan.accepted(
+                order.orderId(), order.line().productId(), acceptedAt + 1)))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> envelope.reconcile(PaidOrderPlan.accepted(
+                order.orderId(), order.line().productId(), acceptedAt + 1)))
+                .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void acceptedBattlePassSeasonAndAbsenceOfFrameCannotBeReinterpreted() {
+        long acceptedAt = 1_800_000_000_000L;
+        var accepted = PaidOrderPlan.accepted("battle-order", "battle_pass", acceptedAt)
+                .withContext(PaidOrderPlan.Kind.BATTLE_PASS, new PaidOrderPlan.BattlePassTerms("season-original", null));
+        var kindOnly = PaidOrderPlan.accepted("battle-order", "battle_pass", acceptedAt)
+                .withContext(PaidOrderPlan.Kind.BATTLE_PASS, null);
+        assertThat(kindOnly.reconcile(accepted)).isEqualTo(accepted);
+        assertThat(accepted.reconcile(kindOnly)).isEqualTo(accepted);
+        assertThatThrownBy(() -> accepted.withContext(PaidOrderPlan.Kind.FIRST_CHARGE, null))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> accepted.withContext(PaidOrderPlan.Kind.BATTLE_PASS,
+                new PaidOrderPlan.BattlePassTerms("season-next", null)))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> accepted.withContext(PaidOrderPlan.Kind.BATTLE_PASS,
+                new PaidOrderPlan.BattlePassTerms("season-original", "later-frame")))
+                .isInstanceOf(IllegalStateException.class);
+        var reward = new com.ironoath.core.reward.RewardItem(
+                com.ironoath.core.reward.RewardType.PRIVILEGE, "battle_pass", 1);
+        var privilege = new PaidOrderPlan.Privilege(PaidOrderPlan.Kind.BATTLE_PASS, accepted.battlePass());
+        var frozen = accepted.freeze(List.of(new PaidOrderPlan.Entry(reward, null, null, privilege)), acceptedAt + DAY);
+        assertThat(frozen.battlePass().frameId()).isNull();
+        var gold = new com.ironoath.core.reward.RewardItem(
+                com.ironoath.core.reward.RewardType.RESOURCE, "GOLD", 1);
+        assertThatThrownBy(() -> PaidOrderPlan.accepted("battle-without-season", "battle_pass", acceptedAt)
+                .withContext(PaidOrderPlan.Kind.BATTLE_PASS, null)
+                .freeze(List.of(new PaidOrderPlan.Entry(gold,
+                        new com.ironoath.core.reward.FrozenMailReward(gold, false, 0), null, null)), acceptedAt + DAY))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> accepted.freeze(List.of(new PaidOrderPlan.Entry(reward, null, null,
+                new PaidOrderPlan.Privilege(PaidOrderPlan.Kind.FIRST_CHARGE, null))), acceptedAt + DAY))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void oldPaidSnapshotKeepsMissingPlanAndSnapshotRejectsForeignPlan() {
+        long acceptedAt = 1_800_000_000_000L;
+        var old = new PayOrder.Snapshot("legacy-paid", "p1", "gift_monthly_card", 1, 600, 0,
+                PayOrder.Status.PAID_UNFULFILLED, "legacy-txn", 1, 1, acceptedAt, 0,
+                "old failure", null, List.of());
+        assertThat(PayOrder.fromSnapshot(old).deliveryPlan()).isNull();
+        var foreign = PaidOrderPlan.accepted("different-order", old.productId(), acceptedAt);
+        assertThatThrownBy(() -> PayOrder.fromSnapshot(new PayOrder.Snapshot(
+                old.orderId(), old.playerId(), old.productId(), old.count(), old.unitPriceCents(), old.createdAt(),
+                old.status(), old.transactionId(), old.callbackCount(), old.fulfillAttempts(), old.paidAt(),
+                old.fulfilledAt(), old.failureReason(), old.heroChoice(), old.rewards(), null, null, foreign)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
 }

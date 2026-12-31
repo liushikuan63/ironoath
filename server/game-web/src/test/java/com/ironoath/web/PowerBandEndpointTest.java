@@ -10,21 +10,28 @@ import com.ironoath.core.city.CityRepository;
 import com.ironoath.core.march.MarchDueQueue;
 import com.ironoath.core.march.MarchRepository;
 import com.ironoath.core.player.PlayerPower;
+import com.ironoath.core.player.PlayerResourceState;
 import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.player.PlayerSave;
 import com.ironoath.core.power.PowerBandGuard;
+import com.ironoath.core.power.PowerCalculator;
 import com.ironoath.core.power.TargetSearch;
 import com.ironoath.core.world.Coord;
 import com.ironoath.core.world.WorldRepository;
 import com.ironoath.web.dto.generated.MarchAction;
 import com.ironoath.web.dto.generated.MarchReq;
 import com.ironoath.web.dto.generated.MarchUnit;
+import com.ironoath.web.dto.generated.AllianceCreateReq;
+import com.ironoath.web.dto.generated.AllianceIdReq;
+import com.ironoath.web.dto.generated.AllianceReviewReq;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.dto.generated.SearchTargetsReq;
 import com.ironoath.web.power.MatchPool;
+import com.ironoath.web.power.PowerChangedEvent;
 import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.web.service.PowerRefreshService;
 import com.ironoath.web.service.PowerService;
+import com.ironoath.web.social.SocialStore;
 import com.ironoath.web.store.memory.InMemoryArmyStore;
 import com.ironoath.web.store.memory.InMemoryCityStore;
 import com.ironoath.web.store.memory.InMemoryGachaLogStore;
@@ -41,6 +48,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -55,6 +63,9 @@ import java.util.Set;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -90,13 +101,14 @@ class PowerBandEndpointTest {
     @Autowired private PowerService powerService;
     @Autowired private PowerRefreshService powerRefreshService;
     @Autowired private MatchPool matchPool;
+    @Autowired private SocialStore socialStore;
 
     @Autowired private PlayerRepository players;
     @Autowired private CityRepository cities;
     @Autowired private com.ironoath.core.bag.InventoryRepository inventories;
     @Autowired private ArmyRepository armies;
     @Autowired private com.ironoath.core.hero.HeroRepository heroes;
-    @Autowired private WorldRepository world;
+    @SpyBean private WorldRepository world;
     @Autowired private MarchRepository marches;
     @Autowired private MarchDueQueue dueQueue;
     @Autowired private com.ironoath.core.gacha.GachaStateRepository gachaStates;
@@ -114,7 +126,8 @@ class PowerBandEndpointTest {
         ((SortedMarchDueQueue) dueQueue).clear();
         ((InMemoryGachaStateStore) gachaStates).clear();
         ((InMemoryGachaLogStore) gachaLogs).clear();
-        // 匹配池是进程内缓存，跨用例残留会让「守方战力读存档」这条路径被悄悄替换成读缓存
+        socialStore.clear();
+        // 每个用例独立控制进程内的战力事件。
         matchPool.clear();
     }
 
@@ -257,6 +270,35 @@ class PowerBandEndpointTest {
     // ---------- 搜索候选池 ----------
 
     @Test
+    @DisplayName("匹配池滞后时，按批量存档排除已升到 2.1 倍的目标，保留已回到区间的目标")
+    void searchUsesStoredPowerWhenMatchPoolIsStale() throws Exception {
+        String self = newPlayerAt(256, 256);
+        giveTroops(self, 1000L);
+        liftProtection(self);
+        long power = powerRefreshService.refresh(self).matchPower();
+        long aboveBand = scale(power, "2.1");
+        String stronger = newPlayerAt(261, 256, "已超出区间", 1.0d, true);
+        String peer = newPlayerAt(262, 256, "已回到区间", 1.0d, true);
+
+        // 另一实例写入存档后，本进程仍持有上一条战力事件。
+        cachePower(stronger, power);
+        cachePower(peer, aboveBand);
+        setMatchPower(stronger, aboveBand);
+        setMatchPower(peer, power);
+        assertThat(matchPool.matchPowerOr(stronger, -1L)).isEqualTo(power);
+        assertThat(matchPool.matchPowerOr(peer, -1L)).isEqualTo(aboveBand);
+
+        JsonNode targets = post200(SEARCH_URL, self, new SearchTargetsReq(48, 50)).get("targets");
+        assertThat(names(targets)).containsExactly("已回到区间");
+        assertThat(targets.get(0).get("matchPower").asLong()).isEqualTo(power);
+    }
+
+    private void cachePower(String id, long power) {
+        var breakdown = new PowerCalculator.PowerBreakdown(power, 0L, 0L, 0L, 0L);
+        matchPool.onPowerChanged(new PowerChangedEvent(id, power, power, power, breakdown, false, 1L));
+    }
+
+    @Test
     @DisplayName("搜索候选池排除：超出圈层、护盾中、半径外、以及自己")
     void searchExcludesOutOfBandShieldedFarawayAndSelf() throws Exception {
         String self = newPlayerAt(256, 256);
@@ -297,6 +339,53 @@ class PowerBandEndpointTest {
         assertThat(data.get("radiusMin").asInt())
                 .as("下界就是 TargetSearch 的那个地板值 —— 客户端不许自己写死 1")
                 .isEqualTo(TargetSearch.MIN_RADIUS);
+    }
+
+    @Test
+    @DisplayName("搜索候选池排除同盟成员，但保留无盟玩家")
+    void searchExcludesSameAllianceMember() throws Exception {
+        String self = newPlayerAt(256, 256);
+        giveTroops(self, 1000L);
+        liftProtection(self);
+        long selfPower = powerRefreshService.refresh(self).matchPower();
+        String ally = newPlayerAt(262, 256, "同盟成员", 1.0d, true);
+        String outsider = newPlayerAt(264, 256, "无盟对手", 1.0d, true);
+        setMatchPower(ally, selfPower);
+        setMatchPower(outsider, selfPower);
+
+        prepareAllianceOwner(self);
+        prepareAllianceOwner(ally);
+        String allianceId = post200("/alliance/create", self,
+                new AllianceCreateReq(newRequestId(), "搜索同盟", "SRCH"))
+                .get("alliance").get("id").asText();
+        post200("/alliance/apply", ally, new AllianceIdReq(newRequestId(), allianceId));
+        post200("/alliance/review", self,
+                new AllianceReviewReq(newRequestId(), ally, true));
+
+        JsonNode data = post200(SEARCH_URL, self, new SearchTargetsReq(128, 50));
+        List<String> names = names(data.get("targets"));
+        assertThat(names).contains("无盟对手");
+        assertThat(names).doesNotContain("同盟成员");
+    }
+
+    @Test
+    @DisplayName("目标搜索只取半径内的城，含曼哈顿边界，迁城后立即可见")
+    void searchAvoidsWorldScanAndSeesMovedCities() throws Exception {
+        String self = newPlayerAt(256, 256);
+        giveTroops(self, 1000L);
+        long power = powerRefreshService.refresh(self).matchPower();
+        String edge = newPlayerAt(259, 260, "边界城", 1.0d, true);
+        String outside = newPlayerAt(260, 260, "迁入城", 1.0d, true);
+        setMatchPower(edge, power);
+        setMatchPower(outside, power);
+        clearInvocations(world);
+
+        var request = new SearchTargetsReq(7, 50);
+        assertThat(names(post200(SEARCH_URL, self, request).get("targets"))).containsExactly("边界城");
+        assertThat(world.moveCity(edge, Coord.of(259, 261))).isTrue();
+        assertThat(world.moveCity(outside, Coord.of(259, 260))).isTrue();
+        assertThat(names(post200(SEARCH_URL, self, request).get("targets"))).containsExactly("迁入城");
+        verify(world, never()).allCities();
     }
 
     @Test
@@ -525,6 +614,17 @@ class PowerBandEndpointTest {
 
     private String newPlayerAt(int x, int y) {
         return newPlayerAt(x, y, "圈层测试", 1.0d, true);
+    }
+
+    private void prepareAllianceOwner(String playerId) {
+        PlayerSave save = players.findByPlayerId(playerId).orElseThrow();
+        save.setCityLevel(10);
+        PlayerResourceState gold = save.resources().get("GOLD");
+        if (gold != null) {
+            save.putResource("GOLD", new PlayerResourceState(
+                    100_000L, gold.cap(), gold.protectedAmount(), gold.perHour(), gold.lastSettle()));
+        }
+        players.save(save);
     }
 
     /**

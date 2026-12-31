@@ -1,0 +1,71 @@
+{
+  "exit": 0,
+  "file": "review.html",
+  "sha256": "3df740b1d27f5c8f5f75decdf48fad10dce564e9262643e0c0b173d59327c358",
+  "views": [
+    {
+      "viewport": {
+        "width": 1120,
+        "height": 900
+      },
+      "states": 54,
+      "crops": 30,
+      "splits": 18,
+      "maxOverflow": 0,
+      "maxMeanRgbError": 1.443,
+      "maxSplitMismatch": 0,
+      "drag": [
+        23,
+        77,
+        42
+      ],
+      "keys": {
+        "ArrowRight": 43,
+        "ArrowLeft": 42,
+        "Home": 0,
+        "End": 100
+      }
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "states": 54,
+      "crops": 30,
+      "splits": 18,
+      "maxOverflow": 0,
+      "maxMeanRgbError": 3.285,
+      "maxSplitMismatch": 0,
+      "drag": [
+        23,
+        77,
+        42
+      ],
+      "keys": {
+        "ArrowRight": 43,
+        "ArrowLeft": 42,
+        "Home": 0,
+        "End": 100
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "1120-600-full-split.png",
+      "sha256": "746aa7b94ca23414394794b2c53afc8fb5a77405b5e684a5f398cca1ccfa7849"
+    },
+    {
+      "file": "390-540-keep-split.png",
+      "sha256": "bfd27b026a745e17be1aa44951abf860fc7a0fe0e549f836b09b30eae2ab5286"
+    },
+    {
+      "file": "390-360-gate-split.png",
+      "sha256": "a6d5616e789649b0d31dda673af32ed6b60dbe322ccbc541a666d1f047f15a5a"
+    }
+  ],
+  "issues": [],
+  "playwright": "1.63.0",
+  "images": 15,
+  "chromium": "153.0.8010.12"
+}

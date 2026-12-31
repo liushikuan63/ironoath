@@ -1,0 +1,83 @@
+{
+  "scope": "Local synthetic web-mobile and JUnit only. No native devices, production, user data or publication.",
+  "owner": "01a2bea5-ddf6-7911-bdc6-2168b173d2c5",
+  "turn": "01a2bea5-de95-7b43-8a3b-4280cef6f6f8",
+  "parent": "5878b49512d09d8797b0102536240b758bcd7337",
+  "base": "b73b1b8bfe913bd031878242fa1d40a6febbddd4",
+  "at": "2026-12-29T06:04:46+08:00",
+  "summary": "原国策 70 条通过但跳过开票。独立内存服与探针同开 2400 倍，87 条通过。赞成 0→1，名单一人，反对为空。关窗后惰性结算、到期倒计时与公示清空通过。",
+  "limits": "布局相仍有夹具，国家榜读取有桩。邮件 285 条不含真实跨 30 天、坏附件及存储故障。未验真机和微信。",
+  "identity": {
+    "sources": 23,
+    "inputs": 633,
+    "assets": 340,
+    "main": "9c289825ece1a65763be0b0f38403af17a15b0f1fbd6f0ffb3903d1449cd4821",
+    "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+    "jar": "fb82f80b5b32502c68214f5699855b27c6a1076e4a497b6fc0f1cfbf7d55606a"
+  },
+  "batchAtRead": {
+    "returned": 100,
+    "counts": {
+      "0": 86,
+      "TIMEOUT": 3,
+      "1": 3,
+      "PREREQ": 7,
+      "NO-RUN": 1
+    },
+    "original": {
+      "verify-mail-read-runtime.mjs": {
+        "exit": "0",
+        "log": "ac1507c81bce29e2b55a2740b04e3b3a1d9e28d3439842e74de08f5c0d107f2f",
+        "retry": false,
+        "probe": "ecf1b636c97281f532dfe4af6f71f775684e36494db38359e686fcb7b51803d4"
+      },
+      "verify-nation-live.mjs": {
+        "exit": "0",
+        "log": "1cf8fb8e2f0f74a221ab1e780b60f971e9c109d5c3c42883ac4e53e99c8e96ac",
+        "retry": false,
+        "probe": "07d21527916b907bc9c4f4d37da4ac8a1f96216ae96300276a5e86d6af9725d4"
+      },
+      "verify-nation-policy-ui.mjs": {
+        "exit": "0",
+        "log": "2ff86c2e1660e98616cb0d6fd7b2118571bda955249cfe3437a98d69199cb173",
+        "retry": false,
+        "probe": "751a337efb6d3706950b72d7607ffd9b153de95196560944ab9a752ae7aba762"
+      }
+    },
+    "firstLogs": {}
+  },
+  "results": {
+    "probes": [
+      "verify-nation-policy-ui.mjs",
+      "verify-nation-live.mjs",
+      "verify-mail-read-runtime.mjs"
+    ],
+    "policy": {
+      "receipt": {
+        "at": "2026-12-29T06:02:28+08:00",
+        "exit": 0,
+        "identity": "09165bb1a5fe7a89ced3b9a6f0a4b98b8a60ea3dfdceaa2e015c32ae5ae31d16",
+        "log": "d69602ebfb1a6b56df928c6f030c5c0ab8ffe3f33df3df1d6db4cd64a5d29bf2",
+        "shots": {
+          "01-policy-empty.png": "d91bf2f6072ac19016014d01dc7ea0e428ce6ca4d52a51ff88928b2ef7734e68",
+          "02-policy-proposed.png": "4025278490ec7f5a64af953822dd502d20a569238451ce8045b6a66ed23153bb",
+          "03-final.png": "56ce332df5f5e7a38dbe92559e0404b795f88fffefcd9af62e21b269eb378b03",
+          "04-voting.png": "d11e9877daf66c5c3f0de38069f12aec25a076f2e44cf8d753f9bb6c291c4b5b",
+          "05-voted.png": "d19ba83042d058e8a787cd376137e8ab538621271dd1019db09d31ce19d5fbb3",
+          "06-active.png": "093f9aa1bc2d29f404797b189d94731bba53c293247d7466eaa80c941636961f",
+          "layout-normal.png": "a3d97b533c714e7752005d4e38853a12b859db037b1c89087d84b090b67848d0",
+          "layout-portrait.png": "6fe8ff51c488fc36c3722ef42bb4b7f44aca95a040fff5016b26f71410313c4f",
+          "layout-short240.png": "baca34d258e91c3414366fcfc1e64bf0b840d948e2268e9f12b9c398cac86281",
+          "layout-short320.png": "5bcf388140846e4f955153d53c014f4f82a828262bed2828777fda1060e681cc"
+        }
+      },
+      "extra": {
+        "IRONOATH_DEV_CITY_LEVEL": "16",
+        "IRONOATH_DEV_TIME_SPEED": "2400",
+        "IRONOATH_DEV_START_AMOUNT": "2000000"
+      },
+      "checks": 87,
+      "probe": "751a337efb6d3706950b72d7607ffd9b153de95196560944ab9a752ae7aba762"
+    }
+  }
+}

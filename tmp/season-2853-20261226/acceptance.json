@@ -1,0 +1,95 @@
+{
+  "task": "#2853",
+  "writer": "01a2b017-ed60-7f32-8083-64f49a643356",
+  "scope": "Spring test mail body. Existing #2851 coverage retained.",
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/reward/StoreMailbox.java": "f299da97f503f3a1469ba4f0abf6f67291684ee305484e4dab077083cfdb0468",
+    "server/game-web/src/test/java/com/ironoath/web/SeasonSettlementTest.java": "fc793806e67ce87bc3f0e0ebfb54010064b642eac1a6ac7b0ca04b6c205861f2"
+  },
+  "red": {
+    "phase": "webSeasonMailRed",
+    "base": "b92f31e588b2e6f834516319f36a0479dede3e16",
+    "sha256": "3586ce46c8bf186493f97371ea8db2b6866c9aa19f0628d4a7cce7c4201959f9",
+    "files": 1575,
+    "args": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=SeasonSettlementTest#restartCompletesPendingOverflowFromFrozenLedgerExactlyOnce",
+      "test"
+    ],
+    "exit": 1,
+    "sweepExit": 0,
+    "tests": [
+      {
+        "name": "com.ironoath.web.SeasonSettlementTest",
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "counts": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "xml": {
+      "TEST-com.ironoath.web.SeasonSettlementTest.xml": "384a9ed3166592dc3c9b735144971504dcb393378cc55e8219942822a5ad9967"
+    },
+    "path": "client/temp/qa-season-01a2b017/webSeasonMailRed",
+    "resultSha256": "a8b90f94f0a0277d47a2232ee51098cd49131bea53a7a4f7d734192e813bd09f"
+  },
+  "green": {
+    "phase": "webSeasonMailGreen",
+    "base": "b92f31e588b2e6f834516319f36a0479dede3e16",
+    "sha256": "486dd5d9f449c7cc75b8eb3c900c17eeb6236f85bd2b15ec38c23f580796bbf1",
+    "files": 1575,
+    "args": [
+      "mvn.cmd",
+      "-o",
+      "-B",
+      "-ntp",
+      "-f",
+      "server/pom.xml",
+      "-pl",
+      "game-web",
+      "-am",
+      "-Dsurefire.failIfNoSpecifiedTests=false",
+      "-Dtest=SeasonSettlementTest#restartCompletesPendingOverflowFromFrozenLedgerExactlyOnce",
+      "test"
+    ],
+    "exit": 0,
+    "sweepExit": 0,
+    "tests": [
+      {
+        "name": "com.ironoath.web.SeasonSettlementTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "counts": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "xml": {
+      "TEST-com.ironoath.web.SeasonSettlementTest.xml": "5aaa5222085f2fbcce9ff102d3eea81f8a00376f2808682ad6ee38360d63a6b8"
+    },
+    "path": "client/temp/qa-season-01a2b017/webSeasonMailGreen",
+    "resultSha256": "62e48cfc7777ef5439c236c908fc824f00cd01a22dfd7f4bc5797507708542dc"
+  },
+  "expected": "来源：赛季奖励",
+  "prior": "来源：签到与成长奖励"
+}

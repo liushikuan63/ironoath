@@ -1,0 +1,229 @@
+{
+  "item": "2903",
+  "title": "B25 并发重登只返回一次旧离线窗口",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "18d05b31f2d3fdfb185748f20dccb06905084df0",
+  "time": "2026-12-27T22:37:05+08:00",
+  "owner": "01a2b7be-8c17-7db1-a963-dc5338e000bf",
+  "source": "client/temp/qa-01a2b243/b25-concurrent/login-atomic.patch",
+  "sha256": "f08cc98de2123290cb215782e36a76c2054c44ff31514aa6a526d4e17b35b5fb",
+  "before": {
+    "server/game-core/src/main/java/com/ironoath/core/player/PlayerRepository.java": "bdeddbf731ee419b4640a7ffdb36a6044ae45a6c1a025cd78c8523d42f0a8693",
+    "server/game-web/src/main/java/com/ironoath/web/service/PlayerInitService.java": "4aac2ec9df536f25fa313bebd2b8d3109f4b20e41fbfecc063cbc0e2799ac177",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryPlayerStore.java": "e34a153dbd37cd6055499f9f09ae57cd193a9a5995d7fc350b6330e1cc260371",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoPlayerStore.java": "33bfca7c9d44c8ac40557a937f61cff6a169f3807e51deb419c4b9e7b0fcad65",
+    "server/game-web/src/test/java/com/ironoath/web/store/PlayerLoginWindowTest.java": null,
+    "server/game-web/src/test/java/com/ironoath/web/LoginWindowHttpProbeTest.java": null
+  },
+  "patchAfter": {
+    "server/game-web/src/test/java/com/ironoath/web/store/PlayerLoginWindowTest.java": "8305d54254bea0b28c14694f5b05659c40b4da34b35d04bdc401b4b3576ef10b",
+    "server/game-web/src/test/java/com/ironoath/web/LoginWindowHttpProbeTest.java": "c5214b4e8ebf81f5a9306c12fcfbbd42da72e63ed87dcb9cb7f3c30eee92c27f",
+    "server/game-core/src/main/java/com/ironoath/core/player/PlayerRepository.java": "7e035a5e4dc07fad7bb3afbe897b530cf5b9094fee61b42d7ee8b381a6b7ff99",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryPlayerStore.java": "155cdf385a08118cf362f062d67ed8dfef21ea8990bfd2ce801b49e6f8cad772",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoPlayerStore.java": "19ed0561ada9a7935e234c875b1360fb91b94628298dee8733e211b5c577b151",
+    "server/game-web/src/main/java/com/ironoath/web/service/PlayerInitService.java": "a3a8aaaef8bdf95e574d46d4384313963d35ce26140c21e1e58abce12ea25e28"
+  },
+  "after": {
+    "server/game-web/src/test/java/com/ironoath/web/store/PlayerLoginWindowTest.java": "8305d54254bea0b28c14694f5b05659c40b4da34b35d04bdc401b4b3576ef10b",
+    "server/game-web/src/test/java/com/ironoath/web/LoginWindowHttpProbeTest.java": "c5214b4e8ebf81f5a9306c12fcfbbd42da72e63ed87dcb9cb7f3c30eee92c27f",
+    "server/game-core/src/main/java/com/ironoath/core/player/PlayerRepository.java": "7e035a5e4dc07fad7bb3afbe897b530cf5b9094fee61b42d7ee8b381a6b7ff99",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryPlayerStore.java": "155cdf385a08118cf362f062d67ed8dfef21ea8990bfd2ce801b49e6f8cad772",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoPlayerStore.java": "19ed0561ada9a7935e234c875b1360fb91b94628298dee8733e211b5c577b151",
+    "server/game-web/src/main/java/com/ironoath/web/service/PlayerInitService.java": "a3a8aaaef8bdf95e574d46d4384313963d35ce26140c21e1e58abce12ea25e28"
+  },
+  "result": "同一账号原来两次重登均取到一小时前的时间，旧玩法存档也能把登录时刻写回。登录与抢建失败回读都原子取旧值并推进，玩法保存保留较晚时刻。独验内存 MockMvc 两次重登的上次登录从两份旧值转为旧值和本次各一份。含隔离 Mongo 7 仓储，原 3 红，修后 45 过零跳。核 9 份 XML、两份日志、6 路源码及两个生产调用。",
+  "pending": "静态覆盖脚本跳过 PlayerDocument。Mongo HTTP、丢响应、迟写、跨设备未验，资源等式待裁。",
+  "proof": {
+    "original": "client/temp/qa-01a2b243/b25-concurrent/acceptance.json",
+    "manifest": "a82a0bb8a442348526df3cd305b68bcac5fc261bbe1166cbf8fc031cab290487",
+    "readback": {
+      "testXml": 9,
+      "mavenLogs": 2,
+      "suiteTotals": true,
+      "closedMongo": true,
+      "sources": 6,
+      "gateLog": true
+    },
+    "scope": "B25 old player simultaneous logins and gameplay saves. Isolated candidate, register through current sole writer. No release edit.",
+    "origin": "01a2b243-884e-7002-b0b4-38a696caf8b7",
+    "at": "2026-12-27T05:08:28.331128+00:00",
+    "reference": "f49e0b628c258bf97cddebafa1f557abe04c04c7",
+    "worktreeCheck": "e163f79dc719b4a506efe782303893faed630c0e",
+    "branch": "codex/actionable-main-20261205",
+    "baseManifest": "563f1b7a4ba89e138f187fc4ac01a08bef382bde542db472e9689209925b9579",
+    "patch": "login-atomic.patch",
+    "sha256": "f08cc98de2123290cb215782e36a76c2054c44ff31514aa6a526d4e17b35b5fb",
+    "bytes": 20377,
+    "changes": [
+      {
+        "path": "server/game-core/src/main/java/com/ironoath/core/player/PlayerRepository.java",
+        "pre": "bdeddbf731ee419b4640a7ffdb36a6044ae45a6c1a025cd78c8523d42f0a8693",
+        "post": "7e035a5e4dc07fad7bb3afbe897b530cf5b9094fee61b42d7ee8b381a6b7ff99",
+        "bytes": 8669
+      },
+      {
+        "path": "server/game-web/src/main/java/com/ironoath/web/service/PlayerInitService.java",
+        "pre": "4aac2ec9df536f25fa313bebd2b8d3109f4b20e41fbfecc063cbc0e2799ac177",
+        "post": "a3a8aaaef8bdf95e574d46d4384313963d35ce26140c21e1e58abce12ea25e28",
+        "bytes": 23581
+      },
+      {
+        "path": "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryPlayerStore.java",
+        "pre": "e34a153dbd37cd6055499f9f09ae57cd193a9a5995d7fc350b6330e1cc260371",
+        "post": "155cdf385a08118cf362f062d67ed8dfef21ea8990bfd2ce801b49e6f8cad772",
+        "bytes": 7916
+      },
+      {
+        "path": "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoPlayerStore.java",
+        "pre": "33bfca7c9d44c8ac40557a937f61cff6a169f3807e51deb419c4b9e7b0fcad65",
+        "post": "19ed0561ada9a7935e234c875b1360fb91b94628298dee8733e211b5c577b151",
+        "bytes": 17235
+      },
+      {
+        "path": "server/game-web/src/test/java/com/ironoath/web/store/PlayerLoginWindowTest.java",
+        "pre": null,
+        "post": "8305d54254bea0b28c14694f5b05659c40b4da34b35d04bdc401b4b3576ef10b",
+        "bytes": 3987
+      },
+      {
+        "path": "server/game-web/src/test/java/com/ironoath/web/LoginWindowHttpProbeTest.java",
+        "pre": null,
+        "post": "c5214b4e8ebf81f5a9306c12fcfbbd42da72e63ed87dcb9cb7f3c30eee92c27f",
+        "bytes": 4435
+      }
+    ],
+    "verified": {
+      "forwardCheck": 0,
+      "isolatedForward": 0,
+      "reverseCheck": 0,
+      "isolatedReverse": 0,
+      "roundTrip": 6
+    },
+    "results": [
+      {
+        "phase": "red",
+        "receipt": "red/recovered.json",
+        "sha256": "abe41e176699987de5b1c50ea8dde3cdb648983a95462121411fc0fa6736e709",
+        "counts": [
+          3,
+          3,
+          0,
+          0
+        ],
+        "mockMvc2PreviousThenNow": [
+          "1790000000000",
+          "1790000000000",
+          "1790003600000"
+        ],
+        "sourceHashes": {
+          "server/game-web/src/test/java/com/ironoath/web/store/PlayerLoginWindowTest.java": "434aa8ca130715bb0f30fec4f4d3d99555637f5dfc789bedd13fd3386f8d6827",
+          "server/game-web/src/test/java/com/ironoath/web/LoginWindowHttpProbeTest.java": "c5214b4e8ebf81f5a9306c12fcfbbd42da72e63ed87dcb9cb7f3c30eee92c27f",
+          "server/game-core/src/main/java/com/ironoath/core/player/PlayerRepository.java": "bdeddbf731ee419b4640a7ffdb36a6044ae45a6c1a025cd78c8523d42f0a8693",
+          "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryPlayerStore.java": "e34a153dbd37cd6055499f9f09ae57cd193a9a5995d7fc350b6330e1cc260371",
+          "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoPlayerStore.java": "33bfca7c9d44c8ac40557a937f61cff6a169f3807e51deb419c4b9e7b0fcad65",
+          "server/game-web/src/main/java/com/ironoath/web/service/PlayerInitService.java": "4aac2ec9df536f25fa313bebd2b8d3109f4b20e41fbfecc063cbc0e2799ac177"
+        },
+        "suiteCounts": {
+          "com.ironoath.web.LoginWindowHttpProbeTest": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "com.ironoath.web.store.PlayerLoginWindowTest": [
+            2,
+            2,
+            0,
+            0
+          ]
+        },
+        "mongoId": "21f464552836d00b19368985ee1cd693b9bb774841f92cf568d6d57cb29271a1",
+        "closed": true
+      },
+      {
+        "phase": "green",
+        "receipt": "green/result.json",
+        "sha256": "12acd99288d252954aaf88b559c4feb8801106e2b51ee5f94f1e092718425a87",
+        "counts": [
+          45,
+          0,
+          0,
+          0
+        ],
+        "mockMvc2PreviousThenNow": [
+          "1790000000000",
+          "1790003600000",
+          "1790003600000"
+        ],
+        "sourceHashes": {
+          "server/game-web/src/test/java/com/ironoath/web/store/PlayerLoginWindowTest.java": "8305d54254bea0b28c14694f5b05659c40b4da34b35d04bdc401b4b3576ef10b",
+          "server/game-web/src/test/java/com/ironoath/web/LoginWindowHttpProbeTest.java": "c5214b4e8ebf81f5a9306c12fcfbbd42da72e63ed87dcb9cb7f3c30eee92c27f",
+          "server/game-core/src/main/java/com/ironoath/core/player/PlayerRepository.java": "7e035a5e4dc07fad7bb3afbe897b530cf5b9094fee61b42d7ee8b381a6b7ff99",
+          "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryPlayerStore.java": "155cdf385a08118cf362f062d67ed8dfef21ea8990bfd2ce801b49e6f8cad772",
+          "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoPlayerStore.java": "19ed0561ada9a7935e234c875b1360fb91b94628298dee8733e211b5c577b151",
+          "server/game-web/src/main/java/com/ironoath/web/service/PlayerInitService.java": "a3a8aaaef8bdf95e574d46d4384313963d35ce26140c21e1e58abce12ea25e28"
+        },
+        "suiteCounts": {
+          "com.ironoath.web.LoginWindowHttpProbeTest": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "com.ironoath.web.PlayerInitTest": [
+            16,
+            0,
+            0,
+            0
+          ],
+          "com.ironoath.web.store.BotCalibrationStorageEquivalenceTest": [
+            7,
+            0,
+            0,
+            0
+          ],
+          "com.ironoath.web.store.MongoPlayerStoreContractTest": [
+            7,
+            0,
+            0,
+            0
+          ],
+          "com.ironoath.web.store.PlayerBriefEquivalenceTest": [
+            6,
+            0,
+            0,
+            0
+          ],
+          "com.ironoath.web.store.PlayerLoginWindowTest": [
+            4,
+            0,
+            0,
+            0
+          ],
+          "com.ironoath.web.store.PlayerStoreContractTest": [
+            4,
+            0,
+            0,
+            0
+          ]
+        },
+        "mongoId": "124b2d5b2df795030211e65cf3634a4f5db327f5a5d4e28da6b37aa847d8da55",
+        "closed": true
+      }
+    ],
+    "gate": {
+      "tool": "scripts/check-mongo-set-coverage.js",
+      "documentsChecked": 14,
+      "explicitSkipLines": 34,
+      "playerDocumentSkipped": true,
+      "detailSha": "20b3ee93c0d8eaa549eb8272cf4d6fb76161d6a907657d9febac559428445665",
+      "exit": 0
+    },
+    "limits": [
+      "Synthetic identities and fixed clock through Spring test MockMvc in-memory store. Two parallel login requests, initial creation, persisted version and rollback checks.",
+      "MongoDB 7 real storage contract on isolated loopback Docker tmpfs, no live client or public endpoints. No Mongo HTTP or long-duration load test in this receipt.",
+      "Only successful logins tested for offline windows. Late backdated entries, lost login response handling, pending resource-accounting ruling and cross-device runtime remain separate.",
+      "Red result.json partial after postprocessing TypeError. Recovered once from original XML and log in red/recovered.json."
+    ]
+  }
+}

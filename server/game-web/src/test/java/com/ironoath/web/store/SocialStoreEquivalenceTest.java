@@ -2,6 +2,11 @@ package com.ironoath.web.store;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.spy;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,6 +21,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.data.mongodb.core.MongoTemplate;
 
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.core.social.Alliance;
@@ -24,9 +31,12 @@ import com.ironoath.core.social.Rally;
 import com.ironoath.core.social.Squad;
 import com.ironoath.core.social.SquadRole;
 import com.ironoath.web.social.SocialRulesAssembler;
+import com.ironoath.web.dto.generated.AllianceMember;
+import com.ironoath.web.social.AllianceMemberSync;
 import com.ironoath.web.social.SocialStore;
 import com.ironoath.web.store.memory.InMemorySocialStore;
 import com.ironoath.web.store.mongo.MongoSocialStore;
+import com.ironoath.web.store.mongo.SocialReportDocument;
 
 /**
  * 职责：社交存储在<b>内存与 Mongo 上必须给出同一个结果</b>（收口清单 #16 的最后一档）。
@@ -94,6 +104,37 @@ class SocialStoreEquivalenceTest {
             assertThat(store.blockedPlayers("A")).as("%s 取消一个不在名单里的人也是幂等的", label)
                     .containsExactly("C");
         }
+    }
+
+    @Test
+    void reportInsertRecoversOnlyTheExactCommittedRow() {
+        requireMongo();
+        MongoTemplate mongo = spy(db.template());
+        MongoSocialStore store = new MongoSocialStore(mongo, rules);
+        doAnswer(call -> {
+            call.callRealMethod();
+            throw new IllegalStateException("写后回执丢失");
+        }).doCallRealMethod().when(mongo).insert(any(SocialReportDocument.class), eq(SocialReportDocument.COLLECTION));
+        var report = new SocialStore.ReportRecord("report_ack", "A", "B", "msg", "ABUSE", "原文", T0);
+        store.appendReport(report);
+        var other = new SocialStore.ReportRecord("report_ack", "A", "B", "msg", "ABUSE", "其他", T0);
+        assertThatThrownBy(() -> store.appendReport(other)).isInstanceOf(DuplicateKeyException.class);
+        assertThat(newMongoStore().reportsSince(T0, 10)).containsExactly(report);
+    }
+
+    @Test
+    void reportRecoveryRetainsTheOriginalFailure() {
+        requireMongo();
+        MongoTemplate mongo = spy(db.template());
+        var failed = new IllegalStateException("写入结果未知");
+        var unreadable = new IllegalStateException("读回失败");
+        var report = new SocialStore.ReportRecord("report_unknown", "A", "B", null, "ABUSE", "", T0);
+        doThrow(failed).when(mongo).insert(any(SocialReportDocument.class), eq(SocialReportDocument.COLLECTION));
+        doThrow(unreadable).when(mongo).findById(report.reportId(), SocialReportDocument.class,
+                SocialReportDocument.COLLECTION);
+        var store = new MongoSocialStore(mongo, rules);
+        assertThatThrownBy(() -> store.appendReport(report)).isSameAs(failed).hasSuppressedException(unreadable);
+        assertThat(newMongoStore().reportTotalSince(T0)).isZero();
     }
 
     @Test
@@ -275,6 +316,37 @@ class SocialStoreEquivalenceTest {
     }
 
     @Test
+    @DisplayName("联盟重读后仍可重放退盟增量，重入覆盖删除，普通更新保留历史")
+    void memberDiffSurvivesStorageAndRejoin() {
+        for (SocialStore store : bothStores()) {
+            String id = "AL-DIFF";
+            store.saveAlliance(allianceWith(id, "历史盟", "HIST", "P-1", "P-2"), 0L, T0);
+            Alliance alliance = store.allianceById(id).orElseThrow();
+            long cursor = alliance.version();
+            alliance.leave("P-2");
+            store.saveAlliance(alliance, cursor, T0 + 100L);
+
+            var departure = new Alliance.MemberDiff(List.of(), List.of("P-2"));
+            assertThat(store.allianceById(id).orElseThrow().memberDiff(cursor)).isEqualTo(departure);
+            alliance = store.allianceOf("P-1").orElseThrow();
+            assertThat(alliance.memberDiff(cursor)).isEqualTo(departure);
+            long left = alliance.version();
+            alliance.join("P-2");
+            store.saveAlliance(alliance, left, T0 + 200L);
+
+            alliance = store.allianceOf("P-2").orElseThrow();
+            var rejoined = new Alliance.MemberDiff(List.of("P-2"), List.of());
+            assertThat(alliance.memberDiff(cursor)).isEqualTo(rejoined);
+            long joined = alliance.version();
+            alliance.transferLeadership("P-1", "P-2");
+            store.saveAlliance(alliance, joined);
+            alliance = store.allianceById(id).orElseThrow();
+            assertThat(alliance.memberDiff(joined).changed()).containsExactly("P-1", "P-2");
+            assertThat(alliance.memberDiff(cursor).removed()).isEmpty();
+        }
+    }
+
+    @Test
     @DisplayName("联盟成员加入、退出、重入与解散按精确时点保留经济资格区间")
     void allianceMembershipEpochsSurviveLeaveRejoinAndDisband() {
         for(SocialStore store:bothStores()) {
@@ -428,6 +500,152 @@ class SocialStoreEquivalenceTest {
                     .as("%s：同频道重复 id 必须抛", label)
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessageContaining("聊天消息 id 在同一个频道里重复了");
+        }
+    }
+
+    @Test
+    @DisplayName("旧频道无待确认分享，普通与有序聊天裁剪后同一战报的两笔分享仍能逐笔确认")
+    void pendingSharesSurviveChatRetentionAndConfirmIndividually() {
+        String key = "SQUAD:SQ-1";
+        var first = new SocialStore.PendingShare("r1", "P-1", "req1", "m1", T0 + 100L);
+        var second = new SocialStore.PendingShare("r1", "P-1", "req2", "m2", T0 + 100L);
+        for (SocialStore store : bothStores()) {
+            String label = store.getClass().getSimpleName();
+            store.appendChat(key, chat("SQUAD", "old", T0), 2);
+            assertThat(store.pendingShares(key, "r1", T0)).as("%s 旧频道", label).isEmpty();
+            store.appendSharedReport(key, chat("SQUAD", "m1", T0 + 1), 2, first);
+            store.appendSharedReport(key, chat("SQUAD", "m2", T0 + 2), 2, second);
+            assertThat(ids(store.chat(key, null, 3))).containsExactly("m1", "m2");
+
+            store.appendChat(key, chat("SQUAD", "m3", T0 + 3), 2);
+            assertThat(store.appendChatOrdered(key, chat("SQUAD", "m4", T0 + 4), 2, 1L)).isTrue();
+            assertThat(ids(store.chat(key, null, 3))).containsExactly("m3", "m4");
+            assertThat(store.pendingShares(key, "r1", T0 + 4)).as("%s 两条原消息都已裁剪", label)
+                    .containsExactlyInAnyOrder(first, second);
+
+            store.confirmShare(key, first);
+            assertThat(store.pendingShares(key, "r1", T0 + 4)).containsExactly(second);
+            store.confirmShare(key, first);
+            assertThat(store.pendingShares(key, "r1", T0 + 4)).as("%s 重复确认", label).containsExactly(second);
+            store.confirmShare(key, second);
+            assertThat(store.pendingShares(key, "r1", T0 + 4)).isEmpty();
+            assertThat(ids(store.chat(key, null, 3))).containsExactly("m3", "m4");
+            assertThat(store.chatDeliverySequence(key, "P-1")).isEqualTo(1L);
+        }
+    }
+
+    @Test
+    @DisplayName("待确认分享按频道和战报隔离，到期当刻清除，保留其他有效分享和聊天")
+    void pendingSharesAreScopedAndRemovedAtExpiry() {
+        String key = "SQUAD:SQ-1";
+        String otherKey = "SQUAD:SQ-2";
+        long expiry = T0 + 100L;
+        var first = new SocialStore.PendingShare("r1", "P-1", "req1", "m1", expiry);
+        var otherReport = new SocialStore.PendingShare("r2", "P-1", "req2", "m2", expiry + 1);
+        var otherChannel = new SocialStore.PendingShare("r1", "P-1", "req3", "m3", expiry);
+        for (SocialStore store : bothStores()) {
+            String label = store.getClass().getSimpleName();
+            store.appendSharedReport(key, chat("SQUAD", "m1", T0), 2, first);
+            store.appendSharedReport(key, chat("SQUAD", "m2", T0 + 1), 2, otherReport);
+            store.appendSharedReport(otherKey, chat("SQUAD", "m3", T0 + 2), 2, otherChannel);
+            store.confirmShare(otherKey, first);
+            assertThat(store.pendingShares(otherKey, "r1", expiry - 1)).containsExactly(otherChannel);
+            assertThat(store.pendingShares(key, "r1", expiry - 1)).containsExactly(first);
+            assertThat(store.pendingShares(key, "r1", expiry)).as("%s 到期边界", label).isEmpty();
+            assertThat(store.pendingShares(key, "r1", expiry - 1)).as("%s 回拨后已清除项不能重现", label).isEmpty();
+            assertThat(store.pendingShares(key, "r2", expiry)).containsExactly(otherReport);
+            assertThat(ids(store.chat(key, null, 3))).containsExactly("m1", "m2");
+        }
+    }
+
+    @Test
+    @DisplayName("原消息已裁剪时，未确认的分享编号仍不能再次投递")
+    void clippedPendingShareCannotBeAppendedTwice() {
+        String key = "SQUAD:SQ-1";
+        var share = new SocialStore.PendingShare("r1", "P-1", "req1", "m1", T0 + 100L);
+        var message = chat("SQUAD", "m1", T0);
+        for (SocialStore store : bothStores()) {
+            store.appendSharedReport(key, message, 1, share);
+            store.appendChat(key, chat("SQUAD", "m2", T0 + 1), 1);
+            assertThatThrownBy(() -> store.appendSharedReport(key, message, 1, share))
+                    .isInstanceOf(IllegalStateException.class);
+            assertThatThrownBy(() -> store.appendChat(key, message, 1))
+                    .isInstanceOf(IllegalStateException.class);
+            assertThatThrownBy(() -> store.appendChatOrdered(key, message, 1, 1L))
+                    .isInstanceOf(IllegalStateException.class);
+            assertThat(store.chatDeliverySequence(key, "P-1")).isZero();
+            assertThat(ids(store.chat(key, null, 2))).containsExactly("m2");
+            assertThat(store.pendingShares(key, "r1", T0 + 2)).containsExactly(share);
+            store.confirmShare(key, share);
+            assertThat(store.pendingShares(key, "r1", T0 + 2)).isEmpty();
+            assertThat(store.appendChatOrdered(key, message, 1, 1L)).isTrue();
+            assertThat(store.appendChatOrdered(key, message, 1, 1L)).isFalse();
+            assertThat(store.chatDeliverySequence(key, "P-1")).isEqualTo(1L);
+            assertThat(store.chat(key, null, 2)).containsExactly(message);
+        }
+    }
+
+    @Test
+    @DisplayName("有序投递与分享消息撞号时拒绝，水位不能推进")
+    void orderedChatCannotReuseVisibleShareId() {
+        String key = "SQUAD:SQ-1";
+        var share = new SocialStore.PendingShare("r1", "P-1", "req1", "m1", T0 + 100L);
+        var message = chat("SQUAD", "m1", T0);
+        for (SocialStore store : bothStores()) {
+            store.appendSharedReport(key, message, 2, share);
+            assertThatThrownBy(() -> store.appendChatOrdered(key, message, 2, 1L))
+                    .isInstanceOf(IllegalStateException.class);
+            assertThat(store.chatDeliverySequence(key, "P-1")).isZero();
+            assertThat(store.chat(key, null, 2)).containsExactly(message);
+            assertThat(store.pendingShares(key, "r1", T0 + 1)).containsExactly(share);
+        }
+    }
+
+    @Test
+    @DisplayName("消息已裁剪时，分享凭据到期即释放编号，无需先读频道")
+    void shareAppendClearsExpiredReservationBeforeCheckingId() {
+        String key = "SQUAD:SQ-1";
+        var old = new SocialStore.PendingShare("r1", "P-1", "req1", "m1", T0 + 2);
+        var fresh = new SocialStore.PendingShare("r2", "P-1", "req2", "m1", T0 + 10);
+        for (SocialStore store : bothStores()) {
+            store.appendSharedReport(key, chat("SQUAD", "m1", T0), 1, old);
+            store.appendChat(key, chat("SQUAD", "m2", T0 + 1), 1);
+            store.appendSharedReport(key, chat("SQUAD", "m1", T0 + 2), 1, fresh);
+            store.confirmShare(key, old);
+            assertThat(store.pendingShares(key, "r2", T0 + 2)).containsExactly(fresh);
+            assertThat(ids(store.chat(key, null, 2))).containsExactly("m1");
+        }
+    }
+
+    @Test
+    @DisplayName("非正容量普通追加跳过写入，保留已有聊天和分享凭据")
+    void nonPositiveCapacityChatPreservesVisibleShare() {
+        String key = "SQUAD:SQ-1";
+        var share = new SocialStore.PendingShare("r1", "P-1", "req1", "m1", T0 + 100L);
+        for (SocialStore store : bothStores()) {
+            store.appendSharedReport(key, chat("SQUAD", "m1", T0), 1, share);
+            for (int cap : List.of(0, -1)) {
+                store.appendChat(key, chat("SQUAD", "m2", T0 + 1), cap);
+            }
+            assertThat(ids(store.chat(key, null, 2))).containsExactly("m1");
+            assertThat(store.pendingShares(key, "r1", T0 + 1)).containsExactly(share);
+        }
+    }
+
+    @Test
+    @DisplayName("非法分享容量在写入前拒绝，频道、消息和待确认分享均无残留")
+    void invalidShareCapacityLeavesNoChannelOrPendingShare() {
+        String key = "SQUAD:SQ-1";
+        var share = new SocialStore.PendingShare("r1", "P-1", "req1", "m1", T0 + 100L);
+        for (SocialStore store : bothStores()) {
+            for (int cap : List.of(0, -1)) {
+                assertThatThrownBy(() -> store.appendSharedReport(key, chat("SQUAD", "m1", T0), cap, share))
+                        .as("%s 容量 %d", store.getClass().getSimpleName(), cap)
+                        .isInstanceOf(IllegalArgumentException.class);
+                assertThat(store.counts()).isZero();
+                assertThat(store.chat(key, null, 1)).isEmpty();
+                assertThat(store.pendingShares(key, "r1", T0)).isEmpty();
+            }
         }
     }
 
@@ -743,6 +961,34 @@ class SocialStoreEquivalenceTest {
                     .containsExactly("P-7");
         }
     }
+    @Test
+    @DisplayName("成员同步按游标和业务版本双重 CAS，拒绝覆盖新档案和并发退盟")
+    void memberSyncRejectsStaleProjectionAndBusinessState() {
+        for (SocialStore store : bothStores()) {
+            Alliance alliance = allianceWith("AL-SYNC", "同步盟", "SYNC", "P-1", "P-2");
+            String id = alliance.id();
+            long version = store.saveAlliance(alliance, 0L, T0);
+            assertThat(store.allianceSyncState("P-1").orElseThrow().sync()).isNull();
+            var leader = com.ironoath.web.dto.generated.AllianceRole.LEADER;
+            var initial = new AllianceMember("P-1", "甲", 1L, leader, 0L, T0, null, null);
+            var other = new AllianceMember("P-2", "乙", 1L, com.ironoath.web.dto.generated.AllianceRole.MEMBER,
+                    0L, T0, null, null);
+            var baseline = AllianceMemberSync.refresh(null, version, List.of(initial, other));
+            assertThat(store.saveMemberSync(id, 0, baseline)).isTrue();
+            assertThat(store.saveMemberSync(id, 0, baseline)).isFalse();
+            var newer = new AllianceMember("P-1", "甲", 2L, leader, 0L, T0, "S1", "小队");
+            var current = AllianceMemberSync.refresh(baseline, version, List.of(newer, other));
+            assertThat(store.saveMemberSync(id, baseline.cursor(), current)).isTrue();
+            assertThat(store.saveMemberSync(id, baseline.cursor(), baseline)).isFalse();
+            assertThat(store.allianceSyncState("P-1").orElseThrow().sync()).isEqualTo(current);
+            alliance.leave("P-2");
+            store.saveAlliance(alliance, version, T0 + 1);
+            assertThat(store.saveMemberSync(id, current.cursor(), baseline)).isFalse();
+            assertThat(store.allianceSyncState("P-2")).isEmpty();
+            assertThat(store.allianceSyncState("P-1").orElseThrow().sync()).isEqualTo(current);
+        }
+    }
+
     // ---------- 夹具 ----------
 
     /** 两个实现都要跑：内存版恒定，Mongo 版在本机没有 Mongo 时整体跳过（Skipped 会显示出来）。 */
@@ -841,7 +1087,11 @@ class SocialStoreEquivalenceTest {
     }
 
     private static SocialStore.ChatMessage chat(String messageId, long sentAt) {
-        return new SocialStore.ChatMessage(messageId, "WORLD", "P-1", "甲", "内容-" + messageId, sentAt);
+        return chat("WORLD", messageId, sentAt);
+    }
+
+    private static SocialStore.ChatMessage chat(String channel, String messageId, long sentAt) {
+        return new SocialStore.ChatMessage(messageId, channel, "P-1", "甲", "内容-" + messageId, sentAt);
     }
 
     private static SocialStore.SocialEvent event(String eventId, long occurredAt) {

@@ -1,0 +1,619 @@
+{
+  "task": "#2862 B09-4",
+  "writer": "01a2b12b-6c4d-7c92-909a-cf1f75a68e09",
+  "scope": "Seven ordinary schedules, production services with isolated in-memory state. Only owned and offered heroes. Same account, all 30 cumulative three-star stages by day 7.",
+  "source": {
+    "contract/config/global.json": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+    "contract/config/hero.json": "f4f81b03c82c64997c3c5227c46f16117da9839eb33bf61f317c5b3ad7ea3681",
+    "contract/config/quest.json": "c5d20b321c837a8c78bd2a4cfab55f2e585fd8e25c289cd8b505737c84e0aea1",
+    "contract/config/skill.json": "0ba038128b0f47869f5e24820d293a12cc665513c26b4bdd276154dd8c09f970",
+    "server/game-battle/src/main/java/com/ironoath/battle/BattleSimulator.java": "a2572c802478f71490eaf5e71d2df2937758c5bc8a5961a2298dee603fcc605c",
+    "server/game-battle/src/test/java/com/ironoath/battle/BossMechanicTest.java": "f7c4c4c934ccc79fcac90240e4e39479e1a3953007e3005cca3876e93316e2ec",
+    "server/game-web/src/main/java/com/ironoath/web/battle/BattleRulesAssembler.java": "f03ff1dbd88f4678b8e1836933bc195ba5afe23748ba1696733ad61cfa8804ad",
+    "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": "f75d043b29a214a392fec12cc66a527d60f10a1097543a8aa485ae58f6761f6b",
+    "server/game-web/src/test/java/com/ironoath/web/economy/B09HealingLineupSevenDayReachabilityIT.java": "2a39684b22c57be7ec470e03f2d9cec988de403a552547e7d78d02195e1fee14",
+    "server/game-web/src/test/java/com/ironoath/web/economy/G01ProductionReachabilityTest.java": "b36c2214755af13e8ec126a1924010fca05e8045d58c461495beccbe103cc8c1"
+  },
+  "reused2854": {
+    "reusedStandard": [
+      0,
+      7,
+      9,
+      13,
+      9,
+      10,
+      13
+    ],
+    "noSiegeCandidate": [
+      0,
+      6,
+      9,
+      13,
+      11,
+      10,
+      10
+    ]
+  },
+  "comparison": "Historical controls. #2861 and intervening changes plus independent player IDs and battle seeds preclude attribution to a single factor.",
+  "reused2861": "All five source hashes checked",
+  "runs": {
+    "b09-red": {
+      "parent": "bc1c2062902e10b3d9962190a7d830a4bc000524",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=G01ProductionReachabilityTest#fixtureHealingLineupUsesOnlyOfferedAndOwnedHeroes",
+        "test"
+      ],
+      "inputs": "e897770f9cf0024ab4ed6f651c033bc1f5987784f29065f537fe81a595f5c06e",
+      "files": 1576,
+      "exit": 1,
+      "logSha": "50775d5dabe7660d1057e364204eeb6a7fe882041a94a047d3923306cd609b51",
+      "sweeperPid": 52432,
+      "tests": {
+        "G01ProductionReachabilityTest": {
+          "tests": 1,
+          "errors": 0,
+          "failures": 1,
+          "skipped": 0
+        }
+      },
+      "drift": [],
+      "cases": [
+        "fixtureHealingLineupUsesOnlyOfferedAndOwnedHeroes"
+      ],
+      "report": "f55bd4946d2ffe5a15139f7f38532a358008756a70a2f4f3de35049227a294be",
+      "raw": "client/temp/qa-01a2b12b/b09-red",
+      "failure": "\nexpected: \"hero_sr_02\"\n but was: \"hero_sr_01\""
+    },
+    "b09-select": {
+      "parent": "bc1c2062902e10b3d9962190a7d830a4bc000524",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=G01ProductionReachabilityTest#fixtureHealingLineupUsesOnlyOfferedAndOwnedHeroes+fixtureLineup*+fixtureSevenDayVariantKeepsStrictGoalAndOriginalB09Defaults",
+        "test"
+      ],
+      "inputs": "fb63ab1dba53fba3ba37d1f5cc9d3e5fd5788458a34aecca53c71d28f7d5e9b0",
+      "files": 1576,
+      "exit": 0,
+      "logSha": "918847fdc100f772765744980590d899befd2e194d8132385ac4a5144c5a41a7",
+      "sweeperPid": 46196,
+      "tests": {
+        "G01ProductionReachabilityTest": {
+          "tests": 4,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      },
+      "drift": [],
+      "cases": [
+        "fixtureHealingLineupUsesOnlyOfferedAndOwnedHeroes",
+        "fixtureSevenDayVariantKeepsStrictGoalAndOriginalB09Defaults",
+        "fixtureLineupKeepsEarnedDistinctHeroes",
+        "fixtureLineupDoesNotRepeatSameHero"
+      ],
+      "report": "76834a664067388feaddbad0fd47a6cf66d8726df5bbdb50743273017e7668c0",
+      "raw": "client/temp/qa-01a2b12b/b09-select",
+      "failure": null
+    },
+    "b09-strict": {
+      "parent": "bc1c2062902e10b3d9962190a7d830a4bc000524",
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=B09HealingLineupSevenDayReachabilityIT#recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets",
+        "-Dironoath.g01.revision=bc1c2062902e10b3d9962190a7d830a4bc000524+sha256:fb63ab1dba53fba3ba37d1f5cc9d3e5fd5788458a34aecca53c71d28f7d5e9b0",
+        "-Dironoath.g01.evidenceDir=D:/tmp/ironoath-release-20261205/client/temp/qa-01a2b12b/b09-strict/experiment",
+        "test"
+      ],
+      "inputs": "fb63ab1dba53fba3ba37d1f5cc9d3e5fd5788458a34aecca53c71d28f7d5e9b0",
+      "files": 1576,
+      "exit": 1,
+      "logSha": "494347f0d2d9a5abbd911dbb9402b932e19fdd8a44f2a9084f33cef122e63549",
+      "sweeperPid": 41156,
+      "tests": {
+        "B09HealingLineupSevenDayReachabilityIT": {
+          "tests": 1,
+          "errors": 0,
+          "failures": 1,
+          "skipped": 0
+        }
+      },
+      "drift": [],
+      "cases": [
+        "recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets"
+      ],
+      "report": "4d9b175407be95935e27bdd7b8502b054923cd734ae7f3f35411b66620f6a0de",
+      "raw": "client/temp/qa-01a2b12b/b09-strict",
+      "failure": "[B09-4 requires a declared ordinary F2P strategy with all thirty stages cumulatively three-starred by day seven] \nExpecting actual not to be empty"
+    }
+  },
+  "runId": "ea11325c-c75d-46e3-8218-c8fbb798d147",
+  "policy": "healing-lineup-seven-day-v1",
+  "revision": "bc1c2062902e10b3d9962190a7d830a4bc000524+sha256:fb63ab1dba53fba3ba37d1f5cc9d3e5fd5788458a34aecca53c71d28f7d5e9b0",
+  "configFingerprint": "activity@3,alliance_config@3,alliance_tech@2,avatar_frame@1,battle_pass@1,battle_pass_season@1,bot_archetype@4,bot_chat@3,bot_name@2,bot_schedule@3,building@4,chapter@4,chest@1,chest_drop@1,city_rule@3,curve@2,equip@1,equip_set@1,gacha@4,gift@1,global@48,guide@4,hero@1,hero_rarity@1,holiday@1,item@7,level_reward@1,mapmonster@2,match_rule@2,nation_config@2,nation_policy@1,nation_tech@1,notice@1,pay_product@4,product_reward@3,quest@8,resource@4,role_permission@3,season@1,shop@1,sign_in_reward@1,skill@1,squad_config@3,stage@2,tech@2,unit@2,unit_counter@2,world_target@2",
+  "strict": true,
+  "goal": {
+    "observed": true,
+    "day": 7,
+    "requiredStageCount": 30,
+    "met": false,
+    "completedStrategies": []
+  },
+  "eventCount": 15205,
+  "timeline": "204bfb2d56f59ee5b4deee44897baef7c74d534eeec79e16c41911c64741d1ce",
+  "summary": "a3f709ed717edcebcf5eb04c1f3534d5a0a6d077e43b1c3690c1bb0fae17484b",
+  "questChoices": {
+    "casual-pve": "hero_sr_02",
+    "daily-active": "hero_sr_02",
+    "squad-active": "hero_sr_02",
+    "mature-target": "hero_sr_02",
+    "mature-earned-growth": "hero_sr_02",
+    "squad-tech-priority": "hero_sr_02"
+  },
+  "healingTriggers": {
+    "hero_sr_02/skill_sr_yan_qiu_yu": 790,
+    "hero_sr_02/skill_sub_bao_zha": 496,
+    "hero_n_02/skill_sub_bao_zha": 140,
+    "hero_r_02/skill_sub_bao_zha": 102,
+    "hero_r_02/skill_r_xiao_man_cang": 246,
+    "hero_n_01/skill_sub_bao_zha": 170
+  },
+  "strategies": {
+    "new-login": {
+      "sequence": 15198,
+      "threeStars": 0,
+      "cleared": 0,
+      "owned": [],
+      "attempts": {},
+      "last": null,
+      "missing": {
+        "noLoss": [],
+        "withinRounds": []
+      },
+      "uncleared": [
+        "stage_01_01",
+        "stage_01_02",
+        "stage_01_03",
+        "stage_01_04",
+        "stage_01_05",
+        "stage_01_06",
+        "stage_01_07",
+        "stage_01_08",
+        "stage_01_09",
+        "stage_01_10",
+        "stage_02_01",
+        "stage_02_02",
+        "stage_02_03",
+        "stage_02_04",
+        "stage_02_05",
+        "stage_02_06",
+        "stage_02_07",
+        "stage_02_08",
+        "stage_02_09",
+        "stage_02_10",
+        "stage_03_01",
+        "stage_03_02",
+        "stage_03_03",
+        "stage_03_04",
+        "stage_03_05",
+        "stage_03_06",
+        "stage_03_07",
+        "stage_03_08",
+        "stage_03_09",
+        "stage_03_10"
+      ]
+    },
+    "casual-pve": {
+      "sequence": 15199,
+      "threeStars": 6,
+      "cleared": 17,
+      "owned": [
+        "hero_sr_02",
+        "hero_sr_01",
+        "hero_n_02"
+      ],
+      "attempts": {
+        "attempts": 24,
+        "withR02": 0,
+        "actualDead": 26,
+        "overflow": 0,
+        "wins": 17,
+        "winsWithDeaths": 10,
+        "winsWithOverflow": 0
+      },
+      "last": {
+        "stage": "stage_01_09",
+        "heroes": [
+          "hero_sr_02",
+          "hero_sr_01",
+          "hero_n_02"
+        ],
+        "winner": "DEFENDER",
+        "rounds": 1,
+        "actualDead": 0,
+        "sequence": 11411
+      },
+      "missing": {
+        "noLoss": [
+          "stage_01_08",
+          "stage_01_09",
+          "stage_01_10",
+          "stage_02_01",
+          "stage_02_02",
+          "stage_02_03",
+          "stage_02_04",
+          "stage_02_05",
+          "stage_02_06",
+          "stage_02_07"
+        ],
+        "withinRounds": [
+          "stage_01_07",
+          "stage_01_08",
+          "stage_01_09",
+          "stage_02_01",
+          "stage_02_02",
+          "stage_02_03",
+          "stage_02_04",
+          "stage_02_05",
+          "stage_02_06",
+          "stage_02_07"
+        ]
+      },
+      "uncleared": [
+        "stage_02_08",
+        "stage_02_09",
+        "stage_02_10",
+        "stage_03_01",
+        "stage_03_02",
+        "stage_03_03",
+        "stage_03_04",
+        "stage_03_05",
+        "stage_03_06",
+        "stage_03_07",
+        "stage_03_08",
+        "stage_03_09",
+        "stage_03_10"
+      ]
+    },
+    "daily-active": {
+      "sequence": 15200,
+      "threeStars": 9,
+      "cleared": 22,
+      "owned": [
+        "hero_sr_02",
+        "hero_r_01",
+        "hero_n_02",
+        "hero_r_03"
+      ],
+      "attempts": {
+        "attempts": 88,
+        "withR02": 0,
+        "actualDead": 154,
+        "overflow": 0,
+        "wins": 73,
+        "winsWithDeaths": 64,
+        "winsWithOverflow": 0
+      },
+      "last": {
+        "stage": "stage_02_09",
+        "heroes": [
+          "hero_sr_02",
+          "hero_r_01",
+          "hero_r_03"
+        ],
+        "winner": "DEFENDER",
+        "rounds": 1,
+        "actualDead": 0,
+        "sequence": 13923
+      },
+      "missing": {
+        "noLoss": [
+          "stage_01_10",
+          "stage_02_01",
+          "stage_02_02",
+          "stage_02_03",
+          "stage_02_04",
+          "stage_02_05",
+          "stage_02_06",
+          "stage_02_07",
+          "stage_02_08",
+          "stage_02_09",
+          "stage_02_10",
+          "stage_03_01",
+          "stage_03_02"
+        ],
+        "withinRounds": [
+          "stage_02_06",
+          "stage_02_07",
+          "stage_02_08",
+          "stage_02_09",
+          "stage_03_01",
+          "stage_03_02"
+        ]
+      },
+      "uncleared": [
+        "stage_03_03",
+        "stage_03_04",
+        "stage_03_05",
+        "stage_03_06",
+        "stage_03_07",
+        "stage_03_08",
+        "stage_03_09",
+        "stage_03_10"
+      ]
+    },
+    "squad-active": {
+      "sequence": 15201,
+      "threeStars": 17,
+      "cleared": 29,
+      "owned": [
+        "hero_sr_02",
+        "hero_r_02",
+        "hero_n_03",
+        "hero_n_01"
+      ],
+      "attempts": {
+        "attempts": 103,
+        "withR02": 103,
+        "actualDead": 273,
+        "overflow": 75,
+        "wins": 88,
+        "winsWithDeaths": 71,
+        "winsWithOverflow": 1
+      },
+      "last": {
+        "stage": "stage_03_04",
+        "heroes": [
+          "hero_sr_02",
+          "hero_r_02",
+          "hero_n_01"
+        ],
+        "winner": "DEFENDER",
+        "rounds": 1,
+        "actualDead": 0,
+        "sequence": 14195
+      },
+      "missing": {
+        "noLoss": [
+          "stage_02_08",
+          "stage_02_09",
+          "stage_02_10",
+          "stage_03_01",
+          "stage_03_02",
+          "stage_03_03",
+          "stage_03_04",
+          "stage_03_05",
+          "stage_03_06",
+          "stage_03_07",
+          "stage_03_08",
+          "stage_03_09"
+        ],
+        "withinRounds": [
+          "stage_03_03",
+          "stage_03_04",
+          "stage_03_05",
+          "stage_03_06",
+          "stage_03_07",
+          "stage_03_08",
+          "stage_03_09"
+        ]
+      },
+      "uncleared": [
+        "stage_03_10"
+      ]
+    },
+    "mature-target": {
+      "sequence": 15202,
+      "threeStars": 12,
+      "cleared": 28,
+      "owned": [
+        "hero_sr_02",
+        "hero_n_02",
+        "hero_n_03",
+        "hero_r_01"
+      ],
+      "attempts": {
+        "attempts": 84,
+        "withR02": 0,
+        "actualDead": 376,
+        "overflow": 178,
+        "wins": 75,
+        "winsWithDeaths": 63,
+        "winsWithOverflow": 5
+      },
+      "last": {
+        "stage": "stage_02_03",
+        "heroes": [
+          "hero_sr_02",
+          "hero_r_01",
+          "hero_n_02"
+        ],
+        "winner": "DEFENDER",
+        "rounds": 1,
+        "actualDead": 1,
+        "sequence": 14441
+      },
+      "missing": {
+        "noLoss": [
+          "stage_02_03",
+          "stage_02_04",
+          "stage_02_05",
+          "stage_02_06",
+          "stage_02_07",
+          "stage_02_08",
+          "stage_02_09",
+          "stage_02_10",
+          "stage_03_01",
+          "stage_03_02",
+          "stage_03_03",
+          "stage_03_04",
+          "stage_03_05",
+          "stage_03_06",
+          "stage_03_07",
+          "stage_03_08"
+        ],
+        "withinRounds": [
+          "stage_03_03",
+          "stage_03_05",
+          "stage_03_06",
+          "stage_03_07",
+          "stage_03_08"
+        ]
+      },
+      "uncleared": [
+        "stage_03_09",
+        "stage_03_10"
+      ]
+    },
+    "mature-earned-growth": {
+      "sequence": 15203,
+      "threeStars": 12,
+      "cleared": 28,
+      "owned": [
+        "hero_sr_02",
+        "hero_n_03",
+        "hero_r_03",
+        "hero_n_01",
+        "hero_n_02",
+        "hero_r_01"
+      ],
+      "attempts": {
+        "attempts": 104,
+        "withR02": 0,
+        "actualDead": 339,
+        "overflow": 106,
+        "wins": 96,
+        "winsWithDeaths": 84,
+        "winsWithOverflow": 5
+      },
+      "last": {
+        "stage": "stage_02_05",
+        "heroes": [
+          "hero_sr_02",
+          "hero_r_01",
+          "hero_r_03"
+        ],
+        "winner": "DEFENDER",
+        "rounds": 6,
+        "actualDead": 2,
+        "sequence": 14829
+      },
+      "missing": {
+        "noLoss": [
+          "stage_01_10",
+          "stage_02_04",
+          "stage_02_05",
+          "stage_02_06",
+          "stage_02_07",
+          "stage_02_08",
+          "stage_02_09",
+          "stage_02_10",
+          "stage_03_01",
+          "stage_03_02",
+          "stage_03_03",
+          "stage_03_04",
+          "stage_03_05",
+          "stage_03_06",
+          "stage_03_07",
+          "stage_03_08"
+        ],
+        "withinRounds": [
+          "stage_03_03",
+          "stage_03_05",
+          "stage_03_06",
+          "stage_03_07",
+          "stage_03_08"
+        ]
+      },
+      "uncleared": [
+        "stage_03_09",
+        "stage_03_10"
+      ]
+    },
+    "squad-tech-priority": {
+      "sequence": 15204,
+      "threeStars": 12,
+      "cleared": 22,
+      "owned": [
+        "hero_sr_02",
+        "hero_n_02",
+        "hero_r_01",
+        "hero_n_01"
+      ],
+      "attempts": {
+        "attempts": 74,
+        "withR02": 0,
+        "actualDead": 176,
+        "overflow": 68,
+        "wins": 67,
+        "winsWithDeaths": 55,
+        "winsWithOverflow": 2
+      },
+      "last": {
+        "stage": "stage_02_01",
+        "heroes": [
+          "hero_sr_02",
+          "hero_r_01",
+          "hero_n_01"
+        ],
+        "winner": "DEFENDER",
+        "rounds": 7,
+        "actualDead": 6,
+        "sequence": 15149
+      },
+      "missing": {
+        "noLoss": [
+          "stage_02_01",
+          "stage_02_04",
+          "stage_02_05",
+          "stage_02_06",
+          "stage_02_07",
+          "stage_02_08",
+          "stage_02_09",
+          "stage_02_10",
+          "stage_03_01",
+          "stage_03_02"
+        ],
+        "withinRounds": []
+      },
+      "uncleared": [
+        "stage_03_03",
+        "stage_03_04",
+        "stage_03_05",
+        "stage_03_06",
+        "stage_03_07",
+        "stage_03_08",
+        "stage_03_09",
+        "stage_03_10"
+      ]
+    }
+  },
+  "notVerified": "Seven-day gate failed. No full suite, long-term, live backend or device run."
+}

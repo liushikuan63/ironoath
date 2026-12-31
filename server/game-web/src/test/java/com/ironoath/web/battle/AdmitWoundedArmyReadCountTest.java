@@ -46,7 +46,7 @@ class AdmitWoundedArmyReadCountTest {
         ArmyState existing = mock(ArmyState.class);
         when(armies.findByPlayerId("defender-1")).thenReturn(Optional.of(existing));
 
-        ArmyState loaded = service.loadOrInsertArmy("defender-1");
+        ArmyState loaded = service.loadOrInsertArmy("defender-1", service.marchingArmyAt("defender-1", 1L));
 
         assertThat(loaded).as("已存在的档原样返回").isSameAs(existing);
         verify(armies, times(1)).findByPlayerId("defender-1");
@@ -59,11 +59,24 @@ class AdmitWoundedArmyReadCountTest {
     void missingArmyIsReadOnceAndInserted() {
         when(armies.findByPlayerId("defender-2")).thenReturn(Optional.empty());
 
-        ArmyState loaded = service.loadOrInsertArmy("defender-2");
+        when(armies.insertIfAbsent(org.mockito.ArgumentMatchers.eq("defender-2"),
+                org.mockito.ArgumentMatchers.any())).thenReturn(true);
+        ArmyState loaded = service.loadOrInsertArmy("defender-2", service.marchingArmyAt("defender-2", 1L));
 
         assertThat(loaded).as("没有档时给一份空的").isNotNull();
         verify(armies, times(1)).findByPlayerId("defender-2");
         verify(armies, times(1)).insertIfAbsent(org.mockito.ArgumentMatchers.eq("defender-2"),
                 org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    @DisplayName("模拟时缺档，提交时别人已建档，不用新档版本提交空的读副本")
+    void concurrentInsertDoesNotOverwriteAnotherArmy() {
+        when(armies.insertIfAbsent(org.mockito.ArgumentMatchers.eq("defender-3"),
+                org.mockito.ArgumentMatchers.any())).thenReturn(false);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                service.loadOrInsertArmy("defender-3", Optional.empty()))
+                .isInstanceOf(com.ironoath.core.army.ArmyVersionConflictException.class);
+        verify(armies, never()).versionOf("defender-3");
     }
 }

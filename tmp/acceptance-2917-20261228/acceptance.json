@@ -1,0 +1,122 @@
+{
+  "issue": 2917,
+  "title": "B18 新手引导任务面板布局回归",
+  "parent": "23fcc2371394f13ed79a39cebd51e3f7e19dc20f",
+  "owner": "01a2b91a-8c2c-7482-94ab-30a377dcbea6",
+  "turn": "01a2b91a-8cbd-7491-9db3-a6bf1e129421",
+  "time": "2026-12-28T04:56:23+08:00",
+  "production": [],
+  "sources": {
+    "client/tests/GuideViewLayout.test.ts": "a01e9f3c2dc2909c551c335e0a4c7064c780b67b3ebbd55e45a1ceeeabda376f"
+  },
+  "independent": {
+    "patch": "client/temp/qa-01a2b3f4/post-b09/navGuide.patch",
+    "sha": "2ddba493377f78601679b44b6621872e888488b4fc9f83345a8856c697ec18cf",
+    "include": "client/tests/GuideViewLayout.test.ts",
+    "before": "2bf85da5af6bfb3f7c76e1507236c12db188acd9d698598f16563b60b6a13247",
+    "red": {
+      "cmd": [
+        "D:/Java/nodejs/node20.13.0/node.exe",
+        "--require",
+        "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b91a\\2916\\joint\\client\\build-test\\tests\\_resourceNamesSetup.js",
+        "--test",
+        "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b91a\\2916\\joint\\client\\build-test\\tests\\GuideViewLayout.test.js"
+      ],
+      "cwd": "client",
+      "exit": 1,
+      "sha": "0ce8398cf220289820f7545da8aadcd1d1719bb2fdb14e5d1739dd14d192a8b5",
+      "counts": {
+        "tests": 72,
+        "pass": 63,
+        "fail": 9,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "head": "145219930a81d1f9591f91f06b07b923df6af24e",
+      "inputs": {
+        "client\\assets\\scripts\\scene\\BattlePlaybackView.ts": "128bd7b5863cf2d68f88a40ef83d595ff40605b46e935f1e6e93f0910e3602a3",
+        "client\\tests\\BattlePlaybackViewSpeed.test.ts": "6eb37947cc4dcd8406295569852e8dedd94c96507dbad26a31c28c8950479400"
+      },
+      "time": "2026-12-28T04:26:11+08:00"
+    },
+    "redNote": "原日志 inputs 为同轮回放路径。已核原 HEAD 至本格父提交间 GuideViewLayout、QuestPanelView、UiFont 无差异。"
+  },
+  "integration": {
+    "parent": "23fcc2371394f13ed79a39cebd51e3f7e19dc20f",
+    "sources": {
+      "client/tests/GuideViewLayout.test.ts": "a01e9f3c2dc2909c551c335e0a4c7064c780b67b3ebbd55e45a1ceeeabda376f",
+      "client/assets/scripts/scene/UiFont.ts": "c8f21e8dd6970950b169c55caa3633800371754f2e56eebda22503f454df2a22",
+      "client/assets/scripts/scene/QuestPanelView.ts": "79b37b7b29a1bc21feabdd77397bcda3fd7d56efa042b0659c90499006b9b6a6"
+    },
+    "logs": {
+      "strict": {
+        "cmd": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "client/node_modules/typescript/bin/tsc",
+          "-p",
+          "client/tsconfig.testcheck.json",
+          "--noEmit"
+        ],
+        "cwd": ".",
+        "exit": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts": {},
+        "head": "23fcc2371394f13ed79a39cebd51e3f7e19dc20f",
+        "inputs": {
+          "client\\assets\\scripts\\scene\\UiFont.ts": "c8f21e8dd6970950b169c55caa3633800371754f2e56eebda22503f454df2a22",
+          "client\\tests\\GuideViewLayout.test.ts": "a01e9f3c2dc2909c551c335e0a4c7064c780b67b3ebbd55e45a1ceeeabda376f"
+        },
+        "time": "2026-12-28T04:56:14+08:00"
+      },
+      "compile": {
+        "cmd": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "client/node_modules/typescript/bin/tsc",
+          "-p",
+          "client/tsconfig.test.json",
+          "--outDir",
+          "client\\temp\\qa-01a2b91a\\2917\\build-test"
+        ],
+        "cwd": ".",
+        "exit": 0,
+        "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts": {},
+        "head": "23fcc2371394f13ed79a39cebd51e3f7e19dc20f",
+        "inputs": {
+          "client\\assets\\scripts\\scene\\UiFont.ts": "c8f21e8dd6970950b169c55caa3633800371754f2e56eebda22503f454df2a22",
+          "client\\tests\\GuideViewLayout.test.ts": "a01e9f3c2dc2909c551c335e0a4c7064c780b67b3ebbd55e45a1ceeeabda376f"
+        },
+        "time": "2026-12-28T04:56:17+08:00"
+      },
+      "green": {
+        "cmd": [
+          "D:/Java/nodejs/node20.13.0/node.exe",
+          "--require",
+          "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b91a\\2917\\build-test\\tests\\_resourceNamesSetup.js",
+          "--test",
+          "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b91a\\2917\\build-test\\tests\\GuideViewLayout.test.js"
+        ],
+        "cwd": "client",
+        "exit": 0,
+        "sha": "a14839176cf368e21e19807c14e6ea676e6e3899048d7ae44d5a1de9c9651dee",
+        "counts": {
+          "tests": 72,
+          "pass": 72,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "head": "23fcc2371394f13ed79a39cebd51e3f7e19dc20f",
+        "inputs": {
+          "client\\assets\\scripts\\scene\\UiFont.ts": "c8f21e8dd6970950b169c55caa3633800371754f2e56eebda22503f454df2a22",
+          "client\\tests\\GuideViewLayout.test.ts": "a01e9f3c2dc2909c551c335e0a4c7064c780b67b3ebbd55e45a1ceeeabda376f"
+        },
+        "time": "2026-12-28T04:56:22+08:00"
+      }
+    }
+  },
+  "summary": "引导中的任务面板测试改用 UiFont 真实导出。原 72 项有 9 项报 capWidth is not defined，修后 72/72，跳过 0。严格类型检查与测试编译通过。",
+  "remaining": "本格仅测 VM 布局与交互，微信真机未验。"
+}

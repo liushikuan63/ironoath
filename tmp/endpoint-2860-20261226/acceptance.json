@@ -1,0 +1,358 @@
+{
+  "base": "d5af618cbf41c8e9e4d526625f2a5321a79aaa98",
+  "writer": "01a2b09b-c126-7641-82ef-8e9eb2eacd10",
+  "node": "v20.13.0",
+  "files": {
+    "scripts/lib/endpoint-paths.js": "9f84b9f9dad2e92bf3100043316af6bc5887d56b0df867d6faae6e1eef9c5d83",
+    "scripts/check.sh": "848a3133eecd1a63624534c823ee412518176871ac74011aff53a61796fa8213",
+    "tools/report-endpoint-probe-coverage.mjs": "eb5eb5e22f3dc025c8782a4710c204782e6b66aa41a7e6444c544ae3ec2d10f3",
+    "scripts/test-endpoint-paths.mjs": "acc8e90ca5be4152aa8de1de55e17cfde8b8f4e68b39f214827d4a458909ccfd"
+  },
+  "d2": {
+    "client/temp/qa-2846-01a2adf1/new-extra/06-perf-runtime/probe.log": "dd688f905b69e9864d4e45732eaf824c5e43a256c209eb53f0f1311a700bc496",
+    "client/temp/qa-2846-01a2adf1/new-extra/06-perf-runtime/result.json": "f1ab36525e3caf3c3c389a8e6c10822e31117d6b113d4416fa2d9e30fe29f030"
+  },
+  "original": {
+    "bound": 148,
+    "measured": 32
+  },
+  "offline": {
+    "server": 177,
+    "bound": 150,
+    "successResponses": 362,
+    "rejectedResponses": 0,
+    "newlyBound": [
+      "/pay/order",
+      "/quest/list"
+    ],
+    "addedSample": {
+      "path": "/quest/list",
+      "responses": 18,
+      "maxBytes": 6217,
+      "medianBytes": 6217,
+      "overBudget": false
+    },
+    "maxPayloadBytes": 20071,
+    "maxAllowed": 20480,
+    "measuredCount": 33,
+    "unmeasuredCount": 117,
+    "measured": [
+      "/activity/list",
+      "/alliance/list",
+      "/army/list",
+      "/bag/list",
+      "/battle/reports",
+      "/battlePass/status",
+      "/city/harvest-learning",
+      "/city/list",
+      "/gacha/pools",
+      "/gift/popup",
+      "/guide/script",
+      "/hero/list",
+      "/level-reward/list",
+      "/mail/list",
+      "/ops/app/version",
+      "/ops/track/batch",
+      "/player/frames",
+      "/player/power",
+      "/quest/list",
+      "/rally/policy",
+      "/resource/detail",
+      "/shop/list",
+      "/social/createPolicy",
+      "/social/helpRequests",
+      "/social/permissions",
+      "/social/reddot",
+      "/social/summary",
+      "/squad/list",
+      "/stage/list",
+      "/stamina",
+      "/world/marches",
+      "/world/reports",
+      "/world/viewport"
+    ],
+    "unmeasured": [
+      "/activity/claim",
+      "/alliance/applications",
+      "/alliance/apply",
+      "/alliance/create",
+      "/alliance/disband",
+      "/alliance/donate",
+      "/alliance/expand",
+      "/alliance/kick",
+      "/alliance/leave",
+      "/alliance/review",
+      "/alliance/setRole",
+      "/alliance/sync",
+      "/alliance/tech",
+      "/alliance/transfer",
+      "/army/autoTrain",
+      "/army/cancel",
+      "/army/collectTreated",
+      "/army/speedUp",
+      "/army/train",
+      "/army/treat",
+      "/army/treatSpeedUp",
+      "/battle/report",
+      "/battle/share",
+      "/battlePass/claim",
+      "/chat/list",
+      "/chat/send",
+      "/city/cancel",
+      "/city/collect",
+      "/city/pause",
+      "/city/resume",
+      "/city/speedUp",
+      "/city/upgrade",
+      "/equip/forge",
+      "/equip/instances",
+      "/gacha/draw",
+      "/gacha/history",
+      "/gacha/probability",
+      "/guide/progress",
+      "/hero/awaken",
+      "/hero/compose",
+      "/hero/equip",
+      "/hero/levelUp",
+      "/hero/lineup",
+      "/hero/skillUp",
+      "/hero/starUp",
+      "/item/openBatch",
+      "/item/use",
+      "/level-reward/claim",
+      "/mail/claimAll",
+      "/mail/read",
+      "/nation",
+      "/nation/appoint",
+      "/nation/capital/migrate",
+      "/nation/diplomacy",
+      "/nation/disband",
+      "/nation/found",
+      "/nation/join",
+      "/nation/leave",
+      "/nation/policy",
+      "/nation/policy/propose",
+      "/nation/policy/vote",
+      "/nation/relations",
+      "/nation/tech",
+      "/nation/tech/research",
+      "/nation/treasury",
+      "/nation/treasury/spend",
+      "/nation/war",
+      "/nation/war/cooldowns",
+      "/nation/war/declare",
+      "/nation/war/goal/claim",
+      "/notice/list",
+      "/ops/crash",
+      "/pay/card",
+      "/pay/card/claim",
+      "/pay/order",
+      "/player/frame",
+      "/quest/claim",
+      "/rally/alliance",
+      "/rally/cancel",
+      "/rally/join",
+      "/rally/list",
+      "/rally/nation",
+      "/rally/quit",
+      "/rally/squad",
+      "/rank/list",
+      "/rank/snapshot",
+      "/season/status",
+      "/shop/buy",
+      "/social/ackEvents",
+      "/social/block",
+      "/social/blocks",
+      "/social/follow",
+      "/social/follows",
+      "/social/help",
+      "/social/helpAll",
+      "/social/report",
+      "/social/unblock",
+      "/social/unfollow",
+      "/squad/create",
+      "/squad/disband",
+      "/squad/join",
+      "/squad/kick",
+      "/squad/leave",
+      "/squad/transfer",
+      "/stage/challenge",
+      "/stage/sweep",
+      "/stamina/buy",
+      "/tech/cancel",
+      "/tech/list",
+      "/tech/research",
+      "/tech/speedUp",
+      "/world/collectGather",
+      "/world/exile",
+      "/world/march",
+      "/world/recall",
+      "/world/scout",
+      "/world/searchTargets"
+    ],
+    "outsideBindings": [
+      "/player/init"
+    ]
+  },
+  "checks": {
+    "b16-red": {
+      "commands": {
+        "cases": {
+          "argv": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "--test",
+            "scripts/test-endpoint-paths.mjs"
+          ],
+          "exit": 1,
+          "expected": 0,
+          "sha256": "0a6a402b4b3551ea27751faac56a195f62c3c0a27e6460a0049000505337c21b",
+          "last": "# duration_ms 1927.7538"
+        },
+        "report": {
+          "argv": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "tools/report-endpoint-probe-coverage.mjs"
+          ],
+          "exit": 0,
+          "expected": 0,
+          "sha256": "70309f2c44919a3258a541c071c33ad859806e126a0408c7cb73cda58919a85d",
+          "last": "[probe-coverage] 绑定=148 有探针驱动=148 无探针驱动=0 本次量到=32 未量=116（其中无驱动=0）"
+        },
+        "bindings": {
+          "argv": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "scripts/check-endpoint-paths.js"
+          ],
+          "exit": 0,
+          "expected": 0,
+          "sha256": "07448eb58585bc7a29704b567aa363ac769c02fc8017a3c577678560abfd38a1",
+          "last": "[check-endpoint-paths] 客户端绑定的路径全部在服务端存在。"
+        },
+        "double": {
+          "argv": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "scripts/check-endpoint-paths.js",
+            "server/game-web/src/main/java",
+            "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b09b\\b16-red\\double.ts"
+          ],
+          "exit": 0,
+          "expected": 1,
+          "sha256": "a3ec667ba7329a9e34a90ff6445603f3036819d593cd1a3f5e719819920ad89b",
+          "last": "[check-endpoint-paths] 客户端绑定的路径全部在服务端存在。"
+        },
+        "template": {
+          "argv": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "scripts/check-endpoint-paths.js",
+            "server/game-web/src/main/java",
+            "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b09b\\b16-red\\template.ts"
+          ],
+          "exit": 0,
+          "expected": 1,
+          "sha256": "a3ec667ba7329a9e34a90ff6445603f3036819d593cd1a3f5e719819920ad89b",
+          "last": "[check-endpoint-paths] 客户端绑定的路径全部在服务端存在。"
+        }
+      },
+      "failed": [
+        "cases",
+        "double",
+        "double-reason",
+        "template",
+        "template-reason"
+      ]
+    },
+    "b16-green": {
+      "commands": {
+        "cases": {
+          "argv": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "--test",
+            "scripts/test-endpoint-paths.mjs"
+          ],
+          "exit": 0,
+          "expected": 0,
+          "sha256": "ed2d6446a202020cf5bf639448b74274f075a9b1befbe24a7eb05ec4c1f49563",
+          "last": "# duration_ms 1625.2137"
+        },
+        "report": {
+          "argv": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "tools/report-endpoint-probe-coverage.mjs"
+          ],
+          "exit": 0,
+          "expected": 0,
+          "sha256": "c9f4afd611fd7f3d12cccb8bf12686220d8f2371896bf352669806d2b3c9d021",
+          "last": "[probe-coverage] 绑定=150 有探针驱动=150 无探针驱动=0 本次量到=33 未量=117（其中无驱动=0）"
+        },
+        "bindings": {
+          "argv": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "scripts/check-endpoint-paths.js"
+          ],
+          "exit": 0,
+          "expected": 0,
+          "sha256": "539f150763a6dfe24b2d8a5ff57f22f093611bff95cd0f1411a80836e00a6e42",
+          "last": "[check-endpoint-paths] 客户端绑定的路径全部在服务端存在。"
+        },
+        "double": {
+          "argv": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "scripts/check-endpoint-paths.js",
+            "server/game-web/src/main/java",
+            "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b09b\\b16-green\\double.ts"
+          ],
+          "exit": 1,
+          "expected": 1,
+          "sha256": "d3c4a937b1b8cc3882c48ffee84a063c7c55e15b3365eb518a924e2444f1bbbe",
+          "last": "   先搜一遍领域层：这些能力常常是方法早就写好、控制器没挂。"
+        },
+        "template": {
+          "argv": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "scripts/check-endpoint-paths.js",
+            "server/game-web/src/main/java",
+            "D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-01a2b09b\\b16-green\\template.ts"
+          ],
+          "exit": 1,
+          "expected": 1,
+          "sha256": "847b301a3c875ad410f7ced5af1e5e378711fa07a4198c2b40c0daf4126e3bba",
+          "last": "   先搜一遍领域层：这些能力常常是方法早就写好、控制器没挂。"
+        },
+        "check-probe-endpoint-coverage": {
+          "argv": [
+            "C:/Program Files/Git/bin/bash.exe",
+            "scripts/check-probe-endpoint-coverage.sh"
+          ],
+          "exit": 0,
+          "expected": 0,
+          "sha256": "2a801af5a77160f6ef432dc770226a587ff9006d53138c5668dcae0fdfcd8e05",
+          "last": "[probe-endpoint-coverage] ✓ 无驱动的绑定路径 0 条，未超过上限 3 条；新加发送口必须带探针，否则这条会红"
+        },
+        "check-comment-endpoint-claims": {
+          "argv": [
+            "C:/Program Files/Git/bin/bash.exe",
+            "scripts/check-comment-endpoint-claims.sh"
+          ],
+          "exit": 0,
+          "expected": 0,
+          "sha256": "436743f956a48a93ca99fc7e14886f639e0878fd2092fcc6016a4b90d090e3b2",
+          "last": "[comment-endpoint-claims] ✓ 365 个文件、150 条绑定路径，没有任何注释断言「服务端没有」一个真的存在的端点"
+        },
+        "metrics": {
+          "argv": [
+            "D:/Java/nodejs/node20.13.0/node.exe",
+            "--test",
+            "tools/lib/response-body-metrics.test.mjs",
+            "tools/lib/playwright-response-body-metrics.test.mjs"
+          ],
+          "exit": 0,
+          "expected": 0,
+          "sha256": "6fd84a8e4b5e51b957b33b61f7462124044820493f33a0e5859e9324a906a76a",
+          "last": "# duration_ms 4503.0715"
+        }
+      },
+      "failed": []
+    }
+  },
+  "scope": "复用 d2 的成功样本，未重跑后端。静态探针路径匹配不能证明所有操作成功。"
+}

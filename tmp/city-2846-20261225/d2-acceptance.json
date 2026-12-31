@@ -1,0 +1,279 @@
+{
+  "task": "#2846",
+  "head": "d2a04e175650e1acbc23db80aa4fcea20525a999",
+  "branch": "codex/actionable-main-20261205",
+  "writer": "01a2adf1-5edd-72a0-90b0-b82febfde013",
+  "checkedUtc": "2026-12-25T21:10:07+00:00",
+  "status": "FAIL_PARTIAL",
+  "scope": "固定版本本机 QA。复用同版回执，仅补未启动项。运行时退出码统计包含夹具、跳过与部分覆盖。原批缺总回执。",
+  "inputs": {
+    "web": "5a412d42dbf90d523be79182a79a944a2c69538b28b25d1d84cdc24954942c89",
+    "served": "c89cfffbcf1cc4ca1faf923e92221480521ed9b09d8c3afb681e273ed2b024c4",
+    "webFiles": 340,
+    "assets": 627,
+    "jar": "bea8ea293158f04d25a5a53bcb90a178d5498f2e6f80b097f6a2db4deb6cf359",
+    "configs": 48
+  },
+  "artifactsVerified": {
+    "outputs": 408,
+    "specialArtifacts": 87,
+    "fixtureArtifacts": 37,
+    "layout": 423,
+    "interaction": 244,
+    "sheets": 3,
+    "review": 16,
+    "perf": 36,
+    "hud": 56
+  },
+  "runtime": {
+    "inventory": 109,
+    "excluded": [
+      "verify-label-fit-runtime.mjs",
+      "verify-devtools-runtime.mjs",
+      "verify-autotrain-batches-runtime.mjs",
+      "verify-loss-refill-runtime.mjs",
+      "verify-player-auto-refill-runtime.mjs",
+      "verify-player-auto-refill-ordinary-runtime.mjs",
+      "verify-repeat-march-runtime.mjs"
+    ],
+    "selected": 102,
+    "priorTerminal": 55,
+    "newOnce": {
+      "city": 9,
+      "extra": 32,
+      "army": 1,
+      "consumers": 1,
+      "ready": 1,
+      "viewport": 1
+    },
+    "first": {
+      "0": 95,
+      "1": 5,
+      "interrupted": 2
+    },
+    "firstExit1": [
+      "audio-runtime",
+      "chat-paging",
+      "chat-runtime",
+      "manual-heroes-runtime",
+      "war-real-battle"
+    ],
+    "historicalRetryExit": {
+      "audio-runtime": 0,
+      "chat-paging": 1,
+      "chat-runtime": 1
+    },
+    "includingHistoricalRetries": {
+      "0": 96,
+      "1": 4,
+      "interrupted": 2
+    },
+    "interrupted": {
+      "guide-player-runtime": "41 条 PASS，最后为首次主城升级受理。升到 2/3 级、HOLD、三选一滚动领取与跳过缺终态。",
+      "nation-rally-runtime": "仅启动行。授官前后权限、发起、人数、越权与取消均缺终态。"
+    },
+    "chat-paging": "23 项本地后端断言后，分页夹具申请 PORT+1 被 loopback.cjs 拒绝，游标未验。",
+    "chat-runtime": "20 过、9 失败。点击分享切到战报，探针未先回到社交页，首红 no-row:拉黑验证。",
+    "war-real-battle": {
+      "status": "PASS_OFFLINE_RECHECK",
+      "rawExit": 1,
+      "probeExit": 0,
+      "passed": 48,
+      "settled": true,
+      "before": 0,
+      "after": 78,
+      "applied": [
+        46,
+        32
+      ],
+      "minimum": 10,
+      "rank": 1,
+      "score": 13030,
+      "rejectedControls": 12,
+      "reason": "外层固定匹配 0 → 93 和 myValue=13104。按探针阈值及两笔已入账击杀核对。仅核到战报列表，缺逐关个人击杀重算与回放。"
+    },
+    "manual-heroes-runtime": {
+      "status": "PASS_OFFLINE_RECHECK",
+      "rawExit": 1,
+      "probeExit": 0,
+      "checks": 362,
+      "wrapperExpected": 364,
+      "rejectedControls": 1139,
+      "reason": "解锁和训练轮询各少一次。循环外 326 项顺序一致，50 项关键检查各一次。"
+    },
+    "coverageLimits": [
+      "城景缩放缺有城墙双塔和非主堡遮挡负控。装备四项 SKIP，抽卡、邮件过期、建国 UI 和国策投票等仍有缺口。",
+      "三榜空行，立绘及多建筑分支缺样本。科技、社交、邮件、分页等含注入或模拟应答。性能探针覆盖 32/148。",
+      "resource-order-roundtrip 仅内存写入段。stage-summary-runtime 无武将，挑战 A 支 0/8。stamina 满体力，购买请求 0。",
+      "分母外 label-fit 47 过、1 失败，原测与诊断均退出 1。另六项未核验。"
+    ],
+    "specials": "军队 18/18、五面板六池 120/120。流亡确认过期零写，二次确认成功一次，预读 36 次覆盖 256 块。",
+    "portCheck": {
+      "ports": 178,
+      "listening": 0
+    }
+  },
+  "city": {
+    "autoCamera1x": {
+      "views": 60,
+      "heights": [
+        360,
+        540,
+        600,
+        361,
+        390,
+        444,
+        462,
+        463,
+        480,
+        585
+      ],
+      "actions": {
+        "plate": 60,
+        "initial": 60,
+        "switch": 60,
+        "base": 60,
+        "guideHidden": 58,
+        "giftHidden": 2,
+        "frames": 180
+      },
+      "rejectedControls": 16,
+      "cityWrites": 0,
+      "limits": "内存服双侧新号、鼠标，隐藏引导与礼包。"
+    },
+    "zoomFixture": {
+      "cases": 14,
+      "exit": 1,
+      "red": {
+        "candidate-west-390-back": "回缩至 0.6583 后仍为手动镜头。选农田后兵营牌隐藏，原中心 (298,262) 命中详情背景 SelectionBarBackground，仍是农田。",
+        "candidate-east-479-base": "(806,302) 命中 LabelAnchor-28，期望 Grid-28。选中兵营，严格节点失败。"
+      }
+    },
+    "academy": "540、600 高的原楼脚取整命中同楼牌，原四点严格 2/4。另组四处改点后 150/150，保留原红。",
+    "CITY-ART-01–03": "目视三档五布局。主堡、城门、石阶与分叉道路可辨，无棋盘卡片。建筑 1/8/15/15/15，共 162 实例。360 高兵营、农田较依赖铭牌，样本无法确认全部光向或全格位。",
+    "CITY-ART-04": "450 正向、195 负向。目视北城兵营和主城、混合城墙旧址与墙面命中反馈。82 帧四角对照，54 帧逐字节相同，最大通道差 1。保留手动换选及严格节点失败。",
+    "CITY-ART-05": "HTTP/WS 夹具 57 状态、75 次点击、24 写、9 次预期拒绝、12 时钟。360 高箭场说明首屏裁切，拖 64 px 可见。模拟拒绝时待收割和未完成提示同屏。收割样本产出为空，比较基线已用锚点。",
+    "CITY-ART-06": {
+      "sizes": [
+        "960x640",
+        "900x360",
+        "960x360",
+        "960x540",
+        "960x600"
+      ],
+      "clicks": 50,
+      "states": 56,
+      "guard": "899 阻断，恢复 900 后消失",
+      "guide": "首步引导 30 次点击。提示 114 组比较，最小间隔 8 px。",
+      "review": "实看资源、队列、建造、兵营和主城详情、窄屏恢复、补结算提示消失与引导选仓库。客服与退款仅验定位。"
+    },
+    "CITY-ART-07": "三档五态彩灰对照 30 张。空地加号、升级进度与倒计时、待收割、已暂停与恢复、木材不足可分。360 彩图木材不足实有材字，彩色 OCR 14/15，灰度 15/15。",
+    "visualReview": "本线程及子任务对 Chromium 样本目视复核，保留原 visualReview=PENDING。微信、实机及全图人工签收未核验。",
+    "CITY-ART-08": {
+      "wechatLocalRelease": {
+        "fileCount": 345,
+        "firstPackageBytes": 3170797,
+        "totalPackageBytes": 7552945
+      },
+      "budgetBytes": [
+        4194304,
+        31457280
+      ],
+      "budgetMinusOneByteControlExit": [
+        1,
+        1
+      ],
+      "comparison": "Chromium + SwiftShader，41507d176 至 d2a04e175，AB/BA 三档共 12 组，3576 间隔，无超过 50 ms 的采样。",
+      "fpsAfter": [
+        59.984,
+        60.008
+      ],
+      "drawCallsMedian": "高 360/540/600，从 116 到 128/130/129。",
+      "bufferBytesMedian": "从 77927596 到 96824160/96826188/94466672。RGBA8 估计均为 28537664 字节。",
+      "limits": "本地预算通过。微信开发者工具未运行，ADB 连接 0，缺真机性能与微信实拍。"
+    }
+  },
+  "settings": {
+    "exit": 1,
+    "960x360": "末行与底栏重叠 42 px。按下隐私 (295,316) 切武将，署名 (665,316) 切地图。地图随后请求夹具未提供的 /world/viewport。",
+    "900x360": "重叠 16.875 px，说明被挡，中心点击生效。",
+    "960x540": "无重叠，中心点击生效。",
+    "controls": "对照采集退出 0，外层退出 1。原量具误查控制台警告。按 SettingsPanel.ts:131、GameBootstrap.ts 的 showHint 分支与实图复核，两档显示「请在微信小游戏内查看隐私政策」及署名页。"
+  },
+  "archivedGates": "同版 Web 340 文件，Cocos 原始码 36、封装退出 0、缺失 0。静态 10/2001/6/606。JUnit 归档 427 份 4312 项，离线补核六份嵌套报告共 433 份、4355 项，客户端 2001 通过。",
+  "separate": "033a49de 的 zoom-02、cityart、economy 与 ed96d27d 的重启读回均单列。",
+  "qaRoot": "client/temp/qa-2846-01a2adf1",
+  "archiveRoot": "D:/tmp/iron-oath-run-20261225",
+  "receipts": {
+    "client/temp/qa-2846-01a2adf1": {
+      "ledger.json": "b6b1c5af8629262163b75e9c9c7517c8fb2db2dc84ab247eef13d0c9794835fe",
+      "takeover.json": "88b378bbe9fbf23cc93148c646d2aedec45a93bedd4fa7c0f41aca8cb1573158",
+      "war-recheck.json": "8c22273195c1ab3da6594b1df5a8eeb3e7ba0beac8618046b6a950dfc6904b8c",
+      "hud-d2/receipt.json": "97a4d36569db8f81ed41f4589b259ebd7f37e74ba100bd5bd0b7fca1cc928e59",
+      "settings-d2/receipt.json": "cf7d0ba5c85874a2bee1726f5deb9b7830991c9e25ca52f491016035be92ed8b",
+      "row-click/receipt.json": "4ceae6874bbc0a4515a9d7e47654bc91f7254a600c8631e53d183e05b27f0f95",
+      "row-control/receipt.json": "96254ca9b4e82d844529b55f540fca4f9afe7cd980e3293b0e2f6adca8d9b09d",
+      "new-city/receipt.json": "27d0d12d1ce36d398a803d98dd70e25df8322ac53bdea1a7c1195945b13d85d7",
+      "new-extra/receipt.json": "55e5823e34c6802e074516689aaf2ebdf571dca17be061bcfd80d115944c098b",
+      "new-army/receipt.json": "aab27d6d22515c3a12a4c9018550b667259a79c0cda9ef15bf789abb1d8c1791",
+      "new-consumers/receipt.json": "d0554daf9d0afce3dbf498261e50599a7d69f65ca9021978eed79804e3009684",
+      "new-ready/receipt.json": "ea788f6c3f14398fcc21d4e7528f0609f10715850af24dfe69341fabf93268c7",
+      "new-viewport/receipt.json": "d9b1e3d42a5aea74069d8400e35f079ebf444ed83b30850945e5d147a2350322"
+    },
+    "D:/tmp/iron-oath-run-20261225": {
+      "resume-01a2aaa8/broad/inventory.json": "bfbd79c5908a01073746c386bff4649870955e3453376485ca1572ea10b1ddfa",
+      "resume-01a2aaa8/academy/audit.json": "50e5d396276f65ecaf494e40ca23a619986bcff7b4914e9c68d17e7595791e3b",
+      "resume-01a2aaa8/layout/summary-1.json": "7c21a8f1de7b155a9da7503f9fae7318e650c7553153b7f181e6da92ecd5065c",
+      "resume-01a2aaa8/interaction/review02/summary.json": "4a2fc2876a45fec3613a6169211f994b90fb641e97a3ccb3e411b35c5d7bc1d8",
+      "resume-01a2aaa8/states/acceptance.json": "71aa2e7d03366aaeabd166c707e1272094035f41d9385e3ea6f55cb00cfd115c",
+      "resume-01a2aaa8/economy/verified-20261225T010233211054Z.json": "45c526c4537b1ce270dc128fc9cb2d1600df87a610d6f5d600c38608fa54ca4e",
+      "resume-01a2aaa8/wechat/run-d2a04e175650-c89cfffbcf1c/verify-20261225T005739-645212Z/receipt.json": "c0c7758319b5ed32dfc48229c9229b9dbf96a7aa2830db87e910c14e7fc05f3a",
+      "resume-01a2aad1/art_gates/audit.json": "cb63e0d9784258d720c85ff8a4dfd0e57f57be653f75796bf3d518a82343a5e2",
+      "resume-01a2aad1/unit_bind/audit.json": "97ce124048793b7e32908bda0ca296923fcf9690ae34d06cda2196ae6cfff614",
+      "resume-01a2aad1/static_full/check-01/result.json": "ac2fb95f5c2482b7157e53f997b0a07b3c8075e964e6fc629fba1ca2078dab3c",
+      "resume-01a2aad1/city_legal/audit.json": "d2ced6f5a70a97568b1b5b8d2fe790ce671f60ce9df09665fc66817dcec155d9",
+      "resume-01a2aad1/nodetaps/strict-01/result.json": "05be888f69e0662c7a6f5d111f06b51e709eda668cd3d290bebf8226de149bdc",
+      "resume-01a2aad1/zoom_browser/dtest-01/receipt.json": "0ffd03f0f31f97833c3e3cf4958f274a5da8770f066e43c77a0566dabbe3856c",
+      "resume-01a2aad1/heroes_count/receipt.json": "41f9629d8ca18a403ae19c41b52c168da96e8bd7bdc3ace64a0c9697f31c956b",
+      "resume-01a2aad1/outside_set/audit.json": "e077806cfb625e138d61f946746eadda382641243bb8ef29cfa93ac241ff93c0",
+      "resume-01a2aad1/tower_entry/acceptance-local-01.json": "60a9e215256b1479f9f72fd749bd5b9b350e591bc759b3e6f71193ed81607a58",
+      "resume-01a2ad8b/perf/baseline-01/acceptance.json": "4be9c216f8b15f13bc6c6fe69ba33b8a4bf42a3f088b8b39734b85a49233782f"
+    }
+  },
+  "visualSamples": {
+    "client/temp/qa-2846-01a2adf1": {
+      "settings-d2/960x360/settings.png": "fb9d00afb60fbff38d8a2f2234cbbc5cd4f73e78148885c753f2b69b117d2806",
+      "settings-d2/900x360/settings.png": "47dc1377bb3e5db60bf2d59b296bf9a98dc212a8a35a2f4ef0bc8026201f3d32",
+      "settings-d2/960x540/settings.png": "0e4fa29d0f300c99dacbabae3ec7a7bf14fe4da3a4f96e7602c413c8917e1f12",
+      "row-click/960x360/row-privacy-up.png": "1d6a704c7c0d929c420967e5fbe398d3f9e3feb7e2d7074b23dd3658f28cd4c0",
+      "row-click/960x360/row-credits-up.png": "d18e374018c289ec8797546f57f3862176cadd23bf8da274c6517cd75402fdda",
+      "row-control/900x360/row-privacy-up.png": "21f765afc58d61fdfded5960a605c546dcb1b983286ad15edf83c47aef8b01bf",
+      "row-control/900x360/row-credits-up.png": "edc5a142a681e9d271dab3bead87c40a08214041c63ebe7f0567b35bc39a1174",
+      "row-control/960x540/row-privacy-up.png": "f0b3e5945e54e41b16ef3a584da8815651961eb2f117a3299f84cc6b64766ebb",
+      "row-control/960x540/row-credits-up.png": "a2bbe8941f09cf4547b8c246cf9384f426894eb1cfe1403f86b2e05ef0fb256e",
+      "hud-d2/960x640/initial.png": "30714c34dcc3abf087703b34401a8df499f3b02929c4fce44282d0a00f2560d7",
+      "hud-d2/900x360/barracks.png": "4782c0cd90dd150ee424c574b5f418e00d1ff18b49365889c11890f1b9c6aec5",
+      "hud-d2/900x360/queue.png": "e8144c98f299286f1d9f4c321bc94b0cf709e5dbf6429a159ca15c43ef381a41",
+      "hud-d2/900x360/guard-899.png": "8cc7c89d36cab82a841df771ecc4827f3d3eac8eae421d06b743c01671b0294a",
+      "hud-d2/900x360/guard-cleared.png": "2aaf318a1110862752ea2469d7e2e4910aea85d076806774a066df0199b933dd",
+      "hud-d2/960x360/build.png": "712f02c44caf355486b42341147566046d6f427de18de17248fb8e74e888ecbe",
+      "hud-d2/960x540/main.png": "c75f032fa697e7436ff25a84078d2733a39cabcfab4b631da46d7adf6b80579f",
+      "hud-d2/960x600/expanded.png": "1e580184e38366fe2683e58dc4a485248c09c0997ae95876c58e7ca15b40b488"
+    },
+    "D:/tmp/iron-oath-run-20261225": {
+      "resume-01a2aad1/zoom_browser/dtest-01/candidate-west-390-back/after-barracks.png": "eeff4ce6c21fbf262f813b93d729105d55ddd1ed307e7dfe702bf76bf52a6e05",
+      "resume-01a2aad1/zoom_browser/dtest-01/candidate-east-479-base/after-barracks.png": "645a4cc1cdefffe7d83915364ea1dbe0f22212039e93f8fcbd02a2a366cc2990",
+      "resume-01a2aaa8/interaction/final-interactions-01/run-20261225-005446-449229Z/hints/360/all-selected.png": "9a658c6174a446d36d850ea1db5c42595e37ad19e3608680fbebb2c059aa47e6",
+      "resume-01a2aaa8/interaction/final-interactions-01/run-20261225-005446-449229Z/hints/360/all-selected-expired.png": "57a9220d1f18b0b224846ed9ab41ba36e8000e1a41de57da4039c39e7d87cd70",
+      "resume-01a2aaa8/interaction/final-interactions-01/run-20261225-005446-449229Z/guided-clicks/540/hit-warehouse-plate.png": "b9f2133511303cc80fb6320f9af94da44b5cba19140d15ccc133edefd57001ce",
+      "resume-01a2aaa8/interaction/final-interactions-01/run-20261225-005446-449229Z/actions/360/collect-rejected.png": "7142e11f0601905d59bda1336ab96ced15b1e6d54015927f87e4aaec73976776",
+      "resume-01a2aaa8/interaction/final-interactions-01/run-20261225-005446-449229Z/actions/540/picker.png": "bd327e1a584548697c2063f1c9c1b0e6b89a2b0a8acc6489f27d65cb66086db9",
+      "resume-01a2aaa8/interaction/final-interactions-01/run-20261225-005446-449229Z/actions/600/collect.png": "ac33f45fc57b5452bfa47bd1290606e0d89d3b3f2a38290b774de6745c21dbd3",
+      "resume-01a2aaa8/interaction/final-interactions-01/run-20261225-005446-449229Z/hints/600/upgrade-visible.png": "637f7485f2f830c4c7ba19d3c80f04d3f749a22a6d1dbfd89e08929860859119",
+      "resume-01a2aaa8/states/review.png": "e04b0536f407b6eff18c8c5f78f93b8591c2eb56005c41655e80ffbd3aec7435",
+      "resume-01a2aaa8/interaction/review02/contact.png": "2ca7ea46d82df9dc66c672aadf4933841f09e005f16422ac61f9527af1875ef6",
+      "resume-01a2aaa8/interaction/scroll02/360/picker-scrolled.png": "d8b3e1e70372d58732741add89d43b0ff818c52619382467dd9d85f962584c20",
+      "resume-01a2aaa8/layout/detail-1/gate-stair.png": "b14ff1ad299c3da13f3809febbd0860b68ab37c77e1de2e9d21a3e11a1a409e0"
+    }
+  }
+}

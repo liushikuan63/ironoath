@@ -1,0 +1,5160 @@
+{
+  "startedAtUtc": "2026-12-23T22:50:35.918Z",
+  "sourceHead": "9418deb2ec7cd6b2dde6c549d72c06127a01b7a7",
+  "artifactHead": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+  "checkoutHead": "9418deb2ec7cd6b2dde6c549d72c06127a01b7a7",
+  "sourceInputs": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "19de83b85eee3beec64e5a39a53be9d14deb6a34f9d7e04e33ecee011d9252b0",
+    "client/assets/scripts/scene/CityPanelView.ts": "eeb113252126c52df0493a87b96a50615cdcbb29352ef8ea6c20a2c473752a3c",
+    "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+    "client/assets/scripts/scene/GameBootstrap.ts": "a466c729dbce368ad9cc315b342a0c4af987b9d06ea3f1c879cfe93f521f2b94",
+    "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+    "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+    "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+    "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+  },
+  "build": {
+    "wrapperExit": 0,
+    "cocosRawExit": 36,
+    "missingOrInvalid": 0,
+    "inputDrift": false
+  },
+  "frozenWeb": {
+    "path": "..\\ironoath-layout-01a28c8e\\build-a16\\client\\build\\web-mobile",
+    "fileCount": 340,
+    "manifestSha256": "6116182717e867a9d24fb2ea328f90be7e16a63e9a89e92c7e3cb4822cef9324",
+    "sourceInputs": {
+      "client/assets/scripts/game/city/CitySceneAnchors.ts": "19de83b85eee3beec64e5a39a53be9d14deb6a34f9d7e04e33ecee011d9252b0",
+      "client/assets/scripts/scene/CityPanelView.ts": "eeb113252126c52df0493a87b96a50615cdcbb29352ef8ea6c20a2c473752a3c",
+      "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+      "client/assets/scripts/scene/GameBootstrap.ts": "a466c729dbce368ad9cc315b342a0c4af987b9d06ea3f1c879cfe93f521f2b94",
+      "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+      "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+      "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+      "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+    }
+  },
+  "runnerSha256": "e3e4810e46e7f070b7fb6b962bce58621050c67606662616a975e2a21bf7e085",
+  "originalHash": "0b1c7353cdb12ac2b400c9149e5e0389817f646b0b544c317c691d8d913c4f4c",
+  "bundle": [
+    {
+      "Path": "index.html",
+      "Hash": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC"
+    },
+    {
+      "Path": "application.js",
+      "Hash": "359F85DD922E2568AA991AF95A5C356A0102042C8918252987BFBD37F2153EB2"
+    },
+    {
+      "Path": "assets/main/index.js",
+      "Hash": "830FA6D237D152F6458D3B5CE2B2682EF6409639E4124C8F74BC315F14729B1A"
+    },
+    {
+      "Path": "assets/main/config.json",
+      "Hash": "2056597CA3397EA841EAE37084BA5465DAC8587251B19C0EA2700AB477ADB85A"
+    },
+    {
+      "Path": "assets/resources/config.json",
+      "Hash": "10F583F83EE8B0FC962DC1F2FF463249AE9E4CF31DA7E397B042B8A6C741A202"
+    },
+    {
+      "Path": "assets/internal/config.json",
+      "Hash": "ED5FE4286AC7CCC8BC08188296502480F98CF956E74DC04780AFA9B58FC60385"
+    }
+  ],
+  "runtime": {
+    "node": "v20.13.0",
+    "browser": "Playwright Chromium headless",
+    "playwright": "root package lock 1.63.0",
+    "chromium": "153.0.8010.12"
+  },
+  "viewport": {
+    "width": 960,
+    "height": 360
+  },
+  "cameraDefaultZoom": {
+    "expected": 0.6,
+    "actual": 0.6,
+    "logicalHeight": 360,
+    "viewport": {
+      "width": 960,
+      "height": 360
+    }
+  },
+  "fixture": {
+    "playerId": "Pb8acddb72f1a4558a2136290d347bd68",
+    "deviceId": "layout-4d1bae71-2ea5-4ae2-85a3-27a0c223165f",
+    "profile": "test",
+    "backingStore": "in-memory repositories",
+    "layout": "partial",
+    "sourceSnapshot": "tmp\\city-art02-layouts-20261215-run02\\partial.actual.json",
+    "sourceSnapshotSha256": "eb6f87e4dbd5b549bbe5d66356e51d431621f7e2d06d7c5e75aa76fdf45a5bb5",
+    "emptyBuildGrid": {
+      "gridX": 1,
+      "gridY": 2,
+      "index": 13,
+      "nodeName": "Grid-13"
+    },
+    "backend": "isolated local HTTP/WebSocket response fixture derived from test-profile in-memory snapshot",
+    "realBackendReached": false,
+    "realPlayerDatabase": false,
+    "wechatNative": "NO_RUN"
+  },
+  "writes": [
+    {
+      "scenario": "collect",
+      "endpoint": "/city/collect",
+      "body": {
+        "buildingId": "bld_d347bd68_barracks",
+        "requestId": "req-1798066239669-3"
+      },
+      "before": {
+        "balances": {
+          "WOOD": 13996,
+          "STONE": 14196,
+          "IRON": 9706,
+          "GRAIN": 30007,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 1,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "UPGRADING",
+            "level": 1
+          }
+        ]
+      },
+      "response": {
+        "code": 0,
+        "msg": "",
+        "data": {
+          "collected": [
+            {
+              "id": "bld_d347bd68_barracks",
+              "configId": "barracks",
+              "name": "兵营",
+              "level": 2,
+              "gridX": 0,
+              "gridY": 2,
+              "status": "IDLE",
+              "finishAt": null,
+              "remainingSeconds": 0,
+              "progress": 10000,
+              "startedAt": 0,
+              "totalSeconds": 0,
+              "helpCount": 0
+            }
+          ],
+          "output": [],
+          "serverNow": 1797711364000
+        },
+        "traceId": "city-art05-isolated-fixture",
+        "serverNow": 1797711364000,
+        "detail": null
+      },
+      "after": {
+        "balances": {
+          "WOOD": 13996,
+          "STONE": 14196,
+          "IRON": 9706,
+          "GRAIN": 30007,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 2
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "upgrade-visible",
+      "endpoint": "/city/upgrade",
+      "body": {
+        "configId": "barracks",
+        "gridX": null,
+        "gridY": null,
+        "requestId": "req-1798066239819-4"
+      },
+      "before": {
+        "balances": {
+          "WOOD": 13996,
+          "STONE": 14196,
+          "IRON": 9706,
+          "GRAIN": 30007,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 2
+          }
+        ]
+      },
+      "response": {
+        "code": 0,
+        "msg": "",
+        "data": {
+          "buildingId": "bld_d347bd68_barracks",
+          "level": 3,
+          "finishAt": 1797711404000,
+          "cost": [
+            {
+              "type": "WOOD",
+              "amount": 800
+            },
+            {
+              "type": "STONE",
+              "amount": 400
+            },
+            {
+              "type": "IRON",
+              "amount": 200
+            }
+          ],
+          "powerDelta": 11
+        },
+        "traceId": "city-art05-isolated-fixture",
+        "serverNow": 1797711364000,
+        "detail": null
+      },
+      "after": {
+        "balances": {
+          "WOOD": 13196,
+          "STONE": 13796,
+          "IRON": 9506,
+          "GRAIN": 30007,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 1,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "UPGRADING",
+            "level": 2
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "all-closed",
+      "endpoint": "/city/collect",
+      "body": {
+        "buildingId": null,
+        "requestId": "req-1798066243052-3"
+      },
+      "before": {
+        "balances": {
+          "WOOD": 13996,
+          "STONE": 14196,
+          "IRON": 9706,
+          "GRAIN": 30007,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 1
+          }
+        ]
+      },
+      "response": {
+        "code": 0,
+        "msg": "",
+        "data": {
+          "collected": [],
+          "output": [
+            {
+              "type": "WOOD",
+              "amount": 8765
+            },
+            {
+              "type": "STONE",
+              "amount": 6543
+            },
+            {
+              "type": "IRON",
+              "amount": 4321
+            },
+            {
+              "type": "GRAIN",
+              "amount": 12345
+            }
+          ],
+          "serverNow": 1797711364000
+        },
+        "traceId": "city-art05-isolated-fixture",
+        "serverNow": 1797711364000,
+        "detail": null
+      },
+      "after": {
+        "balances": {
+          "WOOD": 22761,
+          "STONE": 20739,
+          "IRON": 14027,
+          "GRAIN": 42352,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 1
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "all-selected",
+      "endpoint": "/city/collect",
+      "body": {
+        "buildingId": null,
+        "requestId": "req-1798066249236-3"
+      },
+      "before": {
+        "balances": {
+          "WOOD": 13996,
+          "STONE": 14196,
+          "IRON": 9706,
+          "GRAIN": 30007,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 1
+          }
+        ]
+      },
+      "response": {
+        "code": 0,
+        "msg": "",
+        "data": {
+          "collected": [],
+          "output": [
+            {
+              "type": "WOOD",
+              "amount": 8765
+            },
+            {
+              "type": "STONE",
+              "amount": 6543
+            },
+            {
+              "type": "IRON",
+              "amount": 4321
+            },
+            {
+              "type": "GRAIN",
+              "amount": 12345
+            }
+          ],
+          "serverNow": 1797711364000
+        },
+        "traceId": "city-art05-isolated-fixture",
+        "serverNow": 1797711364000,
+        "detail": null
+      },
+      "after": {
+        "balances": {
+          "WOOD": 22761,
+          "STONE": 20739,
+          "IRON": 14027,
+          "GRAIN": 42352,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 1
+          }
+        ]
+      }
+    }
+  ],
+  "apiRequests": [
+    {
+      "scenario": "initial",
+      "method": "POST",
+      "path": "/ops/app/version",
+      "body": {
+        "clientVersion": "1.0.0",
+        "playerId": null
+      }
+    },
+    {
+      "scenario": "initial",
+      "method": "POST",
+      "path": "/player/init",
+      "body": {
+        "requestId": "req-1798066238984-2",
+        "deviceId": "layout-4d1bae71-2ea5-4ae2-85a3-27a0c223165f",
+        "nickName": "无名君主",
+        "clientTime": 1798066238984,
+        "wxCode": ""
+      }
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/city/list",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/army/list",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/hero/list",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/bag/list",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/resource/detail",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/stage/list",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/stamina",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/social/summary",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/player/power",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/world/marches",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/quest/list",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/social/reddot",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/battle/reports",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/gift/popup",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/battle/reports",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/world/reports",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/city/list",
+      "body": null
+    },
+    {
+      "scenario": "initial",
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null
+    },
+    {
+      "scenario": "collect",
+      "method": "POST",
+      "path": "/city/collect",
+      "body": {
+        "buildingId": "bld_d347bd68_barracks",
+        "requestId": "req-1798066239669-3"
+      }
+    },
+    {
+      "scenario": "collect",
+      "method": "GET",
+      "path": "/city/list",
+      "body": null
+    },
+    {
+      "scenario": "collect",
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null
+    },
+    {
+      "scenario": "collect",
+      "method": "GET",
+      "path": "/resource/detail",
+      "body": null
+    },
+    {
+      "scenario": "collect",
+      "method": "GET",
+      "path": "/social/reddot",
+      "body": null
+    },
+    {
+      "scenario": "upgrade-visible",
+      "method": "POST",
+      "path": "/city/upgrade",
+      "body": {
+        "configId": "barracks",
+        "gridX": null,
+        "gridY": null,
+        "requestId": "req-1798066239819-4"
+      }
+    },
+    {
+      "scenario": "upgrade-visible",
+      "method": "GET",
+      "path": "/city/list",
+      "body": null
+    },
+    {
+      "scenario": "upgrade-visible",
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null
+    },
+    {
+      "scenario": "upgrade-visible",
+      "method": "GET",
+      "path": "/player/power",
+      "body": null
+    },
+    {
+      "scenario": "upgrade-visible",
+      "method": "GET",
+      "path": "/social/reddot",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "POST",
+      "path": "/ops/app/version",
+      "body": {
+        "clientVersion": "1.0.0",
+        "playerId": null
+      }
+    },
+    {
+      "scenario": "all-closed",
+      "method": "POST",
+      "path": "/player/init",
+      "body": {
+        "requestId": "req-1798066242730-2",
+        "deviceId": "layout-4d1bae71-2ea5-4ae2-85a3-27a0c223165f",
+        "nickName": "无名君主",
+        "clientTime": 1798066242730,
+        "wxCode": ""
+      }
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/city/list",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/army/list",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/hero/list",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/bag/list",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/resource/detail",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/stage/list",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/stamina",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/social/summary",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/player/power",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/world/marches",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/quest/list",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/social/reddot",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/battle/reports",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/gift/popup",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/battle/reports",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/world/reports",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/city/list",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "POST",
+      "path": "/city/collect",
+      "body": {
+        "buildingId": null,
+        "requestId": "req-1798066243052-3"
+      }
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/city/list",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/resource/detail",
+      "body": null
+    },
+    {
+      "scenario": "all-closed",
+      "method": "GET",
+      "path": "/social/reddot",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "POST",
+      "path": "/ops/app/version",
+      "body": {
+        "clientVersion": "1.0.0",
+        "playerId": null
+      }
+    },
+    {
+      "scenario": "all-selected",
+      "method": "POST",
+      "path": "/player/init",
+      "body": {
+        "requestId": "req-1798066248514-2",
+        "deviceId": "layout-4d1bae71-2ea5-4ae2-85a3-27a0c223165f",
+        "nickName": "无名君主",
+        "clientTime": 1798066248514,
+        "wxCode": ""
+      }
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/city/list",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/army/list",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/hero/list",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/bag/list",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/resource/detail",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/stage/list",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/stamina",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/social/summary",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/player/power",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/world/marches",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/quest/list",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/social/reddot",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/battle/reports",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/gift/popup",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/battle/reports",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/world/reports",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/city/list",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "POST",
+      "path": "/city/collect",
+      "body": {
+        "buildingId": null,
+        "requestId": "req-1798066249236-3"
+      }
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/city/list",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/resource/detail",
+      "body": null
+    },
+    {
+      "scenario": "all-selected",
+      "method": "GET",
+      "path": "/social/reddot",
+      "body": null
+    }
+  ],
+  "apiResponses": [
+    {
+      "method": "POST",
+      "path": "/ops/app/version",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "POST",
+      "path": "/player/init",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/army/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/gift/popup",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/world/reports",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "POST",
+      "path": "/city/collect",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "POST",
+      "path": "/city/upgrade",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/player/power",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "POST",
+      "path": "/ops/app/version",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "POST",
+      "path": "/player/init",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/army/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/gift/popup",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/world/reports",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "POST",
+      "path": "/city/collect",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "POST",
+      "path": "/ops/app/version",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "POST",
+      "path": "/player/init",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/army/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/gift/popup",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/world/reports",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "POST",
+      "path": "/city/collect",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "status": 200,
+      "code": 0,
+      "message": ""
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot",
+      "status": 200,
+      "code": 19001,
+      "fixture": "not provided"
+    }
+  ],
+  "actions": [
+    {
+      "name": "dismissOfflineReport",
+      "visibleBefore": true,
+      "click": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "离线汇总知道了",
+        "x": 480,
+        "y": 246,
+        "engine": {
+          "x": 480,
+          "y": 114
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 480,
+              "y": 114
+            },
+            "css": {
+              "x": 480,
+              "y": 246
+            },
+            "roundTripDrift": 5.684341886080802e-14,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "visibleAfter": false,
+      "screenshotBefore": "00-offline-report-01-before-dismiss.png",
+      "screenshotAfter": "00-offline-report-01-dismissed.png"
+    },
+    {
+      "name": "Grid-12",
+      "within": "CityGrid",
+      "armed": {
+        "found": true,
+        "active": true,
+        "activeInHierarchy": true,
+        "hasTouchStart": true,
+        "node": "Grid-12",
+        "uuid": "Node.945"
+      },
+      "result": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "Grid-12",
+        "x": 406.272,
+        "y": 121.63200000000003,
+        "engine": {
+          "x": 406.272,
+          "y": 238.36799999999997
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 406.272,
+              "y": 238.36799999999997
+            },
+            "css": {
+              "x": 406.272,
+              "y": 121.63200000000003
+            },
+            "roundTripDrift": 5.684341886080802e-14,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "before": {
+        "panel": "city",
+        "status": null,
+        "countdown": null,
+        "progress": null,
+        "upgrading": false,
+        "paused": false,
+        "collectable": false,
+        "title": "点击建筑查看详情",
+        "selectedStatus": "点建筑查看详情，或点「建造」放置新建筑",
+        "message": "",
+        "selectedId": null,
+        "buildMode": false,
+        "buildPickerActive": false,
+        "rowStatus": "UPGRADING",
+        "targetNameplateVisible": true,
+        "targetPlate": {
+          "x": -122.88,
+          "y": 77.28,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997
+        },
+        "targetBounds": {
+          "left": -83.37799999999999,
+          "right": -44.877999999999986,
+          "bottom": 44.86799999999994,
+          "top": 55.86799999999994
+        },
+        "detailBuildButton": {
+          "active": true,
+          "activeInHierarchy": true,
+          "hasTouchStart": true,
+          "position": {
+            "x": -380,
+            "y": 13
+          },
+          "size": {
+            "width": 132,
+            "height": 34
+          },
+          "caption": "建造"
+        },
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "consoleErrors": []
+      },
+      "after": {
+        "panel": "city",
+        "status": "已完成，待收割",
+        "countdown": "可收割",
+        "progress": "99%",
+        "upgrading": true,
+        "paused": false,
+        "collectable": true,
+        "title": "兵营 Lv1",
+        "selectedStatus": "已完成，待收割",
+        "message": "",
+        "selectedId": "bld_d347bd68_barracks",
+        "buildMode": false,
+        "buildPickerActive": false,
+        "rowStatus": "UPGRADING",
+        "targetNameplateVisible": true,
+        "targetPlate": {
+          "x": -122.88,
+          "y": 77.28,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997
+        },
+        "targetBounds": {
+          "left": -83.37799999999999,
+          "right": -44.877999999999986,
+          "bottom": 44.86799999999994,
+          "top": 55.86799999999994
+        },
+        "detailBuildButton": {
+          "active": true,
+          "activeInHierarchy": true,
+          "hasTouchStart": true,
+          "position": {
+            "x": 46,
+            "y": 17
+          },
+          "size": {
+            "width": 132,
+            "height": 34
+          },
+          "caption": "建造"
+        },
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "consoleErrors": []
+      },
+      "touchEvents": []
+    },
+    {
+      "name": "DetailCollectButton",
+      "within": "city",
+      "armed": {
+        "found": true,
+        "active": true,
+        "activeInHierarchy": true,
+        "hasTouchStart": true,
+        "node": "DetailCollectButton",
+        "uuid": "Node.1158"
+      },
+      "result": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "DetailCollectButton",
+        "x": 480.99999999999994,
+        "y": 266,
+        "engine": {
+          "x": 480.99999999999994,
+          "y": 94
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 480.99999999999994,
+              "y": 94
+            },
+            "css": {
+              "x": 480.99999999999994,
+              "y": 266
+            },
+            "roundTripDrift": 1.1368683772161603e-13,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "before": {
+        "panel": "city",
+        "status": "已完成，待收割",
+        "countdown": "可收割",
+        "progress": "99%",
+        "upgrading": true,
+        "paused": false,
+        "collectable": true,
+        "title": "兵营 Lv1",
+        "selectedStatus": "已完成，待收割",
+        "message": "",
+        "selectedId": "bld_d347bd68_barracks",
+        "buildMode": false,
+        "buildPickerActive": false,
+        "rowStatus": "UPGRADING",
+        "targetNameplateVisible": true,
+        "targetPlate": {
+          "x": -122.88,
+          "y": 77.28,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997
+        },
+        "targetBounds": {
+          "left": -83.37799999999999,
+          "right": -44.877999999999986,
+          "bottom": 44.86799999999994,
+          "top": 55.86799999999994
+        },
+        "detailBuildButton": {
+          "active": true,
+          "activeInHierarchy": true,
+          "hasTouchStart": true,
+          "position": {
+            "x": 46,
+            "y": 17
+          },
+          "size": {
+            "width": 132,
+            "height": 34
+          },
+          "caption": "建造"
+        },
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "consoleErrors": []
+      },
+      "after": {
+        "panel": "city",
+        "status": "空闲",
+        "countdown": null,
+        "progress": null,
+        "upgrading": false,
+        "paused": false,
+        "collectable": false,
+        "title": "兵营 Lv2",
+        "selectedStatus": "空闲",
+        "message": "升级完成 兵营 Lv2",
+        "selectedId": "bld_d347bd68_barracks",
+        "buildMode": false,
+        "buildPickerActive": false,
+        "rowStatus": "IDLE",
+        "targetNameplateVisible": true,
+        "targetPlate": {
+          "x": -122.88,
+          "y": 77.28,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997
+        },
+        "targetBounds": {
+          "left": -83.37799999999999,
+          "right": -44.877999999999986,
+          "bottom": 44.86799999999994,
+          "top": 55.86799999999994
+        },
+        "detailBuildButton": {
+          "active": true,
+          "activeInHierarchy": true,
+          "hasTouchStart": true,
+          "position": {
+            "x": 46,
+            "y": 17
+          },
+          "size": {
+            "width": 132,
+            "height": 34
+          },
+          "caption": "建造"
+        },
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "consoleErrors": []
+      },
+      "touchEvents": [
+        {
+          "name": "DetailCollectButton",
+          "at": 3344.10000000149
+        }
+      ]
+    },
+    {
+      "name": "DetailUpgradeButton",
+      "within": "city",
+      "armed": {
+        "found": true,
+        "active": true,
+        "activeInHierarchy": true,
+        "hasTouchStart": true,
+        "node": "DetailUpgradeButton",
+        "uuid": "Node.1156"
+      },
+      "result": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "DetailUpgradeButton",
+        "x": 480.99999999999994,
+        "y": 266,
+        "engine": {
+          "x": 480.99999999999994,
+          "y": 94
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 480.99999999999994,
+              "y": 94
+            },
+            "css": {
+              "x": 480.99999999999994,
+              "y": 266
+            },
+            "roundTripDrift": 1.1368683772161603e-13,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "before": {
+        "panel": "city",
+        "status": "空闲",
+        "countdown": null,
+        "progress": null,
+        "upgrading": false,
+        "paused": false,
+        "collectable": false,
+        "title": "兵营 Lv2",
+        "selectedStatus": "空闲",
+        "message": "升级完成 兵营 Lv2",
+        "selectedId": "bld_d347bd68_barracks",
+        "buildMode": false,
+        "buildPickerActive": false,
+        "rowStatus": "IDLE",
+        "targetNameplateVisible": true,
+        "targetPlate": {
+          "x": -122.88,
+          "y": 77.28,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997
+        },
+        "targetBounds": {
+          "left": -83.37799999999999,
+          "right": -44.877999999999986,
+          "bottom": 44.86799999999994,
+          "top": 55.86799999999994
+        },
+        "detailBuildButton": {
+          "active": true,
+          "activeInHierarchy": true,
+          "hasTouchStart": true,
+          "position": {
+            "x": 46,
+            "y": 17
+          },
+          "size": {
+            "width": 132,
+            "height": 34
+          },
+          "caption": "建造"
+        },
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "consoleErrors": []
+      },
+      "after": {
+        "panel": "city",
+        "status": "升级中",
+        "countdown": "00分39秒",
+        "progress": "1%",
+        "upgrading": true,
+        "paused": false,
+        "collectable": false,
+        "title": "兵营 Lv2",
+        "selectedStatus": "升级中 · 1% · 00分39秒",
+        "message": "升级完成 兵营 Lv2",
+        "selectedId": "bld_d347bd68_barracks",
+        "buildMode": false,
+        "buildPickerActive": false,
+        "rowStatus": "UPGRADING",
+        "targetNameplateVisible": true,
+        "targetPlate": {
+          "x": -122.88,
+          "y": 77.28,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997
+        },
+        "targetBounds": {
+          "left": -83.37799999999999,
+          "right": -44.877999999999986,
+          "bottom": 44.86799999999994,
+          "top": 55.86799999999994
+        },
+        "detailBuildButton": {
+          "active": true,
+          "activeInHierarchy": true,
+          "hasTouchStart": true,
+          "position": {
+            "x": 46,
+            "y": 17
+          },
+          "size": {
+            "width": 132,
+            "height": 34
+          },
+          "caption": "建造"
+        },
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "consoleErrors": []
+      },
+      "touchEvents": [
+        {
+          "name": "DetailCollectButton",
+          "at": 3344.10000000149
+        },
+        {
+          "name": "DetailUpgradeButton",
+          "at": 3493.800000000745
+        }
+      ]
+    },
+    {
+      "name": "dismissOfflineReport",
+      "visibleBefore": true,
+      "click": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "离线汇总知道了",
+        "x": 480,
+        "y": 246,
+        "engine": {
+          "x": 480,
+          "y": 114
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 480,
+              "y": 114
+            },
+            "css": {
+              "x": 480,
+              "y": 246
+            },
+            "roundTripDrift": 5.684341886080802e-14,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "visibleAfter": false,
+      "screenshotBefore": "00-offline-report-02-before-dismiss.png",
+      "screenshotAfter": "00-offline-report-02-dismissed.png"
+    },
+    {
+      "name": "CollectAllButton",
+      "within": "city",
+      "armed": {
+        "found": true,
+        "active": true,
+        "activeInHierarchy": true,
+        "hasTouchStart": true,
+        "node": "CollectAllButton",
+        "uuid": "Node.1003"
+      },
+      "result": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "CollectAllButton",
+        "x": 640,
+        "y": 17,
+        "engine": {
+          "x": 640,
+          "y": 343
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 640,
+              "y": 343
+            },
+            "css": {
+              "x": 640,
+              "y": 17
+            },
+            "roundTripDrift": 1.1368683772161603e-13,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "before": {
+        "panel": "city",
+        "status": null,
+        "countdown": null,
+        "progress": null,
+        "upgrading": false,
+        "paused": false,
+        "collectable": false,
+        "title": "点击建筑查看详情",
+        "selectedStatus": "点建筑查看详情，或点「建造」放置新建筑",
+        "message": "已解锁一键收割",
+        "selectedId": null,
+        "buildMode": false,
+        "buildPickerActive": false,
+        "rowStatus": "IDLE",
+        "targetNameplateVisible": true,
+        "targetPlate": {
+          "x": -122.88,
+          "y": 77.28,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997
+        },
+        "targetBounds": {
+          "left": -83.37799999999999,
+          "right": -44.877999999999986,
+          "bottom": 44.86799999999994,
+          "top": 55.86799999999994
+        },
+        "detailBuildButton": {
+          "active": true,
+          "activeInHierarchy": true,
+          "hasTouchStart": true,
+          "position": {
+            "x": -380,
+            "y": 13
+          },
+          "size": {
+            "width": 132,
+            "height": 34
+          },
+          "caption": "建造"
+        },
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "consoleErrors": []
+      },
+      "after": {
+        "panel": "city",
+        "status": null,
+        "countdown": null,
+        "progress": null,
+        "upgrading": false,
+        "paused": false,
+        "collectable": false,
+        "title": "点击建筑查看详情",
+        "selectedStatus": "点建筑查看详情，或点「建造」放置新建筑",
+        "message": "补结算产出 木材 +8765 · 石料 +6543 · 铁矿 +4321 · 粮草 +12345",
+        "selectedId": null,
+        "buildMode": false,
+        "buildPickerActive": false,
+        "rowStatus": "IDLE",
+        "targetNameplateVisible": true,
+        "targetPlate": {
+          "x": -122.88,
+          "y": 77.28,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997
+        },
+        "targetBounds": {
+          "left": -83.37799999999999,
+          "right": -44.877999999999986,
+          "bottom": 44.86799999999994,
+          "top": 55.86799999999994
+        },
+        "detailBuildButton": {
+          "active": true,
+          "activeInHierarchy": true,
+          "hasTouchStart": true,
+          "position": {
+            "x": -380,
+            "y": 13
+          },
+          "size": {
+            "width": 132,
+            "height": 34
+          },
+          "caption": "建造"
+        },
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "consoleErrors": []
+      },
+      "touchEvents": [
+        {
+          "name": "CollectAllButton",
+          "at": 3107.5
+        }
+      ]
+    },
+    {
+      "name": "dismissOfflineReport",
+      "visibleBefore": true,
+      "click": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "离线汇总知道了",
+        "x": 480,
+        "y": 246,
+        "engine": {
+          "x": 480,
+          "y": 114
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 480,
+              "y": 114
+            },
+            "css": {
+              "x": 480,
+              "y": 246
+            },
+            "roundTripDrift": 5.684341886080802e-14,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "visibleAfter": false,
+      "screenshotBefore": "00-offline-report-03-before-dismiss.png",
+      "screenshotAfter": "00-offline-report-03-dismissed.png"
+    },
+    {
+      "name": "Grid-12",
+      "within": "CityGrid",
+      "armed": {
+        "found": true,
+        "active": true,
+        "activeInHierarchy": true,
+        "hasTouchStart": true,
+        "node": "Grid-12",
+        "uuid": "Node.981"
+      },
+      "result": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "Grid-12",
+        "x": 406.272,
+        "y": 121.63200000000003,
+        "engine": {
+          "x": 406.272,
+          "y": 238.36799999999997
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 406.272,
+              "y": 238.36799999999997
+            },
+            "css": {
+              "x": 406.272,
+              "y": 121.63200000000003
+            },
+            "roundTripDrift": 5.684341886080802e-14,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "before": {
+        "panel": "city",
+        "status": null,
+        "countdown": null,
+        "progress": null,
+        "upgrading": false,
+        "paused": false,
+        "collectable": false,
+        "title": "点击建筑查看详情",
+        "selectedStatus": "点建筑查看详情，或点「建造」放置新建筑",
+        "message": "已解锁一键收割",
+        "selectedId": null,
+        "buildMode": false,
+        "buildPickerActive": false,
+        "rowStatus": "IDLE",
+        "targetNameplateVisible": true,
+        "targetPlate": {
+          "x": -122.88,
+          "y": 77.28,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997
+        },
+        "targetBounds": {
+          "left": -83.37799999999999,
+          "right": -44.877999999999986,
+          "bottom": 44.86799999999994,
+          "top": 55.86799999999994
+        },
+        "detailBuildButton": {
+          "active": true,
+          "activeInHierarchy": true,
+          "hasTouchStart": true,
+          "position": {
+            "x": -380,
+            "y": 13
+          },
+          "size": {
+            "width": 132,
+            "height": 34
+          },
+          "caption": "建造"
+        },
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "consoleErrors": []
+      },
+      "after": {
+        "panel": "city",
+        "status": "空闲",
+        "countdown": null,
+        "progress": null,
+        "upgrading": false,
+        "paused": false,
+        "collectable": false,
+        "title": "兵营 Lv1",
+        "selectedStatus": "空闲",
+        "message": "已解锁一键收割",
+        "selectedId": "bld_d347bd68_barracks",
+        "buildMode": false,
+        "buildPickerActive": false,
+        "rowStatus": "IDLE",
+        "targetNameplateVisible": true,
+        "targetPlate": {
+          "x": -122.88,
+          "y": 77.28,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997
+        },
+        "targetBounds": {
+          "left": -83.37799999999999,
+          "right": -44.877999999999986,
+          "bottom": 44.86799999999994,
+          "top": 55.86799999999994
+        },
+        "detailBuildButton": {
+          "active": true,
+          "activeInHierarchy": true,
+          "hasTouchStart": true,
+          "position": {
+            "x": 46,
+            "y": 17
+          },
+          "size": {
+            "width": 132,
+            "height": 34
+          },
+          "caption": "建造"
+        },
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "consoleErrors": []
+      },
+      "touchEvents": []
+    },
+    {
+      "name": "CollectAllButton",
+      "within": "city",
+      "armed": {
+        "found": true,
+        "active": true,
+        "activeInHierarchy": true,
+        "hasTouchStart": true,
+        "node": "CollectAllButton",
+        "uuid": "Node.1206"
+      },
+      "result": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "CollectAllButton",
+        "x": 640,
+        "y": 17,
+        "engine": {
+          "x": 640,
+          "y": 343
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 640,
+              "y": 343
+            },
+            "css": {
+              "x": 640,
+              "y": 17
+            },
+            "roundTripDrift": 1.1368683772161603e-13,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "before": {
+        "panel": "city",
+        "status": "空闲",
+        "countdown": null,
+        "progress": null,
+        "upgrading": false,
+        "paused": false,
+        "collectable": false,
+        "title": "兵营 Lv1",
+        "selectedStatus": "空闲",
+        "message": "已解锁一键收割",
+        "selectedId": "bld_d347bd68_barracks",
+        "buildMode": false,
+        "buildPickerActive": false,
+        "rowStatus": "IDLE",
+        "targetNameplateVisible": true,
+        "targetPlate": {
+          "x": -122.88,
+          "y": 77.28,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997
+        },
+        "targetBounds": {
+          "left": -83.37799999999999,
+          "right": -44.877999999999986,
+          "bottom": 44.86799999999994,
+          "top": 55.86799999999994
+        },
+        "detailBuildButton": {
+          "active": true,
+          "activeInHierarchy": true,
+          "hasTouchStart": true,
+          "position": {
+            "x": 46,
+            "y": 17
+          },
+          "size": {
+            "width": 132,
+            "height": 34
+          },
+          "caption": "建造"
+        },
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "consoleErrors": []
+      },
+      "after": {
+        "panel": "city",
+        "status": "空闲",
+        "countdown": null,
+        "progress": null,
+        "upgrading": false,
+        "paused": false,
+        "collectable": false,
+        "title": "兵营 Lv1",
+        "selectedStatus": "空闲",
+        "message": "补结算产出 木材 +8765 · 石料 +6543 · 铁矿 +4321 · 粮草 +12345",
+        "selectedId": "bld_d347bd68_barracks",
+        "buildMode": false,
+        "buildPickerActive": false,
+        "rowStatus": "IDLE",
+        "targetNameplateVisible": true,
+        "targetPlate": {
+          "x": -122.88,
+          "y": 77.28,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997
+        },
+        "targetBounds": {
+          "left": -83.37799999999999,
+          "right": -44.877999999999986,
+          "bottom": 44.86799999999994,
+          "top": 55.86799999999994
+        },
+        "detailBuildButton": {
+          "active": true,
+          "activeInHierarchy": true,
+          "hasTouchStart": true,
+          "position": {
+            "x": 46,
+            "y": 17
+          },
+          "size": {
+            "width": 132,
+            "height": 34
+          },
+          "caption": "建造"
+        },
+        "viewport": {
+          "width": 960,
+          "height": 360
+        },
+        "consoleErrors": []
+      },
+      "touchEvents": [
+        {
+          "name": "CollectAllButton",
+          "at": 3041.89999999851
+        }
+      ]
+    }
+  ],
+  "unexpectedApiPaths": [],
+  "blockedOrigins": [],
+  "failedRequests": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "states": [
+    {
+      "scenario": "collect",
+      "label": "collect-selected",
+      "screenshot": "collect-selected.png",
+      "sha256": "f96a5a1c63bbdc4a81c110fc03404b8cebf8fc61dbcfab99f94e53f212f8b4ee",
+      "frame": {
+        "balances": {
+          "WOOD": 13996,
+          "STONE": 14196,
+          "IRON": 9706,
+          "GRAIN": 30007,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 1,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "UPGRADING",
+            "level": 1
+          }
+        ],
+        "queueLabel": "队列1/1 详情",
+        "lines": [
+          {
+            "type": "WOOD",
+            "text": "木材 13996/52000"
+          },
+          {
+            "type": "STONE",
+            "text": "石料 14196/52000"
+          },
+          {
+            "type": "IRON",
+            "text": "铁矿 9706/42000"
+          },
+          {
+            "type": "GRAIN",
+            "text": "粮草 30007/62000"
+          },
+          {
+            "type": "GOLD",
+            "text": "金币 200/1000000"
+          },
+          {
+            "type": "STAMINA",
+            "text": "体力 114/114（满）"
+          }
+        ],
+        "message": "",
+        "messageSize": 15,
+        "mode": false,
+        "selected": "bld_d347bd68_barracks",
+        "title": "兵营 Lv1",
+        "picker": false,
+        "heading": "1 个建筑已升级完成",
+        "occupied": [
+          "Grid-21",
+          "Grid-12",
+          "Grid-10",
+          "Grid-6",
+          "Grid-2",
+          "Grid-4",
+          "Grid-8",
+          "Grid-0"
+        ]
+      },
+      "authority": {
+        "balances": {
+          "WOOD": 13996,
+          "STONE": 14196,
+          "IRON": 9706,
+          "GRAIN": 30007,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 1,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "UPGRADING",
+            "level": 1
+          }
+        ]
+      },
+      "writes": 0
+    },
+    {
+      "scenario": "collect",
+      "label": "collect",
+      "screenshot": "collect.png",
+      "sha256": "89200ddf3f265dcecb7a1d2b6659078f64b1dbaa167a30b0127637e1e10ad9ca",
+      "frame": {
+        "balances": {
+          "WOOD": 13996,
+          "STONE": 14196,
+          "IRON": 9706,
+          "GRAIN": 30007,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 2
+          }
+        ],
+        "queueLabel": "队列0/1 详情",
+        "lines": [
+          {
+            "type": "WOOD",
+            "text": "木材 13996/52000"
+          },
+          {
+            "type": "STONE",
+            "text": "石料 14196/52000"
+          },
+          {
+            "type": "IRON",
+            "text": "铁矿 9706/42000"
+          },
+          {
+            "type": "GRAIN",
+            "text": "粮草 30007/62000"
+          },
+          {
+            "type": "GOLD",
+            "text": "金币 200/1000000"
+          },
+          {
+            "type": "STAMINA",
+            "text": "体力 114/114（满）"
+          }
+        ],
+        "message": "升级完成 兵营 Lv2",
+        "messageSize": 15,
+        "mode": false,
+        "selected": "bld_d347bd68_barracks",
+        "title": "兵营 Lv2",
+        "picker": false,
+        "heading": "内城 · 建筑 8/36",
+        "occupied": [
+          "Grid-21",
+          "Grid-12",
+          "Grid-10",
+          "Grid-6",
+          "Grid-2",
+          "Grid-4",
+          "Grid-8",
+          "Grid-0"
+        ]
+      },
+      "authority": {
+        "balances": {
+          "WOOD": 13996,
+          "STONE": 14196,
+          "IRON": 9706,
+          "GRAIN": 30007,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 2
+          }
+        ]
+      },
+      "writes": 1
+    },
+    {
+      "scenario": "upgrade-visible",
+      "label": "upgrade-visible",
+      "screenshot": "upgrade-visible.png",
+      "sha256": "b18844b7b8ffbe80cbbfee555db05c2aaf5e9643b7a70863aaca203a9900497c",
+      "frame": {
+        "balances": {
+          "WOOD": 13196,
+          "STONE": 13796,
+          "IRON": 9506,
+          "GRAIN": 30007,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 1,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "UPGRADING",
+            "level": 2
+          }
+        ],
+        "queueLabel": "队列1/1 详情",
+        "lines": [
+          {
+            "type": "WOOD",
+            "text": "木材 13196/52000"
+          },
+          {
+            "type": "STONE",
+            "text": "石料 13796/52000"
+          },
+          {
+            "type": "IRON",
+            "text": "铁矿 9506/42000"
+          },
+          {
+            "type": "GRAIN",
+            "text": "粮草 30007/62000"
+          },
+          {
+            "type": "GOLD",
+            "text": "金币 200/1000000"
+          },
+          {
+            "type": "STAMINA",
+            "text": "体力 114/114（满）"
+          }
+        ],
+        "message": "升级完成 兵营 Lv2",
+        "messageSize": 15,
+        "mode": false,
+        "selected": "bld_d347bd68_barracks",
+        "title": "兵营 Lv2",
+        "picker": false,
+        "heading": "内城 · 建筑 8/36",
+        "occupied": [
+          "Grid-21",
+          "Grid-12",
+          "Grid-10",
+          "Grid-6",
+          "Grid-2",
+          "Grid-4",
+          "Grid-8",
+          "Grid-0"
+        ]
+      },
+      "authority": {
+        "balances": {
+          "WOOD": 13196,
+          "STONE": 13796,
+          "IRON": 9506,
+          "GRAIN": 30007,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 1,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "UPGRADING",
+            "level": 2
+          }
+        ]
+      },
+      "writes": 2
+    },
+    {
+      "scenario": "all-closed",
+      "label": "all-closed",
+      "screenshot": "all-closed.png",
+      "sha256": "fdc2dbcbd43854e527fc4b1ffd06b379034159d937204d892eef7cd26829ed52",
+      "frame": {
+        "balances": {
+          "WOOD": 22761,
+          "STONE": 20739,
+          "IRON": 14027,
+          "GRAIN": 42352,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 1
+          }
+        ],
+        "queueLabel": "队列0/1 详情",
+        "lines": [
+          {
+            "type": "WOOD",
+            "text": "木材 22761/52000"
+          },
+          {
+            "type": "STONE",
+            "text": "石料 20739/52000"
+          },
+          {
+            "type": "IRON",
+            "text": "铁矿 14027/42000"
+          },
+          {
+            "type": "GRAIN",
+            "text": "粮草 42352/62000"
+          },
+          {
+            "type": "GOLD",
+            "text": "金币 200/1000000"
+          },
+          {
+            "type": "STAMINA",
+            "text": "体力 114/114（满）"
+          }
+        ],
+        "message": "补结算产出 木材 +8765 · 石料 +6543 · 铁矿 +4321 · 粮草 +12345",
+        "messageSize": 15,
+        "mode": false,
+        "selected": null,
+        "title": "点击建筑查看详情",
+        "picker": false,
+        "heading": "内城 · 建筑 8/36",
+        "occupied": [
+          "Grid-21",
+          "Grid-12",
+          "Grid-10",
+          "Grid-6",
+          "Grid-2",
+          "Grid-4",
+          "Grid-8",
+          "Grid-0"
+        ]
+      },
+      "authority": {
+        "balances": {
+          "WOOD": 22761,
+          "STONE": 20739,
+          "IRON": 14027,
+          "GRAIN": 42352,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 1
+          }
+        ]
+      },
+      "writes": 3
+    },
+    {
+      "scenario": "all-closed",
+      "label": "all-closed-expired",
+      "screenshot": "all-closed-expired.png",
+      "sha256": "6f8cf28e4acad4b6f01822c7cdc1d643ea9029809c71f149036c206ab29f4087",
+      "frame": {
+        "balances": {
+          "WOOD": 22761,
+          "STONE": 20739,
+          "IRON": 14027,
+          "GRAIN": 42352,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 1
+          }
+        ],
+        "queueLabel": "队列0/1 详情",
+        "lines": [
+          {
+            "type": "WOOD",
+            "text": "木材 22761/52000"
+          },
+          {
+            "type": "STONE",
+            "text": "石料 20739/52000"
+          },
+          {
+            "type": "IRON",
+            "text": "铁矿 14027/42000"
+          },
+          {
+            "type": "GRAIN",
+            "text": "粮草 42352/62000"
+          },
+          {
+            "type": "GOLD",
+            "text": "金币 200/1000000"
+          },
+          {
+            "type": "STAMINA",
+            "text": "体力 114/114（满）"
+          }
+        ],
+        "message": "补结算产出 木材 +8765 · 石料 +6543 · 铁矿 +4321 · 粮草 +12345",
+        "messageSize": 15,
+        "mode": false,
+        "selected": null,
+        "title": "点击建筑查看详情",
+        "picker": false,
+        "heading": "内城 · 建筑 8/36",
+        "occupied": [
+          "Grid-21",
+          "Grid-12",
+          "Grid-10",
+          "Grid-6",
+          "Grid-2",
+          "Grid-4",
+          "Grid-8",
+          "Grid-0"
+        ]
+      },
+      "authority": {
+        "balances": {
+          "WOOD": 22761,
+          "STONE": 20739,
+          "IRON": 14027,
+          "GRAIN": 42352,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 1
+          }
+        ]
+      },
+      "writes": 3
+    },
+    {
+      "scenario": "all-selected",
+      "label": "all-selected",
+      "screenshot": "all-selected.png",
+      "sha256": "3e702e79557ca4b4478c90e9b0348770a0e55152cb0248e1d31cd065eed757e9",
+      "frame": {
+        "balances": {
+          "WOOD": 22761,
+          "STONE": 20739,
+          "IRON": 14027,
+          "GRAIN": 42352,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 1
+          }
+        ],
+        "queueLabel": "队列0/1 详情",
+        "lines": [
+          {
+            "type": "WOOD",
+            "text": "木材 22761/52000"
+          },
+          {
+            "type": "STONE",
+            "text": "石料 20739/52000"
+          },
+          {
+            "type": "IRON",
+            "text": "铁矿 14027/42000"
+          },
+          {
+            "type": "GRAIN",
+            "text": "粮草 42352/62000"
+          },
+          {
+            "type": "GOLD",
+            "text": "金币 200/1000000"
+          },
+          {
+            "type": "STAMINA",
+            "text": "体力 114/114（满）"
+          }
+        ],
+        "message": "补结算产出 木材 +8765 · 石料 +6543 · 铁矿 +4321 · 粮草 +12345",
+        "messageSize": 15,
+        "mode": false,
+        "selected": "bld_d347bd68_barracks",
+        "title": "兵营 Lv1",
+        "picker": false,
+        "heading": "内城 · 建筑 8/36",
+        "occupied": [
+          "Grid-21",
+          "Grid-12",
+          "Grid-10",
+          "Grid-6",
+          "Grid-2",
+          "Grid-4",
+          "Grid-8",
+          "Grid-0"
+        ]
+      },
+      "authority": {
+        "balances": {
+          "WOOD": 22761,
+          "STONE": 20739,
+          "IRON": 14027,
+          "GRAIN": 42352,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 1
+          }
+        ]
+      },
+      "writes": 4
+    },
+    {
+      "scenario": "all-selected",
+      "label": "all-selected-expired",
+      "screenshot": "all-selected-expired.png",
+      "sha256": "239ef5fe8157aa037782963cf60e5b3bffeac7f2c2c4b49cef1b44afaf89293f",
+      "frame": {
+        "balances": {
+          "WOOD": 22761,
+          "STONE": 20739,
+          "IRON": 14027,
+          "GRAIN": 42352,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 1
+          }
+        ],
+        "queueLabel": "队列0/1 详情",
+        "lines": [
+          {
+            "type": "WOOD",
+            "text": "木材 22761/52000"
+          },
+          {
+            "type": "STONE",
+            "text": "石料 20739/52000"
+          },
+          {
+            "type": "IRON",
+            "text": "铁矿 14027/42000"
+          },
+          {
+            "type": "GRAIN",
+            "text": "粮草 42352/62000"
+          },
+          {
+            "type": "GOLD",
+            "text": "金币 200/1000000"
+          },
+          {
+            "type": "STAMINA",
+            "text": "体力 114/114（满）"
+          }
+        ],
+        "message": "补结算产出 木材 +8765 · 石料 +6543 · 铁矿 +4321 · 粮草 +12345",
+        "messageSize": 15,
+        "mode": false,
+        "selected": "bld_d347bd68_barracks",
+        "title": "兵营 Lv1",
+        "picker": false,
+        "heading": "内城 · 建筑 8/36",
+        "occupied": [
+          "Grid-21",
+          "Grid-12",
+          "Grid-10",
+          "Grid-6",
+          "Grid-2",
+          "Grid-4",
+          "Grid-8",
+          "Grid-0"
+        ]
+      },
+      "authority": {
+        "balances": {
+          "WOOD": 22761,
+          "STONE": 20739,
+          "IRON": 14027,
+          "GRAIN": 42352,
+          "GOLD": 200,
+          "STAMINA": 114
+        },
+        "queues": {
+          "used": 0,
+          "available": 1,
+          "max": 3
+        },
+        "buildings": [
+          {
+            "id": "bld_main_city",
+            "configId": "main_city",
+            "gridX": 3,
+            "gridY": 3,
+            "status": "IDLE",
+            "level": 8
+          },
+          {
+            "id": "bld_d347bd68_wall",
+            "configId": "wall",
+            "gridX": 0,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_lumber_camp",
+            "configId": "lumber_camp",
+            "gridX": 2,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_quarry",
+            "configId": "quarry",
+            "gridX": 4,
+            "gridY": 0,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_farm",
+            "configId": "farm",
+            "gridX": 0,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_iron_mine",
+            "configId": "iron_mine",
+            "gridX": 2,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_warehouse",
+            "configId": "warehouse",
+            "gridX": 4,
+            "gridY": 1,
+            "status": "IDLE",
+            "level": 1
+          },
+          {
+            "id": "bld_d347bd68_barracks",
+            "configId": "barracks",
+            "gridX": 0,
+            "gridY": 2,
+            "status": "IDLE",
+            "level": 1
+          }
+        ]
+      },
+      "writes": 4
+    }
+  ],
+  "offlineReports": [
+    {
+      "name": "dismissOfflineReport",
+      "visibleBefore": true,
+      "click": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "离线汇总知道了",
+        "x": 480,
+        "y": 246,
+        "engine": {
+          "x": 480,
+          "y": 114
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 480,
+              "y": 114
+            },
+            "css": {
+              "x": 480,
+              "y": 246
+            },
+            "roundTripDrift": 5.684341886080802e-14,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "visibleAfter": false,
+      "screenshotBefore": "00-offline-report-01-before-dismiss.png",
+      "screenshotAfter": "00-offline-report-01-dismissed.png"
+    },
+    {
+      "name": "dismissOfflineReport",
+      "visibleBefore": true,
+      "click": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "离线汇总知道了",
+        "x": 480,
+        "y": 246,
+        "engine": {
+          "x": 480,
+          "y": 114
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 480,
+              "y": 114
+            },
+            "css": {
+              "x": 480,
+              "y": 246
+            },
+            "roundTripDrift": 5.684341886080802e-14,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "visibleAfter": false,
+      "screenshotBefore": "00-offline-report-02-before-dismiss.png",
+      "screenshotAfter": "00-offline-report-02-dismissed.png"
+    },
+    {
+      "name": "dismissOfflineReport",
+      "visibleBefore": true,
+      "click": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "离线汇总知道了",
+        "x": 480,
+        "y": 246,
+        "engine": {
+          "x": 480,
+          "y": 114
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 480,
+              "y": 114
+            },
+            "css": {
+              "x": 480,
+              "y": 246
+            },
+            "roundTripDrift": 5.684341886080802e-14,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "visibleAfter": false,
+      "screenshotBefore": "00-offline-report-03-before-dismiss.png",
+      "screenshotAfter": "00-offline-report-03-dismissed.png"
+    }
+  ],
+  "hints": [
+    {
+      "scenario": "collect",
+      "count": 1,
+      "frame": 55,
+      "key": "Node.1570",
+      "box": {
+        "name": "SettingsHint",
+        "left": 682,
+        "right": 882,
+        "bottom": 116,
+        "top": 148
+      },
+      "bar": {
+        "name": "SelectionBar",
+        "left": 0,
+        "right": 960,
+        "bottom": 76,
+        "top": 152
+      },
+      "unwrappedWidth": 130.6015625,
+      "lineWidths": [
+        130.6015625
+      ],
+      "caption": {
+        "name": "Caption",
+        "left": 690,
+        "right": 874,
+        "bottom": 116,
+        "top": 148
+      },
+      "text": "升级完成 兵营 Lv2",
+      "size": 16,
+      "wraps": false,
+      "fontSize": 16,
+      "lineHeight": 22,
+      "selected": "bld_d347bd68_barracks",
+      "controls": [
+        {
+          "name": "SelectedTitle",
+          "left": 12,
+          "right": 312,
+          "bottom": 121,
+          "top": 148,
+          "gap": 370
+        },
+        {
+          "name": "SelectedStatus",
+          "left": 12,
+          "right": 312,
+          "bottom": 90,
+          "top": 117,
+          "gap": 370
+        },
+        {
+          "name": "DetailBuildButton",
+          "left": 460,
+          "right": 592,
+          "bottom": 114,
+          "top": 148,
+          "gap": 90
+        },
+        {
+          "name": "DetailUpgradeButton",
+          "left": 440,
+          "right": 522,
+          "bottom": 78,
+          "top": 110,
+          "gap": 160
+        },
+        {
+          "name": "CollectAllButton",
+          "left": 574,
+          "right": 706,
+          "bottom": 326,
+          "top": 360,
+          "gap": 178
+        },
+        {
+          "name": "TechOpenButton",
+          "left": 320,
+          "right": 452,
+          "bottom": 114,
+          "top": 148,
+          "gap": 230
+        },
+        {
+          "name": "ZoomOutButton",
+          "left": 890,
+          "right": 930,
+          "bottom": 78,
+          "top": 112,
+          "gap": 8
+        },
+        {
+          "name": "ZoomInButton",
+          "left": 890,
+          "right": 930,
+          "bottom": 116,
+          "top": 150,
+          "gap": 8
+        },
+        {
+          "name": "Header",
+          "left": 22,
+          "right": 139.04000000000002,
+          "bottom": 328,
+          "top": 356,
+          "gap": 542.96
+        },
+        {
+          "name": "Queue",
+          "left": 147.04000000000002,
+          "right": 264,
+          "bottom": 328.5,
+          "top": 355.5,
+          "gap": 418
+        },
+        {
+          "name": "ResourcePlate",
+          "left": 12,
+          "right": 134,
+          "bottom": 233,
+          "top": 326,
+          "gap": 548
+        },
+        {
+          "name": "ResourcePlateRight",
+          "left": 826,
+          "right": 948,
+          "bottom": 233,
+          "top": 326,
+          "gap": 85
+        },
+        {
+          "name": "ResourceToggleButton",
+          "left": 272,
+          "right": 352,
+          "bottom": 328,
+          "top": 356,
+          "gap": 330
+        },
+        {
+          "name": "ReturnMainCityButton",
+          "left": 360,
+          "right": 440,
+          "bottom": 328,
+          "top": 356,
+          "gap": 242
+        }
+      ],
+      "safe": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "screen": {
+        "name": "Canvas",
+        "left": 0,
+        "right": 960,
+        "bottom": 5.684341886080802e-14,
+        "top": 359.99999999999994
+      },
+      "message": "升级完成 兵营 Lv2",
+      "localActive": false
+    },
+    {
+      "scenario": "all-closed",
+      "count": 1,
+      "frame": 38,
+      "key": "Node.1403",
+      "box": {
+        "name": "SettingsHint",
+        "left": 626,
+        "right": 882,
+        "bottom": 80,
+        "top": 148
+      },
+      "bar": {
+        "name": "SelectionBar",
+        "left": 0,
+        "right": 960,
+        "bottom": 76,
+        "top": 152
+      },
+      "unwrappedWidth": 478.609375,
+      "lineWidths": [
+        80,
+        185.5859375,
+        194.96875
+      ],
+      "caption": {
+        "name": "Caption",
+        "left": 634,
+        "right": 874,
+        "bottom": 84,
+        "top": 144
+      },
+      "text": "补结算产出\n木材 +8765 · 石料 +6543\n铁矿 +4321 · 粮草 +12345",
+      "size": 16,
+      "wraps": true,
+      "fontSize": 16,
+      "lineHeight": 20,
+      "selected": null,
+      "controls": [
+        {
+          "name": "DetailBuildButton",
+          "left": 34,
+          "right": 166,
+          "bottom": 110,
+          "top": 144,
+          "gap": 460
+        },
+        {
+          "name": "CollectAllButton",
+          "left": 574,
+          "right": 706,
+          "bottom": 326,
+          "top": 360,
+          "gap": 178
+        },
+        {
+          "name": "TechOpenButton",
+          "left": 12,
+          "right": 144,
+          "bottom": 152,
+          "top": 186,
+          "gap": 482
+        },
+        {
+          "name": "ZoomOutButton",
+          "left": 890,
+          "right": 930,
+          "bottom": 78,
+          "top": 112,
+          "gap": 8
+        },
+        {
+          "name": "ZoomInButton",
+          "left": 890,
+          "right": 930,
+          "bottom": 116,
+          "top": 150,
+          "gap": 8
+        },
+        {
+          "name": "Header",
+          "left": 22,
+          "right": 139.04000000000002,
+          "bottom": 328,
+          "top": 356,
+          "gap": 486.96
+        },
+        {
+          "name": "Queue",
+          "left": 147.04000000000002,
+          "right": 264,
+          "bottom": 328.5,
+          "top": 355.5,
+          "gap": 362
+        },
+        {
+          "name": "ResourcePlate",
+          "left": 12,
+          "right": 134,
+          "bottom": 233,
+          "top": 326,
+          "gap": 492
+        },
+        {
+          "name": "ResourcePlateRight",
+          "left": 826,
+          "right": 948,
+          "bottom": 233,
+          "top": 326,
+          "gap": 85
+        },
+        {
+          "name": "ResourceToggleButton",
+          "left": 272,
+          "right": 352,
+          "bottom": 328,
+          "top": 356,
+          "gap": 274
+        },
+        {
+          "name": "ReturnMainCityButton",
+          "left": 360,
+          "right": 440,
+          "bottom": 328,
+          "top": 356,
+          "gap": 186
+        }
+      ],
+      "safe": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "screen": {
+        "name": "Canvas",
+        "left": 0,
+        "right": 960,
+        "bottom": 5.684341886080802e-14,
+        "top": 359.99999999999994
+      },
+      "message": "补结算产出 木材 +8765 · 石料 +6543 · 铁矿 +4321 · 粮草 +12345",
+      "localActive": false
+    },
+    {
+      "scenario": "all-selected",
+      "count": 1,
+      "frame": 45,
+      "key": "Node.1606",
+      "box": {
+        "name": "SettingsHint",
+        "left": 626,
+        "right": 882,
+        "bottom": 80,
+        "top": 148
+      },
+      "bar": {
+        "name": "SelectionBar",
+        "left": 0,
+        "right": 960,
+        "bottom": 76,
+        "top": 152
+      },
+      "unwrappedWidth": 478.609375,
+      "lineWidths": [
+        80,
+        185.5859375,
+        194.96875
+      ],
+      "caption": {
+        "name": "Caption",
+        "left": 634,
+        "right": 874,
+        "bottom": 84,
+        "top": 144
+      },
+      "text": "补结算产出\n木材 +8765 · 石料 +6543\n铁矿 +4321 · 粮草 +12345",
+      "size": 16,
+      "wraps": true,
+      "fontSize": 16,
+      "lineHeight": 20,
+      "selected": "bld_d347bd68_barracks",
+      "controls": [
+        {
+          "name": "SelectedTitle",
+          "left": 12,
+          "right": 312,
+          "bottom": 121,
+          "top": 148,
+          "gap": 314
+        },
+        {
+          "name": "SelectedStatus",
+          "left": 12,
+          "right": 312,
+          "bottom": 90,
+          "top": 117,
+          "gap": 314
+        },
+        {
+          "name": "DetailBuildButton",
+          "left": 460,
+          "right": 592,
+          "bottom": 114,
+          "top": 148,
+          "gap": 34
+        },
+        {
+          "name": "DetailUpgradeButton",
+          "left": 440,
+          "right": 522,
+          "bottom": 78,
+          "top": 110,
+          "gap": 104
+        },
+        {
+          "name": "CollectAllButton",
+          "left": 574,
+          "right": 706,
+          "bottom": 326,
+          "top": 360,
+          "gap": 178
+        },
+        {
+          "name": "TechOpenButton",
+          "left": 320,
+          "right": 452,
+          "bottom": 114,
+          "top": 148,
+          "gap": 174
+        },
+        {
+          "name": "ZoomOutButton",
+          "left": 890,
+          "right": 930,
+          "bottom": 78,
+          "top": 112,
+          "gap": 8
+        },
+        {
+          "name": "ZoomInButton",
+          "left": 890,
+          "right": 930,
+          "bottom": 116,
+          "top": 150,
+          "gap": 8
+        },
+        {
+          "name": "Header",
+          "left": 22,
+          "right": 139.04000000000002,
+          "bottom": 328,
+          "top": 356,
+          "gap": 486.96
+        },
+        {
+          "name": "Queue",
+          "left": 147.04000000000002,
+          "right": 264,
+          "bottom": 328.5,
+          "top": 355.5,
+          "gap": 362
+        },
+        {
+          "name": "ResourcePlate",
+          "left": 12,
+          "right": 134,
+          "bottom": 233,
+          "top": 326,
+          "gap": 492
+        },
+        {
+          "name": "ResourcePlateRight",
+          "left": 826,
+          "right": 948,
+          "bottom": 233,
+          "top": 326,
+          "gap": 85
+        },
+        {
+          "name": "ResourceToggleButton",
+          "left": 272,
+          "right": 352,
+          "bottom": 328,
+          "top": 356,
+          "gap": 274
+        },
+        {
+          "name": "ReturnMainCityButton",
+          "left": 360,
+          "right": 440,
+          "bottom": 328,
+          "top": 356,
+          "gap": 186
+        }
+      ],
+      "safe": {
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "bottom": 0
+      },
+      "screen": {
+        "name": "Canvas",
+        "left": 0,
+        "right": 960,
+        "bottom": 5.684341886080802e-14,
+        "top": 359.99999999999994
+      },
+      "message": "补结算产出 木材 +8765 · 石料 +6543 · 铁矿 +4321 · 粮草 +12345",
+      "localActive": false
+    }
+  ],
+  "upgradeTouch": {
+    "frame": 57,
+    "key": "Node.1570",
+    "active": true,
+    "present": true,
+    "text": "升级完成 兵营 Lv2"
+  },
+  "result": "PASS_CITY_ART_06_HINTS",
+  "inputsAfter": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "19de83b85eee3beec64e5a39a53be9d14deb6a34f9d7e04e33ecee011d9252b0",
+    "client/assets/scripts/scene/CityPanelView.ts": "eeb113252126c52df0493a87b96a50615cdcbb29352ef8ea6c20a2c473752a3c",
+    "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+    "client/assets/scripts/scene/GameBootstrap.ts": "a466c729dbce368ad9cc315b342a0c4af987b9d06ea3f1c879cfe93f521f2b94",
+    "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+    "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+    "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+    "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+  },
+  "inputDrift": false,
+  "assertions": {
+    "states": 7,
+    "writes": 4,
+    "cocosClicks": true,
+    "realBackend": false,
+    "externalOriginsBlocked": true,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "failedRequests": 0,
+    "unexpectedApiPaths": 0,
+    "defaultCameraZoom": {
+      "expected": 0.6,
+      "actual": 0.6,
+      "logicalHeight": 360,
+      "viewport": {
+        "width": 960,
+        "height": 360
+      }
+    }
+  },
+  "finishedAtUtc": "2026-12-23T22:50:52.393Z",
+  "exit": 0,
+  "process": {
+    "pid": 12484,
+    "cleanup": {
+      "pageClosed": true,
+      "contextClosed": true,
+      "browserClosed": true,
+      "previewClosed": true
+    }
+  }
+}

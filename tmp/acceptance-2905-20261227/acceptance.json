@@ -1,0 +1,74 @@
+{
+  "item": 2905,
+  "title": "B13 首次迟读结算按围城截止计分",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "cc914616169365f19466f2e9f5a6575b5270d914",
+  "time": "2026-12-27T23:54:30+08:00",
+  "owner": "01a2b806-db3d-7e12-ae5f-971632d75586",
+  "source": "client/temp/qa-01a2b381/season-2869/war2878/compare01/candidate.patch",
+  "sha256": "88ae53c9429fb13c10c5a8a6927ecf3e502637ca6486e8ee03cdaa3d2013a4bf",
+  "before": {
+    "server/game-web/src/test/java/com/ironoath/web/store/WarStoreEquivalenceTest.java": "d264320a992af8d23862c0e26c5b0dfe6d0b4f44a32dfc708dda08838dece3fd"
+  },
+  "after": {
+    "server/game-web/src/test/java/com/ironoath/web/store/WarStoreEquivalenceTest.java": "12e9ec78cff5629893d0a9ab65eaf453da8220edb5f63d2cb1d0a5f627f4ec43"
+  },
+  "proof": {
+    "baseline": "e9bfc9be19e1d285204018ddf5c9895f471a5aca",
+    "acceptance": "client/temp/qa-01a2b381/season-2869/war2878/acceptance.json",
+    "sha256": "60bcfc81c649092fdd0d8cd65235931fffdf4078161fd9d886f7ba2f7acda018",
+    "sourceVerified": 8,
+    "configVerified": 48,
+    "totals": {
+      "red": "TOTAL 3 3 0 3 0 0 0",
+      "green": "TOTAL 3 3 3 0 0 0 0"
+    },
+    "cases": [
+      {
+        "test": "firstLateMongoSettlementUsesSiegeClock",
+        "expected": 830,
+        "before": 2030
+      },
+      {
+        "test": "firstLateMongoSettlementAfterTransferKeepsPartialMinute",
+        "expected": 0,
+        "before": 10
+      },
+      {
+        "test": "firstLateMongoSettlementUsesLegacyClock",
+        "expected": 530,
+        "before": 1730
+      }
+    ],
+    "trace": "30 minutes prep, held from siege minute 7, +2h n1 wins with 830 and building 250. Transfer 59999 ms before deadline, +1 ms n1 890, n2 0 and n2 wins. Legacy unversioned save 530. settledAt=actual read. Reopen and after 4 hours settledNow=false, same result, version=1.",
+    "hashes": {
+      "main": 1592,
+      "legacy": 15,
+      "tests": 3,
+      "red": 5,
+      "green": 5
+    },
+    "archival": "waiting_for_predecessor then predecessor turn or latest user instruction changed. Prior now doing isolated B14 in 01a2b80e."
+  },
+  "result": "复用隔离 Mongo 7，旧板三例失败，现板三例通过，零跳过。筹备半小时后进入围城，迟两小时首次结算占领分 2030 改为 830。截止前 59999 毫秒易手得 0，旧档无围城锚点得 530。四小时后再读版本仍为 1。核 8 源、48 配置及日志，当前编译两类与绿版逐字节相同。",
+  "pending": "仅补 #2878 回归。跨季 67 击杀归属、成员分母待裁，未验多进程、设备和压测。",
+  "integrated": {
+    "classesIdenticalToGreen": true,
+    "firstCompilerError": "TestMongo missing, included its current source in the same compile",
+    "firstSha": "471d4029b150c98471be4c589c2fbd9ecb1b9ed185818a80c33296d373ab1ff6",
+    "java17": {
+      "exit": 0,
+      "sources": {
+        "server/game-web/src/test/java/com/ironoath/web/store/WarStoreEquivalenceTest.java": "12e9ec78cff5629893d0a9ab65eaf453da8220edb5f63d2cb1d0a5f627f4ec43",
+        "server/game-web/src/test/java/com/ironoath/web/store/TestMongo.java": "af952504cb0e46827cd292e07e946dd7b23b92e4735d69e2be81c6c1cd0d9912"
+      },
+      "classes": {
+        "com/ironoath/web/store/TestMongo.class": "e163af6387510b3866400e3ff92161d72ab5f041eac8ef758918337f9252660b",
+        "com/ironoath/web/store/WarStoreEquivalenceTest.class": "224b53579b9f0dd4aaa73a8abc8341dabbda6fcfa4d2e795fc7fde49a351d4a4"
+      },
+      "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "receipt": "client/temp/qa-01a2b806/2905/compiled.json"
+    }
+  },
+  "gates": "client/temp/qa-01a2b806/2905/gates.json"
+}

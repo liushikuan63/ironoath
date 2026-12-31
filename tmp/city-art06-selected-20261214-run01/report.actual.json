@@ -1,0 +1,99 @@
+{
+  "task": "CITY-ART-06 minimum viewport selected-building detail review (#2758)",
+  "sourceHead": "493eb95fc196e2d2407eded80c435ddb5071e045",
+  "builtHead": "e833f0d6fde2d992ada487a64a595cc8bf38e1bd",
+  "productSourceDiffFromBuildHeadExit": 0,
+  "fixture": {
+    "id": "city-art06-selected-fixture",
+    "playerId": "fixture-city-art06-selected",
+    "deviceId": "fixture-device-city-art06-selected",
+    "realBackendReached": false,
+    "registeredMainCity": {
+      "id": "fixture-main-city",
+      "configId": "main_city",
+      "gridX": 3,
+      "gridY": 3
+    }
+  },
+  "viewport": "960x360",
+  "selectionInput": {
+    "node": "Grid-21",
+    "engineHitVerified": true,
+    "clicked": true,
+    "detail": "Cocos hit-tested mouse input; no direct component mutation"
+  },
+  "before": null,
+  "after": null,
+  "click": null,
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/ops/app/version",
+      "body": {
+        "clientVersion": "1.0.0",
+        "playerId": null
+      },
+      "phase": "load:960x360"
+    },
+    {
+      "method": "POST",
+      "path": "/player/init",
+      "body": {
+        "requestId": "req-1797193974633-2",
+        "deviceId": "fixture-device-city-art06-selected",
+        "nickName": "无名君主",
+        "clientTime": 1797193974633,
+        "wxCode": ""
+      },
+      "phase": "load:960x360"
+    },
+    {
+      "method": "POST",
+      "path": "/ops/crash",
+      "body": {
+        "traceId": "trace-1797193974634-2",
+        "message": "RangeError: 定点乘法中间积超出安全整数范围：920000 × undefined = NaN",
+        "stack": "RangeError: 定点乘法中间积超出安全整数范围：920000 × undefined = NaN\nRangeError: 定点乘法中间积超出安全整数范围：920000 × undefined = NaN\n    at i (http://127.0.0.1:53607/assets/main/index.js:121:1739)\n    at i.offer (http://127.0.0.1:53607/assets/main/index.js:321:1231)\n    at e.<anonymous> (http://127.0.0.1:53607/assets/main/index.js:137:1502)\n    at h (http://127.0.0.1:53607/src/chunks/bundle.js:4:643)\n    at Generator.<anonymous> (http://127.0.0.1:53607/src/chunks/bundle.js:4:1974)\n    at Generator.next (http://127.0.0.1:53607/src/chunks/bundle.js:4:1053)\n    at e (http://127.0.0.1:53607/src/chunks/bundle.js:2:153)\n    at c (http://127.0.0.1:53607/src/chunks/bundle.js:2:2744)",
+        "clientVersion": "1.0.0",
+        "sceneName": "Boot",
+        "ts": 1797193974653
+      },
+      "phase": "load:960x360"
+    }
+  ],
+  "fallbacks": [
+    {
+      "method": "POST",
+      "path": "/ops/crash",
+      "phase": "load:960x360",
+      "reason": "fixture denied non-init write"
+    }
+  ],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [
+    "定点乘法中间积超出安全整数范围：920000 × undefined = NaN"
+  ],
+  "consoleErrors": [],
+  "screenshot": null,
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": {
+    "name": "TimeoutError",
+    "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"",
+    "stack": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\n    at waitCity (D:\\tmp\\ironoath-release-20261205\\tmp\\city-art06-selected-20261214-run01\\verify-city-art06-selected.mjs:39:169)\n    at D:\\tmp\\ironoath-release-20261205\\tmp\\city-art06-selected-20261214-run01\\verify-city-art06-selected.mjs:65:29"
+  },
+  "exit": 1,
+  "finishedAtUtc": "2026-12-13T20:33:22.462Z",
+  "boundaries": {
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "productSourceChanged": false,
+    "complete": false
+  }
+}

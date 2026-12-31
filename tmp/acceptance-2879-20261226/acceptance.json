@@ -1,0 +1,150 @@
+{
+  "parent": "0409f9913e28b821f6481004ccaf00d6f11b5fde",
+  "writer": "01a2b2b9-245f-7da2-8135-0451c15635d5",
+  "sourceQA": "client/temp/qa-world-01a2afd4/b08/radius/delivery",
+  "candidateBase": "6c64f652a42ae5f3b6740b17f00ac050bb873c5f",
+  "qaThread": "01a2afd4-a6f4-77c2-ac68-005178e31f7f",
+  "delivery": {
+    "01-stored-power.patch": "a3e70b587d6a3a17b5967e471c871774c815462933f23b36499d85844d4c7b87",
+    "02-radius.patch": "50d2cc4974dacb4fd694ee4c128eaf0878ae91cce7a4869d2984dade1426d291",
+    "acceptance.json": "6fc291a60f9c095bdd9983eef4ce1c8f7890575e592421fa485124ac3ff36934",
+    "cache-sample.json": "dee10e97038fdc8915fb7d40d8c9d2912270bad45e2e53beb5f10a967e57dab2",
+    "replay.json": "af5784e3a78d753eafa559e98e5afa4208bcf053c7908ffad39b54c59ee96ecd"
+  },
+  "hashChecks": {
+    "artifacts": 138,
+    "logs": 25,
+    "sampling": 11,
+    "originalAndAfterFiles": 10
+  },
+  "appliedPatch": {
+    "file": "delivery/01-stored-power.patch",
+    "sha256": "a3e70b587d6a3a17b5967e471c871774c815462933f23b36499d85844d4c7b87",
+    "bytes": 7691,
+    "paths": [
+      "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java",
+      "server/game-web/src/test/java/com/ironoath/web/PowerBandEndpointTest.java",
+      "server/game-web/src/main/java/com/ironoath/web/power/MatchPool.java",
+      "server/game-web/src/main/java/com/ironoath/web/service/PowerRefreshService.java"
+    ]
+  },
+  "sourceBefore": {
+    "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java": "7d0017333aaadd34c0abd225f7136f4856648965f05afe852e5f1083171378af",
+    "server/game-web/src/test/java/com/ironoath/web/PowerBandEndpointTest.java": "6a6e6a2c054104ffed6a095b4f4d6177ed6c6f3e10e064c6e19b8d5f7b5c2e76",
+    "server/game-web/src/main/java/com/ironoath/web/power/MatchPool.java": "ad21252514cacb1be145feed376a3864fda40ae40fc1795557efd117d8757731",
+    "server/game-web/src/main/java/com/ironoath/web/service/PowerRefreshService.java": "ec393e2ff1fb02e33a392c8b50ba335bcff6d33ec724275e77e314e45c36d168"
+  },
+  "sourceAfter": {
+    "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java": "9cf293bfe3314ab91b3ce52f24ce8c9033108e716a0bb7ca2ff5b180afb45a42",
+    "server/game-web/src/test/java/com/ironoath/web/PowerBandEndpointTest.java": "05934f4c43b7d2046f3f21bfcc1f74913ed00b9608ada202ed761a680adc8dee",
+    "server/game-web/src/main/java/com/ironoath/web/power/MatchPool.java": "50eb8b06f44e43d093361aaf425a40f62d0898c91314073d4cbd47cf68fabe5a",
+    "server/game-web/src/main/java/com/ironoath/web/service/PowerRefreshService.java": "ab7ad28b6ebb52875ee1502612f9b480f886a17a1fcdeccc042dfa1151bfdf8c"
+  },
+  "checks": [
+    "git apply --check --whitespace=error",
+    "git apply --reverse --check",
+    "SHA256 versus replay.json"
+  ],
+  "deltaFromCandidateBase": [
+    "server/game-core/src/main/java/com/ironoath/core/hero/HeroCalculator.java",
+    "server/game-core/src/main/java/com/ironoath/core/nation/WarScoreBoard.java",
+    "server/game-core/src/test/java/com/ironoath/core/nation/NationSystemTest.java",
+    "server/game-web/src/main/java/com/ironoath/web/battle/HeroBattleMapper.java",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/BuildingView.java",
+    "server/game-web/src/main/java/com/ironoath/web/mail/MailAppService.java",
+    "server/game-web/src/main/java/com/ironoath/web/service/CityAppService.java",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoMailStore.java",
+    "server/game-web/src/test/java/com/ironoath/web/CityPauseResumeHttpContractTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/CityReloginCityStateHttpContractTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/HeroBattleMapperTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/MailEndpointTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/RallyDepartureTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/economy/G01ProductionReachabilityTest.java",
+    "server/game-web/src/test/java/com/ironoath/web/store/MailStoreEquivalenceTest.java"
+  ],
+  "reusedRuns": {
+    "stale-red": {
+      "exit": 1,
+      "log": "stale-red.log",
+      "logSHA256": "1e8cf7064c317938f14aa50db20ffdb22f1b131f173f0a2f23b1fe6c2e6dd64e",
+      "commandFile": "stale-red-junit.args",
+      "timestamp": "2026-12-26T10:48:54.339131+00:00",
+      "result": "stale-red-result.json",
+      "counts": {
+        "found": 1,
+        "success": 0,
+        "failed": 1,
+        "aborted": 0,
+        "skipped": 0
+      },
+      "methods": [
+        "searchUsesStoredPowerWhenMatchPoolIsStale"
+      ]
+    },
+    "count-red": {
+      "exit": 1,
+      "log": "count-red.log",
+      "logSHA256": "c2462bad0f8c34b3a79db75128be6421f9f7c9f16934929a7c70fc8a486dde85",
+      "commandFile": "count-red-junit.args",
+      "timestamp": "2026-12-26T12:04:53.112232+00:00",
+      "result": "count-red-result.json",
+      "counts": {
+        "found": 1,
+        "success": 0,
+        "failed": 1,
+        "aborted": 0,
+        "skipped": 0
+      },
+      "methods": [
+        "searchUsesStoredPowerWhenMatchPoolIsStale"
+      ]
+    },
+    "stale-green": {
+      "exit": 0,
+      "log": "stale-green.log",
+      "logSHA256": "4ce7af39456fb5fe075074f9640b2d2a2c889d4f53b3581d42d9d74dc9ca177f",
+      "commandFile": "stale-green-junit.args",
+      "timestamp": "2026-12-26T10:53:36.346020+00:00",
+      "result": "stale-green-result.json",
+      "counts": {
+        "found": 1,
+        "success": 1,
+        "failed": 0,
+        "aborted": 0,
+        "skipped": 0
+      },
+      "methods": [
+        "searchUsesStoredPowerWhenMatchPoolIsStale"
+      ]
+    },
+    "review-green": {
+      "exit": 0,
+      "log": "review-green.log",
+      "logSHA256": "b6293dec7c9a6e5c71bf7ff9f8791ce1375f3779fd789cacea2b47bedc0c8c37",
+      "commandFile": "review-green-junit.args",
+      "timestamp": "2026-12-26T12:08:32.012410+00:00",
+      "result": "review-green-result.json",
+      "counts": {
+        "found": 2,
+        "success": 2,
+        "failed": 0,
+        "aborted": 0,
+        "skipped": 0
+      },
+      "methods": [
+        "searchUsesStoredPowerWhenMatchPoolIsStale",
+        "radiusSnapshotSeesOnePositionDuringConcurrentMoves"
+      ]
+    }
+  },
+  "details": "进程内事件滞后时，搜索误收 2.1 倍对手并漏掉已回到区间的对手。改用候选批量存档的匹配战力。MockMvc 原 1 红转 1 过，跳过、中止均 0。",
+  "limits": [
+    "复用内存候选。20 张合成地图、每张 1000 名对手的反向缓存采样使用两格联合候选，见下一格。未验跨进程并发、真机。",
+    "MockMvc regression uses Spring test profile and memory storage",
+    "JUnit delta runs use local JUnit Platform, not a full module verification",
+    "Index explain compares synthetic query plans. No production data, capacity test, live client or global release gate.",
+    "Snapshot ordering is deterministic for fixed seed. The endpoint issues fresh seeds.",
+    "Mixed String/ObjectId shadows can require the historic full read; other 24-character canonical hex IDs use one extra batch check.",
+    "No multi-process Mongo traffic claims. Concurrent radius read/move pressure is in-memory only."
+  ]
+}

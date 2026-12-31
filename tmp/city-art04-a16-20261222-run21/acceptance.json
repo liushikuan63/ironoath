@@ -1,0 +1,236 @@
+{
+  "scope": "CITY-ART-04 #2812 Cocos 3.8.7 Chromium Web local HTTP and WebSocket fixtures only. 1688x780 checks aspect ratio.",
+  "parent": "38e756ffe8041e4054562f37e2fa98eb9844376c",
+  "toolHashes": {
+    "tmp/city-art04-a16-20261222-run17/a16-lift167.mjs": "756dab34671aa6994c8d7b50f79f33aeab00b079ca84e10d5252d3c143b585d2",
+    "tmp/city-art04-a16-20261222-run18/zoom-fixture-adapter-2809.mjs": "606b2d551dc428ef8dbe55cd31ccb052d4a2cbe8c12c564c1d9348395284ccc1",
+    "tools/verify-city-zoom-runtime.mjs": "bbec307f56cb185e66994f530cf5257946ec1cfe1f4c0f5812ec5e80b10f01e5",
+    "tools/lib/city-hud-edge-evidence.mjs": "b6420444bc274d9d0e1adfcc692c867e9d73d6f563fa011f8374ee06d532fb62",
+    "client/assets/scripts/scene/CityPanelView.ts": "1baf092d8311b0bd80c35a01cf68b2f5927e2f25e97ddf1e9dffa22cc60852e7",
+    "client/tests/CityPanelViewBuildEntry.test.ts": "b3c0aeb4233d6cf732610242cd3a731a70b6503d971eaebc43916e4ce532bb4b"
+  },
+  "build": {
+    "wrapper": 0,
+    "creator": 36,
+    "missing": 0,
+    "profiler": false
+  },
+  "baseline": {
+    "failed": 9,
+    "phase": "960x600-minimum.png",
+    "emptyPixelsPerEnd": 108
+  },
+  "metrics": [
+    {
+      "layout": "north",
+      "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+      "viewportCount": 6,
+      "buildings": 15,
+      "regions": 132,
+      "exposed": 9,
+      "captures": 22,
+      "verifiedClicks": 16
+    },
+    {
+      "layout": "partial",
+      "fixture": "eb6f87e4dbd5b549bbe5d66356e51d431621f7e2d06d7c5e75aa76fdf45a5bb5",
+      "viewportCount": 6,
+      "buildings": 8,
+      "regions": 132,
+      "exposed": 9,
+      "captures": 22,
+      "verifiedClicks": 16
+    }
+  ],
+  "lift": [
+    {
+      "height": 360,
+      "phases": [
+        "overview",
+        "selected",
+        "refreshed",
+        "switched",
+        "closed",
+        "reselected",
+        "dragged",
+        "home",
+        "reset",
+        "restored"
+      ],
+      "receivers": [
+        "Grid-0",
+        "LabelAnchor-22",
+        "CityStage",
+        "Grid-0",
+        "CityStage",
+        "ReturnMainCityButton",
+        "CityStage",
+        "LabelAnchor-16"
+      ],
+      "retained": [
+        "selected",
+        "switched",
+        "dragged",
+        "home"
+      ]
+    },
+    {
+      "height": 540,
+      "phases": [
+        "overview",
+        "selected",
+        "refreshed",
+        "switched",
+        "closed",
+        "reselected",
+        "dragged",
+        "home",
+        "reset",
+        "restored"
+      ],
+      "receivers": [
+        "Grid-0",
+        "LabelAnchor-22",
+        "CityStage",
+        "Grid-0",
+        "CityStage",
+        "ReturnMainCityButton",
+        "CityStage",
+        "LabelAnchor-16"
+      ],
+      "retained": [
+        "selected",
+        "switched",
+        "dragged",
+        "home"
+      ]
+    },
+    {
+      "height": 600,
+      "phases": [
+        "overview",
+        "selected",
+        "refreshed",
+        "switched",
+        "closed",
+        "reselected",
+        "dragged",
+        "home",
+        "reset",
+        "restored"
+      ],
+      "receivers": [
+        "Grid-0",
+        "LabelAnchor-22",
+        "CityStage",
+        "Grid-0",
+        "CityStage",
+        "ReturnMainCityButton",
+        "CityStage",
+        "LabelAnchor-16"
+      ],
+      "retained": [
+        "selected",
+        "switched",
+        "dragged",
+        "home"
+      ]
+    }
+  ],
+  "review": {
+    "decision": "PASS for tested upper and lower gaps",
+    "screens": [
+      "north/960x600-minimum.png",
+      "north/960x540-zoom-065.png",
+      "partial/960x360-minimum.png",
+      "partial/960x640-minimum.png",
+      "partial/1688x780-minimum.png",
+      "360-north-lift/selected.png",
+      "540-north-lift/refreshed.png"
+    ],
+    "description": "Original camera projection with distant sky and near-bank extensions. Gate label versus siege workshop at short heights tracked in #2813."
+  },
+  "files": {
+    "landscape-fixture-2812.mjs": "2bef42dbdf2a0898c7be77b770933689a3af8aa90461adfe8e77155f6f4d3cd5",
+    "audit-landscape-2812.mjs": "9e06026a7c81b5255d784a65f9c484b2d0468b0e99664f10214d213df62b062c",
+    "bundle.json": "0846f254ccd9d6e283760066b7dd7e26df6ad51627afbfaeb145cc7667803961",
+    "inputs.json": "56dfee3513c29d97fde76cb49b203e09d673032471a91f299888b53128d658b8",
+    "wrapper.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "wrapper.txt": "1a0f18542361b92488c8fffef86865cddd13a672a20e594679f32e2050cf3132",
+    "baseline-pixels.json": "97ebe84fd8e5975f171750ade2da0cb09acc532713b2c7a63bdeef1c74417a8a",
+    "baseline-600-minimum.png": "6d2821d9125ffd0525102db5b5263830be8d173e11a335dbb31fc3e028aa8191",
+    "north/960x360-initial.png": "47db66cc60fa100f17e2cfafa63769928a86dba4301d0c260de337d9a88546d6",
+    "north/960x360-minimum.png": "27036b449f017842cde78c71074026139db49dae6d530c0b48ba88f6240a0eb1",
+    "north/960x360-returned-main.png": "fda28f1a84c6dd30819c61c54b8c82a04896bc0b080a5f497ca445c7e6ae6553",
+    "north/960x540-initial.png": "1b373213c72f4863d02f63e07b681a764caa2f053044a00f45a5608429b47f2c",
+    "north/960x540-zoom-065.png": "b3286b6e1ad0c14619df551e640b32321e9c611f164dab897768db7adf20aa83",
+    "north/960x540-minimum.png": "dc585d5fa905e3392b8d5f66310160742ec2e2261ce8764b762f0e60953e6c13",
+    "north/960x540-returned-main.png": "0c06b858cf739c43db9878246b879d764909d105b5195d0f673c0741f5d7e094",
+    "north/960x600-initial.png": "9c439c841c49a64bdbcb0d0eacd591c8bda2f0f8b5f1d4efd4fc53163c32abbb",
+    "north/960x600-zoom-065.png": "04e632808e253cd180114c27246efd809547d6a6424aa8f21127d913cdd42387",
+    "north/960x600-minimum.png": "82f391498367c99e34cb8f9e58825ee49eca3e2a2c22cd3da25f7a648ffbd0c5",
+    "north/960x600-returned-main.png": "254d0ca8b2ba5b1baf57e0043a1c1f99d5c47b149697686759ae4b12b2a2ca67",
+    "north/960x640-initial.png": "d0c587010d744075b05e9a271df5e4cd75bbad174161f4d7bfe614488f84436d",
+    "north/960x640-zoom-065.png": "b29c880308ac481da1022ca696d0f5d64f662881b0accab4f580386ddcedd01c",
+    "north/960x640-minimum.png": "3e15e59c4419fdb3711050171f1db9e62455bb42125b5bf8593eadedee1b60a9",
+    "north/960x640-returned-main.png": "a51c129ed42a55c8338a874a6cad2d138806afcd1215a0c5c17d55aa8534d7f3",
+    "north/1440x900-initial.png": "372ec384742619040cf90bc2c763d0516314b551265d2b3c70997fcf15ce9f26",
+    "north/1440x900-zoom-065.png": "29266697e78c68cba531e3aefc5acd535da2a990802ed389b4e6c1be26b3e271",
+    "north/1440x900-minimum.png": "07a56a83320934c6a151681383a308f62e515aa7c21035d2492de70ea9bd7e18",
+    "north/1440x900-returned-main.png": "114689a8b9cf5b3acec67909847fd095730abeea27e02289f0fc4e50f236b52c",
+    "north/1688x780-initial.png": "a3e6a3011478e68e01291bce5280accf1887eb99927790afc0c49c3cd2d1d31c",
+    "north/1688x780-minimum.png": "8ed70f757dc0f2b0d214c54e5b476cf555448a6bc624334972c41271a1a94201",
+    "north/1688x780-returned-main.png": "25596beb86d68ceb242444ed9dc2fc47a3724a08d14bd379dbb65f7a971cf434",
+    "north/landscape-fixture-audit.json": "4c018498e241cb0bb8463d0a0175942733a774633615d646c0a03f502ccaea63",
+    "north-pixels.json": "b4ded4e0b56e0319d3aa1aee8a118c80e45d5d8a7c7846a0291e77fde685f934",
+    "partial/960x360-initial.png": "372cf2b568674c607868bcf31c7f79c590911567f032cc98886b605dbeb9b4bb",
+    "partial/960x360-minimum.png": "372cf2b568674c607868bcf31c7f79c590911567f032cc98886b605dbeb9b4bb",
+    "partial/960x360-returned-main.png": "5c5ca01d70950ad601bce8dd2f561f35eba74ca9284e95788c23b552acd38e93",
+    "partial/960x540-initial.png": "51b7e08306b23f8e2c05e3ea57c18c76cd5cd9ae0ddf9f1740661ad61a983f7c",
+    "partial/960x540-zoom-065.png": "d34da29f324df0722608a9720e6a6f6c011ce2ee6e95e8f467182830e6239f72",
+    "partial/960x540-minimum.png": "de3e1a30be6e1f96eb9986e97c4e61ea25a94ba06dd1b044a5d90e8cb2e446a5",
+    "partial/960x540-returned-main.png": "10b83e3f3c72f615c49cef3a437e1e6e11a47fe9235f651430e6798e5852c481",
+    "partial/960x600-initial.png": "e624b65e2390abb0ce7196997a05cf2db9b60b6109e7d2bc82624f1a2fc4d076",
+    "partial/960x600-zoom-065.png": "d12802b88b1900777cc459184907682a01887abb9080a23e5ff92db6e213dd80",
+    "partial/960x600-minimum.png": "c941a815b0e55731077076050bc4328f9dac09fd3207caa2660175ff0a6ae0dc",
+    "partial/960x600-returned-main.png": "76a50d357872a0636b58690c5fd824f51baa9bbf56d7e01c5305c11b6409efb9",
+    "partial/960x640-initial.png": "34408660794cfde90e237f849950d709b57e2a771ffcdb2a390cc70ded3349b3",
+    "partial/960x640-zoom-065.png": "80e339db357a6a5a46ab14aa8ef2ece8fcb627f59acfb44bf0a555cd22e498b9",
+    "partial/960x640-minimum.png": "2f7b811bffae84ca095b1946e54ee9e4906570a6020098c3c504c6515c6ff564",
+    "partial/960x640-returned-main.png": "21cf3485b2baea4cf7ff5706efbd2fe2187c0d0293a04a949851d4a8bbfdd299",
+    "partial/1440x900-initial.png": "1d10567021eb1a2fb3c1f80f6d50e91d785f27cb98ad2f7a7e8e0bf90320064c",
+    "partial/1440x900-zoom-065.png": "ca653740ea235e20b11db526be8f7edbe2e05938e680ace8baf890e16fec6c67",
+    "partial/1440x900-minimum.png": "99091060c9970e8c70844168d4b833d7c0f235883c0a0e1ae1707341a16bc9fd",
+    "partial/1440x900-returned-main.png": "bc3d5f309cc4c9d482afa752535058b08eba5a7713f44ecf11e6a4d02e28d049",
+    "partial/1688x780-initial.png": "0beebb15c5e40c02bf2b2a9bc54b7985d32b5f7d75107b77c589bfc8b10ba42a",
+    "partial/1688x780-minimum.png": "b5c053cec9b9a929b3d8ce6b195e6b1f58e57f95763bab0fdb4110c6f1db0d90",
+    "partial/1688x780-returned-main.png": "e4cabcd88f12c119b1e326856619f8c865322d7f207a5fd427e00611e8e798c6",
+    "partial/landscape-fixture-audit.json": "66ffa51850488388ca270372ab118fa3624e35435146511efb363719e2e3f759",
+    "partial-pixels.json": "8a29a57cf97485d3c57fbd5ce4c73ee6dd7d6c9a791e999365f5dc34338c80e3",
+    "360-north-lift/captions.json": "193bb3dcf0677d64da0da6e6d5ce994371c3811976e2eb455493d195f690a04f",
+    "360-north-lift/report.actual.json": "6bb3a3af65595660a7bb5ba12c40ea16b52dfe6406eb3bfc5c3f633c777a12fe",
+    "360-north-lift/selected.png": "8d30b02972d4919d8dd6b7c2d7ed3b1ed7d5901ff4895ca1fd81be1386d7f625",
+    "360-north-lift/switched.png": "46452b65c998ec49670dd21e96fba04c8194df3e3906413d7960428c6b3653d2",
+    "360-north-lift/dragged.png": "116486331774aa1df3c48d59f5313c141b93f6d6413bda246a9d00f83b1bbaaf",
+    "360-north-lift/home.png": "fda28f1a84c6dd30819c61c54b8c82a04896bc0b080a5f497ca445c7e6ae6553",
+    "540-north-lift/captions.json": "e7611bfb8791faac7524dc7e2ccdad3fc2c8fcfc11edf41d2d07798ee66f9e5e",
+    "540-north-lift/report.actual.json": "731b5522f27b04249fd588024d6242e640c906e72c08faf594236b99c28426d6",
+    "540-north-lift/selected.png": "979c10d5228a004025dc9ba2f00c540733f3cde86a85141f9b0540f87fa230a4",
+    "540-north-lift/switched.png": "90f7c925c3feadc81bce42289c87ccbb2fe496e330d70c9110c09ddbfdf37122",
+    "540-north-lift/dragged.png": "a0d809129cfd57f7fe9b7d31d9c09edbcd560b39a6ce0f43ffc25b8663a1ffb0",
+    "540-north-lift/home.png": "a1442224d8667cb4a038ee166090b72873de7cfd13fcd1c328cb70babafcd6e5",
+    "600-north-lift/captions.json": "1601c038116e8622ba2295870f7e7bc2721b64d4977b774893cf7cc13021773c",
+    "600-north-lift/report.actual.json": "1995af400006bca71c713793b3b6185710b2db1f6ec4ccc251ec6c9fe9f1d2d4",
+    "600-north-lift/selected.png": "9d285e9bfecc9152fc47e9dce51cfd28f523fdc68cbed8277c21a742b18ea618",
+    "600-north-lift/switched.png": "35418216d71979df3a283b16fd9083a87f787067fb997ac239515663d428d3d0",
+    "600-north-lift/dragged.png": "05a98ae6c092392665a238fe9fe7c0361bc1f1673c7597c20d26ae5cd7420f0c",
+    "600-north-lift/home.png": "254d0ca8b2ba5b1baf57e0043a1c1f99d5c47b149697686759ae4b12b2a2ca67",
+    "540-north-lift/refreshed.png": "979c10d5228a004025dc9ba2f00c540733f3cde86a85141f9b0540f87fa230a4"
+  },
+  "workingTreeCrlfSha256": {
+    "bundle.json": "75b31c061ab3041824682c2d6fbe34c5ae8b2584f83f8bcb93a6a37e8ea03c32",
+    "inputs.json": "cea6e519406f8c70acdee09306bd00f57edbd2f6e159dc81ff15d729e3bf290d",
+    "wrapper.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "wrapper.txt": "8136ad2d076b1e2aca8b3c9f7d42864409f00b92d367b7d6be929903352b671a"
+  }
+}

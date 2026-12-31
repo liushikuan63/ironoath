@@ -1,0 +1,1179 @@
+{
+  "before": {
+    "checks": 5700,
+    "hits": 462,
+    "min": 0.0115738719068408
+  },
+  "after": {
+    "checks": 5700,
+    "hits": 0,
+    "min": 1.0047546522928494
+  },
+  "fixes": [
+    {
+      "height": 360,
+      "point": [
+        642,
+        142
+      ],
+      "before": "LabelAnchor-17",
+      "after": "Grid-9"
+    },
+    {
+      "height": 360,
+      "point": [
+        647,
+        192
+      ],
+      "before": "LabelAnchor-9",
+      "after": "Grid-17"
+    },
+    {
+      "height": 600,
+      "point": [
+        217,
+        400
+      ],
+      "before": "LabelAnchor-25",
+      "after": "Grid-32"
+    }
+  ],
+  "transparentAlpha": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "cameras": [
+    {
+      "height": 360,
+      "start": "main_city",
+      "end": "stable",
+      "zoom": 1.8,
+      "focus": [
+        150,
+        65
+      ],
+      "point": [
+        271,
+        180
+      ],
+      "node": "Grid-19",
+      "selected": "bld_e5a85d2e_stable"
+    },
+    {
+      "height": 600,
+      "start": "drill_ground",
+      "end": "siege_workshop",
+      "zoom": 1.5,
+      "focus": [
+        0,
+        36
+      ],
+      "point": [
+        261,
+        390
+      ],
+      "node": "Grid-15",
+      "selected": "bld_e5a85d2e_siege_workshop"
+    }
+  ],
+  "walls": [
+    {
+      "height": 360,
+      "name": "CityWallWest",
+      "part": "tower",
+      "point": [
+        338,
+        263
+      ],
+      "texel": [
+        383,
+        190
+      ],
+      "alpha": 255
+    },
+    {
+      "height": 360,
+      "name": "CityWallWestWing",
+      "part": "wing",
+      "point": [
+        300,
+        264
+      ],
+      "texel": [
+        196,
+        203
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 360,
+      "name": "CityWallWestWing",
+      "part": "joint-2",
+      "point": [
+        307,
+        264
+      ],
+      "texel": [
+        288,
+        203
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 360,
+      "name": "CityWallWest",
+      "part": "joint0",
+      "point": [
+        309,
+        264
+      ],
+      "texel": [
+        2,
+        203
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 360,
+      "name": "CityWallWest",
+      "part": "joint2",
+      "point": [
+        311,
+        264
+      ],
+      "texel": [
+        29,
+        203
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 360,
+      "name": "CityWallEast",
+      "part": "tower",
+      "point": [
+        415,
+        287
+      ],
+      "texel": [
+        391,
+        189
+      ],
+      "alpha": 255
+    },
+    {
+      "height": 360,
+      "name": "CityWallEastWing",
+      "part": "wing",
+      "point": [
+        448,
+        288
+      ],
+      "texel": [
+        528,
+        202
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 360,
+      "name": "CityWallEast",
+      "part": "joint-2",
+      "point": [
+        442,
+        288
+      ],
+      "texel": [
+        746,
+        202
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 360,
+      "name": "CityWallEastWing",
+      "part": "joint0",
+      "point": [
+        444,
+        288
+      ],
+      "texel": [
+        476,
+        202
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 360,
+      "name": "CityWallEastWing",
+      "part": "joint2",
+      "point": [
+        446,
+        288
+      ],
+      "texel": [
+        502,
+        202
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 600,
+      "name": "CityWallWest",
+      "part": "tower",
+      "point": [
+        256,
+        451
+      ],
+      "texel": [
+        390,
+        195
+      ],
+      "alpha": 255
+    },
+    {
+      "height": 600,
+      "name": "CityWallWestWing",
+      "part": "wing",
+      "point": [
+        194,
+        452
+      ],
+      "texel": [
+        188,
+        203
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 600,
+      "name": "CityWallWestWing",
+      "part": "joint-2",
+      "point": [
+        207,
+        452
+      ],
+      "texel": [
+        296,
+        203
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 600,
+      "name": "CityWallWest",
+      "part": "joint0",
+      "point": [
+        209,
+        452
+      ],
+      "texel": [
+        0,
+        203
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 600,
+      "name": "CityWallWest",
+      "part": "joint2",
+      "point": [
+        211,
+        452
+      ],
+      "texel": [
+        17,
+        203
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 600,
+      "name": "CityWallEast",
+      "part": "tower",
+      "point": [
+        377,
+        489
+      ],
+      "texel": [
+        390,
+        194
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 600,
+      "name": "CityWallEastWing",
+      "part": "wing",
+      "point": [
+        430,
+        490
+      ],
+      "texel": [
+        534,
+        202
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 600,
+      "name": "CityWallEast",
+      "part": "joint-2",
+      "point": [
+        420,
+        490
+      ],
+      "texel": [
+        747,
+        202
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 600,
+      "name": "CityWallEast",
+      "part": "joint0",
+      "point": [
+        422,
+        490
+      ],
+      "texel": [
+        763,
+        202
+      ],
+      "alpha": 254
+    },
+    {
+      "height": 600,
+      "name": "CityWallEastWing",
+      "part": "joint2",
+      "point": [
+        424,
+        490
+      ],
+      "texel": [
+        484,
+        202
+      ],
+      "alpha": 254
+    }
+  ],
+  "samples": [
+    {
+      "folder": "360-north-edge-default",
+      "type": "main_city",
+      "part": "base",
+      "point": [
+        468,
+        103
+      ],
+      "node": "Grid-21",
+      "selected": "bld_main_city"
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "main_city",
+      "part": "plate",
+      "point": [
+        468,
+        111
+      ],
+      "node": "LabelAnchor-21",
+      "selected": "bld_main_city"
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "main_city",
+      "part": "upper-left",
+      "point": [
+        434,
+        38
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "main_city",
+      "part": "upper-right",
+      "point": [
+        502,
+        38
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "main_city",
+      "part": "inside-diamond",
+      "point": [
+        431,
+        103
+      ],
+      "node": "Grid-21",
+      "selected": "bld_main_city"
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "main_city",
+      "part": "outside-diamond",
+      "point": [
+        431,
+        90
+      ],
+      "node": "Grid-21",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "farm",
+      "part": "base",
+      "point": [
+        258,
+        123
+      ],
+      "node": "Grid-6",
+      "selected": "bld_d347bd68_farm"
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "embassy",
+      "part": "base",
+      "point": [
+        545,
+        282
+      ],
+      "node": "Grid-26",
+      "selected": "bld_d347bd68_embassy"
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "archery_range",
+      "part": "base",
+      "point": [
+        703,
+        151
+      ],
+      "node": "Grid-16",
+      "selected": "bld_d347bd68_archery_range"
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "CityWallWest",
+      "part": "tower",
+      "point": [
+        338,
+        263
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "CityWallEast",
+      "part": "tower",
+      "point": [
+        415,
+        287
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "CityWallWestWing",
+      "part": "wing",
+      "point": [
+        300,
+        264
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "CityWallWestWing",
+      "part": "joint-2",
+      "point": [
+        307,
+        264
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "CityWallWestWing",
+      "part": "joint0",
+      "point": [
+        309,
+        264
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "CityWallWestWing",
+      "part": "joint2",
+      "point": [
+        311,
+        264
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "CityWallEastWing",
+      "part": "wing",
+      "point": [
+        448,
+        288
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "CityWallEastWing",
+      "part": "joint-2",
+      "point": [
+        442,
+        288
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "CityWallEastWing",
+      "part": "joint0",
+      "point": [
+        444,
+        288
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-default",
+      "type": "CityWallEastWing",
+      "part": "joint2",
+      "point": [
+        446,
+        288
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "360-north-edge-12",
+      "type": "quarry",
+      "part": "base",
+      "point": [
+        258,
+        123
+      ],
+      "node": "Grid-6",
+      "selected": "bld_d347bd68_quarry"
+    },
+    {
+      "folder": "360-north-edge-12",
+      "type": "quarry",
+      "part": "plate",
+      "point": [
+        249,
+        92
+      ],
+      "node": "LabelAnchor-6",
+      "selected": "bld_d347bd68_quarry"
+    },
+    {
+      "folder": "360-north-edge-12",
+      "type": "quarry",
+      "part": "inner-foot",
+      "point": [
+        258,
+        125
+      ],
+      "node": "Grid-6",
+      "selected": "bld_d347bd68_quarry"
+    },
+    {
+      "folder": "360-north-edge-12",
+      "type": "embassy",
+      "part": "base",
+      "point": [
+        256,
+        140
+      ],
+      "node": "Grid-31",
+      "selected": "bld_d347bd68_embassy"
+    },
+    {
+      "folder": "360-north-edge-12",
+      "type": "embassy",
+      "part": "plate",
+      "point": [
+        256,
+        148
+      ],
+      "node": "LabelAnchor-31",
+      "selected": "bld_d347bd68_embassy"
+    },
+    {
+      "folder": "360-north-edge-12",
+      "type": "embassy",
+      "part": "inner-foot",
+      "point": [
+        256,
+        142
+      ],
+      "node": "Grid-31",
+      "selected": "bld_d347bd68_embassy"
+    },
+    {
+      "folder": "360-north-edge-26",
+      "type": "archery_range",
+      "part": "base",
+      "point": [
+        304,
+        213
+      ],
+      "node": "Grid-25",
+      "selected": "bld_d347bd68_archery_range"
+    },
+    {
+      "folder": "360-north-edge-26",
+      "type": "archery_range",
+      "part": "plate",
+      "point": [
+        357,
+        216
+      ],
+      "node": "LabelAnchor-25",
+      "selected": "bld_d347bd68_archery_range"
+    },
+    {
+      "folder": "360-north-edge-26",
+      "type": "archery_range",
+      "part": "inner-foot",
+      "point": [
+        304,
+        215
+      ],
+      "node": "Grid-25",
+      "selected": "bld_d347bd68_archery_range"
+    },
+    {
+      "folder": "360-north-edge-26",
+      "type": "wall",
+      "part": "base",
+      "point": [
+        314,
+        229
+      ],
+      "node": "Grid-32",
+      "selected": "bld_d347bd68_wall"
+    },
+    {
+      "folder": "360-north-edge-26",
+      "type": "wall",
+      "part": "plate",
+      "point": [
+        314,
+        237
+      ],
+      "node": "LabelAnchor-32",
+      "selected": "bld_d347bd68_wall"
+    },
+    {
+      "folder": "360-north-edge-26",
+      "type": "wall",
+      "part": "inner-foot",
+      "point": [
+        314,
+        231
+      ],
+      "node": "Grid-32",
+      "selected": "bld_d347bd68_wall"
+    },
+    {
+      "folder": "360-north-edge-30",
+      "type": "siege_workshop",
+      "part": "base",
+      "point": [
+        642,
+        140
+      ],
+      "node": "Grid-9",
+      "selected": "bld_d347bd68_siege_workshop"
+    },
+    {
+      "folder": "360-north-edge-30",
+      "type": "siege_workshop",
+      "part": "plate",
+      "point": [
+        661,
+        205
+      ],
+      "node": "LabelAnchor-9",
+      "selected": "bld_d347bd68_siege_workshop"
+    },
+    {
+      "folder": "360-north-edge-30",
+      "type": "siege_workshop",
+      "part": "inner-foot",
+      "point": [
+        642,
+        142
+      ],
+      "node": "Grid-9",
+      "selected": "bld_d347bd68_siege_workshop"
+    },
+    {
+      "folder": "360-north-edge-30",
+      "type": "stable",
+      "part": "base",
+      "point": [
+        647,
+        190
+      ],
+      "node": "Grid-17",
+      "selected": "bld_d347bd68_stable"
+    },
+    {
+      "folder": "360-north-edge-30",
+      "type": "stable",
+      "part": "plate",
+      "point": [
+        647,
+        227
+      ],
+      "node": "LabelAnchor-17",
+      "selected": "bld_d347bd68_stable"
+    },
+    {
+      "folder": "360-north-edge-30",
+      "type": "stable",
+      "part": "inner-foot",
+      "point": [
+        647,
+        192
+      ],
+      "node": "Grid-17",
+      "selected": "bld_d347bd68_stable"
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "main_city",
+      "part": "base",
+      "point": [
+        461,
+        198
+      ],
+      "node": "Grid-21",
+      "selected": "bld_main_city"
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "main_city",
+      "part": "plate",
+      "point": [
+        461,
+        210
+      ],
+      "node": "LabelAnchor-21",
+      "selected": "bld_main_city"
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "main_city",
+      "part": "upper-left",
+      "point": [
+        381,
+        44
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "main_city",
+      "part": "upper-right",
+      "point": [
+        541,
+        44
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "main_city",
+      "part": "inside-diamond",
+      "point": [
+        401,
+        198
+      ],
+      "node": "Grid-21",
+      "selected": "bld_main_city"
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "main_city",
+      "part": "outside-diamond",
+      "point": [
+        401,
+        176
+      ],
+      "node": "Grid-21",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "farm",
+      "part": "base",
+      "point": [
+        129,
+        230
+      ],
+      "node": "Grid-6",
+      "selected": "bld_d347bd68_farm"
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "embassy",
+      "part": "base",
+      "point": [
+        583,
+        481
+      ],
+      "node": "Grid-26",
+      "selected": "bld_d347bd68_embassy"
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "archery_range",
+      "part": "base",
+      "point": [
+        833,
+        274
+      ],
+      "node": "Grid-16",
+      "selected": "bld_d347bd68_archery_range"
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "CityWallWest",
+      "part": "tower",
+      "point": [
+        256,
+        451
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "CityWallEast",
+      "part": "tower",
+      "point": [
+        377,
+        489
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "CityWallWestWing",
+      "part": "wing",
+      "point": [
+        194,
+        452
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "CityWallWestWing",
+      "part": "joint-2",
+      "point": [
+        207,
+        452
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "CityWallWestWing",
+      "part": "joint0",
+      "point": [
+        209,
+        452
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "CityWallWestWing",
+      "part": "joint2",
+      "point": [
+        211,
+        452
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "CityWallEastWing",
+      "part": "wing",
+      "point": [
+        430,
+        490
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "CityWallEastWing",
+      "part": "joint-2",
+      "point": [
+        420,
+        490
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "CityWallEastWing",
+      "part": "joint0",
+      "point": [
+        422,
+        490
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-default",
+      "type": "CityWallEastWing",
+      "part": "joint2",
+      "point": [
+        424,
+        490
+      ],
+      "node": "CityStage",
+      "selected": null
+    },
+    {
+      "folder": "600-north-edge-12",
+      "type": "quarry",
+      "part": "base",
+      "point": [
+        129,
+        230
+      ],
+      "node": "Grid-6",
+      "selected": "bld_d347bd68_quarry"
+    },
+    {
+      "folder": "600-north-edge-12",
+      "type": "quarry",
+      "part": "plate",
+      "point": [
+        118,
+        179
+      ],
+      "node": "LabelAnchor-6",
+      "selected": "bld_d347bd68_quarry"
+    },
+    {
+      "folder": "600-north-edge-12",
+      "type": "quarry",
+      "part": "inner-foot",
+      "point": [
+        129,
+        232
+      ],
+      "node": "Grid-6",
+      "selected": "bld_d347bd68_quarry"
+    },
+    {
+      "folder": "600-north-edge-12",
+      "type": "embassy",
+      "part": "base",
+      "point": [
+        126,
+        255
+      ],
+      "node": "Grid-31",
+      "selected": "bld_d347bd68_embassy"
+    },
+    {
+      "folder": "600-north-edge-12",
+      "type": "embassy",
+      "part": "plate",
+      "point": [
+        126,
+        268
+      ],
+      "node": "LabelAnchor-31",
+      "selected": "bld_d347bd68_embassy"
+    },
+    {
+      "folder": "600-north-edge-12",
+      "type": "embassy",
+      "part": "inner-foot",
+      "point": [
+        126,
+        257
+      ],
+      "node": "Grid-31",
+      "selected": "bld_d347bd68_embassy"
+    },
+    {
+      "folder": "600-north-edge-26",
+      "type": "archery_range",
+      "part": "base",
+      "point": [
+        201,
+        372
+      ],
+      "node": "Grid-25",
+      "selected": "bld_d347bd68_archery_range"
+    },
+    {
+      "folder": "600-north-edge-26",
+      "type": "archery_range",
+      "part": "plate",
+      "point": [
+        179,
+        415
+      ],
+      "node": "LabelAnchor-25",
+      "selected": "bld_d347bd68_archery_range"
+    },
+    {
+      "folder": "600-north-edge-26",
+      "type": "archery_range",
+      "part": "inner-foot",
+      "point": [
+        201,
+        374
+      ],
+      "node": "Grid-25",
+      "selected": "bld_d347bd68_archery_range"
+    },
+    {
+      "folder": "600-north-edge-26",
+      "type": "wall",
+      "part": "base",
+      "point": [
+        217,
+        398
+      ],
+      "node": "Grid-32",
+      "selected": "bld_d347bd68_wall"
+    },
+    {
+      "folder": "600-north-edge-26",
+      "type": "wall",
+      "part": "plate",
+      "point": [
+        247,
+        410
+      ],
+      "node": "LabelAnchor-32",
+      "selected": "bld_d347bd68_wall"
+    },
+    {
+      "folder": "600-north-edge-26",
+      "type": "wall",
+      "part": "inner-foot",
+      "point": [
+        217,
+        400
+      ],
+      "node": "Grid-32",
+      "selected": "bld_d347bd68_wall"
+    },
+    {
+      "folder": "600-north-edge-30",
+      "type": "siege_workshop",
+      "part": "base",
+      "point": [
+        737,
+        255
+      ],
+      "node": "Grid-9",
+      "selected": "bld_d347bd68_siege_workshop"
+    },
+    {
+      "folder": "600-north-edge-30",
+      "type": "siege_workshop",
+      "part": "plate",
+      "point": [
+        756,
+        264
+      ],
+      "node": "LabelAnchor-9",
+      "selected": "bld_d347bd68_siege_workshop"
+    },
+    {
+      "folder": "600-north-edge-30",
+      "type": "siege_workshop",
+      "part": "inner-foot",
+      "point": [
+        737,
+        257
+      ],
+      "node": "LabelAnchor-9",
+      "selected": "bld_d347bd68_siege_workshop"
+    },
+    {
+      "folder": "600-north-edge-30",
+      "type": "stable",
+      "part": "base",
+      "point": [
+        744,
+        335
+      ],
+      "node": "Grid-17",
+      "selected": "bld_d347bd68_stable"
+    },
+    {
+      "folder": "600-north-edge-30",
+      "type": "stable",
+      "part": "plate",
+      "point": [
+        748,
+        344
+      ],
+      "node": "LabelAnchor-17",
+      "selected": "bld_d347bd68_stable"
+    },
+    {
+      "folder": "600-north-edge-30",
+      "type": "stable",
+      "part": "inner-foot",
+      "point": [
+        744,
+        337
+      ],
+      "node": "LabelAnchor-17",
+      "selected": "bld_d347bd68_stable"
+    }
+  ]
+}

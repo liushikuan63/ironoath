@@ -84,7 +84,7 @@ public final class HelpLedger {
     }
 
     /** 某位玩家今日还剩几次帮助额度。 */
-    public int remainingToday(String helperId, long now) {
+    public synchronized int remainingToday(String helperId, long now) {
         String day = DayKey.of(now);
         Map<String, Integer> byDay = dailyCount.get(helperId);
         int used = (byDay == null) ? 0 : byDay.getOrDefault(day, 0);
@@ -92,7 +92,7 @@ public final class HelpLedger {
     }
 
     /** 我是否已经帮过这一条。「一键帮助全部」据此跳过，否则会在同一个人身上重复消耗额度。 */
-    public boolean alreadyHelped(String helperId, String targetKey, long now) {
+    public synchronized boolean alreadyHelped(String helperId, String targetKey, long now) {
         Map<String, Set<String>> byDay = helpedTargets.get(helperId);
         if (byDay == null) {
             return false;
@@ -114,7 +114,7 @@ public final class HelpLedger {
      * @param now       服务端当前时刻
      * @return 结算结果；额度用完时返回 null（调用方据此报 SOCIAL_HELP_DAILY_LIMIT）
      */
-    public Outcome help(String helperId, String targetKey, long now) {
+    public synchronized Outcome help(String helperId, String targetKey, long now) {
         if (helperId == null || helperId.isBlank()) {
             throw new IllegalArgumentException("helperId 不得为空");
         }
@@ -144,7 +144,7 @@ public final class HelpLedger {
     }
 
     /** 某个目标累计已获得的加速比例（定点）。 */
-    public long speedupOf(String targetKey) {
+    public synchronized long speedupOf(String targetKey) {
         return speedupGranted.getOrDefault(targetKey, 0L);
     }
 
@@ -154,12 +154,12 @@ public final class HelpLedger {
      * <p>不清理的话这张表只增不减 —— 每次升级、每次训练、每次治疗都会留下一条，
      * 一个月后就是几百万个 entry。这是内存泄漏，不是缓存。
      */
-    public void forgetTarget(String targetKey) {
+    public synchronized void forgetTarget(String targetKey) {
         speedupGranted.remove(targetKey);
     }
 
     /** 跨天清理某个玩家的日计数。与 {@link #forgetTarget} 同理，由日切流程调用。 */
-    public void forgetHelper(String helperId) {
+    public synchronized void forgetHelper(String helperId) {
         dailyCount.remove(helperId);
         helpedTargets.remove(helperId);
     }

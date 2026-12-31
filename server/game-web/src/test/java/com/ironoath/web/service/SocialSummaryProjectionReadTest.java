@@ -82,7 +82,8 @@ class SocialSummaryProjectionReadTest {
                 mock(AttackGuardService.class), mock(StrategicTargetCircleGuard.class), nations,
                 mock(NationLeaders.class), mock(NationMembership.class), mock(CityRepository.class),
                 mock(HelpRequestRegistrar.class), mock(HeroAppService.class), mock(QuestEvents.class),
-                mock(ApplicationEventPublisher.class), mock(ContentSecurityGuard.class), mock(PushGateway.class));
+                mock(ApplicationEventPublisher.class), mock(ContentSecurityGuard.class), mock(PushGateway.class),
+                mock(com.ironoath.web.web.ChatResponseBudget.class));
     }
 
     @ParameterizedTest

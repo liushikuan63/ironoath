@@ -1,0 +1,210 @@
+{
+  "height": 360,
+  "initial": {
+    "size": [
+      960,
+      360
+    ],
+    "zoom": 0.6,
+    "count": 14,
+    "released": true,
+    "used": 0,
+    "mode": false,
+    "selected": null,
+    "bar": true,
+    "expanded": false,
+    "modal": false,
+    "cancel": null,
+    "build": [
+      100,
+      233
+    ],
+    "caption": "建造",
+    "calls": []
+  },
+  "hud": {
+    "grid": [
+      5,
+      5
+    ],
+    "at": [
+      641.28,
+      276.00000000000006
+    ],
+    "after": {
+      "size": [
+        960,
+        360
+      ],
+      "zoom": 0.6,
+      "count": 14,
+      "released": true,
+      "used": 0,
+      "mode": true,
+      "selected": null,
+      "bar": true,
+      "expanded": true,
+      "modal": false,
+      "cancel": null,
+      "build": [
+        526,
+        229
+      ],
+      "caption": "取消建造",
+      "calls": []
+    }
+  },
+  "sites": [
+    {
+      "grid": [
+        3,
+        4
+      ],
+      "neighbor": [
+        4,
+        4
+      ],
+      "local": [
+        0,
+        -10
+      ],
+      "at": [
+        695.4240000000001,
+        199.05600000000004
+      ],
+      "occupied": false,
+      "overlap": true,
+      "underBar": false,
+      "actual": [
+        3,
+        4
+      ],
+      "modal": true,
+      "cancel": [
+        592,
+        246
+      ],
+      "restored": true
+    },
+    {
+      "grid": [
+        5,
+        2
+      ],
+      "neighbor": [
+        2,
+        3
+      ],
+      "local": [
+        0,
+        -10
+      ],
+      "at": [
+        647.0399999999998,
+        196.46400000000006
+      ],
+      "occupied": false,
+      "overlap": true,
+      "underBar": false,
+      "actual": [
+        5,
+        2
+      ],
+      "modal": true,
+      "cancel": [
+        592,
+        246
+      ],
+      "restored": true
+    },
+    {
+      "grid": [
+        1,
+        3
+      ],
+      "neighbor": [
+        0,
+        4
+      ],
+      "local": [
+        0,
+        -10
+      ],
+      "at": [
+        441.984,
+        190.27200000000005
+      ],
+      "occupied": false,
+      "overlap": true,
+      "underBar": false,
+      "actual": [
+        1,
+        3
+      ],
+      "modal": true,
+      "cancel": [
+        592,
+        246
+      ],
+      "restored": true
+    }
+  ],
+  "covered": [
+    {
+      "grid": [
+        1,
+        4
+      ],
+      "neighbor": [
+        2,
+        5
+      ],
+      "local": [
+        0,
+        -10
+      ],
+      "at": [
+        304.32,
+        219.79200000000006
+      ],
+      "occupied": false,
+      "overlap": true,
+      "underBar": true
+    }
+  ],
+  "final": {
+    "size": [
+      960,
+      360
+    ],
+    "zoom": 0.6,
+    "count": 14,
+    "released": true,
+    "used": 0,
+    "mode": false,
+    "selected": null,
+    "bar": true,
+    "expanded": false,
+    "modal": false,
+    "cancel": null,
+    "build": [
+      100,
+      233
+    ],
+    "caption": "建造",
+    "calls": [
+      [
+        3,
+        4
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        1,
+        3
+      ]
+    ]
+  }
+}

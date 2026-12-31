@@ -258,6 +258,9 @@
         "x",
         "y"
       ],
+      "$comment": "marchStatus 仍可省略。只有非行军实体可以显式返回 null。",
+      "if": { "properties": { "type": { "const": "MARCH" } } },
+      "then": { "properties": { "marchStatus": { "type": "string" } } },
       "properties": {
         "id": {
           "type": "string",
@@ -300,7 +303,10 @@
           "description": "联盟标签（B10 落地前恒为 null，字段先留位以免届时改协议）"
         },
         "marchStatus": {
-          "$ref": "#/$defs/MarchStatus"
+          "anyOf": [
+            { "$ref": "#/$defs/MarchStatus" },
+            { "type": "null" }
+          ]
         },
         "resourceType": {
           "type": [

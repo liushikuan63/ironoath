@@ -94,6 +94,20 @@ export class BattlePassPanelView extends Component {
     this.render()
   }
 
+  /** 登录切换时立即撤下上一位玩家的资格和提示，避免常驻场景残留可点击的旧行。 */
+  resetSession(): void {
+    this.panel = null
+    for (const label of [this.headerLabel, this.pointsLabel, this.claimedLabel, this.remainLabel, this.noticeLabel]) {
+      if (label !== null) label.string = ''
+    }
+    for (let index = 0; index < this.rowNodes.length; index++) {
+      this.rowNodes[index]!.active = false
+      this.rowTiers[index] = null
+      this.rowFreeOk[index] = false
+      this.rowPaidOk[index] = false
+    }
+  }
+
   // ---------- 搭建 ----------
 
   private buildBackground(width: number, height: number): void {

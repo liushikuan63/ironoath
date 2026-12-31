@@ -1,0 +1,113 @@
+{
+  "parent": "6c64f652a42ae5f3b6740b17f00ac050bb873c5f",
+  "owner": "01a2b1ee-592b-74f3-8d8d-354cb7546015",
+  "source": "01a2b0d5-44d8-7f71-8a69-468102685c29",
+  "patchSha256": "80eb084b41523d5cd689c127005b03b4755f08c64d559c6758e0602d3a2f4691",
+  "sourceLine": 1670,
+  "sourceResults": {
+    "1602": {
+      "tests": 392,
+      "pass": 0,
+      "fail": 7,
+      "cancelled": 0,
+      "skipped": 385
+    },
+    "1609": {
+      "tests": 392,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 385
+    },
+    "1621": {
+      "tests": 392,
+      "pass": 392,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "inputs": {
+    "62": {
+      "drift": [],
+      "node": "v20.13.0",
+      "ts": "5.4.5",
+      "sources": 62,
+      "base": "ae9706f8a0acb5d86adb3fd9a8ceba8e1c9df2f5d4715ae78375e737dca6b3fd",
+      "edits": "ae6364109820268863535650e4064e518d62074c6ed2a0f79d1b4105ad0f7e2c",
+      "output": [
+        [
+          "AppRoot.test.ts",
+          "66fc3ee744232264312d4fa1e669b84f572753680eb244212effbf9e0d0d3650"
+        ],
+        [
+          "OfflineReport.test.ts",
+          "cffdb4d07379f358973e177804d60316d9100e67013e5a7172f8f090749c0c1d"
+        ],
+        [
+          "AppRoot.ts",
+          "a445a7639cd20411078e6220e3689a9b3fe68d319fd1d34e48e43d3d44a16305"
+        ],
+        [
+          "OfflineReport.ts",
+          "c9500e2fb4985f8ff30dff7d075b154343750511d5d151c07a7c895bddab0f62"
+        ]
+      ]
+    },
+    "284": {
+      "drift": [],
+      "node": "v20.13.0",
+      "ts": "5.4.5",
+      "sources": 284,
+      "base": "c281a927058e259526d2610dbc0b57ec652a427b3f1ec98a353e4293006cd2dc",
+      "edits": "ae6364109820268863535650e4064e518d62074c6ed2a0f79d1b4105ad0f7e2c",
+      "output": [
+        [
+          "AppRoot.test.ts",
+          "66fc3ee744232264312d4fa1e669b84f572753680eb244212effbf9e0d0d3650"
+        ],
+        [
+          "OfflineReport.test.ts",
+          "cffdb4d07379f358973e177804d60316d9100e67013e5a7172f8f090749c0c1d"
+        ],
+        [
+          "AppRoot.ts",
+          "a445a7639cd20411078e6220e3689a9b3fe68d319fd1d34e48e43d3d44a16305"
+        ],
+        [
+          "OfflineReport.ts",
+          "c9500e2fb4985f8ff30dff7d075b154343750511d5d151c07a7c895bddab0f62"
+        ]
+      ]
+    }
+  },
+  "files": {
+    "client/tests/AppRoot.test.ts": {
+      "original": "e6c19d258babe8d242b69f7d987a5c88e54a8b0d408a269cb111e2ac76552be8",
+      "tested": "66fc3ee744232264312d4fa1e669b84f572753680eb244212effbf9e0d0d3650",
+      "integrated": "66fc3ee744232264312d4fa1e669b84f572753680eb244212effbf9e0d0d3650"
+    },
+    "client/tests/OfflineReport.test.ts": {
+      "original": "e7bc3b5ca361729e700e70931d32407e1a3b6b31bc69b23ba8faf8cb1a2d8e4c",
+      "tested": "cffdb4d07379f358973e177804d60316d9100e67013e5a7172f8f090749c0c1d",
+      "integrated": "cffdb4d07379f358973e177804d60316d9100e67013e5a7172f8f090749c0c1d"
+    },
+    "client/assets/scripts/game/session/AppRoot.ts": {
+      "original": "0dc21cd3493a62f5b63b2a8a3dd6120be153f1a83ef657027d5e5f14479e8812",
+      "tested": "a445a7639cd20411078e6220e3689a9b3fe68d319fd1d34e48e43d3d44a16305",
+      "integrated": "a445a7639cd20411078e6220e3689a9b3fe68d319fd1d34e48e43d3d44a16305"
+    },
+    "client/assets/scripts/game/offline/OfflineReport.ts": {
+      "original": "af121ea5e7b18c9fdee8a8dd6c92a0cdb109d6a39ca068ddbcd906e2a3716466",
+      "tested": "c9500e2fb4985f8ff30dff7d075b154343750511d5d151c07a7c895bddab0f62",
+      "integrated": "c9500e2fb4985f8ff30dff7d075b154343750511d5d151c07a7c895bddab0f62"
+    }
+  },
+  "forwardCheck": 0,
+  "reverseCheck": 0,
+  "typeCheck": {
+    "tsconfig.headless.json": 0,
+    "tsconfig.testcheck.json": 0
+  },
+  "scope": "复核原 Node20 仿传输与内存 TypeScript 回执。两份测试文件完整运行，非全客户端或真机。"
+}

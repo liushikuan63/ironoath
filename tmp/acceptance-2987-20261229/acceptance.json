@@ -1,0 +1,91 @@
+{
+  "base": "e507feab78f05c5f5a95eb58a1787bc39051b73c",
+  "fixed": true,
+  "source": [
+    "client/assets/scripts/scene/SocialPanelView.ts"
+  ],
+  "title": "行池重绘撤销旧入队回调",
+  "tags": [
+    "button03"
+  ],
+  "results": "接 #2986，重绘或销毁递增行版本，socialJoin 校验页签和行版本。同号重登、切换账号、刷新、切页、返回 5/5，旧回调各 0 分发 0 请求，新按钮以当前身份和目标各发 1 次并撤行。headless、testcheck 各退出 0。",
+  "limits": "仅合成回调，未验 Cocos 真机事件时序、视觉、3G 和全量门。可申请联盟需另行查重。",
+  "method": "Node 20.13.0，提取 SocialPanelView 六个实际方法和 GameBootstrap 两处接线，复用校验过哈希的当前编译产物和测试辅助定义，未注册旧用例。行池和节点替身、新 UUID、内存传输。",
+  "message": "#2987 小队行重绘后旧回调零分发，返回同页同队只允许当前按钮入队",
+  "check": "two-",
+  "typeChecks": {
+    "headless": 0,
+    "testcheck": 0
+  },
+  "at": "2026-12-29T22:05:06.469053+08:00",
+  "n": 2987,
+  "evidence": [
+    {
+      "file": "client/temp/qa-01a2c20d/2927/button03/proof.json",
+      "sha256": "288d26ecddee9bd88e54b1bb04f7331464c9566016142d900d650bc80b3249f8",
+      "tag": "button03",
+      "uuid": "6bd9392a-9207-4e9a-8be4-82b138ce35c4",
+      "methods": [
+        "drawRows",
+        "renderRow",
+        "attachSquadDiscovery",
+        "switchTab",
+        "dispatchRow",
+        "squadDiscoveryRows"
+      ],
+      "hashes": {
+        "client/assets/scripts/scene/SocialPanelView.ts": "a948a5864cc03ee4887b95108a9b7a2219d914635aed20e7abcd92523ff516fc",
+        "client/assets/scripts/scene/GameBootstrap.ts": "0edb04b15fc13d909542eae12e3637d116edad2c82f6bee254d00bf4968b6081",
+        "client/assets/scripts/game/session/AppRoot.ts": "131c5f7e405a9f7001ef519aa3b9d1844740f8fbb7c33e61ca7ec81be19302b1",
+        "client/assets/scripts/game/session/GameApi.ts": "130dbef53a26137c08c5f15cbc59c979feb6fe9c59542f1b1b2ebcff60737812",
+        "client/tests/AppRoot.test.ts": "a5c1bd124a7e75ab6eb867d44cbe4fa9b5de1b5b144d40f7de572d43b8ce2f91"
+      },
+      "checks": [
+        {
+          "step": "sameLogin",
+          "stale": 0,
+          "sent": 0,
+          "fresh": true
+        },
+        {
+          "step": "switchAccount",
+          "stale": 0,
+          "sent": 0,
+          "fresh": true
+        },
+        {
+          "step": "refresh",
+          "stale": 0,
+          "sent": 0,
+          "fresh": true
+        },
+        {
+          "step": "switchTab",
+          "stale": 0,
+          "sent": 0,
+          "fresh": true
+        },
+        {
+          "step": "back",
+          "stale": 0,
+          "sent": 0,
+          "fresh": true
+        }
+      ],
+      "counts": {
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "exit": 0,
+      "compile": 0,
+      "rawSha": "57f1b250bbb290a48fb43444cc5c452e6bc85c564001c475634a061025f982a0",
+      "scriptSha": "1222b44ad378fd656399a6803e4671d4b927dc9d41ec9ccf995da08848de76b8"
+    }
+  ],
+  "sha256": {
+    "client/assets/scripts/scene/SocialPanelView.ts": "a948a5864cc03ee4887b95108a9b7a2219d914635aed20e7abcd92523ff516fc"
+  }
+}

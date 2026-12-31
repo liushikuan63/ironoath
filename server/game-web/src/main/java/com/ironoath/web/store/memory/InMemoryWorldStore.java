@@ -10,11 +10,14 @@ import com.ironoath.core.world.WorldRepository;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -30,8 +33,11 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public final class InMemoryWorldStore implements WorldRepository {
 
-    private final Map<String, Coord> cityByPlayer = new ConcurrentHashMap<>();
-    private final Map<String, String> playerByCity = new ConcurrentHashMap<>();
+    // 两份索引是一笔城池变更，所有读写和清空都持有同一把锁。
+    private final Map<String, Coord> cityByPlayer = new HashMap<>();
+    // 在同一份反向索引上做 x 范围读，落位、迁城、清空仍只维护两份映射。
+    private final NavigableMap<Coord, String> playerByCity = new TreeMap<>(
+            Comparator.comparingInt(Coord::x).thenComparingInt(Coord::y));
     /**
      * 消耗格键 → 消耗时刻。
      *
@@ -65,37 +71,30 @@ public final class InMemoryWorldStore implements WorldRepository {
     // ---------- 玩家城 ----------
 
     @Override
-    public Optional<Coord> cityOf(String playerId) {
+    public synchronized Optional<Coord> cityOf(String playerId) {
         return Optional.ofNullable(playerId == null ? null : cityByPlayer.get(playerId));
     }
 
     @Override
-    public Optional<String> cityAt(Coord coord) {
+    public synchronized Optional<String> cityAt(Coord coord) {
         if (coord == null) {
             throw new IllegalArgumentException("coord 不得为 null");
         }
-        return Optional.ofNullable(playerByCity.get(keyOf(coord)));
+        return Optional.ofNullable(playerByCity.get(coord));
     }
 
     @Override
-    public boolean placeCity(String playerId, Coord coord) {
+    public synchronized boolean placeCity(String playerId, Coord coord) {
         if (playerId == null || playerId.isBlank()) {
             throw new IllegalArgumentException("playerId 不得为空");
         }
         if (coord == null) {
             throw new IllegalArgumentException("coord 不得为 null");
         }
-        // 已落位的人不能再 placeCity：原先这里会把新格绑上去、却不会解绑旧格，
-        // 于是坐标索引里出现"两个格子都指向同一个人的城"—— 旧格那座就是点进去找不到人的幽灵城。
-        // Mongo 版一份文档一个玩家，结构上就做不到这件事，所以内存版也必须拒绝（#16 的等价要求）
         if (cityByPlayer.containsKey(playerId)) {
-            throw new IllegalStateException("玩家已落位，不能重复 placeCity：playerId=" + playerId
-                    + "。那会在坐标索引里留下第二座指向同一个人的格（旧的那座从此点不到人）；"
-                    + "要换位置请用 moveCity");
+            throw new CityAlreadyPlacedException(playerId);
         }
-        // putIfAbsent 保证并发落位时只有一个成功：两个玩家同时被分到同一格是必须挡住的，
-        // 否则地图上会出现两重叠在一起的城，而 viewport 只会下发其中一个
-        String previous = playerByCity.putIfAbsent(keyOf(coord), playerId);
+        String previous = playerByCity.putIfAbsent(coord, playerId);
         if (previous != null) {
             return false;
         }
@@ -105,7 +104,7 @@ public final class InMemoryWorldStore implements WorldRepository {
     }
 
     @Override
-    public boolean moveCity(String playerId, Coord to) {
+    public synchronized boolean moveCity(String playerId, Coord to) {
         if (playerId == null || playerId.isBlank()) {
             throw new IllegalArgumentException("playerId 不得为空");
         }
@@ -117,27 +116,39 @@ public final class InMemoryWorldStore implements WorldRepository {
             return false;   // 原地迁城没有意义，且下面的占格会把"自己占了自己"误判成冲突
         }
         // 与新落位同一条纪律：占不到格就返回 false，由调用方另找一格，绝不把两座城叠在同一格上
-        if (playerByCity.putIfAbsent(keyOf(to), playerId) != null) {
+        if (playerByCity.putIfAbsent(to, playerId) != null) {
             return false;
         }
         cityByPlayer.put(playerId, to);
         bumpChunkVersion(to.chunkKey(chunkSize));
         if (from != null) {
-            // 条件删除：只删「确实还指向这个人」的那份。并发下旧格可能已被别人的城接管，
-            // 无条件删除会把别人的城从坐标索引上抹掉，留下一座谁也找不到的幽灵城
-            playerByCity.remove(keyOf(from), playerId);
+            playerByCity.remove(from, playerId);
             bumpChunkVersion(from.chunkKey(chunkSize));
         }
         return true;
     }
 
     @Override
-    public Map<String, Coord> allCities() {
+    public synchronized Map<String, Coord> allCities() {
         return Map.copyOf(cityByPlayer);
     }
 
     @Override
-    public java.util.Set<String> cityPlayerIds() {
+    public synchronized Map<String, Coord> citiesWithin(Coord center, int radius) {
+        CityRange range = new CityRange(center, radius);
+        Coord first = Coord.of(range.minX(), 0);
+        Coord last = Coord.of(range.maxX(), Integer.MAX_VALUE);
+        Map<String, Coord> result = new HashMap<>();
+        playerByCity.subMap(first, true, last, true).forEach((coord, id) -> {
+            if (range.contains(coord)) {
+                result.put(id, coord);
+            }
+        });
+        return Map.copyOf(result);
+    }
+
+    @Override
+    public synchronized java.util.Set<String> cityPlayerIds() {
         return java.util.Set.copyOf(cityByPlayer.keySet());
     }
 
@@ -317,7 +328,7 @@ public final class InMemoryWorldStore implements WorldRepository {
         }
     }
 
-    public void clear() {
+    public synchronized void clear() {
         cityByPlayer.clear();
         playerByCity.clear();
         consumedAt.clear();
@@ -326,7 +337,7 @@ public final class InMemoryWorldStore implements WorldRepository {
         reports.clear();
     }
 
-    public int cityCount() {
+    public synchronized int cityCount() {
         return cityByPlayer.size();
     }
 }

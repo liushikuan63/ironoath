@@ -114,13 +114,12 @@ public class ExileAppService {
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
         // 先占后做：迁城是「改世界坐标 + 写冷却」两件事，重放一次就等于白送一次搬家
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
+        var requestClaim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId()));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doExile(playerId, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -150,9 +149,9 @@ public class ExileAppService {
             throw new BizException(ErrorCode.SYSTEM_ERROR,
                     "落点在被占用的瞬间失败了（seed=" + seed + "，目标 " + to + "），请重试");
         }
-        long peaceUntil = now + peaceMillis();
-        save.setPvp(save.pvp().withExileAt(now).withPeaceUntil(peaceUntil));
+        save.setPvp(save.pvp().withExileAt(now).withPeaceUntil(now + peaceMillis()));
         players.save(save);
+        long peaceUntil = save.pvp().peaceUntil();
         LOG.info("流亡迁城 playerId={} {} ⇒ {} seed={} 免战至={} 下次可流亡={}（旧块与新块都已变新）",
                 playerId, from, to, seed, peaceUntil, now + cooldownMillis());
         return new ExileResp(new com.ironoath.web.dto.generated.Coord(to.x(), to.y()),

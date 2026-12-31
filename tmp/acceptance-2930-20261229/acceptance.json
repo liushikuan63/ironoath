@@ -1,0 +1,124 @@
+{
+  "title": "B05 与 B10 军队互助按原批次写回",
+  "at": "2026-12-29T07:16:36+08:00",
+  "parent": "25f1f3b7f68a655ff31ee5fd40a2438b6ec57b3c",
+  "base": "25f1f3b7f68a655ff31ee5fd40a2438b6ec57b3c",
+  "owner": "01a2bee1-2afa-7802-8298-526bb6296e27",
+  "summary": "旧候选训练和治疗每笔均误减 1000 毫秒。修后各 50 笔每笔 600 毫秒，共 30 秒。互助及关卡 169、战斗 81、内存与独立 Mongo 冲突 36，共 286/286，零跳过。",
+  "limits": "本机合成，与 #2931 联合编译。已扣额度遇保存结果未知沿用原策略。未验真实玩家、真机与生产集群。",
+  "local": "client/temp/qa-01a2bee1/2927",
+  "manifest": "fe65ba35d836a09a51feaf75cdec408c47f96297b0601b1c9b16cd91448b470a",
+  "changes": {
+    "server/game-core/src/main/java/com/ironoath/core/army/ArmyRepository.java": "d7be3a7c5ac7be52719642fc6d7751b64fc3c1ee8ffb9c58e1f6df87449a250e",
+    "server/game-core/src/main/java/com/ironoath/core/army/ArmyState.java": "460ef4eb4357d625605b8fabc29593da4191cc0f20f68076f959d2645e8f7f26",
+    "server/game-core/src/main/java/com/ironoath/core/social/HelpLedger.java": "6564714002585edce128a9101fa3b8b6d2eddefb5d6bbbb5715b060d50733718",
+    "server/game-web/src/main/java/com/ironoath/web/battle/MonsterBattleService.java": "4233147867e3eef29805358fab22e604b70b81f3f237e68509ffe6d5c3e9e487",
+    "server/game-web/src/main/java/com/ironoath/web/battle/PlayerCityBattleService.java": "07c4f87ca614a7ce795bcfbaea9c667456ebb9b853999d671dc376a1ffe683f0",
+    "server/game-web/src/main/java/com/ironoath/web/service/ArmyAppService.java": "f1623ab1a695c2ccf234ecef598fd61eb0b17510ed2f89699709977405bde9a2",
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "c31cb211bd16010d158367e55415cebadbeb38a2b53886ef6eacead724f72ca6",
+    "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": "e8d36cd9e0264bf3eb71cb55a48add184445177ca999dcfef7f64947e00d4c71",
+    "server/game-web/src/main/java/com/ironoath/web/social/HelpRequestRegistrar.java": "df021334111ef2979f6324e05221d3cd8fb6937fe79a00f49e6cd609337c5165",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryArmyStore.java": "543aee86f454cfe0f7d70937b4dad502f64848317643626add17e21dabf6e501",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoArmyStore.java": "af835e23f5819652def9e4bc9eb2ce2c945fe62917937a2207d7d0ee9df0a1e7",
+    "server/game-web/src/test/java/com/ironoath/web/ArmyEndpointTest.java": "807718a42681885b2a9a8305f3cd0ba9cdfb3cfa6394fce3f3d68a3a5d2d2201",
+    "server/game-web/src/test/java/com/ironoath/web/BattleHospitalFixture.java": "3d02323c5a028b5d53480df2ce10056e073d6bd160203fd79b643ba54e48e7a5",
+    "server/game-web/src/test/java/com/ironoath/web/GatherInterceptionTest.java": "fcd5fd086b95a12332e912a382102d0b928a36cc43a2cede8d3bbe81a5f5c361",
+    "server/game-web/src/test/java/com/ironoath/web/MonsterHuntEndpointTest.java": "c90fdeff70adea050ab74b01497f51340109edd977db451f8ab431a99dd2a9d4",
+    "server/game-web/src/test/java/com/ironoath/web/PlayerCityAttackEndpointTest.java": "6074df3dcd90ca4216b7d33ba3e9e6ec2da52e09beb75e2b5ebf241e816a06a1",
+    "server/game-web/src/test/java/com/ironoath/web/RallyEndpointTest.java": "6edda1b901db19a2dac8413baad85c8bccbeeebcda1ff3350bc60d9d486c3baf",
+    "server/game-web/src/test/java/com/ironoath/web/SamePlayerRepeatReadQueryCountTest.java": "85b2e8bd97e385258ce7d6512edf5d3136dd8024289b0e4899e8c0ca19e6d535",
+    "server/game-web/src/test/java/com/ironoath/web/StageEndpointTest.java": "83491b75bac8a17cff683238da1a2670dce6726471aaaf56b68645e7e3284edb",
+    "server/game-web/src/test/java/com/ironoath/web/social/HelpRequestRegistrarTest.java": "af5a0b82d2830e4f41f32a62ff9c5962cd65fd74613a997fb5462a70bf143a23",
+    "server/game-web/src/test/java/com/ironoath/web/store/ArmySpeedUpConflictEquivalenceTest.java": "c2c65b477dab24f7eee50d6a95f836c4adab72a1cbe8d3e2ef2cf2d228c48829",
+    "server/game-web/src/test/java/com/ironoath/web/store/mongo/ArmyHelpSnapshotTest.java": "8df1e7055f078ab914c7e467ab27fab61a2181267832b898d910f48c02302cbd"
+  },
+  "evidence": {
+    "red": "47fb11db60e458814ca3b7f15654feb456f2641fd49b0967789c8856bd9fad5f",
+    "source": "4eaf8829d4797f62c7c36a902bb92cfb2f09caf1b0f58ef244b8b0c94e3230b5",
+    "tests": {
+      "army": {
+        "exit": 0,
+        "at": "2026-12-29T07:07:06+08:00",
+        "log": "a76db117c47f9647bcf7fc0945ec974486355c852bb55d4c40008ba615ae8196",
+        "counts": [
+          [
+            169,
+            169,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "failures": [],
+        "manifest": "fe65ba35d836a09a51feaf75cdec408c47f96297b0601b1c9b16cd91448b470a",
+        "cases": 169,
+        "classes": {
+          "ArmyEndpointTest": 104,
+          "StageEndpointTest": 53,
+          "social.HelpRequestRegistrarTest": 3,
+          "store.mongo.ArmyHelpSnapshotTest": 3,
+          "SamePlayerRepeatReadQueryCountTest": 6
+        }
+      },
+      "battle": {
+        "exit": 0,
+        "at": "2026-12-29T07:07:06+08:00",
+        "log": "8b32fc2784c355c630d9363e56e561de53d7d217a51617aa4602ca68b5ae3d3f",
+        "counts": [
+          [
+            81,
+            81,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "failures": [],
+        "manifest": "fe65ba35d836a09a51feaf75cdec408c47f96297b0601b1c9b16cd91448b470a",
+        "cases": 81,
+        "classes": {
+          "MonsterHuntEndpointTest": 28,
+          "PlayerCityAttackEndpointTest": 27,
+          "RallyEndpointTest": 14,
+          "GatherInterceptionTest": 12
+        }
+      },
+      "mongo": {
+        "exit": 0,
+        "at": "2026-12-29T07:07:12+08:00",
+        "log": "542b53f1015825b960046835384f052fb8301cbe9344e7adb75ea674ee58f5e4",
+        "counts": [
+          [
+            46,
+            46,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "failures": [],
+        "manifest": "fe65ba35d836a09a51feaf75cdec408c47f96297b0601b1c9b16cd91448b470a",
+        "cases": 46,
+        "classes": {
+          "store.ArmySpeedUpConflictEquivalenceTest": 36,
+          "store.GachaStoreEquivalenceTest": 10
+        }
+      }
+    },
+    "mongoScope": "36 ArmySpeedUpConflictEquivalenceTest. Other 10 counted under #2931.",
+    "cleanup": {
+      "at": "2026-12-29T07:07:12+08:00",
+      "stopped": "8b5f886b59aa96fe94ccfcda29684d759b06d3eb6e72d066141efd7a6a3d212a",
+      "remaining": ""
+    }
+  }
+}

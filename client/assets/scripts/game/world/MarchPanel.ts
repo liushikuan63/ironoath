@@ -71,7 +71,7 @@ export function marchStatusText(status: MarchStatus): string {
     case 'FIGHTING':
       return '交战中'
     default:
-      return String(status)
+      return '未知行军状态'
   }
 }
 
@@ -88,7 +88,7 @@ export function marchActionText(action: MarchAction): string {
     case 'GARRISON':
       return '驻防'
     default:
-      return String(action)
+      return '未知行军动作'
   }
 }
 

@@ -1,0 +1,189 @@
+{
+  "base": "f79544e21117c4a8d8091f92ac31f7b23762f7ea",
+  "historicalBase": "b73b1b8bfe913bd031878242fa1d40a6febbddd4",
+  "historicalReceipts": {
+    "2846": {
+      "commit": "29755a73fa45dd973808d26c80317ef457dce8a6",
+      "diskSHA256": "8054c5e4f745ce1a05bfb938428825c1b77b623a49bf857fd8967cf7ae3c8318",
+      "gitSHA256": "8054c5e4f745ce1a05bfb938428825c1b77b623a49bf857fd8967cf7ae3c8318",
+      "path": "tmp/city-2846-20261225/strict-local.json"
+    },
+    "2947": {
+      "commit": "a6670ee08be11668b668ea0307025e1af646cb15",
+      "diskSHA256": "258e28db21a52c8f51414b939e0b4202eaa300ead7c732f8c6a0f2189567d4d3",
+      "gitSHA256": "258e28db21a52c8f51414b939e0b4202eaa300ead7c732f8c6a0f2189567d4d3",
+      "path": "tmp/acceptance-2947-20261229/acceptance.json"
+    },
+    "2949": {
+      "commit": "2dd8b0c0fd6dc3299fd8692f93989f04da33527a",
+      "diskSHA256": "c05630445c30042f60b573184e0570362c5e79c557f95aa38e75f04feb315ec9",
+      "gitSHA256": "b17e6a25cb15499d5d39d93854c03e13e345203202c0d0206d14192f7d02e1e6",
+      "path": "tmp/acceptance-2949-20261229/acceptance.json"
+    },
+    "2963": {
+      "commit": "145d0bdd1046677f6ddc69f160e266a5ac72e5c1",
+      "diskSHA256": "5147f6d704fb8664bbc4e4588684895144e57fd272ef225dd366bf2481804425",
+      "gitSHA256": "5147f6d704fb8664bbc4e4588684895144e57fd272ef225dd366bf2481804425",
+      "path": "tmp/acceptance-2963-20261229/acceptance.json"
+    }
+  },
+  "input": {
+    "accepted": "art-src/generated/accepted/iron-unified-v3/city-ground-v3.png",
+    "id": "city-stage",
+    "runtime": [
+      "client/assets/resources/ui/generated/city/city-base-v2.png"
+    ],
+    "size": [
+      1536,
+      1024
+    ],
+    "source": "art-src/generated/drafts/raw/2026-10-10/iron-unified-v3/city-ground-v3-raw.png",
+    "transparent": false
+  },
+  "limits": "第 26 段独立道路栅格仍缺。视觉分离、遮挡、当前包与真机未判定。保留 #2846 PASS_FOCUSED 和历史首红。",
+  "localEvidence": {
+    "command": "python -B -X utf8 client/temp/iron-parallel-20261230-0935/road-segment26/verify.py",
+    "location": "client/temp/iron-parallel-20261230-0935/road-segment26",
+    "receiptSha256": "38a7f4faba828c317fd128f1bf17f180a9d22cdcfcc1815146a74c33eb5afe17",
+    "requires": "local main art drafts, retained QA artifacts and local evidence directory"
+  },
+  "originalAnchorCommit": "2c3c04df470afb9079a2ed811765b5e28658dc9f",
+  "originalArtCommit": "861253b21d99cd31bccb2ff2e767111bb50a1a4a",
+  "raw": {
+    "alpha": [
+      255,
+      255
+    ],
+    "bytes": 3954924,
+    "frames": 1,
+    "mode": "RGB",
+    "rgbaSHA256": "8bdc829fa9690f6d5a13808e6dd80d205a9abd233ae289e94487e88ce0c529ad",
+    "sha256": "a659f55116511d73794b25b98798dccc6fad606434cbcbbbeadc413dfff108f4",
+    "size": [
+      1536,
+      1024
+    ]
+  },
+  "result": "NO_INDEPENDENT_ROAD_RASTER_IDENTIFIED_IN_REVIEWED_SOURCES",
+  "runtime": {
+    "alpha": [
+      255,
+      255
+    ],
+    "bytes": 824296,
+    "frames": 1,
+    "mode": "P",
+    "rgbaSHA256": "fcae809d168a09c5aa6c183168865dc3715e74b593388289f08039b7081c5937",
+    "sha256": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf",
+    "size": [
+      1536,
+      1024
+    ]
+  },
+  "sameScale": {
+    "boxHalfOpen": [
+      303,
+      537,
+      410,
+      594
+    ],
+    "diff": {
+      "rawToRuntimeROI": {
+        "maeByChannel": [
+          4.656173,
+          3.349238,
+          6.074438
+        ],
+        "maxChannelDiff": 22,
+        "pixels": 6099,
+        "rgbChanged": 6097
+      },
+      "replayToRuntimeFull": {
+        "maeByChannel": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maxChannelDiff": 0,
+        "pixels": 1572864,
+        "rgbChanged": 0
+      },
+      "replayToRuntimeROI": {
+        "maeByChannel": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maxChannelDiff": 0,
+        "pixels": 6099,
+        "rgbChanged": 0
+      }
+    }
+  },
+  "scope": "offline source evidence only",
+  "scopeNote": "主目录中找到被忽略的 RGB 原始地景，按原收编函数重现采用版和运行底图。铺石三组均不覆盖目标。旧擦除图、构图示意、合成图差分与避让几何均不提供单独道路像素。调查限已列本机项目输入及本地历史。",
+  "segment": {
+    "base": 0,
+    "boundsInclusive": [
+      303,
+      537,
+      409,
+      593
+    ],
+    "end": [
+      401,
+      585
+    ],
+    "halfWidthForAvoidance": 8,
+    "index": 26,
+    "origin": "top left, x right, y down, source px",
+    "overlayLeftGap": 409,
+    "overlays": [
+      {
+        "aabbIntersections": 0,
+        "key": "plaza",
+        "lowerBoundX": 409,
+        "maxX": 955.5,
+        "maxY": 674.9506632511647,
+        "minX": 818,
+        "minY": 293,
+        "polygons": 110
+      },
+      {
+        "aabbIntersections": 0,
+        "key": "lane",
+        "lowerBoundX": 480.00311931396175,
+        "maxX": 916,
+        "maxY": 724.3742360023533,
+        "minX": 889.0031193139617,
+        "minY": 647.4050632911392,
+        "polygons": 35
+      },
+      {
+        "aabbIntersections": 0,
+        "key": "terrace",
+        "lowerBoundX": 866.933237190347,
+        "maxX": 1305.2094588527468,
+        "maxY": 497.2499767332636,
+        "minX": 1275.933237190347,
+        "minY": 467.023166369859,
+        "polygons": 21
+      }
+    ],
+    "roadRaster": null,
+    "start": [
+      311,
+      545
+    ]
+  },
+  "sourcesAtHistoricalBase": {
+    "art-src/generated/accepted/iron-unified-v3/city-ground-v3.png": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf",
+    "client/assets/resources/ui/generated/city/city-base-v2.png": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf",
+    "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4",
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "198910b9f5dcc8e758d8b1e816feafad9c2521e17a883810f2d1e89179ee5fe3",
+    "client/assets/scripts/scene/CityPanelView.ts": "8d851fe8dd2b07582c7ee1b545013a985175972d5b466f87018ce63e69c1bad1"
+  },
+  "status": "PASS_FOCUSED",
+  "task": "#2846",
+  "verifiedAt": "7209c4c63948f0ddb027b3c7d6cd5a5604ce912f"
+}

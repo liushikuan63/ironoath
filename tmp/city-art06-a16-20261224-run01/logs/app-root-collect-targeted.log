@@ -1,0 +1,1820 @@
+TAP version 13
+# Subtest: 迁都：真实页签和回调首次只确认，第二次才发带幂等键的请求并核实当前坐标
+ok 1 - 迁都：真实页签和回调首次只确认，第二次才发带幂等键的请求并核实当前坐标 # SKIP test name does not match pattern
+  ---
+  duration_ms: 3.7437
+  ...
+# Subtest: 迁都：改动任一坐标即取消确认，改回原值或旧按钮回调也不能直接提交
+ok 2 - 迁都：改动任一坐标即取消确认，改回原值或旧按钮回调也不能直接提交 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.1388
+  ...
+# Subtest: 迁都：小数等非整数零请求，负数与越界交给服务端，拒绝理由显示且坐标不预更新
+ok 3 - 迁都：小数等非整数零请求，负数与越界交给服务端，拒绝理由显示且坐标不预更新 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.049
+  ...
+# Subtest: 迁都：请求在途的连点与重开不会重复发送；持久输入不重建且离开页签后隐藏
+ok 4 - 迁都：请求在途的连点与重开不会重复发送；持久输入不重建且离开页签后隐藏 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0466
+  ...
+# Subtest: 迁都：此前在途的国家读取和任命快照不能把成功后的坐标回滚
+ok 5 - 迁都：此前在途的国家读取和任命快照不能把成功后的坐标回滚 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0846
+  ...
+# Subtest: 迁都：成功之后才到达的旧未入国错误不能清空当前国家
+ok 6 - 迁都：成功之后才到达的旧未入国错误不能清空当前国家 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0381
+  ...
+# Subtest: 迁都：不同国家的回执触发权威重读，不能把另一国坐标合并到当前国家
+ok 7 - 迁都：不同国家的回执触发权威重读，不能把另一国坐标合并到当前国家 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0367
+  ...
+# Subtest: 迁都恢复：回执丢失后同键1002先核实国家，详情关闭都不显示内部键
+ok 8 - 迁都恢复：回执丢失后同键1002先核实国家，详情关闭都不显示内部键 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.1314
+  ...
+# Subtest: 迁都恢复：回执丢失后同键1002先核实国家，详情开启都不显示内部键
+ok 9 - 迁都恢复：回执丢失后同键1002先核实国家，详情开启都不显示内部键 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.1518
+  ...
+# Subtest: 迁都恢复：持续传输失败只核实不再新键补写，不能把当前坐标当原操作成功
+ok 10 - 迁都恢复：持续传输失败只核实不再新键补写，不能把当前坐标当原操作成功 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.2896
+  ...
+# Subtest: 迁都恢复：核实通道也失败时保留未知提示和旧状态，不伪造完成
+ok 11 - 迁都恢复：核实通道也失败时保留未知提示和旧状态，不伪造完成 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0796
+  ...
+# Subtest: 迁都恢复：明确业务拒绝不刷新、不额外补写且保留可读理由
+ok 12 - 迁都恢复：明确业务拒绝不刷新、不额外补写且保留可读理由 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0597
+  ...
+# Subtest: 迁都恢复：较早发出但较晚读取到另一端新都城的响应必须重新核实，不能保留旧坐标
+ok 13 - 迁都恢复：较早发出但较晚读取到另一端新都城的响应必须重新核实，不能保留旧坐标 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0495
+  ...
+# Subtest: 迁都恢复：旧坐标配更晚响应时间也不能冒充较新版本
+ok 14 - 迁都恢复：旧坐标配更晚响应时间也不能冒充较新版本 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0835
+  ...
+# Subtest: 迁都恢复：成功回执晚于另一端新都城读取到达时，不回滚坐标和时间
+ok 15 - 迁都恢复：成功回执晚于另一端新都城读取到达时，不回滚坐标和时间 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0694
+  ...
+# Subtest: 迁都隔离：丢回执退避期间同root登录P2，旧意图不重投或污染新会话
+ok 16 - 迁都隔离：丢回执退避期间同root登录P2，旧意图不重投或污染新会话 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0814
+  ...
+# Subtest: 迁都隔离：丢回执退避期间同root登录P1，旧意图不重投或污染新会话
+ok 17 - 迁都隔离：丢回执退避期间同root登录P1，旧意图不重投或污染新会话 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0938
+  ...
+# Subtest: 迁都隔离：旧国库100迟于新openNation900返回，权限和战争失败也不污染最新状态
+ok 18 - 迁都隔离：旧国库100迟于新openNation900返回，权限和战争失败也不污染最新状态 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.2508
+  ...
+# Subtest: 迁都隔离：旧/social/permissions子读迟到不覆盖较新完整读取
+ok 19 - 迁都隔离：旧/social/permissions子读迟到不覆盖较新完整读取 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.065
+  ...
+# Subtest: 迁都隔离：旧/nation/war子读迟到不覆盖较新完整读取
+ok 20 - 迁都隔离：旧/nation/war子读迟到不覆盖较新完整读取 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0798
+  ...
+# Subtest: 迁都隔离：旧/nation/war/cooldowns子读迟到不覆盖较新完整读取
+ok 21 - 迁都隔离：旧/nation/war/cooldowns子读迟到不覆盖较新完整读取 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0551
+  ...
+# Subtest: 迁都隔离：核实GET旧快照暂停期间disband成功，释放后仍NONE并保留退出提示
+ok 22 - 迁都隔离：核实GET旧快照暂停期间disband成功，释放后仍NONE并保留退出提示 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.4796
+  ...
+# Subtest: 迁都隔离：核实GET旧快照暂停期间leave成功，释放后仍NONE并保留退出提示
+ok 23 - 迁都隔离：核实GET旧快照暂停期间leave成功，释放后仍NONE并保留退出提示 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0788
+  ...
+# Subtest: 迁都隔离：同capitalRevision的旧found快照晚于新openNation，不回滚坐标
+ok 24 - 迁都隔离：同capitalRevision的旧found快照晚于新openNation，不回滚坐标 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0466
+  ...
+# Subtest: 迁都隔离：旧found成功回执晚于解散，不恢复国家或覆盖解散提示
+ok 25 - 迁都隔离：旧found成功回执晚于解散，不恢复国家或覆盖解散提示 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0387
+  ...
+# Subtest: 迁都隔离：同capitalRevision的旧join快照晚于新openNation，不回滚坐标
+ok 26 - 迁都隔离：同capitalRevision的旧join快照晚于新openNation，不回滚坐标 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0421
+  ...
+# Subtest: 迁都隔离：旧join成功回执晚于解散，不恢复国家或覆盖解散提示
+ok 27 - 迁都隔离：旧join成功回执晚于解散，不恢复国家或覆盖解散提示 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0359
+  ...
+# Subtest: 迁都隔离：同capitalRevision的旧appoint快照晚于新openNation，不回滚坐标
+ok 28 - 迁都隔离：同capitalRevision的旧appoint快照晚于新openNation，不回滚坐标 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0375
+  ...
+# Subtest: 迁都隔离：旧appoint成功回执晚于解散，不恢复国家或覆盖解散提示
+ok 29 - 迁都隔离：旧appoint成功回执晚于解散，不恢复国家或覆盖解散提示 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.061
+  ...
+# Subtest: 迁都隔离：旧国家GET不能跨越start登录P1边界
+ok 30 - 迁都隔离：旧国家GET不能跨越start登录P1边界 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0421
+  ...
+# Subtest: 迁都隔离：旧国家GET不能跨越start登录P2边界
+ok 31 - 迁都隔离：旧国家GET不能跨越start登录P2边界 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.2577
+  ...
+# Subtest: 迁都隔离：旧未入国候选榜迟到不能修改新国家的候选或权限
+ok 32 - 迁都隔离：旧未入国候选榜迟到不能修改新国家的候选或权限 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.089
+  ...
+# Subtest: 迁都收尾：found后的国库子读晚于新openNation，不能写旧余额或成功提示
+ok 33 - 迁都收尾：found后的国库子读晚于新openNation，不能写旧余额或成功提示 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0405
+  ...
+# Subtest: 迁都收尾：join后的国库子读晚于新openNation，不能写旧余额或成功提示
+ok 34 - 迁都收尾：join后的国库子读晚于新openNation，不能写旧余额或成功提示 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.075
+  ...
+# Subtest: 迁都收尾：旧found的权威重读在解散后才返回，不追加成功提示或请求
+ok 35 - 迁都收尾：旧found的权威重读在解散后才返回，不追加成功提示或请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0588
+  ...
+# Subtest: 迁都收尾：旧join的权威重读在解散后才返回，不追加成功提示或请求
+ok 36 - 迁都收尾：旧join的权威重读在解散后才返回，不追加成功提示或请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.042
+  ...
+# Subtest: 迁都收尾：旧appoint的权威重读在解散后才返回，不追加成功提示或请求
+ok 37 - 迁都收尾：旧appoint的权威重读在解散后才返回，不追加成功提示或请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0448
+  ...
+# Subtest: 迁都收尾：核实读被新openNation替代后，旧迁都不能覆盖新的无提示状态
+ok 38 - 迁都收尾：核实读被新openNation替代后，旧迁都不能覆盖新的无提示状态 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0328
+  ...
+# Subtest: 地图采集：可见资源只编成，取消零发送，确认和再次出征保留GATHER
+ok 39 - 地图采集：可见资源只编成，取消零发送，确认和再次出征保留GATHER # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0347
+  ...
+# Subtest: 地图采集：迷雾、错误类型和消失资源不能打开编成或发送
+ok 40 - 地图采集：迷雾、错误类型和消失资源不能打开编成或发送 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0373
+  ...
+# Subtest: 地图采集：缺少资源名时给安全回退，不把内部资源id印给玩家
+ok 41 - 地图采集：缺少资源名时给安全回退，不把内部资源id印给玩家 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0321
+  ...
+# Subtest: 原生首战：选中可见野怪只编成，取消不出征，确认才发送实际坐标和所选兵力
+ok 42 - 原生首战：选中可见野怪只编成，取消不出征，确认才发送实际坐标和所选兵力 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0312
+  ...
+# Subtest: 原生首战：迷雾、玩家城或已消失的选中目标均不能变成野怪编成
+ok 43 - 原生首战：迷雾、玩家城或已消失的选中目标均不能变成野怪编成 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0338
+  ...
+# Subtest: 回城后重进地图刷新真实兵力：197变193，编成不会继续展示或选择旧上限
+ok 44 - 回城后重进地图刷新真实兵力：197变193，编成不会继续展示或选择旧上限 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0373
+  ...
+# Subtest: 重进地图兵力读取失败时不沿用战损前快照打开编成
+ok 45 - 重进地图兵力读取失败时不沿用战损前快照打开编成 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0333
+  ...
+# Subtest: 首屏不重复读取军队；显式同时刷新军队与地图也只读取一次
+ok 46 - 首屏不重复读取军队；显式同时刷新军队与地图也只读取一次 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0335
+  ...
+# Subtest: 统合：资源名字段缺省不阻止续训默认值下发
+ok 47 - 统合：资源名字段缺省不阻止续训默认值下发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0337
+  ...
+# Subtest: 统合：资源名字段缺省不阻止续训默认值回退
+ok 48 - 统合：资源名字段缺省不阻止续训默认值回退 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0588
+  ...
+# Subtest: 统合：同族新请求后旧成就响应不回滚新结果
+ok 49 - 统合：同族新请求后旧成就响应不回滚新结果 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0537
+  ...
+# Subtest: 统合：QUEST权威刷新后旧成就响应不回滚新结果
+ok 50 - 统合：QUEST权威刷新后旧成就响应不回滚新结果 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0398
+  ...
+# Subtest: 统合：新登录待响应期间，旧会话的任务族响应不能灌回面板
+ok 51 - 统合：新登录待响应期间，旧会话的任务族响应不能灌回面板 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0827
+  ...
+# Subtest: 城内生产刷新和手动收割后都重读资源教学权威状态，不在客户端推算解锁等级
+ok 52 - 城内生产刷新和手动收割后都重读资源教学权威状态，不在客户端推算解锁等级 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0394
+  ...
+# Subtest: 教学读取失败使用既有错误回执，下一次打开重新读取；无教学视图时不增加请求
+ok 53 - 教学读取失败使用既有错误回执，下一次打开重新读取；无教学视图时不增加请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0508
+  ...
+# Subtest: start：先登录，再把十个面板各拉一次，并把家坐标交出去
+ok 54 - start：先登录，再把十个面板各拉一次，并把家坐标交出去 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.039
+  ...
+# Subtest: start 之后长连接真的被打开：只调 bindPlayer 而不 connect，推送通道一条消息都收不到
+ok 55 - start 之后长连接真的被打开：只调 bindPlayer 而不 connect，推送通道一条消息都收不到 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0432
+  ...
+# Subtest: 握手完成后立刻申报身份：bind 不能由调用方按顺序排在 connect 之后
+ok 56 - 握手完成后立刻申报身份：bind 不能由调用方按顺序排在 connect 之后 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0467
+  ...
+# Subtest: 回到前台：重校时并再问一次弹窗（挂后台期间触发的那一次不能丢）
+ok 57 - 回到前台：重校时并再问一次弹窗（挂后台期间触发的那一次不能丢） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0446
+  ...
+# Subtest: 首屏预拉是并发发出的：第一个面板还扣着时，其余十个已经在路上
+ok 58 - 首屏预拉是并发发出的：第一个面板还扣着时，其余十个已经在路上 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0381
+  ...
+# Subtest: 登录失败就停手：一个面板请求都不发（否则一进游戏被十个 400 糊脸）
+ok 59 - 登录失败就停手：一个面板请求都不发（否则一进游戏被十个 400 糊脸） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0324
+  ...
+# Subtest: 15013 登录被拒：下次可玩时刻原样送往屏上，且不拉首屏
+ok 60 - 15013 登录被拒：下次可玩时刻原样送往屏上，且不拉首屏 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0315
+  ...
+# Subtest: 升级成功：请求带 configId 与幂等键，之后城建列表被重新拉一次
+ok 61 - 升级成功：请求带 configId 与幂等键，之后城建列表被重新拉一次 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0309
+  ...
+# Subtest: 首次建造把玩家选中的 gridX/gridY 原样送进 /city/upgrade
+ok 62 - 首次建造把玩家选中的 gridX/gridY 原样送进 /city/upgrade # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.032
+  ...
+# Subtest: 业务失败：只报服务端给的原因，一次都不多拉（刷新会盖掉玩家正在看的提示）
+ok 63 - 业务失败：只报服务端给的原因，一次都不多拉（刷新会盖掉玩家正在看的提示） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0313
+  ...
+# Subtest: 业务失败没有 detail 时退回 msg：detail 是「差多少」，msg 只是「哪一类」
+ok 64 - 业务失败没有 detail 时退回 msg：detail 是「差多少」，msg 只是「哪一类」 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.031
+  ...
+# Subtest: 生产脱敏仍显示主城所需和当前等级：仅消费公开msg且失败不刷新
+ok 65 - 生产脱敏仍显示主城所需和当前等级：仅消费公开msg且失败不刷新 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0331
+  ...
+# Subtest: 传输抛错时说的是「网络不通」：玩家看到这句会等，看到「操作失败」只会去重试同一件事
+ok 66 - 传输抛错时说的是「网络不通」：玩家看到这句会等，看到「操作失败」只会去重试同一件事 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0313
+  ...
+# Subtest: 面板读取失败同时是一条埋点：只发给 Console 的话，「某个面板一直是空的」永远查不回来
+ok 67 - 面板读取失败同时是一条埋点：只发给 Console 的话，「某个面板一直是空的」永远查不回来 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0311
+  ...
+# Subtest: 邮件不在首屏预拉里：点开那一格才拉第一次（多一个并发请求会挤首屏预算）
+ok 68 - 邮件不在首屏预拉里：点开那一格才拉第一次（多一个并发请求会挤首屏预算） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0326
+  ...
+# Subtest: 活动列表：刷新打 /activity/list，递下去的是响应 + 服务端时刻（剩余时间靠这两个数相减）
+ok 69 - 活动列表：刷新打 /activity/list，递下去的是响应 + 服务端时刻（剩余时间靠这两个数相减） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0311
+  ...
+# Subtest: 领活动奖励：带 activityId 发一次写请求（含幂等键），成功后重拉列表并把回执单独递一次
+ok 70 - 领活动奖励：带 activityId 发一次写请求（含幂等键），成功后重拉列表并把回执单独递一次 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.029
+  ...
+# Subtest: 签到领取回应失败后仍刷新列表、金币和红点，避免已入账但界面停在可领取
+ok 71 - 签到领取回应失败后仍刷新列表、金币和红点，避免已入账但界面停在可领取 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0308
+  ...
+# Subtest: 一键领取：只发 1 次请求（B12 禁止项），成功后重拉列表并把回执单独递一次
+ok 72 - 一键领取：只发 1 次请求（B12 禁止项），成功后重拉列表并把回执单独递一次 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0295
+  ...
+# Subtest: 领取失败与所有面板一样走同一个收口点：给玩家一句话，并发一条 panel_load_failed
+ok 73 - 领取失败与所有面板一样走同一个收口点：给玩家一句话，并发一条 panel_load_failed # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0313
+  ...
+# Subtest: 战报列表：refresh 只发一次 GET，回执落到面板（GameApi 那两个方法第一次有了调用方）
+ok 74 - 战报列表：refresh 只发一次 GET，回执落到面板（GameApi 那两个方法第一次有了调用方） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0307
+  ...
+# Subtest: 点开一场：只拉详情，不重拉列表（列表刚拉过，重拉会把玩家正看着的那一屏换掉）
+ok 75 - 点开一场：只拉详情，不重拉列表（列表刚拉过，重拉会把玩家正看着的那一屏换掉） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0662
+  ...
+# Subtest: 详情拉不到：走所有面板同一个收口点（给玩家一句话 + 一条 panel_load_failed）
+ok 76 - 详情拉不到：走所有面板同一个收口点（给玩家一句话 + 一条 panel_load_failed） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0369
+  ...
+# Subtest: 一键收割发的是 buildingId=null，且收割结果先落地再刷新列表
+ok 77 - 一键收割发的是 buildingId=null，且收割结果先落地再刷新列表 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0363
+  ...
+# Subtest: 一键收割四资源正产出进入公共结果提示，短屏不只依赖内城窄提示行
+ok 78 - 一键收割四资源正产出进入公共结果提示，短屏不只依赖内城窄提示行
+  ---
+  duration_ms: 5.9476
+  ...
+# Subtest: 收割空结果不制造资源到账提示
+ok 79 - 收割空结果不制造资源到账提示 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0657
+  ...
+# Subtest: 领奖：三选一的 heroChoice 原样进请求体，埋点区分「选完再领」与「直接领」
+ok 80 - 领奖：三选一的 heroChoice 原样进请求体，埋点区分「选完再领」与「直接领」 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0425
+  ...
+# Subtest: 领奖：没有候选的任务必须带 null 而不是空串（多传或漏传都会被服务端拒）
+ok 81 - 领奖：没有候选的任务必须带 null 而不是空串（多传或漏传都会被服务端拒） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0427
+  ...
+# Subtest: ×10 扫荡只发一个 count=10 的请求（拆成十个请求，弱网下会只成一半而红点剩一格）
+ok 82 - ×10 扫荡只发一个 count=10 的请求（拆成十个请求，弱网下会只成一半而红点剩一格） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0364
+  ...
+# Subtest: 买体力：一次请求、回执照服务端说的念、买完重拉那三份账
+ok 83 - 买体力：一次请求、回执照服务端说的念、买完重拉那三份账 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.036
+  ...
+# Subtest: 体力已满时点买：一个请求都不发，并把「白扣金币」说在按下去之前
+ok 84 - 体力已满时点买：一个请求都不发，并把「白扣金币」说在按下去之前 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0348
+  ...
+# Subtest: 今日买满（价格下发 0）：同样不发请求，说的是今日上限
+ok 85 - 今日买满（价格下发 0）：同样不发请求，说的是今日上限 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0332
+  ...
+# Subtest: 买体力是一条埋点：付费点没有漏斗就没人知道它卡在哪一步
+ok 86 - 买体力是一条埋点：付费点没有漏斗就没人知道它卡在哪一步 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0477
+  ...
+# Subtest: 信息不足的动作不发请求，只说清缺什么（替玩家挑阵容消耗的是他的兵和体力，且不会报错）
+ok 87 - 信息不足的动作不发请求，只说清缺什么（替玩家挑阵容消耗的是他的兵和体力，且不会报错） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0322
+  ...
+# Subtest: 加速道具先展示真实队列，选中建筑后才带 targetId 发请求
+ok 88 - 加速道具先展示真实队列，选中建筑后才带 targetId 发请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0325
+  ...
+# Subtest: 挑战先展示已编成阵容，选中后才把英雄与全部可用兵力送进请求
+ok 89 - 挑战先展示已编成阵容，选中后才把英雄与全部可用兵力送进请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0306
+  ...
+# Subtest: 踢人按页签分流到不同端点：View 的回调不带组织，根必须带上
+ok 90 - 踢人按页签分流到不同端点：View 的回调不带组织，根必须带上 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0602
+  ...
+# Subtest: 流亡迁城：exile 一次 + 它内部重拉列表一次，不重复刷世界面板
+ok 91 - 流亡迁城：exile 一次 + 它内部重拉列表一次，不重复刷世界面板 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0382
+  ...
+# Subtest: 搜索：半径由面板给、maxCount 由根定，响应回到目标列表
+ok 92 - 搜索：半径由面板给、maxCount 由根定，响应回到目标列表 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.075
+  ...
+# Subtest: 搜索：还不知道半径时发 null，不是一个猜出来的 0
+ok 93 - 搜索：还不知道半径时发 null，不是一个猜出来的 0 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0412
+  ...
+# Subtest: 每个面板动作都要留下一个事件（B16 验收 3 的客户端半边，卡口比对的就是这件事）
+ok 94 - 每个面板动作都要留下一个事件（B16 验收 3 的客户端半边，卡口比对的就是这件事） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0373
+  ...
+# Subtest: 被挡下的点击同样要留事件，并带上"被什么挡下"：这是产品该不该补选择器的依据
+ok 95 - 被挡下的点击同样要留事件，并带上"被什么挡下"：这是产品该不该补选择器的依据 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0441
+  ...
+# Subtest: 一次启动只发 PANEL_PULLS 条请求（多出来的每一个都是玩家在等的白屏时长）
+ok 96 - 一次启动只发 PANEL_PULLS 条请求（多出来的每一个都是玩家在等的白屏时长） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0338
+  ...
+# Subtest: 互助列表真拉得到：面板拿到的是一批完整请求，不再用空数组假装
+ok 97 - 互助列表真拉得到：面板拿到的是一批完整请求，不再用空数组假装 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0462
+  ...
+# Subtest: 红点树进入首屏组合根，导航与面板消费的是同一棵服务端权威树
+ok 98 - 红点树进入首屏组合根，导航与面板消费的是同一棵服务端权威树 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0359
+  ...
+# Subtest: 一键帮助成功后重拉红点树：已消失的父链和叶子同轮熄灭
+ok 99 - 一键帮助成功后重拉红点树：已消失的父链和叶子同轮熄灭 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.032
+  ...
+# Subtest: 单条帮助也重拉红点树：处理一行后不用刷新页面才熄灭
+ok 100 - 单条帮助也重拉红点树：处理一行后不用刷新页面才熄灭 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0453
+  ...
+# Subtest: 事件标记已读后重拉红点树：未读事件叶子与社交父链同轮熄灭
+ok 101 - 事件标记已读后重拉红点树：未读事件叶子与社交父链同轮熄灭 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0316
+  ...
+# Subtest: 社交面板的成员走 diff 通道真拉得到：首次 version=0，之后带上服务端给的版本号
+ok 102 - 社交面板的成员走 diff 通道真拉得到：首次 version=0，之后带上服务端给的版本号 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.031
+  ...
+# Subtest: 未入盟不再拉成员列表：摘要说没有联盟就不发那一问，也不报「暂时拉不到」
+ok 103 - 未入盟不再拉成员列表：摘要说没有联盟就不发那一问，也不报「暂时拉不到」 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0322
+  ...
+# Subtest: 成员 diff 的合并：变更覆盖、移除摘掉，面板拿到的永远是合并后的全量
+ok 104 - 成员 diff 的合并：变更覆盖、移除摘掉，面板拿到的永远是合并后的全量 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0354
+  ...
+# Subtest: 某一小块拉不到不连带废掉整个社交面板，且两块都坏时原因一起说清
+ok 105 - 某一小块拉不到不连带废掉整个社交面板，且两块都坏时原因一起说清 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0445
+  ...
+# Subtest: 微信登录：wx.login 的 code 原样进 /player/init，服务端票据之后每条请求都带
+ok 106 - 微信登录：wx.login 的 code 原样进 /player/init，服务端票据之后每条请求都带 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0359
+  ...
+# Subtest: 引导：登录后拉一次脚本、上报之后位置跟着回执走、埋点带 stepId+action+guideVersion
+ok 107 - 引导：登录后拉一次脚本、上报之后位置跟着回执走、埋点带 stepId+action+guideVersion # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0358
+  ...
+# Subtest: 分享战报：先问目标频道再发请求；失败也走面板那行提示，而不是只进 console
+ok 108 - 分享战报：先问目标频道再发请求；失败也走面板那行提示，而不是只进 console # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0318
+  ...
+# Subtest: 举报与拉黑：一层选择器里给出原因与拉黑；拉黑后本地缓存要丢掉重拉（否则旧消息还挂着）
+ok 109 - 举报与拉黑：一层选择器里给出原因与拉黑；拉黑后本地缓存要丢掉重拉（否则旧消息还挂着） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0342
+  ...
+# Subtest: 关注与私聊发起：菜单里关注他 → 私聊页出现他 → 点开就是一段空会话（名字来自关注列表）
+ok 110 - 关注与私聊发起：菜单里关注他 → 私聊页出现他 → 点开就是一段空会话（名字来自关注列表） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0356
+  ...
+# Subtest: 浏览器路径：没有 wxCode 时不带该值，登录链路与旧行为完全一致
+ok 111 - 浏览器路径：没有 wxCode 时不带该值，登录链路与旧行为完全一致 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0327
+  ...
+# Subtest: 聊天：进页签拉当前频道历史，画成消息行；切到私聊未选会话时改画会话列表且不发请求
+ok 112 - 聊天：进页签拉当前频道历史，画成消息行；切到私聊未选会话时改画会话列表且不发请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0821
+  ...
+# Subtest: 聊天：打开私聊会话拉那一段历史，并把该发信人的未读消账（别人的未读不动）
+ok 113 - 聊天：打开私聊会话拉那一段历史，并把该发信人的未读消账（别人的未读不动） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0457
+  ...
+# Subtest: 聊天：私聊推送到达 ⇒ 未读账 +1 且红点按服务端结论刷新（此前这条链整条是死的）
+ok 114 - 聊天：私聊推送到达 ⇒ 未读账 +1 且红点按服务端结论刷新（此前这条链整条是死的） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0951
+  ...
+# Subtest: 聊天：形状不对的推送当没收到（数得出来又读不出的未读比少一条更难查）
+ok 115 - 聊天：形状不对的推送当没收到（数得出来又读不出的未读比少一条更难查） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0428
+  ...
+# Subtest: 聊天：发送成功用服务端回执落地并让面板清输入框；限流失败给可读提示且不清
+ok 116 - 聊天：发送成功用服务端回执落地并让面板清输入框；限流失败给可读提示且不清 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.3539
+  ...
+# Subtest: 聊天：未入盟看联盟频道，服务端的拒绝理由原样进提示行（客户端不预判资格）
+ok 117 - 聊天：未入盟看联盟频道，服务端的拒绝理由原样进提示行（客户端不预判资格） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.039
+  ...
+# Subtest: 聊天：断线重连补拉未读（推送在断线期间全丢了，B01 要求走 HTTP 补拉）
+ok 118 - 聊天：断线重连补拉未读（推送在断线期间全丢了，B01 要求走 HTTP 补拉） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0401
+  ...
+# Subtest: 榜单面板：明细页签不发请求，切到榜才拉，且页码回到第 1 页
+ok 119 - 榜单面板：明细页签不发请求，切到榜才拉，且页码回到第 1 页 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0411
+  ...
+# Subtest: 分页：下一页按服务端回显的 page 推进；hasMore=false 时再点也不发请求
+ok 120 - 分页：下一页按服务端回显的 page 推进；hasMore=false 时再点也不发请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0436
+  ...
+# Subtest: 榜拉不到时：把服务端的理由放到提示行，且不把上一份榜清空（清空会被读成"榜没了"）
+ok 121 - 榜拉不到时：把服务端的理由放到提示行，且不把上一份榜清空（清空会被读成"榜没了"） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0319
+  ...
+# Subtest: 赛季页：切到赛季页签才拉 /season/status，不拉榜，也不把上一张榜带过来
+ok 122 - 赛季页：切到赛季页签才拉 /season/status，不拉榜，也不把上一张榜带过来 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0317
+  ...
+# Subtest: 赛季页：拉不到时理由原样进说明行且不清空；未启用赛季时整块收起（不画"第 0 天"）
+ok 123 - 赛季页：拉不到时理由原样进说明行且不清空；未启用赛季时整块收起（不画"第 0 天"） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0339
+  ...
+# Subtest: 研究页：打开才拉 /tech/list、上报 tech_view，判定字段原样下发（客户端不自己判）
+ok 124 - 研究页：打开才拉 /tech/list、上报 tech_view，判定字段原样下发（客户端不自己判） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0297
+  ...
+# Subtest: 研究页关闭后才完成的打开读取不能重新下发可见页面
+ok 125 - 研究页关闭后才完成的打开读取不能重新下发可见页面 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0762
+  ...
+# Subtest: 科技场景销毁时丢弃隐藏页面的通用刷新
+ok 126 - 科技场景销毁时丢弃隐藏页面的通用刷新 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0349
+  ...
+# Subtest: 科技场景销毁时丢弃已打开页面的通用刷新
+ok 127 - 科技场景销毁时丢弃已打开页面的通用刷新 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0338
+  ...
+# Subtest: 科技场景销毁后，通用串行刷新不能再进入科技子项
+ok 128 - 科技场景销毁后，通用串行刷新不能再进入科技子项 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0312
+  ...
+# Subtest: 切换登录会话时立即清空科技缓存并关闭旧面板
+ok 129 - 切换登录会话时立即清空科技缓存并关闭旧面板 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.2349
+  ...
+# Subtest: 科技场景销毁时丢弃研究后的迟到科技回读并停止后续请求
+ok 130 - 科技场景销毁时丢弃研究后的迟到科技回读并停止后续请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0377
+  ...
+# Subtest: 科技场景销毁时丢弃取消研究后的迟到科技回读并停止后续请求
+ok 131 - 科技场景销毁时丢弃取消研究后的迟到科技回读并停止后续请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0343
+  ...
+# Subtest: 科技场景销毁时丢弃加速研究后的迟到科技回读并停止后续请求
+ok 132 - 科技场景销毁时丢弃加速研究后的迟到科技回读并停止后续请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.042
+  ...
+# Subtest: 科技场景销毁时丢弃迟到的背包回读并停止资源请求
+ok 133 - 科技场景销毁时丢弃迟到的背包回读并停止资源请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0348
+  ...
+# Subtest: 科技场景销毁时丢弃迟到的资源回读
+ok 134 - 科技场景销毁时丢弃迟到的资源回读 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0293
+  ...
+# Subtest: 研究页并发读取逆序返回时，较早读取不能覆盖较新打开的状态
+ok 135 - 研究页并发读取逆序返回时，较早读取不能覆盖较新打开的状态 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0298
+  ...
+# Subtest: 旧登录会话的研究读取迟到时不能重新显示旧账号面板
+ok 136 - 旧登录会话的研究读取迟到时不能重新显示旧账号面板 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0308
+  ...
+# Subtest: 研究请求在科技页重开后成功时重读当前页状态
+ok 137 - 研究请求在科技页重开后成功时重读当前页状态 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0311
+  ...
+# Subtest: 重开的科技列表读取尚未完成时研究成功，最新读取仍负责显示页面
+ok 138 - 重开的科技列表读取尚未完成时研究成功，最新读取仍负责显示页面 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0316
+  ...
+# Subtest: 科技研究写入失败时在科技面板显示服务端说明
+ok 139 - 科技研究写入失败时在科技面板显示服务端说明 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.1327
+  ...
+# Subtest: 科技取消研究写入失败时在科技面板显示服务端说明
+ok 140 - 科技取消研究写入失败时在科技面板显示服务端说明 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0557
+  ...
+# Subtest: 科技加速研究写入失败时在科技面板显示服务端说明
+ok 141 - 科技加速研究写入失败时在科技面板显示服务端说明 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0323
+  ...
+# Subtest: 点「研究」：一次 POST、带幂等键，成功后重拉列表与资源两份账
+ok 142 - 点「研究」：一次 POST、带幂等键，成功后重拉列表与资源两份账 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.1263
+  ...
+# Subtest: 服务端说不能研究的那一行：一个请求都不发，把那句原因原样报出来
+ok 143 - 服务端说不能研究的那一行：一个请求都不发，把那句原因原样报出来 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0332
+  ...
+# Subtest: 研究一行是一条埋点，带目标等级（长线养成要看卡在哪一级不动）
+ok 144 - 研究一行是一条埋点，带目标等级（长线养成要看卡在哪一级不动） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0696
+  ...
+# Subtest: 研究页：拉不到时理由原样进说明行，且不把上一次那份清空
+ok 145 - 研究页：拉不到时理由原样进说明行，且不把上一次那份清空 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0343
+  ...
+# Subtest: 装备页：打开才拉 /equip/instances、上报 equip_view，穿没穿不印 heroId
+ok 146 - 装备页：打开才拉 /equip/instances、上报 equip_view，穿没穿不印 heroId # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.1004
+  ...
+# Subtest: 装备页：拉不到时理由原样进说明行，且不把上一次那份清空
+ok 147 - 装备页：拉不到时理由原样进说明行，且不把上一次那份清空 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0886
+  ...
+# Subtest: 武将升星：点一下发 /hero/starUp 并回读武将与背包（碎片扣了要看得见）
+ok 148 - 武将升星：点一下发 /hero/starUp 并回读武将与背包（碎片扣了要看得见） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0373
+  ...
+# Subtest: 武将升星被拒时把服务端的理由报出来，且不假装刷新过
+ok 149 - 武将升星被拒时把服务端的理由报出来，且不假装刷新过 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0319
+  ...
+# Subtest: 装备库：带着武将进来才出换装动作，穿/卸各发一条 /hero/equip 并回读两边
+ok 150 - 装备库：带着武将进来才出换装动作，穿/卸各发一条 /hero/equip 并回读两边 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0299
+  ...
+# Subtest: 升级弹层：候选只取经验道具，加减后确认发一条 /hero/levelUp 并回读武将与背包
+ok 151 - 升级弹层：候选只取经验道具，加减后确认发一条 /hero/levelUp 并回读武将与背包 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0556
+  ...
+# Subtest: 升级弹层：一件都没选时确认是空操作（不发一个注定被拒的请求）
+ok 152 - 升级弹层：一件都没选时确认是空操作（不发一个注定被拒的请求） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0423
+  ...
+# Subtest: 觉醒弹层：两块石都列出来但只点亮这一阶认的那块，确认发一条 /hero/awaken 并回读两边
+ok 153 - 觉醒弹层：两块石都列出来但只点亮这一阶认的那块，确认发一条 /hero/awaken 并回读两边 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0297
+  ...
+# Subtest: 觉醒弹层：已达上限时两块石都灰、确认是空操作（不发注定被拒的请求）
+ok 154 - 觉醒弹层：已达上限时两块石都灰、确认是空操作（不发注定被拒的请求） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0291
+  ...
+# Subtest: 合成弹层：三行都列出来但只点亮凑够的那两档，确认发一条 /hero/compose 并回读两边
+ok 155 - 合成弹层：三行都列出来但只点亮凑够的那两档，确认发一条 /hero/compose 并回读两边 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0296
+  ...
+# Subtest: 合成弹层：一档都没凑够时确认是空操作（不发注定被拒的请求）
+ok 156 - 合成弹层：一档都没凑够时确认是空操作（不发注定被拒的请求） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0289
+  ...
+# Subtest: 抽卡面板：两个池都列出来，抽满的那个点不动也不发请求
+ok 157 - 抽卡面板：两个池都列出来，抽满的那个点不动也不发请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0285
+  ...
+# Subtest: 抽卡：换池后十抽不够就不发、单抽够就发一条，并回读四样与结果行
+ok 158 - 抽卡：换池后十抽不够就不发、单抽够就发一条，并回读四样与结果行 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0563
+  ...
+# Subtest: 编队编辑：换槽位只改界面不发请求，保存才发一条三槽最终态并回读
+ok 159 - 编队编辑：换槽位只改界面不发请求，保存才发一条三槽最终态并回读 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0453
+  ...
+# Subtest: 编队编辑：清空一槽是合法意图，三槽全空保存写「清空这一队」
+ok 160 - 编队编辑：清空一槽是合法意图，三槽全空保存写「清空这一队」 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0297
+  ...
+# Subtest: 编队编辑：名册没读到时保存是空操作，并把理由说给玩家
+ok 161 - 编队编辑：名册没读到时保存是空操作，并把理由说给玩家 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0314
+  ...
+# Subtest: 社交四道门：两个 scope 各拉一次 + 创建政策 + 集结政策，两份权限都到齐才放开按钮，且首屏不占这几条请求
+ok 162 - 社交四道门：两个 scope 各拉一次 + 创建政策 + 集结政策，两份权限都到齐才放开按钮，且首屏不占这几条请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0327
+  ...
+# Subtest: 社交三道门：拉不到时不放行也不猜，理由走统一上报口
+ok 163 - 社交三道门：拉不到时不放行也不猜，理由走统一上报口 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0279
+  ...
+# Subtest: 创建联盟：开表单只拉余额，打字只改界面，确认才发那一枪，发完三道门跟着重拉
+ok 164 - 创建联盟：开表单只拉余额，打字只改界面，确认才发那一枪，发完三道门跟着重拉 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0263
+  ...
+# Subtest: 创建小队：没有标签这一栏，名字填上就能确认（服务端也不判长度，客户端不加假门槛）
+ok 165 - 创建小队：没有标签这一栏，名字填上就能确认（服务端也不判长度，客户端不加假门槛） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0299
+  ...
+# Subtest: 取消创建：丢掉输入，一条请求都不发
+ok 166 - 取消创建：丢掉输入，一条请求都不发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.031
+  ...
+# Subtest: 退出联盟：第一下只把行改成"确认…"，第二下才发那一枪，发完三道门重拉
+ok 167 - 退出联盟：第一下只把行改成"确认…"，第二下才发那一枪，发完三道门重拉 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0324
+  ...
+# Subtest: 解散换一行按就是重新数第一下（按过退队再按解散，不该直接发出去）
+ok 168 - 解散换一行按就是重新数第一下（按过退队再按解散，不该直接发出去） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0267
+  ...
+# Subtest: 扩建联盟：一按就发一条，并发完重拉社交页（上限变了概况行要说得出新数字）
+ok 169 - 扩建联盟：一按就发一条，并发完重拉社交页（上限变了概况行要说得出新数字） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0495
+  ...
+# Subtest: 转让小队队长：第一下只改字，换个人按就重新数，第二下才发且带上目标成员 id
+ok 170 - 转让小队队长：第一下只改字，换个人按就重新数，第二下才发且带上目标成员 id # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0569
+  ...
+# Subtest: 可申请联盟：没入盟才拉列表，灰行点了不发，能申的那行发一条并回读列表
+ok 171 - 可申请联盟：没入盟才拉列表，灰行点了不发，能申的那行发一条并回读列表 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0386
+  ...
+# Subtest: 已经在联盟里的人不再拉可申请列表：那一屏他看不见，一次请求都不该发
+ok 172 - 已经在联盟里的人不再拉可申请列表：那一屏他看不见，一次请求都不该发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0551
+  ...
+# Subtest: 可加入小队：没入队才拉列表，满行点了不发，能加的那行发一条并回读列表
+ok 173 - 可加入小队：没入队才拉列表，满行点了不发，能加的那行发一条并回读列表 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0343
+  ...
+# Subtest: 已经在小队里的人不再拉可加入列表：那一屏他看不见，一次请求都不该发
+ok 174 - 已经在小队里的人不再拉可加入列表：那一屏他看不见，一次请求都不该发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0297
+  ...
+# Subtest: 入盟申请：有 APPROVE_APPLICATION 才拉名单，批准发一条并回读
+ok 175 - 入盟申请：有 APPROVE_APPLICATION 才拉名单，批准发一条并回读 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.1427
+  ...
+# Subtest: 只调 loadSocialDiscovery（不先拉门）也要能审：门要自己补上，否则名单一次都不发
+ok 176 - 只调 loadSocialDiscovery（不先拉门）也要能审：门要自己补上，否则名单一次都不发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.036
+  ...
+# Subtest: 没有审核权的人一次都不拉申请名单：读口比写口松就等于把申请人当花名册发
+ok 177 - 没有审核权的人一次都不拉申请名单：读口比写口松就等于把申请人当花名册发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0296
+  ...
+# Subtest: 任命职位发一条 /alliance/setRole，带目标与新任（能不能任命由服务端说）
+ok 178 - 任命职位发一条 /alliance/setRole，带目标与新任（能不能任命由服务端说） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0293
+  ...
+# Subtest: 任命要留痕：事件名与两个参数都得进埋点
+ok 179 - 任命要留痕：事件名与两个参数都得进埋点 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0278
+  ...
+# Subtest: 解散小队走的是 /squad/disband（这个端点早就有，客户端此前连方法都没有）
+ok 180 - 解散小队走的是 /squad/disband（这个端点早就有，客户端此前连方法都没有） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.028
+  ...
+# Subtest: 技能弹层：槽位跟着书走，确认发的 skillSlot 就是那本书标的那一路
+ok 181 - 技能弹层：槽位跟着书走，确认发的 skillSlot 就是那本书标的那一路 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0276
+  ...
+# Subtest: 技能弹层：两路都满级时确认是空操作，键上也写着"没有可用技能书"
+ok 182 - 技能弹层：两路都满级时确认是空操作，键上也写着"没有可用技能书" # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0769
+  ...
+# Subtest: 点搜索到的目标 → 拉起编成（带坐标与可选项），且一个请求都不发
+ok 183 - 点搜索到的目标 → 拉起编成（带坐标与可选项），且一个请求都不发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0427
+  ...
+# Subtest: B26 S12：编成里切到集结再确认 → 发 /rally/squad 而不是 /world/march，带目标与承诺的兵
+ok 184 - B26 S12：编成里切到集结再确认 → 发 /rally/squad 而不是 /world/march，带目标与承诺的兵 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0305
+  ...
+# Subtest: B26 S12：切换种类本身不发请求也不打埋点，被挡住时只说一句原因
+ok 185 - B26 S12：切换种类本身不发请求也不打埋点，被挡住时只说一句原因 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0838
+  ...
+# Subtest: B26 S14：编成里的层级三行都在（V22-b 加国家档），小队层不带数字，切到联盟就按政策填出那两个数
+ok 186 - B26 S14：编成里的层级三行都在（V22-b 加国家档），小队层不带数字，切到联盟就按政策填出那两个数 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0329
+  ...
+# Subtest: B26 S14：联盟层确认 → 发 /rally/alliance 带那两个数与承诺的兵，不再走小队口
+ok 187 - B26 S14：联盟层确认 → 发 /rally/alliance 带那两个数与承诺的兵，不再走小队口 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.029
+  ...
+# Subtest: V22-b：切到国家层亮的是政策里 nation 那一份数，不是联盟那一份
+ok 188 - V22-b：切到国家层亮的是政策里 nation 那一份数，不是联盟那一份 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0275
+  ...
+# Subtest: V22-b：国家层确认 → 发 /rally/nation 带那两个数与承诺的兵，不打联盟口也不打小队口
+ok 189 - V22-b：国家层确认 → 发 /rally/nation 带那两个数与承诺的兵，不打联盟口也不打小队口 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0416
+  ...
+# Subtest: V22-b：政策说国家层发起不了 → 点「国家」不切过去、把那一句人话写在提示行、一条写请求都不发
+ok 190 - V22-b：政策说国家层发起不了 → 点「国家」不切过去、把那一句人话写在提示行、一条写请求都不发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0592
+  ...
+# Subtest: V22-b：国家层的两个数按国家的界夹，不借联盟的界
+ok 191 - V22-b：国家层的两个数按国家的界夹，不借联盟的界 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.056
+  ...
+# Subtest: V22-b：旧后端没有 nation 那一份时不当成"用联盟的" —— 层级切得过去但不猜数
+ok 192 - V22-b：旧后端没有 nation 那一份时不当成"用联盟的" —— 层级切得过去但不猜数 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.1247
+  ...
+# Subtest: \#791：SQUAD 层发起成功 → 回执走全局飘字，不留在已关闭的编成层里
+ok 193 - \#791：SQUAD 层发起成功 → 回执走全局飘字，不留在已关闭的编成层里 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0431
+  ...
+# Subtest: \#791：ALLIANCE 层发起成功 → 回执走全局飘字，不留在已关闭的编成层里
+ok 194 - \#791：ALLIANCE 层发起成功 → 回执走全局飘字，不留在已关闭的编成层里 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.1553
+  ...
+# Subtest: \#791：NATION 层发起成功 → 回执走全局飘字，不留在已关闭的编成层里
+ok 195 - \#791：NATION 层发起成功 → 回执走全局飘字，不留在已关闭的编成层里 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0314
+  ...
+# Subtest: \#791：出征成功那句也走同一个出口（五处同形，一次扫干净）
+ok 196 - \#791：出征成功那句也走同一个出口（五处同形，一次扫干净） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0316
+  ...
+# Subtest: B26 S14：政策说这一层发起不了 → 点「联盟」不切过去，把那一句人话写在提示行
+ok 197 - B26 S14：政策说这一层发起不了 → 点「联盟」不切过去，把那一句人话写在提示行 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.044
+  ...
+# Subtest: B26 S14：那两个数夹在政策的界内，越界的按键直接不画
+ok 198 - B26 S14：那两个数夹在政策的界内，越界的按键直接不画 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0569
+  ...
+# Subtest: B26 S14：政策还没拉到时不猜数 —— 层级切得过去，但确认拦成一句人话、一条写请求都不发
+ok 199 - B26 S14：政策还没拉到时不猜数 —— 层级切得过去，但确认拦成一句人话、一条写请求都不发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0381
+  ...
+# Subtest: B26 S14：从没开过社交页的玩家切进集结态会补拉一次政策；政策已在手上就不重复拉
+ok 200 - B26 S14：从没开过社交页的玩家切进集结态会补拉一次政策；政策已在手上就不重复拉 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0684
+  ...
+# Subtest: V02-S1：集结列表递下来时带上我的 id —— 「我参没参」要用它去对服务端给的名单
+ok 201 - V02-S1：集结列表递下来时带上我的 id —— 「我参没参」要用它去对服务端给的名单 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0465
+  ...
+# Subtest: 集结列表里已经没有这一支时点加入：不发请求，原因要写进列表那条说明
+ok 202 - 集结列表里已经没有这一支时点加入：不发请求，原因要写进列表那条说明 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0304
+  ...
+# Subtest: V02-S1：给集结编队后确认 → POST /rally/join 带 rallyId 与承诺的兵力，并重拉列表
+ok 203 - V02-S1：给集结编队后确认 → POST /rally/join 带 rallyId 与承诺的兵力，并重拉列表 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0296
+  ...
+# Subtest: V02-S1：退出与取消是两条路 —— 发起人「取消」不该被当成「退出」
+ok 204 - V02-S1：退出与取消是两条路 —— 发起人「取消」不该被当成「退出」 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0332
+  ...
+# Subtest: 勾选后确认 → POST /world/march 只带选中的行、坐标是目标的、requestId 是新生成的
+ok 205 - 勾选后确认 → POST /world/march 只带选中的行、坐标是目标的、requestId 是新生成的 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0321
+  ...
+# Subtest: 服务端拒绝时：提示原文、编成不收起（玩家能改完再发），且不发第二枪
+ok 206 - 服务端拒绝时：提示原文、编成不收起（玩家能改完再发），且不发第二枪 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.031
+  ...
+# Subtest: B25 repeat RED 再次出征：明确确认后原样重发，兵种缺失或不足时明确拒绝
+ok 207 - B25 repeat RED 再次出征：明确确认后原样重发，兵种缺失或不足时明确拒绝 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0295
+  ...
+# Subtest: 目标补兵：开窗与取消不发，确认取实际成功编成和训练并生成新键
+ok 208 - 目标补兵：开窗与取消不发，确认取实际成功编成和训练并生成新键 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0286
+  ...
+# Subtest: 目标补兵：未成功训练或出征时说明缺口，无弹窗与请求
+ok 209 - 目标补兵：未成功训练或出征时说明缺口，无弹窗与请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0278
+  ...
+# Subtest: 目标补兵：提交等待时双击只发一次，不能取消后再开第二意图
+ok 210 - 目标补兵：提交等待时双击只发一次，不能取消后再开第二意图 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0264
+  ...
+# Subtest: 目标补兵：HTTP成功但资源阻断时如实显示停止，不说已开启
+ok 211 - 目标补兵：HTTP成功但资源阻断时如实显示停止，不说已开启 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0268
+  ...
+# Subtest: 目标补兵：被业务拒绝时显示具体理由，允许玩家明确重试
+ok 212 - 目标补兵：被业务拒绝时显示具体理由，允许玩家明确重试 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.027
+  ...
+# Subtest: 目标补兵：切换账号使旧确认和迟到回执失效，不借用另一账号历史
+ok 213 - 目标补兵：切换账号使旧确认和迟到回执失效，不借用另一账号历史 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0308
+  ...
+# Subtest: 目标补兵：同账号重登不能让尚未结束的策略请求旁边再发一份
+ok 214 - 目标补兵：同账号重登不能让尚未结束的策略请求旁边再发一份 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0275
+  ...
+# Subtest: 目标补兵：登录仍在等待时不使用前一账号身份重新开确认
+ok 215 - 目标补兵：登录仍在等待时不使用前一账号身份重新开确认 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0315
+  ...
+# Subtest: 目标补兵：切号后旧出征迟到成功不能关新号编成或报旧成功
+ok 216 - 目标补兵：切号后旧出征迟到成功不能关新号编成或报旧成功 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.026
+  ...
+# Subtest: 目标补兵：旧账号迟到训练不能覆盖新账号成功训练历史
+ok 217 - 目标补兵：旧账号迟到训练不能覆盖新账号成功训练历史 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0258
+  ...
+# Subtest: 自动续训：没训过就不发请求（续的是哪一批只有玩家自己知道），训过之后按那一批发
+ok 218 - 自动续训：没训过就不发请求（续的是哪一批只有玩家自己知道），训过之后按那一批发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0262
+  ...
+# Subtest: 自动续训：开着的时候点一下就是关，且只发 enabled:false
+ok 219 - 自动续训：开着的时候点一下就是关，且只发 enabled:false # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0253
+  ...
+# Subtest: 自动续训：被拒时把服务端的理由原样说出去，不静默
+ok 220 - 自动续训：被拒时把服务端的理由原样说出去，不静默 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0369
+  ...
+# Subtest: 「自上次登录以来」：过了门槛且真有明细 ⇒ 弹一屏，条目与来源对得上
+ok 221 - 「自上次登录以来」：过了门槛且真有明细 ⇒ 弹一屏，条目与来源对得上 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0275
+  ...
+# Subtest: 「自上次登录以来」：没到时长门槛 ⇒ 不弹，而且连战报都不拉（不白打一次接口）
+ok 222 - 「自上次登录以来」：没到时长门槛 ⇒ 不弹，而且连战报都不拉（不白打一次接口） # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0278
+  ...
+# Subtest: 点汇总里的一条：跳转意图转给场景层，并记一次"点了哪一类"
+ok 223 - 点汇总里的一条：跳转意图转给场景层，并记一次"点了哪一类" # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0292
+  ...
+# Subtest: 商店：按页签拉货架，切页签重拉；余额与限购都来自服务端，客户端不算
+ok 224 - 商店：按页签拉货架，切页签重拉；余额与限购都来自服务端，客户端不算 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0395
+  ...
+# Subtest: 商店：兑换一次带 currency+rowId+count，成功后四样都重拉，提示用服务端回执的花费
+ok 225 - 商店：兑换一次带 currency+rowId+count，成功后四样都重拉，提示用服务端回执的花费 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0295
+  ...
+# Subtest: 商店：不能兑换的那一行不发请求，把服务端给的原因说出去
+ok 226 - 商店：不能兑换的那一行不发请求，把服务端给的原因说出去 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0255
+  ...
+# Subtest: B26 S15：点「队列」把菜单递给面板，选「取消」才打 POST /army/cancel 并带 unitId
+ok 227 - B26 S15：点「队列」把菜单递给面板，选「取消」才打 POST /army/cancel 并带 unitId # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0322
+  ...
+# Subtest: B26 S15：没有在训练的那一口不弹空菜单，只说一句原因、一条请求都不发
+ok 228 - B26 S15：没有在训练的那一口不弹空菜单，只说一句原因、一条请求都不发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0252
+  ...
+# Subtest: B26 S18：切成侦察再确认 → 发 /world/scout 带同一份编成，不再走 /world/march
+ok 229 - B26 S18：切成侦察再确认 → 发 /world/scout 带同一份编成，不再走 /world/march # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0249
+  ...
+# Subtest: B26 S18：命令三态互斥 —— 切侦察会把集结清掉，切回来反之，切换本身不吃网络
+ok 230 - B26 S18：命令三态互斥 —— 切侦察会把集结清掉，切回来反之，切换本身不吃网络 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0252
+  ...
+# Subtest: 宝箱那一行按「使用」不去打那条必然被服务端拒的 /item/use，而是先问开几个
+ok 231 - 宝箱那一行按「使用」不去打那条必然被服务端拒的 /item/use，而是先问开几个 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0271
+  ...
+# Subtest: 选「开 5 个」：一次 /item/openBatch、带幂等键，回执交给面板
+ok 232 - 选「开 5 个」：一次 /item/openBatch、带幂等键，回执交给面板 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0254
+  ...
+# Subtest: 手里只剩 1 个时不画"开 5 个"那颗必然被拒的选项
+ok 233 - 手里只剩 1 个时不画"开 5 个"那颗必然被拒的选项 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0263
+  ...
+# Subtest: 取消研究：请求不带 techId（一次一队列），返还照服务端念
+ok 234 - 取消研究：请求不带 techId（一次一队列），返还照服务端念 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0269
+  ...
+# Subtest: 取消研究请求完成于关闭并重开之后时不附带旧回执
+ok 235 - 取消研究请求完成于关闭并重开之后时不附带旧回执 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0284
+  ...
+# Subtest: 加速研究请求完成于关闭并重开之后时不附带旧回执
+ok 236 - 加速研究请求完成于关闭并重开之后时不附带旧回执 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0274
+  ...
+# Subtest: 没在研究时点取消：一个请求都不发，说的是"不用取消"而不是报错
+ok 237 - 没在研究时点取消：一个请求都不发，说的是"不用取消"而不是报错 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0266
+  ...
+# Subtest: 训练加速：真选择前零请求，确认后带正确训练令并刷新军队背包红点
+ok 238 - 训练加速：真选择前零请求，确认后带正确训练令并刷新军队背包红点 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0285
+  ...
+# Subtest: 训练加速：军队清单未读到时零请求并明确读取前提
+ok 239 - 训练加速：军队清单未读到时零请求并明确读取前提 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.025
+  ...
+# Subtest: 训练加速：背包未读到时零请求并区分未读取与无道具
+ok 240 - 训练加速：背包未读到时零请求并区分未读取与无道具 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0278
+  ...
+# Subtest: 训练加速：没有正库存训练令时不列建造令研究令，也不发空道具请求
+ok 241 - 训练加速：没有正库存训练令时不列建造令研究令，也不发空道具请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0256
+  ...
+# Subtest: 训练加速：已完成或不存在的队列不消耗道具
+ok 242 - 训练加速：已完成或不存在的队列不消耗道具 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0299
+  ...
+# Subtest: 训练加速：选择器缺失时明确失败而不自动选第一张
+ok 243 - 训练加速：选择器缺失时明确失败而不自动选第一张 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0254
+  ...
+# Subtest: 训练加速：道具在确认前已被用掉时保留业务错误并禁止成功刷新
+ok 244 - 训练加速：道具在确认前已被用掉时保留业务错误并禁止成功刷新 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0697
+  ...
+# Subtest: 研究加速：先问用哪一张，选完发一条带幂等键的 POST 并重拉
+ok 245 - 研究加速：先问用哪一张，选完发一条带幂等键的 POST 并重拉 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0458
+  ...
+# Subtest: 手里没有研究令：一个请求都不发，并说清建造令训练令用不到研究上
+ok 246 - 手里没有研究令：一个请求都不发，并说清建造令训练令用不到研究上 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0273
+  ...
+# Subtest: 背包那份还没读到时说"还没读到"，不说成"手里没有"
+ok 247 - 背包那份还没读到时说"还没读到"，不说成"手里没有" # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0204
+  ...
+# Subtest: 取消建造：一次 POST 带幂等键，返还量照服务端念
+ok 248 - 取消建造：一次 POST 带幂等键，返还量照服务端念 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0203
+  ...
+# Subtest: 暂停建造可取消：发送幂等请求、转发实际退款并刷新城市资源与红点
+ok 249 - 暂停建造可取消：发送幂等请求、转发实际退款并刷新城市资源与红点 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0187
+  ...
+# Subtest: 没在建的那一格点取消：一个请求都不发，说的是"不用取消"
+ok 250 - 没在建的那一格点取消：一个请求都不发，说的是"不用取消" # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0203
+  ...
+# Subtest: 列表还没读到时不说成"没在建"：那是读侧故障，不是玩家的问题
+ok 251 - 列表还没读到时不说成"没在建"：那是读侧故障，不是玩家的问题 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0172
+  ...
+# Subtest: 永久金币领取成功后刷新已接受钱包，且不自动重复领取
+ok 252 - 永久金币领取成功后刷新已接受钱包，且不自动重复领取 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0175
+  ...
+# Subtest: 永久金币领取回应失败后刷新已接受钱包，且不自动重复领取
+ok 253 - 永久金币领取回应失败后刷新已接受钱包，且不自动重复领取 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0174
+  ...
+# Subtest: monthly shop tab reads server status and claim uses selected sku then authoritative refresh
+ok 254 - monthly shop tab reads server status and claim uses selected sku then authoritative refresh # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0201
+  ...
+# Subtest: monthly claim accepted but reply lost sends one POST and disables row from subsequent GET
+ok 255 - monthly claim accepted but reply lost sends one POST and disables row from subsequent GET # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0166
+  ...
+# Subtest: rapid repeated monthly claim intent while first request is pending sends one write
+ok 256 - rapid repeated monthly claim intent while first request is pending sends one write # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0373
+  ...
+# Subtest: late monthly response after switching to ordinary currency cannot replace shop page
+ok 257 - late monthly response after switching to ordinary currency cannot replace shop page # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0169
+  ...
+# Subtest: monthly purchase delegates existing payment order with quantity one and no real gateway
+ok 258 - monthly purchase delegates existing payment order with quantity one and no real gateway # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0171
+  ...
+# Subtest: monthly payment result and server notice remain visible in the shop without a gift popup
+ok 259 - monthly payment result and server notice remain visible in the shop without a gift popup # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0157
+  ...
+# Subtest: retired month card cannot create purchase order through root controller
+ok 260 - retired month card cannot create purchase order through root controller # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0156
+  ...
+# Subtest: monthly claim rejection replaces an older success notice with the server reason
+ok 261 - monthly claim rejection replaces an older success notice with the server reason # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0183
+  ...
+# Subtest: monthly claim successful result renders even when authoritative GET also fails
+ok 262 - monthly claim successful result renders even when authoritative GET also fails # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0159
+  ...
+# Subtest: monthly claim unknown result renders even when authoritative GET also fails
+ok 263 - monthly claim unknown result renders even when authoritative GET also fails # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0162
+  ...
+# Subtest: monthly payment feedback remains visible when subsequent status refresh fails
+ok 264 - monthly payment feedback remains visible when subsequent status refresh fails # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0489
+  ...
+# Subtest: 聊天：本地缓存留多少条用服务端下发的 historyCap，不是客户端写死的那份
+ok 265 - 聊天：本地缓存留多少条用服务端下发的 historyCap，不是客户端写死的那份 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0187
+  ...
+# Subtest: 公告每次点击都取权威列表，同内容仍交付打开意图但无需重绘
+ok 266 - 公告每次点击都取权威列表，同内容仍交付打开意图但无需重绘 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0197
+  ...
+# Subtest: B25 repeat RED opens confirmation and cancel sends zero marches
+ok 267 - B25 repeat RED opens confirmation and cancel sends zero marches # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0196
+  ...
+# Subtest: B25 repeat RED one explicit confirmation and rapid double click create one new key
+ok 268 - B25 repeat RED one explicit confirmation and rapid double click create one new key # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0176
+  ...
+# Subtest: B25 repeat RED confirmation rechecks all original troops without clamping
+ok 269 - B25 repeat RED confirmation rechecks all original troops without clamping # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0184
+  ...
+# Subtest: B25 repeat RED successful history belongs only to its account
+ok 270 - B25 repeat RED successful history belongs only to its account # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0159
+  ...
+# Subtest: B25 repeat RED ordinary owner lock blocks both entries after A to B to A relogin
+ok 271 - B25 repeat RED ordinary owner lock blocks both entries after A to B to A relogin # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0162
+  ...
+# Subtest: B25 repeat RED repeat owner lock blocks both entries after A to B to A relogin
+ok 272 - B25 repeat RED repeat owner lock blocks both entries after A to B to A relogin # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0161
+  ...
+# Subtest: B25 repeat RED late old repeat cannot close the new account ordinary intent
+ok 273 - B25 repeat RED late old repeat cannot close the new account ordinary intent # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.019
+  ...
+# Subtest: B25 repeat RED late old repeat cannot close the new account repeat intent
+ok 274 - B25 repeat RED late old repeat cannot close the new account repeat intent # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0155
+  ...
+# Subtest: B25 repeat RED unknown result only reads back and never creates another key
+ok 275 - B25 repeat RED unknown result only reads back and never creates another key # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0266
+  ...
+# Subtest: B25 repeat RED duplicated result only reads back and never creates another key
+ok 276 - B25 repeat RED duplicated result only reads back and never creates another key # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0167
+  ...
+# Subtest: 加入编成取消后打开玩家城，确认必须走当前世界出征路径
+ok 277 - 加入编成取消后打开玩家城，确认必须走当前世界出征路径 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0187
+  ...
+# Subtest: 加入编成遭业务拒绝后再次明确确认，仍提交当前集结加入意图
+ok 278 - 加入编成遭业务拒绝后再次明确确认，仍提交当前集结加入意图 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0157
+  ...
+# Subtest: 手动选将 MARCH 确认沿真实写口提交有序英雄并清理当前草稿
+ok 279 - 手动选将 MARCH 确认沿真实写口提交有序英雄并清理当前草稿 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0155
+  ...
+# Subtest: 手动选将 SQUAD 确认沿真实写口提交有序英雄并清理当前草稿
+ok 280 - 手动选将 SQUAD 确认沿真实写口提交有序英雄并清理当前草稿 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0156
+  ...
+# Subtest: 手动选将 ALLIANCE 确认沿真实写口提交有序英雄并清理当前草稿
+ok 281 - 手动选将 ALLIANCE 确认沿真实写口提交有序英雄并清理当前草稿 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0195
+  ...
+# Subtest: 手动选将 NATION 确认沿真实写口提交有序英雄并清理当前草稿
+ok 282 - 手动选将 NATION 确认沿真实写口提交有序英雄并清理当前草稿 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0188
+  ...
+# Subtest: 手动选将 JOIN 确认沿真实写口提交有序英雄并清理当前草稿
+ok 283 - 手动选将 JOIN 确认沿真实写口提交有序英雄并清理当前草稿 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0182
+  ...
+# Subtest: 手动名单在侦察切换中保留，侦察请求保持既有协议字段
+ok 284 - 手动名单在侦察切换中保留，侦察请求保持既有协议字段 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0164
+  ...
+# Subtest: 名册刷新移除已选者和上限下降时不裁名单，非空草稿禁止提交且仍能移除
+ok 285 - 名册刷新移除已选者和上限下降时不裁名单，非空草稿禁止提交且仍能移除 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0161
+  ...
+# Subtest: 旧响应无上限时禁止增选，空名单保持出征兼容
+ok 286 - 旧响应无上限时禁止增选，空名单保持出征兼容 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0161
+  ...
+# Subtest: 成功出征快照独立于后续本次草稿，重复确认保留原英雄顺序及新请求键
+ok 287 - 成功出征快照独立于后续本次草稿，重复确认保留原英雄顺序及新请求键 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.016
+  ...
+# Subtest: MARCH 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送
+ok 288 - MARCH 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0162
+  ...
+# Subtest: SCOUT 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送
+ok 289 - SCOUT 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0159
+  ...
+# Subtest: SQUAD 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送
+ok 290 - SQUAD 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0162
+  ...
+# Subtest: ALLIANCE 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送
+ok 291 - ALLIANCE 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0159
+  ...
+# Subtest: NATION 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送
+ok 292 - NATION 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0417
+  ...
+# Subtest: JOIN 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送
+ok 293 - JOIN 提交中冻结全部编辑入口，共用 owner 锁阻止新编成发送 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0163
+  ...
+# Subtest: 加入集结 biz 迟到回执不改写同账号新目标及英雄
+ok 294 - 加入集结 biz 迟到回执不改写同账号新目标及英雄 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0192
+  ...
+# Subtest: 加入集结 network 迟到回执不改写同账号新目标及英雄
+ok 295 - 加入集结 network 迟到回执不改写同账号新目标及英雄 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0158
+  ...
+# Subtest: 加入集结 duplicated 迟到回执不改写同账号新目标及英雄
+ok 296 - 加入集结 duplicated 迟到回执不改写同账号新目标及英雄 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.016
+  ...
+# Subtest: 慢加入入口遇到 cancel 后不重新打开旧目标
+ok 297 - 慢加入入口遇到 cancel 后不重新打开旧目标 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0158
+  ...
+# Subtest: 慢加入入口遇到 new-target 后不重新打开旧目标
+ok 298 - 慢加入入口遇到 new-target 后不重新打开旧目标 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0316
+  ...
+# Subtest: 慢加入入口遇到 relogin 后不重新打开旧目标
+ok 299 - 慢加入入口遇到 relogin 后不重新打开旧目标 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0177
+  ...
+# Subtest: 慢加入入口遇到 ended 后不重新打开旧目标
+ok 300 - 慢加入入口遇到 ended 后不重新打开旧目标 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0178
+  ...
+# Subtest: 登录开始立即清英雄名册和本次名单，旧英雄响应不能填入新登录
+ok 301 - 登录开始立即清英雄名册和本次名单，旧英雄响应不能填入新登录 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0161
+  ...
+# Subtest: 资源采集首次及重复均携带实际本次有序名单
+ok 302 - 资源采集首次及重复均携带实际本次有序名单 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.016
+  ...
+# Subtest: SCOUT owner 锁跨 A-B-A 重登保留，B 可独立出征且迟到 A 不发布
+ok 303 - SCOUT owner 锁跨 A-B-A 重登保留，B 可独立出征且迟到 A 不发布 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0387
+  ...
+# Subtest: SQUAD owner 锁跨 A-B-A 重登保留，B 可独立出征且迟到 A 不发布
+ok 304 - SQUAD owner 锁跨 A-B-A 重登保留，B 可独立出征且迟到 A 不发布 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0176
+  ...
+# Subtest: ALLIANCE owner 锁跨 A-B-A 重登保留，B 可独立出征且迟到 A 不发布
+ok 305 - ALLIANCE owner 锁跨 A-B-A 重登保留，B 可独立出征且迟到 A 不发布 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0156
+  ...
+# Subtest: NATION owner 锁跨 A-B-A 重登保留，B 可独立出征且迟到 A 不发布
+ok 306 - NATION owner 锁跨 A-B-A 重登保留，B 可独立出征且迟到 A 不发布 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0162
+  ...
+# Subtest: JOIN owner 锁跨 A-B-A 重登保留，B 可独立出征且迟到 A 不发布
+ok 307 - JOIN owner 锁跨 A-B-A 重登保留，B 可独立出征且迟到 A 不发布 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0167
+  ...
+# Subtest: MARCH network 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 308 - MARCH network 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0232
+  ...
+# Subtest: MARCH duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 309 - MARCH duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.016
+  ...
+# Subtest: MARCH retry-duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 310 - MARCH retry-duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0159
+  ...
+# Subtest: SCOUT network 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 311 - SCOUT network 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0154
+  ...
+# Subtest: SCOUT duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 312 - SCOUT duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 1.6311
+  ...
+# Subtest: SCOUT retry-duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 313 - SCOUT retry-duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.025
+  ...
+# Subtest: SQUAD network 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 314 - SQUAD network 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0169
+  ...
+# Subtest: SQUAD duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 315 - SQUAD duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0154
+  ...
+# Subtest: SQUAD retry-duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 316 - SQUAD retry-duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0142
+  ...
+# Subtest: ALLIANCE network 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 317 - ALLIANCE network 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0147
+  ...
+# Subtest: ALLIANCE duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 318 - ALLIANCE duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0137
+  ...
+# Subtest: ALLIANCE retry-duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 319 - ALLIANCE retry-duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0133
+  ...
+# Subtest: NATION network 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 320 - NATION network 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0141
+  ...
+# Subtest: NATION duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 321 - NATION duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0136
+  ...
+# Subtest: NATION retry-duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 322 - NATION retry-duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.013
+  ...
+# Subtest: JOIN network 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 323 - JOIN network 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0145
+  ...
+# Subtest: JOIN duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 324 - JOIN duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.013
+  ...
+# Subtest: JOIN retry-duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发
+ok 325 - JOIN retry-duplicated 结果未知保留名单并只读查回，重复明确确认不换键重发 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0202
+  ...
+# Subtest: repeat 在途时打开新草稿使旧视图失效，完成后不覆盖同账号新草稿
+ok 326 - repeat 在途时打开新草稿使旧视图失效，完成后不覆盖同账号新草稿 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0136
+  ...
+# Subtest: 已失效编成的政策读取不占用新意图，旧 finally 不清新 flight
+ok 327 - 已失效编成的政策读取不占用新意图，旧 finally 不清新 flight # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.013
+  ...
+# Subtest: 政策共享后首个编成 cancel 失效，公共调用仍接收权限与政策
+ok 328 - 政策共享后首个编成 cancel 失效，公共调用仍接收权限与政策 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0136
+  ...
+# Subtest: 政策共享后首个编成 new-target 失效，公共调用仍接收权限与政策
+ok 329 - 政策共享后首个编成 new-target 失效，公共调用仍接收权限与政策 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0133
+  ...
+# Subtest: 共享政策的全部调用者均失效时不发布权限或迟到重画
+ok 330 - 共享政策的全部调用者均失效时不发布权限或迟到重画 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0136
+  ...
+# Subtest: 旧登录的公共政策 flight 迟到不发布，也不清除新登录的在途 flight
+ok 331 - 旧登录的公共政策 flight 迟到不发布，也不清除新登录的在途 flight # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0133
+  ...
+# Subtest: MARCH 真实退避中开始登录，登录未返回时立即停止旧编成重投
+ok 332 - MARCH 真实退避中开始登录，登录未返回时立即停止旧编成重投 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0128
+  ...
+# Subtest: SCOUT 真实退避中开始登录，登录未返回时立即停止旧编成重投
+ok 333 - SCOUT 真实退避中开始登录，登录未返回时立即停止旧编成重投 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0128
+  ...
+# Subtest: SQUAD 真实退避中开始登录，登录未返回时立即停止旧编成重投
+ok 334 - SQUAD 真实退避中开始登录，登录未返回时立即停止旧编成重投 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0134
+  ...
+# Subtest: ALLIANCE 真实退避中开始登录，登录未返回时立即停止旧编成重投
+ok 335 - ALLIANCE 真实退避中开始登录，登录未返回时立即停止旧编成重投 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0132
+  ...
+# Subtest: NATION 真实退避中开始登录，登录未返回时立即停止旧编成重投
+ok 336 - NATION 真实退避中开始登录，登录未返回时立即停止旧编成重投 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0127
+  ...
+# Subtest: JOIN 真实退避中开始登录，登录未返回时立即停止旧编成重投
+ok 337 - JOIN 真实退避中开始登录，登录未返回时立即停止旧编成重投 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.013
+  ...
+# Subtest: 独立并发登录：B ok 先完成，A ok 迟到不覆盖身份、在线与首屏
+ok 338 - 独立并发登录：B ok 先完成，A ok 迟到不覆盖身份、在线与首屏 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.013
+  ...
+# Subtest: 独立并发登录：B ok 先完成，A biz 迟到不覆盖身份、在线与首屏
+ok 339 - 独立并发登录：B ok 先完成，A biz 迟到不覆盖身份、在线与首屏 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0139
+  ...
+# Subtest: 独立并发登录：B ok 先完成，A network 迟到不覆盖身份、在线与首屏
+ok 340 - 独立并发登录：B ok 先完成，A network 迟到不覆盖身份、在线与首屏 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0134
+  ...
+# Subtest: 独立并发登录：B biz 先完成，A ok 迟到不覆盖身份、在线与首屏
+ok 341 - 独立并发登录：B biz 先完成，A ok 迟到不覆盖身份、在线与首屏 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0134
+  ...
+# Subtest: 独立并发登录：B biz 先完成，A biz 迟到不覆盖身份、在线与首屏
+ok 342 - 独立并发登录：B biz 先完成，A biz 迟到不覆盖身份、在线与首屏 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0989
+  ...
+# Subtest: 独立并发登录：B biz 先完成，A network 迟到不覆盖身份、在线与首屏
+ok 343 - 独立并发登录：B biz 先完成，A network 迟到不覆盖身份、在线与首屏 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0154
+  ...
+# Subtest: 独立并发登录：B network 先完成，A ok 迟到不覆盖身份、在线与首屏
+ok 344 - 独立并发登录：B network 先完成，A ok 迟到不覆盖身份、在线与首屏 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.1591
+  ...
+# Subtest: 独立并发登录：B network 先完成，A biz 迟到不覆盖身份、在线与首屏
+ok 345 - 独立并发登录：B network 先完成，A biz 迟到不覆盖身份、在线与首屏 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0128
+  ...
+# Subtest: 独立并发登录：B network 先完成，A network 迟到不覆盖身份、在线与首屏
+ok 346 - 独立并发登录：B network 先完成，A network 迟到不覆盖身份、在线与首屏 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0131
+  ...
+# Subtest: 直接 GameSession 不同 UID 登录只接收 B，旧 A 返回失效结果
+ok 347 - 直接 GameSession 不同 UID 登录只接收 B，旧 A 返回失效结果 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0129
+  ...
+# Subtest: 直接 GameSession 同 UID 同票据 登录只接收 B，旧 A 返回失效结果
+ok 348 - 直接 GameSession 同 UID 同票据 登录只接收 B，旧 A 返回失效结果 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0127
+  ...
+# Subtest: AppRoot 双层登录失效后当前同 UID init 仍按原幂等键重试并正常完成
+ok 349 - AppRoot 双层登录失效后当前同 UID init 仍按原幂等键重试并正常完成 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0124
+  ...
+# Subtest: 完整 AppRoot 登录开始仍保留未绑定原始 init 的重试与原幂等键
+ok 350 - 完整 AppRoot 登录开始仍保留未绑定原始 init 的重试与原幂等键 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0121
+  ...
+# Subtest: 资源名称兼容：采集编成类型null使用安全标题并保留派兵请求
+ok 351 - 资源名称兼容：采集编成类型null使用安全标题并保留派兵请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0119
+  ...
+# Subtest: 资源名称兼容：采集编成类型undefined使用安全标题并保留派兵请求
+ok 352 - 资源名称兼容：采集编成类型undefined使用安全标题并保留派兵请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0122
+  ...
+# Subtest: 资源名称兼容：采集编成类型使用安全标题并保留派兵请求
+ok 353 - 资源名称兼容：采集编成类型使用安全标题并保留派兵请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0117
+  ...
+# Subtest: 资源名称兼容：采集编成类型FUTURE_INTERNAL_RESOURCE使用安全标题并保留派兵请求
+ok 354 - 资源名称兼容：采集编成类型FUTURE_INTERNAL_RESOURCE使用安全标题并保留派兵请求 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0129
+  ...
+# Subtest: 背包研究令：needsTarget=false、targetId=null 均直接发送空目标并刷新研究产出
+ok 355 - 背包研究令：needsTarget=false、targetId=null 均直接发送空目标并刷新研究产出 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0171
+  ...
+# Subtest: 背包研究令：needsTarget=false、targetId=stale-building-target 均直接发送空目标并刷新研究产出
+ok 356 - 背包研究令：needsTarget=false、targetId=stale-building-target 均直接发送空目标并刷新研究产出 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0122
+  ...
+# Subtest: 背包研究令：needsTarget=true、targetId=null 均直接发送空目标并刷新研究产出
+ok 357 - 背包研究令：needsTarget=true、targetId=null 均直接发送空目标并刷新研究产出 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0121
+  ...
+# Subtest: 背包研究令：needsTarget=true、targetId=stale-building-target 均直接发送空目标并刷新研究产出
+ok 358 - 背包研究令：needsTarget=true、targetId=stale-building-target 均直接发送空目标并刷新研究产出 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0123
+  ...
+# Subtest: 背包研究令：服务端拒绝空研究队列时显示原因且不按成功刷新
+ok 359 - 背包研究令：服务端拒绝空研究队列时显示原因且不按成功刷新 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0121
+  ...
+# Subtest: 背包资源道具：使用成功后回读资源明细
+ok 360 - 背包资源道具：使用成功后回读资源明细 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0128
+  ...
+# Subtest: 背包建造训练令：item_speedup_build_1h 保留真实目标选择后再发送
+ok 361 - 背包建造训练令：item_speedup_build_1h 保留真实目标选择后再发送 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0122
+  ...
+# Subtest: 背包建造训练令：item_speedup_train_1h 保留真实目标选择后再发送
+ok 362 - 背包建造训练令：item_speedup_train_1h 保留真实目标选择后再发送 # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.0121
+  ...
+1..362
+# tests 362
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 361
+# todo 0
+# duration_ms 305.4522

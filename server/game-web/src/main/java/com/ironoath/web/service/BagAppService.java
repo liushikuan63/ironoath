@@ -48,6 +48,8 @@ import java.util.Map;
  * 职责：背包与道具的应用服务 —— 列表、使用道具、批量开箱（B04 §3/§4）。
  * 依赖：game-core（背包、开箱器、奖励发放器、锁与幂等端口）、game-config（道具与掉落表）。
  *
+ * <p>业务异常详情可能进入背包提示，统一使用玩家可读中文；内部定位信息保留在日志与异常原因中。
+ *
  * <p><b>所有产出都走 {@link RewardService}，本类一行都不直接改存档。</b>
  * 这不是风格偏好而是 B04 的硬约束：发放器内部走资源模块的上限校验与事件通知，
  * 绕过它就会得到「资源加上了但顶部资源条没刷新」「超上限的部分没人管」这类不一致。
@@ -207,7 +209,7 @@ public class BagAppService {
                 return 0;
             }
             throw new BizException(ErrorCode.CONFIG_INVALID,
-                    "宝箱 " + cfg.id() + " 缺 chest 配置行，单次批量上限无从下发：", e);
+                    "宝箱信息异常，请稍后重试", e);
         }
     }
 
@@ -252,7 +254,7 @@ public class BagAppService {
         validateUseRequest(playerId, req);
         ItemCfg item = itemCfg(req.itemId());
         if (req.count() <= 0L) {
-            throw new BizException(ErrorCode.PARAM_INVALID, "count 必须为正，实际=" + req.count());
+            throw new BizException(ErrorCode.PARAM_INVALID, "道具数量必须大于零，当前为 " + req.count());
         }
         long now = timeService.serverNow();
 
@@ -261,14 +263,13 @@ public class BagAppService {
         }
 
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
+        var requestClaim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "该操作已提交，请勿重复操作"));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doUseItem(playerId, req, item, now));
         } catch (RuntimeException e) {
             // 失败必须释放幂等键：副作用没产生，否则玩家重试会被永久挡在门外
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -300,8 +301,8 @@ public class BagAppService {
         boolean hasTarget = req.targetId() != null && !req.targetId().isBlank();
         if (needsTarget != hasTarget) {
             throw new BizException(ErrorCode.PARAM_INVALID, needsTarget
-                    ? "加速道具 " + item.id() + " 必须指定 targetId（要加速的建筑或兵种 id）"
-                    : "研究加速不需要 targetId（一次一队列，队列里那一项就是被加速的那一项）");
+                    ? "请先选择要加速的建筑或兵种"
+                    : "研究加速无需选择使用目标");
         }
         long reduced = switch (item.effectKind()) {
             case REDUCE_BUILD_SECONDS -> cityAppService.useSpeedUpItem(
@@ -315,8 +316,7 @@ public class BagAppService {
             case REDUCE_RESEARCH_SECONDS -> techAppService
                     .speedUpByItem(playerId, req.requestId(), item.id(), req.count()).reducedSeconds();
             default -> throw new BizException(ErrorCode.ITEM_CANNOT_USE,
-                    "道具 " + item.id() + " 标记为加速类但效果是 " + item.effectKind()
-                            + "，配置不一致（应为 REDUCE_*_SECONDS 之一）");
+                    "该加速道具暂不能使用，请稍后重试");
         };
         // 加速类道具不产出资源，granted 与 overflow 恒为空；reducedSeconds 是唯一的产出
         return new ItemUseResp(req.count(), List.of(), List.of(), null, reduced, null, now);
@@ -333,16 +333,13 @@ public class BagAppService {
         return switch (item.type()) {
             case RESOURCE -> useResourceItem(playerId, req, item, now);
             case CHEST -> throw new BizException(ErrorCode.ITEM_CANNOT_USE,
-                    "宝箱 " + item.id() + " 请走 /item/openBatch：开箱产出可能是道具或武将碎片，"
-                            + "塞不进 /item/use 的资源清单响应里");
+                    "请通过开箱功能开启宝箱");
             // B04 §4 对材料的要求是「背包内展示，使用时跳转对应系统」——
-            // 所以这里拒绝并指明去哪个端点，才是正确行为，而不是「未实现」
+            // 所以这里拒绝并提示前往武将界面；响应详情会显示给玩家，不回显端点或内部标识
             case MATERIAL -> throw new BizException(ErrorCode.ITEM_CANNOT_USE,
-                    "材料 " + item.id() + " 在武将界面里被消耗：经验书走 /hero/levelUp、"
-                            + "技能书走 /hero/skillUp、觉醒石走 /hero/awaken、武将碎片走 /hero/compose 或 /hero/starUp");
+                    "请前往武将界面使用材料");
             case EQUIP -> throw new BizException(ErrorCode.ITEM_CANNOT_USE,
-                    "装备 " + item.id() + " 不是「使用」出去的，请走 /hero/equip 穿到武将身上"
-                            + "（装备的价值在于穿戴后的属性与套装加成，直接消耗掉等于把它销毁）");
+                    "请前往武将界面穿戴装备");
             case BUFF -> useBuffItem(playerId, req, item, now);
             case SPEEDUP -> throw new IllegalStateException(
                     "加速道具不应走到这里，应在 useItem 里就转交城建域: " + item.id());
@@ -366,19 +363,17 @@ public class BagAppService {
     private ItemUseResp useBuffItem(String playerId, ItemUseReq req, ItemCfg item, long now) {
         if (req.targetId() != null && !req.targetId().isBlank()) {
             throw new BizException(ErrorCode.PARAM_INVALID,
-                    "targetId 只对加速类道具有意义，" + item.id() + " 是 BUFF 类道具");
+                    "此类道具无需选择使用目标");
         }
         ItemCfg.EffectKind kind = item.effectKind();
         boolean closing = kind == ItemCfg.EffectKind.CLOSE_CITY;
         if (!closing && kind != ItemCfg.EffectKind.GRANT_SHIELD) {
             // 刻意不静默放过：新增一个 buff 效果类型时，这里必须被改到，
             // 否则它会以「用了没反应」的形态上线，而那只意味着道具白扣了。
-            // GRANT_RALLY_BONUS 就落在这里 —— 它要的「集结加成」在任何表里都没有定义数值
-            // （global 只有人数上限与准备时长），造一个数字上线就是拿付费道具当试验品。
+            // GRANT_RALLY_BONUS 就落在这里：RALLY_ATTACK_BONUS_FIXED 已接天然集结攻击加成（#479/#480），
+            // 该两小时道具与天然集结加成的关联仍无批准口径，不能直接复用该值开放道具使用。
             throw new BizException(ErrorCode.ITEM_CANNOT_USE,
-                    "道具 " + item.id() + " 的 buff 效果 " + kind + " 尚未实现"
-                            + "（已实现：GRANT_SHIELD 免战牌、CLOSE_CITY 闭城死守令）。"
-                            + "它在商店或活动奖励里出现时，这一条就是付费内容不成立，见 收口清单 #19");
+                    "该道具暂不能使用");
         }
         if (bagPort.remove(playerId, item.id(), req.count()) == 0L) {
             throw new BizException(ErrorCode.ITEM_NOT_ENOUGH,
@@ -387,14 +382,15 @@ public class BagAppService {
         }
         long until = now + item.effectValue() * req.count() * 1000L;
         long peaceUntil;
+        Long closedUntil;
         try {
             com.ironoath.core.player.PlayerSave save = players.findByPlayerId(playerId)
                     .orElseThrow(() -> new BizException(ErrorCode.PLAYER_NOT_FOUND,
-                            "存档不存在：" + playerId));
-            // 闭城走 withClosedUntil：它会同时把免战推到同一时刻（关门必然不打仗）
+                            "角色存档不存在，请重新登录"));
             save.setPvp(closing ? save.pvp().withClosedUntil(until) : save.pvp().withPeaceUntil(until));
-            // 回读而不是直接用 until：withClosedUntil 内部按 max 合并，落库的可能比算出的更晚
+            // 已有期限可能更晚，响应与日志都用合并后的时刻。
             peaceUntil = save.pvp().peaceUntil();
+            closedUntil = save.pvp().closedUntil();
             players.save(save);
         } catch (RuntimeException e) {
             refund(playerId, item.id(), req.count());
@@ -402,7 +398,7 @@ public class BagAppService {
         }
         LOG.info("使用 buff 道具 playerId={} item={} 个数={} 效果={} 停战至={} 闭城至={}"
                         + "（免战期间不可被攻击也不可主动出击；闭城另加「不可出兵采集」）",
-                playerId, item.id(), req.count(), kind, peaceUntil, closing ? until : null);
+                playerId, item.id(), req.count(), kind, peaceUntil, closedUntil);
         return new ItemUseResp(req.count(), List.of(), List.of(), null, null, peaceUntil, now);
     }
 
@@ -412,19 +408,23 @@ public class BagAppService {
             // 静默忽略 targetId 会掩盖客户端的路由 bug：那种 bug 的表现是
             // 「点了加速却开出了资源箱」，玩家侧看是一次错误产出，排查时却毫无线索
             throw new BizException(ErrorCode.PARAM_INVALID,
-                    "targetId 只对加速类道具有意义，" + item.id() + " 是 " + item.type() + " 类道具");
+                    "资源道具无需选择使用目标");
         }
         if (item.effectKind() != ItemCfg.EffectKind.GRANT_RESOURCE) {
             throw new BizException(ErrorCode.ITEM_CANNOT_USE,
-                    "道具 " + item.id() + " 标记为资源类但效果是 " + item.effectKind()
-                            + "，配置不一致（effectKind 应为 GRANT_RESOURCE）");
+                    "该资源道具暂不能使用，请稍后重试");
         }
         String resourceType = item.effectTarget();
         if (resourceType == null || resourceType.isBlank()) {
             throw new BizException(ErrorCode.CONFIG_INVALID,
-                    "道具 " + item.id() + " 缺少 effectTarget，无法确定发放哪种资源");
+                    "资源道具信息异常，请稍后重试");
         }
-        ResourceType.valueOf(resourceType);   // 拼错的资源名必须当场炸，不能发到不存在的资源上
+        try {
+            ResourceType.valueOf(resourceType);
+        } catch (IllegalArgumentException e) {
+            // 保持原非法参数分支的业务码，同时避免把资源枚举或配置值回显到背包提示。
+            throw new BizException(ErrorCode.PARAM_INVALID, "资源道具信息异常，请稍后重试", e);
+        }
 
         // 原子扣减：不足则一个都不扣，绝不扣成负数（B04 验收 10）
         if (bagPort.remove(playerId, item.id(), req.count()) == 0L) {
@@ -466,15 +466,15 @@ public class BagAppService {
         }
         requirePlayer(playerId);
         if (req.requestId() == null || req.requestId().isBlank()) {
-            throw new BizException(ErrorCode.REQUEST_ID_MISSING, "requestId 不得为空");
+            throw new BizException(ErrorCode.REQUEST_ID_MISSING, "操作标识不能为空");
         }
         if (req.count() <= 0) {
-            throw new BizException(ErrorCode.PARAM_INVALID, "count 必须为正，实际=" + req.count());
+            throw new BizException(ErrorCode.PARAM_INVALID, "道具数量必须大于零，当前为 " + req.count());
         }
         ItemCfg item = itemCfg(req.itemId());
         if (item.type() != ItemCfg.Type.CHEST) {
             throw new BizException(ErrorCode.ITEM_CANNOT_USE,
-                    "道具 " + item.id() + " 不是宝箱（类型=" + item.type() + "），不能批量开启");
+                    "只有宝箱可以批量开启");
         }
         ChestCfg chest = chestOf(req.itemId());
         if (req.count() > chest.maxBatchCount()) {
@@ -487,14 +487,13 @@ public class BagAppService {
 
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
+        var requestClaim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "该操作已提交，请勿重复操作"));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS,
                     () -> doOpenBatch(playerId, req, chest, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -563,7 +562,7 @@ public class BagAppService {
             // 宝箱在 chest 表登记了却没有任何掉落项，是配置漏填。空表会让 ChestOpener 构造期就失败，
             // 这里提前给出指向配置的报错，比一个 NullPointerException 好排查得多
             throw new BizException(ErrorCode.CONFIG_INVALID,
-                    "宝箱 " + chest.id() + " 在 chest_drop 表里没有任何掉落项");
+                    "宝箱奖励信息异常，请稍后重试");
         }
         return new ChestOpener.Table(chest.id(), drops, chest.pityThreshold());
     }
@@ -582,11 +581,10 @@ public class BagAppService {
         } catch (ConfigException e) {
             if (item.effectKind() == ItemCfg.EffectKind.OPEN_GACHA) {
                 throw new BizException(ErrorCode.NOT_IMPLEMENTED,
-                        "武将招募匣 " + itemId + " 走 gacha 卡池（四档概率 + 双保底 + UP 锁定），"
-                                + "由 B06 武将系统交付，不能与资源宝箱共用权重模型");
+                        "武将招募匣暂不支持批量开启", e);
             }
             throw new BizException(ErrorCode.CONFIG_INVALID,
-                    "道具 " + itemId + " 是宝箱但 chest 表里没有登记，无法开箱");
+                    "宝箱信息异常，请稍后重试", e);
         }
     }
 
@@ -598,19 +596,19 @@ public class BagAppService {
             throw new BizException(ErrorCode.PARAM_INVALID, "请求体不得为空");
         }
         if (req.requestId() == null || req.requestId().isBlank()) {
-            throw new BizException(ErrorCode.REQUEST_ID_MISSING, "requestId 不得为空");
+            throw new BizException(ErrorCode.REQUEST_ID_MISSING, "操作标识不能为空");
         }
         if (req.itemId() == null || req.itemId().isBlank()) {
-            throw new BizException(ErrorCode.PARAM_INVALID, "itemId 不得为空");
+            throw new BizException(ErrorCode.PARAM_INVALID, "请选择要使用的道具");
         }
     }
 
     private void requirePlayer(String playerId) {
         if (playerId == null || playerId.isBlank()) {
-            throw new BizException(ErrorCode.PLAYER_NOT_FOUND, "playerId 不得为空");
+            throw new BizException(ErrorCode.PLAYER_NOT_FOUND, "请先登录后再操作");
         }
         if (players.findByPlayerId(playerId).isEmpty()) {
-            throw new BizException(ErrorCode.PLAYER_NOT_FOUND, "playerId=" + playerId);
+            throw new BizException(ErrorCode.PLAYER_NOT_FOUND, "角色存档不存在，请重新登录");
         }
     }
 
@@ -618,7 +616,7 @@ public class BagAppService {
         try {
             return configs.get(ItemCfg.class, itemId);
         } catch (ConfigException e) {
-            throw new BizException(ErrorCode.ITEM_NOT_FOUND, "道具配置不存在: " + itemId);
+            throw new BizException(ErrorCode.ITEM_NOT_FOUND, "道具信息不可用，请稍后重试", e);
         }
     }
 
@@ -626,7 +624,7 @@ public class BagAppService {
         try {
             return ItemCfg.Type.valueOf(name);
         } catch (IllegalArgumentException e) {
-            throw new BizException(ErrorCode.PARAM_INVALID, "未知的道具类型: " + name);
+            throw new BizException(ErrorCode.PARAM_INVALID, "道具分类无效，请重新选择", e);
         }
     }
 

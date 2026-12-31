@@ -1,0 +1,9 @@
+{
+  "task": "#2778 CITY-ART-01 entrance composition source RED",
+  "command": "Node 20.13.0 --test --test-name-pattern '#2778 the 16:9 city entrance' on compiled CityPanelViewBuildEntry.test.js",
+  "exitCode": 1,
+  "assertion": "the central wall sprite must leave the main-road entrance open",
+  "result": "one focused test failed; 76 unrelated tests skipped by name filter",
+  "classification": "production layout failure: full centered CityGateWall crossed the main-road approach",
+  "scope": "headless Cocos stub geometry regression; native render proof came from later isolated Cocos runtime screenshots"
+}

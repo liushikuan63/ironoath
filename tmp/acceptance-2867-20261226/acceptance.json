@@ -1,0 +1,173 @@
+{
+  "origin": "client/temp/qa-season-01a2b003/rollover",
+  "owner": "01a2b003-ed8b-7e33-b4aa-a3c894260214",
+  "baseline": "fbc897820632f9a5754a3757613bc3ef0fe5bb8b",
+  "scope": "isolated JDK 17 JUnit Platform memory profile",
+  "testInputs": "7e5a881c36164f1541e212f3f5f35719050dadabb2b423ff2513bc6a3a3d2dd0",
+  "deltaSha256": "145110e28c2a5fb77c0ae40dfac71f0e799ba25400bdc0f16fc32059b26e3264",
+  "patch": "8bdadf05e5ca879dcfb8f51f31984c9690dd3bc44ab700ca4e454cf8b85e1c96",
+  "originalAndApplied": {
+    "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": {
+      "old": "f75d043b29a214a392fec12cc66a527d60f10a1097543a8aa485ae58f6761f6b",
+      "new": "14fdebb8bf1722c034862085def8a9dae8436317ca5df296b97cc5d867279d66"
+    },
+    "server/game-web/src/test/java/com/ironoath/web/StageEndpointTest.java": {
+      "old": "2faeecf4dba1b2603f6014e14dabe846713184e7ade5001de33e68740f9a71c4",
+      "new": "69eb1b977667ac786289f4de5fe823d6b51fa70d60f6c3cecc7f45c6548d3161"
+    }
+  },
+  "reverseCheck": 0,
+  "forwardCheck": 0,
+  "red": [
+    {
+      "name": "stageRed",
+      "base": "fbc897820632f9a5754a3757613bc3ef0fe5bb8b",
+      "resultSHA256": "07d71efc61bd4e8e13431662a8265c9d33645dd377a2dc1c8b6b0ad7ab8b6044",
+      "logSHA256": "c8d2730c48855201a99a12a1c60b4ca036fda63cbf7cedf031b6eeddfbdd6604",
+      "totals": {
+        "found": 3,
+        "started": 3,
+        "passed": 0,
+        "failed": 3,
+        "aborted": 0,
+        "skipped": 0,
+        "containerFailed": 0
+      },
+      "exit": 1,
+      "failed": [
+        "newBestRequiresImprovementOverThePreviousRecord",
+        "newBestCountsComplementaryStarsAcrossVictories",
+        "newBestCountsFasterWinEvenWhenThisAttemptEarnsFewerStars"
+      ]
+    }
+  ],
+  "green": {
+    "resultSha256": "0ae282427906e3c199a215e9e2fe4373e5ebabb463250f85f9b5a892ff8cb2b4",
+    "logSha256": "3cb31079057d45764cb24800b0d1f174209cf2e757cf4c2683a6be1f270e459b",
+    "exit": 0,
+    "totals": {
+      "found": 34,
+      "started": 34,
+      "passed": 34,
+      "failed": 0,
+      "aborted": 0,
+      "skipped": 0,
+      "containerFailed": 0
+    },
+    "command": [
+      "D:\\Java\\jdk\\microsoft-jdk-17\\bin\\java.exe",
+      "-XX:-UsePerfData",
+      "-Djava.io.tmpdir=D:\\tmp\\ironoath-release-20261205\\client\\temp\\qa-season-01a2b003\\rollover\\stageGreen",
+      "-Dfile.encoding=UTF-8",
+      "-ea",
+      "-Dserver.address=127.0.0.1",
+      "-Dserver.port=0",
+      "-Dironoath.storage=memory",
+      "-Dlogging.level.com.ironoath=WARN",
+      "-cp",
+      "<classpath.txt>",
+      "RolloverCheck",
+      "StageEndpointTest"
+    ]
+  },
+  "jointCompile": {
+    "sha256": "b88d09e45c5eb7ed7701c28089403d3240774b1b66bd4f361cb3082b063a4883",
+    "head": "4960b90e68de55d6e9fc9f8f25f465b9280e78fe",
+    "patchFiles": 5,
+    "sourceFiles": 6,
+    "compiledClasses": 10,
+    "exit": 0
+  },
+  "stageEvidence": {
+    "source": "client/temp/qa-01a2b12b/b09-strict/experiment/timeline.jsonl",
+    "sha256": "204bfb2d56f59ee5b4deee44897baef7c74d534eeec79e16c41911c64741d1ce",
+    "events": 15205,
+    "challenges": 477,
+    "cumulativeThreeStars": {
+      "new-login": 0,
+      "casual-pve": 6,
+      "daily-active": 9,
+      "squad-active": 17,
+      "mature-target": 12,
+      "mature-earned-growth": 12,
+      "squad-tech-priority": 12
+    },
+    "firstClearAndAccumulation": "verified flags, earliest clear, bestRounds and persisted progress across 477 challenges",
+    "accurate": 300,
+    "errors": {
+      "tie": 72,
+      "slower": 103,
+      "complementaryStars": 2
+    },
+    "samples": {
+      "tie": [
+        {
+          "strategy": "squad-active",
+          "stage": "stage_01_10",
+          "previous": 3932,
+          "attempt": 4046,
+          "priorStars": 2,
+          "attemptStars": 2,
+          "cumulative": 2,
+          "priorRounds": 5,
+          "turns": 5,
+          "reported": true,
+          "expected": false
+        }
+      ],
+      "slower": [
+        {
+          "strategy": "squad-active",
+          "stage": "stage_02_03",
+          "previous": 3966,
+          "attempt": 4066,
+          "priorStars": 2,
+          "attemptStars": 2,
+          "cumulative": 2,
+          "priorRounds": 4,
+          "turns": 5,
+          "reported": true,
+          "expected": false
+        }
+      ],
+      "complementaryStars": [
+        {
+          "strategy": "squad-active",
+          "stage": "stage_02_05",
+          "previous": 9490,
+          "attempt": 12010,
+          "priorStars": 2,
+          "attemptStars": 2,
+          "cumulative": 3,
+          "priorRounds": 4,
+          "turns": 6,
+          "reported": false,
+          "expected": true
+        },
+        {
+          "strategy": "squad-active",
+          "stage": "stage_02_07",
+          "previous": 12025,
+          "attempt": 12035,
+          "priorStars": 2,
+          "attemptStars": 2,
+          "cumulative": 3,
+          "priorRounds": 5,
+          "turns": 7,
+          "reported": false,
+          "expected": true
+        }
+      ]
+    }
+  },
+  "cell": 2867,
+  "subject": "B09 关卡历史新纪录",
+  "parent": "4418755f4dbb1b8bfc3907378b5236fe21032641",
+  "integrator": "01a2b1a1-907a-7cb1-91d1-4f9181f6104f",
+  "localOnly": true,
+  "scopeLimit": "复用同源隔离 JUnit。七日最高 17/30 仍未达标，未重放 477 场或验证真机动效。",
+  "verifiedFiles": {
+    "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": "14fdebb8bf1722c034862085def8a9dae8436317ca5df296b97cc5d867279d66",
+    "server/game-web/src/test/java/com/ironoath/web/StageEndpointTest.java": "69eb1b977667ac786289f4de5fe823d6b51fa70d60f6c3cecc7f45c6548d3161"
+  }
+}

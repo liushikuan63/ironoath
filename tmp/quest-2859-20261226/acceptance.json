@@ -1,0 +1,196 @@
+{
+  "base": "c94f5c53fe27d8250bd6e445ec446044e766839c",
+  "writer": "01a2b09b-c126-7641-82ef-8e9eb2eacd10",
+  "environment": "Local JDK 17, Maven offline, Spring test profile, MongoDB 7 TestMongo random database",
+  "sources": {
+    "server/game-web/src/test/java/com/ironoath/web/QuestEndpointTest.java": "1c4448776a0b8ad9e2dc4198d3b581d8747bc69d9a4040446d93275104177a3c",
+    "server/game-web/src/main/java/com/ironoath/web/quest/QuestAppService.java": "14df57c7626b034e7370be32c15d35d43532e1e8055188d3d8891f9b8fd184a4",
+    "server/game-core/src/main/java/com/ironoath/core/quest/QuestProgress.java": "f946ece860eb99499052780edf5673ce69d20066d26782e0891305a80700510c",
+    "server/game-web/src/test/java/com/ironoath/web/quest/QuestOrdinaryRecoveryTest.java": "ca4de616ee128fe86beae18875cce8044d69eaa504f6251436ab4749eb24cc57",
+    "server/game-web/src/test/java/com/ironoath/web/quest/QuestStateRefreshConsumerTest.java": "9768176e5e0de36587067d38db012d7d22818732e1efd711d972cce6ec73d176",
+    "server/game-web/src/test/java/com/ironoath/web/store/QuestOrdinaryMongoRecoveryTest.java": "c887149f3c375097e09238f6a46df33555675f1c7887bec3c63d5285e6c36d03"
+  },
+  "runs": {
+    "red": {
+      "build": {
+        "parent": "c94f5c53fe27d8250bd6e445ec446044e766839c",
+        "cmd": [
+          "mvn.cmd",
+          "-o",
+          "-B",
+          "-ntp",
+          "-f",
+          "server/pom.xml",
+          "-pl",
+          "game-web",
+          "-am",
+          "-Dsurefire.failIfNoSpecifiedTests=false",
+          "-Dtest=QuestEndpointTest#earlyNewbieDrawSurvivesUnlockAndRelogin+lateNewbieDrawStillNeedsTheRightPool,QuestSystemTest#lockedQuestsDoNotAccumulate",
+          "test"
+        ],
+        "inputs": "d4713b463899c2d1b731975847e5c95aaa0e4b8d9b224771b4682066b38ad528",
+        "files": 1575,
+        "exit": 1,
+        "logSha": "c258dc300db86cc8cdcf7f056a334dc5c75733b6e4f5020d44c3f2e77b9818fc",
+        "sweeperPid": 64176,
+        "tests": {
+          "QuestSystemTest": {
+            "tests": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "QuestEndpointTest": {
+            "tests": 2,
+            "errors": 0,
+            "failures": 1,
+            "skipped": 0
+          }
+        },
+        "drift": []
+      },
+      "xml": {
+        "TEST-com.ironoath.core.quest.QuestSystemTest.xml": "6d4926f1b6b4914bf153a2e1f05d4821faaadd5ce6f29ed46af11adfdb2eab3a",
+        "TEST-com.ironoath.web.QuestEndpointTest.xml": "cc42666c12af74da7348e2026acc7693ac6a0542c3612436fb72e456268a1b0b"
+      },
+      "log": "client/temp/qa-01a2b09b/red/run.log",
+      "totals": [
+        3,
+        1,
+        0,
+        0
+      ]
+    },
+    "green": {
+      "build": {
+        "parent": "c94f5c53fe27d8250bd6e445ec446044e766839c",
+        "cmd": [
+          "mvn.cmd",
+          "-o",
+          "-B",
+          "-ntp",
+          "-f",
+          "server/pom.xml",
+          "-pl",
+          "game-web",
+          "-am",
+          "-Dsurefire.failIfNoSpecifiedTests=false",
+          "-Dtest=QuestEndpointTest,QuestSystemTest,QuestStateRefreshConsumerTest,QuestOrdinaryRecoveryTest,QuestStateSnapshotQueryCountTest,GuideEndpointTest",
+          "test"
+        ],
+        "inputs": "d02127776a2bd389925c0cebb3ef69782da1ccf6f801a759d464bd497478cee6",
+        "files": 1575,
+        "exit": 0,
+        "logSha": "1cdc52e8de6540ed32680963c22e859e68c8b79a19d968b017952ba59282a144",
+        "sweeperPid": 63120,
+        "tests": {
+          "QuestSystemTest": {
+            "tests": 18,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "GuideEndpointTest": {
+            "tests": 17,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "QuestOrdinaryRecoveryTest": {
+            "tests": 20,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "QuestStateRefreshConsumerTest": {
+            "tests": 9,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "QuestEndpointTest": {
+            "tests": 21,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "QuestStateSnapshotQueryCountTest": {
+            "tests": 4,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          }
+        },
+        "drift": []
+      },
+      "xml": {
+        "TEST-com.ironoath.core.quest.QuestSystemTest.xml": "21b36477a550273c2e2a4b13a2ece4976fb891aa5fe9285d0d9efe598c26e2e3",
+        "TEST-com.ironoath.web.GuideEndpointTest.xml": "9be79f6ff5ec7b6dc850db79fc00b32ec8228bbfd8f26ca607f4064dc278e332",
+        "TEST-com.ironoath.web.quest.QuestOrdinaryRecoveryTest.xml": "0aa8a780659291b33b86bf8b6808de57d48cab509ac4bb400884f08dc41dbfc5",
+        "TEST-com.ironoath.web.quest.QuestStateRefreshConsumerTest.xml": "9385fc05b1c6e409eb0fc62fa7df7a8634c3de196fe03175eeb1b0436558313a",
+        "TEST-com.ironoath.web.QuestEndpointTest.xml": "4f527f9cb546990fa294155f6fccaffdf0c52a561efe8fc84441d0ab47a4503b",
+        "TEST-com.ironoath.web.QuestStateSnapshotQueryCountTest.xml": "b3b6c97d7b6d128ac2198695698cdb40dfaeca1975291f966e1d649797e99e79"
+      },
+      "log": "client/temp/qa-01a2b09b/green/run.log",
+      "totals": [
+        89,
+        0,
+        0,
+        0
+      ],
+      "changesAfterRun": [
+        "server/game-web/src/test/java/com/ironoath/web/store/QuestOrdinaryMongoRecoveryTest.java"
+      ]
+    },
+    "mongo": {
+      "build": {
+        "parent": "c94f5c53fe27d8250bd6e445ec446044e766839c",
+        "cmd": [
+          "mvn.cmd",
+          "-o",
+          "-B",
+          "-ntp",
+          "-f",
+          "server/pom.xml",
+          "-pl",
+          "game-web",
+          "-am",
+          "-Dsurefire.failIfNoSpecifiedTests=false",
+          "-Dtest=QuestOrdinaryMongoRecoveryTest",
+          "test"
+        ],
+        "inputs": "a44dffa56a60ea52f01dda31408d81189b594330bf21ddad4110911ee1be9f00",
+        "files": 1575,
+        "exit": 0,
+        "logSha": "d7d461f88095096647ad77ff920dca7df7363bceefb9dd6b423d58d2e024d5e2",
+        "sweeperPid": 45552,
+        "tests": {
+          "QuestOrdinaryMongoRecoveryTest": {
+            "tests": 6,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          }
+        },
+        "drift": []
+      },
+      "xml": {
+        "TEST-com.ironoath.web.store.QuestOrdinaryMongoRecoveryTest.xml": "66a4020897341c2e6ba2c69dea57f4430e44f013906a57f21e10bc26b01744c5"
+      },
+      "log": "client/temp/qa-01a2b09b/mongo/run.log",
+      "totals": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "changesAfterRun": []
+    }
+  },
+  "firstFailure": "QuestEndpointTest.earlyNewbieDrawSurvivesUnlockAndRelogin:333 expected: 1L but was: 0L after RATE_LIMITED",
+  "scope": "前置升级、训练和野怪由任务事件驱动，真实服务抽卡与 01 至 05 领奖、同设备初始化重登。Mongo 旧档为隔离构造，跨仓储和服务重建校验入账。",
+  "remaining": [
+    "普通新号 01 至 08 连续生产操作 JUnit",
+    "新构建 Web、真机、全批探针"
+  ]
+}

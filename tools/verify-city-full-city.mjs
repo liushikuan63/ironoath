@@ -11,17 +11,20 @@
  * 补发 `type=RESOURCE` 的附件再 `claimAll` 领出来。**不新增任何"开发期作弊"代码路径**，
  * 也不动生产逻辑；这只对**本工具自己建的测试账号**生效，且只在 dev 后端上跑得通（令牌默认值为本地开发用）。
  *
+ * 可用 FULL_CITY_ROOT 指向独立 web-mobile。报告只证明当前 HTTP 响应与本次 Web 渲染。
+ * 用代理或 fixture 回放时属于本地样本，真实后端、持久化与原生流程须另行验收。
  * 退出码：0 全绿；1 判据失败；2 前置不满足（产物缺失 / 后端不答 / 令牌没配）。
  */
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { chromium } from 'playwright'
 import { startPreviewServer } from './lib/preview-server.mjs'
 import { clickNodeViaCocos } from './lib/cocos-click.mjs'
 
-const ROOT = 'client/build/web-mobile'
-const BACKEND = process.env.BACKEND_ORIGIN ?? 'http://localhost:8080'
+const ROOT = process.env.FULL_CITY_ROOT ?? 'client/build/web-mobile'
+const BACKEND = (process.env.BACKEND_ORIGIN ?? 'http://localhost:8080').replace(/\/+$/, '')
 const OPS_TOKEN = process.env.ART_VERIFY_OPS_TOKEN ?? 'art-verify-local'
 const PORT = Number(process.env.FULL_CITY_PORT ?? 8296)
 const OUT = process.env.FULL_CITY_OUT ?? 'client/build/art-verify'
@@ -50,6 +53,67 @@ if (!existsSync(path.resolve(process.cwd(), ROOT, 'index.html'))) {
   process.exit(2)
 }
 mkdirSync(OUT, { recursive: true })
+
+// 将实际纹理绑定到这份产物的原图，再由 Pillow 读取同字节的源码 PNG。
+// 动态图集地址会变化，不能靠 frame.name 或打包后的纹理尺寸判定素材。
+const intended = { main_city: [MAIN_CITY.gridX, MAIN_CITY.gridY], ...PLACEMENTS }
+const towerSpecs = {
+  GateTowerWest: { crop: [20, 37, 84, 149], left: 245.32, top: 452.75, ratio: 0.27 },
+  GateTowerEast: { crop: [138, 55, 112, 161], left: 374, top: 494.75, ratio: 0.25 },
+}
+const MIN_ZOOM = 0.6
+const near = (value, expected) => Number.isFinite(value) && Math.abs(value - expected) <= 0.001
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+const referenceZoom = height => MIN_ZOOM + 0.35 * Math.max(0, Math.min(1, (height - 360) / 180))
+
+function buildingSources() {
+  const config = JSON.parse(readFileSync(path.join(ROOT, 'assets/resources/config.json'), 'utf8'))
+  const sources = {}
+  for (const configId of Object.keys(intended)) {
+    const frameName = 'building-' + configId.replaceAll('_', '-') + '-v1'
+    const resource = 'ui/generated/buildings/' + frameName
+    const pngPath = 'client/assets/resources/' + resource + '.png'
+    const { uuid, subMetas } = JSON.parse(readFileSync(pngPath + '.meta', 'utf8'))
+    const compact = uuid.slice(0, 2) + Buffer.from(uuid.replaceAll('-', '').slice(2), 'hex').toString('base64')
+    const entry = config.paths[config.uuids.indexOf(compact)]
+    const native = path.join(ROOT, 'assets/resources/native', uuid.slice(0, 2), uuid + '.png')
+    const bytes = readFileSync(native)
+    const data = subMetas.f9941.userData
+    if (entry?.[0] !== resource || config.types[entry[1]] !== 'cc.ImageAsset' || !bytes.equals(readFileSync(pngPath))
+      || data.rotated !== false || data.rawWidth !== bytes.readUInt32BE(16) || data.rawHeight !== bytes.readUInt32BE(20)) {
+      throw new Error(frameName + ' 的资源表、导入或原图与产物不匹配')
+    }
+    sources[configId] = {
+      resource, frameName, pngPath, uuid, compact, sha256: createHash('sha256').update(bytes).digest('hex'),
+      size: { width: data.rawWidth, height: data.rawHeight }, offset: [data.offsetX, data.offsetY],
+      crop: [data.trimX, data.trimY, data.width, data.height],
+    }
+  }
+  return sources
+}
+let sources
+try {
+  sources = buildingSources()
+} catch (error) {
+  console.error('[full-city][前置] 城建资源与产物核对失败：' + error.message)
+  process.exit(2)
+}
+
+function cityFailures(city) {
+  const issues = []
+  const rows = city.buildings
+  if (city.gridSize !== GRID || rows.length !== 15 || new Set(rows.map(row => row.id)).size !== 15
+    || new Set(rows.map(row => row.configId)).size !== 15) issues.push('须为6×6的主城和14类附属建筑，实例与配置均须唯一')
+  for (const row of rows) {
+    const coords = intended[row.configId]
+    if (!coords || row.gridX !== coords[0] || row.gridY !== coords[1]) {
+      issues.push(row.configId + ' 存档格与 ' + LAYOUT + ' 预期不符，请另用该布局的探针账号')
+    }
+    if (typeof row.id !== 'string' || !row.id.trim() || !/\p{Script=Han}/u.test(row.name) || !Number.isInteger(row.level)
+      || row.level < (row.configId === 'main_city' ? 8 : 1)) issues.push(row.configId + ' 实例、中文名或等级无效')
+  }
+  return issues
+}
 
 const deviceId = process.env.FULL_CITY_DEVICE ?? `full-city-${Date.now()}`
 const post = async (url, body, headers = {}) => {
@@ -89,10 +153,18 @@ const cityOf = async () => {
   return resp.data
 }
 let city = await cityOf()
+// 复跑旧号先识别布局。已有不同存档时在任何补发和施工之前停止。
+for (const row of city.buildings) {
+  const coords = intended[row.configId]
+  if (!coords || row.gridX !== coords[0] || row.gridY !== coords[1]) {
+    console.error('[full-city] ' + row.configId + ' 与 ' + LAYOUT + ' 存档格不符，请使用该布局的探针账号')
+    process.exit(1)
+  }
+}
 const need = { WOOD: 60_000, STONE: 60_000, IRON: 20_000, GRAIN: 10_000 }
 const short = Object.entries(need)
   .filter(([type, want]) => (city.resources[type]?.current ?? 0) < want)
-if (short.length > 0) {
+if (short.length > 0 && cityFailures(city).length > 0) {
   const mail = await post('/ops/mail/send', {
     requestId: `full-fund-${Date.now()}`, playerId,
     title: '整城验收用资源', text: '自动化量具建号后的补发（dev 后端限定）', actor: 'tools/verify-city-full-city',
@@ -200,307 +272,486 @@ if (needBuild.length === 0 && alreadyBuilt.has('main_city')
   }
 }
 
-// ---- 场景验收 ----
-const preview = await startPreviewServer({ root: ROOT, backend: BACKEND, port: PORT })
-const browser = await chromium.launch({ headless: true })
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
-await context.addInitScript((value) => localStorage.setItem('ironoath.deviceId', value), deviceId)
-const page = await context.newPage()
-const errors = []
-page.on('pageerror', (error) => errors.push(error.message))
-page.on('console', (message) => { if (message.type() === 'error') errors.push(`console: ${message.text()}`) })
-
-const url = new URL(`${preview.origin}/`)
-url.searchParams.set('panel', 'city')
-await page.goto(url.toString(), { waitUntil: 'networkidle' })
-await page.waitForFunction(() => {
-  if (window.cc === undefined || window.cc.director === undefined) return false
-  const scene = window.cc.director.getScene()
-  if (scene === null) return false
-  const nav = scene.getChildByName('Canvas')?.getChildByName('Game')?.getComponent('PanelNav')
-  return nav !== null && nav !== undefined && nav.currentKey === 'city'
-}, null, { timeout: 25_000 }).catch(() => {})
-await page.waitForTimeout(2500)
-// 收掉引导层与落成贺礼弹窗（都挡城景）
-await page.evaluate((source) => {
-  const re = new RegExp(source)
-  const scene = window.cc.director.getScene()
-  const visit = (node) => {
-    const label = node.getComponent && node.getComponent('cc.Label')
-    if (/Guide/i.test(node.name) || (label !== null && label !== undefined && re.test(label.string ?? ''))) {
-      const view = node.getComponent('GuideView')
-      if (view !== null && view !== undefined) view.enabled = false
-      node.removeFromParent()
-      return
+// 只取真实场景数据。判据在 Node 侧执行，便于用同一函数回放快照。
+function readFrame() {
+  const cc = window.cc
+  const scene = cc.director.getScene()
+  const view = scene.getComponentInChildren('CityPanelView')
+  const stage = view.stage
+  const grid = stage.getChildByName('CityGrid')
+  const reference = stage.getChildByName('CityReferenceScene')
+  const artEntry = Array.from(window.System?.entries?.() ?? [])
+    .find(([key, module]) => /(?:^|\/)ArtFamilies\.ts(?:$|\?)/.test(key) && module?.FAMILY_ASSETS?.building)
+  const art = artEntry?.[1]?.FAMILY_ASSETS?.building
+  const cameras = scene.getComponentsInChildren('cc.Camera')
+  const rect = cc.game.canvas.getBoundingClientRect()
+  const dpr = window.devicePixelRatio || 1
+  const geometryErrors = []
+  const cameraFor = node => cameras.find(camera => camera.enabled && camera.node.activeInHierarchy
+    && (camera.visibility & node.layer) !== 0)
+  const visible = node => {
+    if (!node?.activeInHierarchy || !cameraFor(node)) return false
+    for (let ancestor = node; ancestor; ancestor = ancestor.parent) {
+      if ((ancestor.getComponent('cc.UIOpacity')?.opacity ?? 255) !== 255) return false
+    }
+    return true
+  }
+  const project = node => {
+    const box = node?.getComponent('cc.UITransform')
+    const camera = node && cameraFor(node)
+    if (!box || !camera || box.width <= 0 || box.height <= 0) return null
+    // 保持源图 TL/TR/BR/BL 的次序，主堡镜像后左上角实际在屏幕右侧。
+    return [[0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => {
+      const world = box.convertToWorldSpaceAR(new cc.Vec3((u - box.anchorX) * box.width, (1 - v - box.anchorY) * box.height, 0))
+      const screen = camera.worldToScreen(world.clone())
+      const back = camera.screenToWorld(screen.clone())
+      return { x: rect.left + screen.x / dpr, y: rect.bottom - screen.y / dpr,
+        roundTripDrift: Math.max(Math.abs(back.x - world.x), Math.abs(back.y - world.y)) }
+    })
+  }
+  const spriteReady = node => {
+    const sprite = node?.getComponent('cc.Sprite')
+    return visible(node) && !!sprite?.enabledInHierarchy && !!sprite.spriteFrame?.texture
+      && node._uiProps?.uiComp === sprite && node.layer === node.parent.layer && sprite.color.a === 255
+  }
+  const spriteInfo = node => {
+    const sprite = node.getComponent('cc.Sprite')
+    const frame = sprite?.spriteFrame
+    const draw = frame?.texture
+    const box = node.getComponent('cc.UITransform')
+    const rect = frame?.rect
+    // 3.8.7 动态图集只备份原纹理及左上角，实际子帧宽高与 offset 仍在当前帧上。
+    const original = frame?.original ?? frame?._original
+    const texture = original ? original._texture : draw
+    if (!texture || !draw || !rect || !box) {
+      geometryErrors.push(node.parent.name + '/' + node.name + ' 缺失实际纹理、子帧或投影盒')
+      return { name: node.name, drawable: false }
+    }
+    const x = original ? original._x : rect.x
+    const y = original ? original._y : rect.y
+    return {
+      name: node.name, drawable: spriteReady(node), actualFrameName: frame.name,
+      imageId: texture.image?.uuid || texture.image?._uuid || null, textureId: texture.uuid || texture._uuid || null,
+      textureSize: { width: texture.width, height: texture.height }, packed: !!original,
+      atlasOffset: [rect.x - x, rect.y - y], drawSize: [draw.width, draw.height],
+      trim: sprite.trim, spriteType: sprite.type, spriteAlpha: sprite.color.a, rotated: frame.rotated,
+      originalSize: { width: frame.originalSize.width, height: frame.originalSize.height },
+      frameRect: { x, y, width: rect.width, height: rect.height }, offset: [frame.offset.x, frame.offset.y],
+      contentSize: { width: box.width, height: box.height, anchorX: box.anchorX, anchorY: box.anchorY },
+      local: [node.position.x, node.position.y], screenCorners: project(node), scale: [node.scale.x, node.scale.y],
+      order: [node.parent.getSiblingIndex(), node.getSiblingIndex()],
+    }
+  }
+  const rows = view.panel.rows
+  const tiles = []
+  const towers = []
+  const visit = node => {
+    if (!node.activeInHierarchy) return
+    if (/^GateTower/.test(node.name)) towers.push(node)
+    if (/^Grid-\d+$/.test(node.name)) {
+      const ref = view.gridTiles.find(t => t.node === node)
+      if (!ref || node.parent !== grid || node.getChildByName('BuildingIcon') !== ref.icon) {
+        geometryErrors.push(node.name + ' 未绑定 CityGrid 的真实格子和图标')
+      } else {
+        const { plate, gate, icon, labelAnchor, nameplate, nameLabel, levelLabel } = ref
+        const row = rows.find(r => r.gridX === plate.gridX && r.gridY === plate.gridY)
+        const source = row && art?.[row.configId]
+        if (labelAnchor.name !== node.name.replace('Grid-', 'LabelAnchor-')
+          || labelAnchor.parent !== grid.getChildByName('CityNameplates')
+          || labelAnchor.parent.getSiblingIndex() <= node.getSiblingIndex()) {
+          geometryErrors.push(node.name + ' 独立铭牌层未绑定格子或被楼体盖住')
+        }
+        const children = node.children.filter(n => n.activeInHierarchy && n.name.startsWith('GateTower'))
+        const parts = children.map(spriteInfo)
+        const image = icon.activeInHierarchy ? spriteInfo(icon) : null
+        const labels = [nameLabel, levelLabel]
+        const content = {
+          tile: node.name, gridX: plate.gridX, gridY: plate.gridY, configId: row?.configId ?? null, id: row?.id ?? null,
+          name: nameLabel.string, level: levelLabel.string, texts: [levelLabel.string, nameLabel.string].filter(Boolean),
+          labelActive: [labelAnchor, nameplate, ...labels.map(l => l.node)].map(n => n.activeInHierarchy),
+          labelsVisible: visible(nameplate) && nameplate.parent === labelAnchor
+            && labels.every(l => visible(l.node) && l.enabledInHierarchy && l.node.parent === labelAnchor && l.color.a > 0),
+          labelCorners: [nameplate, ...labels.map(l => l.node)].map(project),
+          expectedFrame: source?.split('/').at(-1) ?? null, pngPath: source ? 'client/assets/resources/' + source + '.png' : null,
+          iconActive: icon.activeInHierarchy, hasGate: !!gate,
+          depth: plate.depth, plate: { x: plate.x, y: plate.y, depth: plate.depth },
+          actualPosition: { x: node.position.x, y: node.position.y }, order: [node.getSiblingIndex(), icon.getSiblingIndex()],
+          drawable: false, frameName: null,
+        }
+        if (gate) {
+          if (gate.plot.gridX !== plate.gridX || gate.plot.gridY !== plate.gridY || gate.towers.length !== 2
+            || !children.every(child => gate.towers.some(t => t.node === child && t.part.name === child.name))) {
+            geometryErrors.push(node.name + ' 两塔与存档原格的实例绑定不完整')
+          }
+          Object.assign(content, { parts, frameName: content.expectedFrame, originalSize: parts[0]?.textureSize,
+            drawable: parts.length === 2 && parts.every(p => p.drawable), order: parts[0]?.order ?? content.order })
+        } else if (image) {
+          const { name, ...sprite } = image
+          Object.assign(content, sprite, { frameName: sprite.actualFrameName })
+        }
+        tiles.push(content)
+      }
     }
     for (const child of node.children) visit(child)
   }
   visit(scene)
-  const popup = (() => {
-    let hit = null
-    const walk = (n) => { if (hit !== null) return; if (n.name === 'giftPopup') { hit = n; return } for (const c of n.children) walk(c) }
-    walk(scene)
-    return hit
-  })()
-  if (popup !== null && popup.activeInHierarchy === true) {
-    const view = popup.getComponent('GiftPopupView')
-    if (view !== null && view !== undefined) view.hide()
+  if (!art || view.gridTiles.length !== 36 || rows.length !== 15 || view.panel.gridSize !== 6) {
+    geometryErrors.push('ArtFamilies、36格和15栋生产行未齐')
   }
-  // 「自上次登录以来」那一屏（B25-S3）：本工具建了 15 栋楼、中间隔了十几分钟，
-  // 首登必然弹它，而它正好盖住城景中心（第一版截图就是这么被挡的）。
-  // 它是 `new Node('OfflineReport')` 建出来的宿主（OfflineReportOverlay 只是包着节点的普通类，
-  // 不是 Component）——所以按**节点名**整棵摘掉；第一版按组件找、结果只摘掉了那行标题。
-  const offline = (() => {
-    let hit = null
-    const walk = (n) => { if (hit !== null) return; if (n.name === 'OfflineReport') { hit = n; return } for (const c of n.children) walk(c) }
-    walk(scene)
-    return hit
-  })()
-  if (offline !== null) {
-    offline.active = false
+  if (towers.length !== 2 || towers.some(node => !view.gridTiles.some(t => t.gate?.towers.some(p => p.node === node)))) {
+    geometryErrors.push('场景应仅有同一城墙实例上的两座可见门塔')
   }
-}, /第\s*\d+\s*\/\s*\d+\s*步|我完成了|升级主城：/.source)
-
-const collectFrame = () => page.evaluate(() => {
-  const scene = window.cc.director.getScene()
-  const cameras = scene.getComponentsInChildren('cc.Camera')
-  const cityView = scene.getComponentInChildren('CityPanelView')
-  const artEntry = typeof window.System?.entries === 'function' ? Array.from(window.System.entries())
-    .find(([key, module]) => /(?:^|\/)ArtFamilies\.ts(?:$|\?)/.test(key) && module?.FAMILY_ASSETS?.building) : null
-  const art = artEntry?.[1] ?? null
-  const rect = document.querySelector('canvas')?.getBoundingClientRect()
-  const dpr = window.devicePixelRatio || 1
-  const refs = new Map((cityView?.gridTiles ?? []).map(tile => [tile.node.name, tile]))
-  const rows = new Map((cityView?.panel?.rows ?? []).map(row => [`${row.gridX}:${row.gridY}`, row]))
-  const tiles = []
-  const geometryErrors = []
-  const project = (node, box, x, y) => {
-    const camera = cameras.find(camera => camera.enabled && camera.node.activeInHierarchy && (camera.visibility & node.layer) !== 0)
-    if (!camera || !rect || !box) return null
-    const world = box.convertToWorldSpaceAR(new window.cc.Vec3(x, y, 0))
-    const screen = camera.worldToScreen(new window.cc.Vec3(world.x, world.y, world.z))
-    const back = camera.screenToWorld(new window.cc.Vec3(screen.x, screen.y, screen.z))
-    const roundTripDrift = Math.max(Math.abs(back.x - world.x), Math.abs(back.y - world.y))
-    return { x: rect.left + screen.x / dpr, y: rect.top + rect.height - screen.y / dpr, roundTripDrift }
-  }
-  const visit = (node, shown) => {
-    const on = shown && node.activeInHierarchy === true
-    if (on && /^Grid-\d+$/.test(node.name)) {
-      const icon = node.getChildByName('BuildingIcon')
-      const sprite = icon === null ? null : icon.getComponent('cc.Sprite')
-      const ref = refs.get(node.name)
-      const texts = [ref?.levelLabel, ref?.nameLabel].filter(label => label?.string).map(label => label.string)
-      let ancestorOpacity = true
-      for (let ancestor = icon; ancestor; ancestor = ancestor.parent) {
-        if (ancestor.getComponent('cc.UIOpacity')?.opacity === 0) ancestorOpacity = false
-      }
-      const drawable = !!icon && icon.activeInHierarchy && !!sprite?.spriteFrame && sprite.enabled
-        && icon._uiProps?.uiComp === sprite && icon.layer === node.layer
-        && cameras.some(camera => camera.enabled && camera.node.activeInHierarchy && (camera.visibility & icon.layer) !== 0)
-        && sprite.color.a > 0 && ancestorOpacity
-      const row = ref ? rows.get(`${ref.plate.gridX}:${ref.plate.gridY}`) : null
-      const box = icon?.getComponent('cc.UITransform') ?? null
-      const actualFrame = sprite?.spriteFrame ?? null
-      const resource = actualFrame && art ? Object.values(art.FAMILY_ASSETS.building)
-        .find(asset => asset.split('/').at(-1) === actualFrame.name) : null
-      const corners = box ? [project(icon, box, -box.anchorX * box.width, (1 - box.anchorY) * box.height),
-        project(icon, box, (1 - box.anchorX) * box.width, (1 - box.anchorY) * box.height),
-        project(icon, box, (1 - box.anchorX) * box.width, -box.anchorY * box.height),
-        project(icon, box, -box.anchorX * box.width, -box.anchorY * box.height)] : null
-      if (drawable && (!row || !box || !resource || !corners?.every(point => point && Number.isFinite(point.x)
-        && Number.isFinite(point.y) && Number.isFinite(point.roundTripDrift) && point.roundTripDrift <= 0.5))) {
-        geometryErrors.push(`${node.name}: 生产行/实际素材路径/相机投影四角缺失或往返失败`)
-      }
-      if (drawable && (sprite.trim !== false || sprite.type !== 0 || sprite.color.a !== 255)) {
-        geometryErrors.push(`${node.name}: 主体mask要求当前真实Sprite为SIMPLE、trim=false且alpha=255`)
-      }
-      for (let ancestor = icon; drawable && ancestor; ancestor = ancestor.parent) {
-        const opacity = ancestor.getComponent('cc.UIOpacity')?.opacity
-        if (opacity !== undefined && opacity !== 255) geometryErrors.push(`${node.name}: 祖先opacity非255，不能可靠计算主体mask`)
-      }
-      tiles.push({
-        tile: node.name, texts,
-        iconActive: icon === null ? null : icon.active,
-        drawable,
-        frameName: sprite === null || sprite.spriteFrame === null ? null : sprite.spriteFrame.name,
-        configId: row?.configId ?? null, gridX: row?.gridX ?? null, gridY: row?.gridY ?? null,
-        expectedFrame: row && art ? art.FAMILY_ASSETS.building[row.configId]?.split('/').at(-1) ?? null : null,
-        name: String(ref?.nameLabel?.string ?? ''),
-        level: String(ref?.levelLabel?.string ?? ''),
-        pngPath: resource ? `client/assets/resources/${resource}.png` : null,
-        trim: sprite?.trim ?? null, spriteType: sprite?.type ?? null, spriteAlpha: sprite?.color.a ?? null,
-        originalSize: actualFrame ? { width: actualFrame.originalSize.width, height: actualFrame.originalSize.height } : null,
-        frameRect: actualFrame ? { x: actualFrame.rect.x, y: actualFrame.rect.y,
-          width: actualFrame.rect.width, height: actualFrame.rect.height } : null,
-        contentSize: box ? { width: box.width, height: box.height, anchorX: box.anchorX, anchorY: box.anchorY } : null,
-        screenCorners: corners, order: [node.getSiblingIndex(), icon?.getSiblingIndex() ?? -1],
-        depth: ref?.plate.depth ?? null,
-        actualPosition: { x: node.position.x, y: node.position.y },
-        plate: ref ? { x: ref.plate.x, y: ref.plate.y, depth: ref.plate.depth } : null,
-      })
-    }
-    for (const child of node.children) visit(child, on)
-  }
-  visit(scene, true)
-  if (!cityView || !art || !rect) geometryErrors.push('CityPanelView、产物ArtFamilies或canvas元数据缺失')
-  return { tiles, geometryErrors, artSource: artEntry?.[0] ?? null, zoom: cityView?.stage?.scale.x ?? null,
-    canvas: rect ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height } : null }
-})
-const frame = await collectFrame()
-await page.screenshot({ path: SHOT })
-
-// ---- 逐类判据：15 类都必须有一格画着 building-* 正稿，且名字对得上 ----
-const built = (await cityOf()).buildings
-const arts = frame.tiles.filter((tile) => tile.drawable === true)
-console.log(`[full-city] 城内 ${built.length} 栋；画面上有正稿的格子 ${arts.length} 个：`)
-for (const tile of arts) {
-  console.log(`   ${tile.tile}  ${tile.texts.join(' ')}  帧名=${tile.frameName}`)
-}
-console.log(`[full-city] 截图：${SHOT}`)
-
-for (const building of built) {
-  const tile = arts.find((candidate) => candidate.texts.includes(building.name))
-  if (tile === undefined) {
-    failures.push(`${building.name}（${building.configId}）在画面上没有正稿`)
-  } else if (tile.frameName !== `building-${building.configId.replaceAll('_', '-')}-v1`) {
-    failures.push(`${building.name} 画的是 ${tile.frameName}，不是自身的建筑正稿`)
-  }
-}
-if (built.length < 15) {
-  failures.push(`只建起 ${built.length} 栋（应为 15：主城 + 14 类）`)
+  return { tiles, geometryErrors, artSource: artEntry?.[0] ?? null,
+    zoom: stage.scale.x, zoomY: stage.scale.y, viewAdjusted: view.viewAdjusted,
+    referenceStage: view.referenceStage && spriteReady(reference), stagePosition: [stage.position.x, stage.position.y],
+    terrain: [view.terrainWidth, view.terrainHeight], sceneScale: view.sceneLayout.scale,
+    content: { width: view.contentWidth, height: view.contentHeight },
+    canvas: { left: rect.left, top: rect.top, width: rect.width, height: rect.height } }
 }
 
-const intended = { main_city: [MAIN_CITY.gridX, MAIN_CITY.gridY], ...PLACEMENTS }
-for (const building of built) {
-  const coords = intended[building.configId]
-  if (!coords || building.gridX !== coords[0] || building.gridY !== coords[1]) {
-    failures.push(`${building.configId} 实际存档格(${building.gridX},${building.gridY})不属于 ${LAYOUT} fixture；请用该布局的新探针账号，不迁移旧号`)
-  }
+function visibleQuad(points, canvas, mirror = false) {
+  if (points?.length !== 4 || !points.every(p => Number.isFinite(p?.roundTripDrift) && p.roundTripDrift >= 0
+    && p.roundTripDrift <= 0.5 && p.x >= canvas.left - 0.5 && p.x <= canvas.left + canvas.width + 0.5
+    && p.y >= canvas.top - 0.5 && p.y <= canvas.top + canvas.height + 0.5)) return false
+  const [tl, tr, br, bl] = points
+  return (mirror ? tl.x - tr.x : tr.x - tl.x) >= 1 && bl.y - tl.y >= 1
+    && near(tl.x, bl.x) && near(tr.x, br.x) && near(tl.y, tr.y) && near(bl.y, br.y)
 }
-const snapshotFailures = (snapshot) => {
+
+function matchesSource(sprite, source, canvas, tower, mirror) {
+  if (!sprite.drawable || sprite.trim !== tower || sprite.rotated !== false || sprite.spriteType !== 0
+    || sprite.spriteAlpha !== 255 || !same(sprite.scale, [mirror ? -1 : 1, 1])
+    || !visibleQuad(sprite.screenCorners, canvas, mirror)) return false
+  const crop = tower ? towerSpecs[sprite.name].crop : source.crop
+  const rect = sprite.frameRect
+  const [dx, dy] = sprite.atlasOffset
+  const [width, height] = sprite.drawSize
+  const size = tower ? { width: crop[2], height: crop[3] } : source.size
+  return [source.uuid, source.compact].some(id => sprite.imageId === id && sprite.textureId === id + '@6c48a')
+    && same(sprite.textureSize, source.size) && same(sprite.originalSize, size)
+    && same([rect.x, rect.y, rect.width, rect.height], crop) && same(sprite.offset, tower ? [0, 0] : source.offset)
+    && [dx, dy, width, height].every(Number.isInteger)
+    && (sprite.packed ? !tower && dx >= 2 && dy >= 2 && width === 2048 && height === 2048
+      : dx === 0 && dy === 0 && width === source.size.width && height === source.size.height)
+    && dx + source.size.width <= width && dy + source.size.height <= height
+}
+
+function towerPlaced(sprite, snapshot) {
+  const { canvas, content, sceneScale: scale, zoom, stagePosition } = snapshot
+  const spec = towerSpecs[sprite.name]
+  if (!spec || !sprite.contentSize) return false
+  const width = spec.crop[2] * spec.ratio
+  const height = spec.crop[3] * spec.ratio
+  const box = sprite.contentSize
+  // 独立从底图登记点和镜头复算屏幕四角，同时检查父格和塔身的变换。
+  const sx = canvas.width / content.width
+  const sy = canvas.height / content.height
+  const left = canvas.left + canvas.width / 2 + (stagePosition[0] + (spec.left - 500) * scale * zoom) * sx
+  const top = canvas.top + canvas.height / 2 - (stagePosition[1] + (312.5 - spec.top) * scale * zoom) * sy
+  const right = left + width * scale * zoom * sx
+  const bottom = top + height * scale * zoom * sy
+  const corners = [[left, top], [right, top], [right, bottom], [left, bottom]]
+  return corners.every(([x, y], index) => near(sprite.screenCorners?.[index]?.x, x) && near(sprite.screenCorners?.[index]?.y, y))
+    && near(box.width, width * scale) && near(box.height, height * scale)
+    && near(box.anchorX, 0.5) && near(box.anchorY, 0.5)
+    && near(sprite.local[0], (spec.left + width / 2 - 321) * scale)
+    && near(sprite.local[1], (495.5 - spec.top - height / 2) * scale)
+}
+
+function snapshotFailures(snapshot, built, phase) {
+  const { tiles, canvas, content, terrain, stagePosition, zoom, sceneScale } = snapshot
   const issues = [...snapshot.geometryErrors]
-  const drawn = snapshot.tiles.filter(tile => tile.drawable)
-  if (drawn.length !== built.length || new Set(drawn.map(tile => `${tile.gridX}:${tile.gridY}`)).size !== drawn.length) {
-    issues.push('实际绘制建筑与实时城建存档未一一覆盖')
+  const initial = phase === 'initial'
+  const expectedZoom = initial ? referenceZoom(content.height) : MIN_ZOOM
+  const maxX = Math.max(0, (terrain[0] * expectedZoom - content.width) / 2)
+  const maxY = Math.max(0, (terrain[1] * expectedZoom - content.height) / 2)
+  if (!snapshot.referenceStage || snapshot.viewAdjusted !== !initial || !near(zoom, expectedZoom)
+    || !near(snapshot.zoomY, zoom) || !(sceneScale > 0) || !(content.height > 0 && content.width > 0)
+    || !near(sceneScale, Math.max(content.width / 1000, content.height / 625))
+    || !near(terrain[0], sceneScale * 1000) || !near(terrain[1], sceneScale * 1000 * 2 / 3)
+    || !(Math.abs(stagePosition[0]) <= maxX + 0.001 && Math.abs(stagePosition[1]) <= maxY + 0.001)
+    || (!initial && (!near(stagePosition[0], 0) || !near(stagePosition[1], maxY)))) {
+    issues.push(phase + ' 参考镜头未就绪或缩放、边界夹取不符，zoom=' + zoom + ' 预期=' + expectedZoom)
   }
-  for (const building of built) {
-    const tile = drawn.find(tile => tile.configId === building.configId && tile.gridX === building.gridX && tile.gridY === building.gridY)
-    if (!tile || tile.name !== building.name || tile.level !== `${building.level}级`
-      || !tile.expectedFrame || tile.frameName !== tile.expectedFrame) {
-      issues.push(`${building.configId}@${building.gridX},${building.gridY}: 真实renderer的正稿/名字/等级/格位未对应本轮API城建行`)
+  const cellCount = GRID * GRID
+  if (tiles.length !== cellCount || new Set(tiles.map(t => t.tile)).size !== cellCount
+    || new Set(tiles.map(t => t.order[0])).size !== cellCount || tiles.filter(t => t.drawable).length !== 15) {
+    issues.push('实际绘制须为36格、15栋且格名和绘序唯一')
+  }
+  const main = tiles.find(t => t.configId === 'main_city')
+  // 学院反例只移动节点并重排，保留存档格和原始 plate。
+  const expectedOrder = tiles.map(tile => {
+    const behindMain = phase === 'negative-academy' && tile.configId === 'academy' && main
+    return { index: tile.gridY * GRID + tile.gridX, order: tile.order[0],
+      depth: behindMain ? main.plate.depth - 1 : tile.plate.depth,
+      x: behindMain ? main.plate.x : tile.plate.x }
+  }).sort((a, b) => a.depth - b.depth || a.x - b.x || a.index - b.index)
+  if (expectedOrder.some((cell, i) => !Number.isFinite(cell.depth) || !Number.isInteger(cell.order)
+    || cell.order < 0 || (i > 0 && cell.order <= expectedOrder[i - 1].order))) {
+    issues.push('36格实际绘序与落地深度、横坐标或格序不符')
+  }
+  for (const tile of tiles) {
+    const { gridX, gridY, plate, actualPosition, configId } = tile
+    const misplaced = phase === 'negative-academy' && configId === 'academy'
+    const position = misplaced ? main?.plate : plate
+    if (![gridX, gridY].every(n => Number.isInteger(n) && n >= 0 && n < GRID)
+      || tile.tile !== 'Grid-' + (gridY * GRID + gridX) || !position
+      || !near(actualPosition.x, position.x) || !near(actualPosition.y, position.y)) {
+      issues.push(tile.tile + ' 格位或实际节点偏离预期落点')
+    }
+    const row = built.find(b => b.gridX === gridX && b.gridY === gridY)
+    if (!row) {
+      if (tile.id !== null || configId !== null || tile.drawable || tile.iconActive || tile.hasGate
+        || tile.labelActive.some(Boolean) || tile.texts.length) issues.push(tile.tile + ' 空地出现楼体或铭牌')
+      continue
+    }
+    const source = sources[row.configId]
+    const tower = row.configId === 'wall'
+    if (!source || configId !== row.configId || tile.id !== row.id || tile.name !== row.name
+      || tile.level !== row.level + '级' || !tile.drawable || tile.iconActive !== !tower || tile.hasGate !== tower
+      || !tile.labelsVisible || !tile.labelActive.every(Boolean) || !tile.labelCorners.every(q => visibleQuad(q, canvas))
+      || tile.expectedFrame !== source.frameName || tile.frameName !== source.frameName || tile.pngPath !== source.pngPath) {
+      issues.push(tile.tile + ' ' + row.configId + ' 的实例、原画、名称、等级或标签可见性与本轮API不符')
+      continue
+    }
+    if (tower && (!near(plate.x, -179 * sceneScale) || !near(plate.y, -183 * sceneScale)
+      || !near(plate.depth, 495.5) || !same(tile.originalSize, source.size) || tile.parts?.length !== 2
+      || !Object.keys(towerSpecs).every(name => tile.parts.some(p => p.name === name && towerPlaced(p, snapshot))))) {
+      issues.push(tile.tile + ' 真实城墙未成对投影到门口')
+      continue
+    }
+    const sprites = tower ? tile.parts : [tile]
+    if (!sprites.every(sprite => matchesSource(sprite, source, canvas, tower, configId === 'main_city'))) {
+      issues.push(tile.tile + ' ' + configId + ' 源纹理、裁口、镜像或投影可见性不符')
     }
   }
   return issues
 }
-const analyze = (snapshot, phase) => {
-  const input = path.join(OUT, `city-occlusion-${phase}-snapshot.json`)
-  const output = path.join(OUT, `city-occlusion-${phase}.json`)
-  const issues = snapshotFailures(snapshot)
-  // 本轮失败不能读到上轮的绿报告；只清本探针拥有的这一份输出文件。
-  if (existsSync(output)) unlinkSync(output)
-  writeFileSync(input, JSON.stringify({ ...snapshot, phase, layout: LAYOUT, backend: BACKEND, deviceId, built,
-    buildings: snapshot.tiles.filter(tile => tile.drawable), identityErrors: issues,
-    metadata: { layout: LAYOUT, backend: BACKEND, deviceId, zoom: snapshot.zoom, artSource: snapshot.artSource, input } }, null, 2))
-  const command = process.platform === 'win32' ? 'python' : 'python3'
-  const result = spawnSync(command, ['tools/lib/city-occlusion.py', input, output], {
-    encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' }, maxBuffer: 2 * 1024 * 1024,
-  })
-  if (result.error || !existsSync(output)) {
-    return { ok: false, errors: [...issues, `${command}/Pillow主体mask量具未完成：${result.error?.message ?? result.stderr?.trim() ?? result.status}`], buildings: [] }
-  }
-  const measured = JSON.parse(readFileSync(output, 'utf8'))
-  if (result.status !== 0) measured.errors.push(`主体mask量具退出码=${result.status}：${result.stderr?.trim() ?? ''}`)
-  if (issues.length > 0) measured.errors.push(...issues)
-  measured.ok = result.status === 0 && measured.ok === true && issues.length === 0
-  writeFileSync(output, JSON.stringify(measured, null, 2))
-  for (const building of measured.buildings) {
-    console.log(`[full-city][${phase}] ${building.name} ${building.frameName} 主体遮挡=${(building.occludedRatio * 100).toFixed(2)}%`)
-  }
-  return measured
-}
 
-// 保留默认主堡镜头截图；真实点缩小键，再取全城实体mask，避免把视口外截断当建筑间遮挡。
-for (let i = 0; i < 3; i += 1) {
-  const point = await clickNodeViaCocos(page, { name: 'ZoomOutButton', within: 'city' })
-  if (!point.clicked) failures.push(`全城缩小第${i + 1}次：真鼠标坐标未通过相机往返/引擎命中`)
-  await page.waitForTimeout(240)
+// ---- 场景验收 ----
+const ready = await cityOf()
+const built = ready.buildings
+failures.push(...cityFailures(ready))
+if (failures.length) {
+  console.error('[full-city] 养城结果不符：' + failures.join('；'))
+  process.exit(1)
 }
-const overview = await collectFrame()
-if (Math.abs(overview.zoom - 1) > 0.02) failures.push(`全城主体mask前提：真缩小后zoom=${overview.zoom}，必须为1`)
-await page.screenshot({ path: path.join(OUT, '14-city-full-overview.png') })
-const normalOcclusion = analyze(overview, 'overview')
-if (!normalOcclusion.ok) failures.push(...normalOcclusion.errors)
+const errors = []
+async function verifyScene(preview, browser) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+  await context.addInitScript((value) => localStorage.setItem('ironoath.deviceId', value), deviceId)
+  const page = await context.newPage()
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(`console: ${message.text()}`) })
 
-// 同一页面把学院实际节点放到当前主堡背后。主堡会按HUD净空缩放，历史固定坐标不再保证遮挡。
-// 负控沿本轮真实主堡的位置和绘制深度，仍只改显示节点，绝不写城建API或存档。
-const negativeReady = await page.evaluate(() => {
-  const scene = window.cc.director.getScene()
-  const cityView = scene.getComponentInChildren('CityPanelView')
-  const entry = typeof window.System?.entries === 'function' ? Array.from(window.System.entries())
-    .find(([key, module]) => /(?:^|\/)CitySceneAnchors\.ts(?:$|\?)/.test(key)
-      && typeof module?.scenePlatesBackToFront === 'function') : null
-  const layout = entry?.[1]
-  const rows = cityView?.panel?.rows ?? []
-  const academyRow = rows.find(row => row.configId === 'academy')
-  const academy = academyRow ? cityView.gridTiles.find(tile => tile.plate.gridX === academyRow.gridX && tile.plate.gridY === academyRow.gridY) : null
-  const mainRow = rows.find(row => row.configId === 'main_city')
-  const main = mainRow ? cityView.gridTiles.find(tile => tile.plate.gridX === mainRow.gridX && tile.plate.gridY === mainRow.gridY) : null
-  const scale = cityView?.sceneLayout?.scale
-  if (!academy || !main || !layout || !Number.isFinite(scale) || scale <= 0
-    || !academy.node.parent || academy.node.parent !== main.node.parent || !Number.isFinite(main.plate.depth)) return false
-  const grid = academy.node.parent
-  globalThis.__fullCityOcclusionRestore = { node: academy.node, position: academy.node.position.clone(), order: [...grid.children] }
-  academy.node.setPosition(main.node.position.clone())
-  const ordered = layout.scenePlatesBackToFront(cityView.gridTiles.map(tile => ({ ...tile.plate,
-    depth: tile === academy ? main.plate.depth - 1 : tile.plate.depth,
-    x: tile === academy ? academy.node.position.x : tile.plate.x })))
-  const first = Math.min(...cityView.gridTiles.map(tile => tile.node.getSiblingIndex()))
-  ordered.forEach((plate, index) => cityView.gridTiles.find(tile => tile.plate.gridX === plate.gridX
-    && tile.plate.gridY === plate.gridY)?.node.setSiblingIndex(first + index))
-  return true
-})
-if (!negativeReady) failures.push('学院实画遮挡负控前提缺失：学院/主堡同父节点、投影模块或真实绘制序不可读')
-if (negativeReady) {
-  try {
-    await page.waitForTimeout(180)
-    const negative = await collectFrame()
-    const negativeIssues = snapshotFailures(negative)
-    const negativeAcademy = negative.tiles.find(tile => tile.configId === 'academy')
-    const negativeMain = negative.tiles.find(tile => tile.configId === 'main_city')
-    if (!negativeAcademy || !negativeMain
-      || JSON.stringify(negativeAcademy.actualPosition) !== JSON.stringify(negativeMain.actualPosition)
-      || !(negativeAcademy.order[0] < negativeMain.order[0])) {
-      negativeIssues.push('学院负控未实际处于本轮主堡同位置且绘制在主堡后方')
+  const url = new URL(`${preview.origin}/`)
+  url.searchParams.set('panel', 'city')
+  const playerRequest = page.waitForResponse(response => response.url() === BACKEND + '/player/init'
+    && response.request().method() === 'POST')
+  const listRequest = page.waitForResponse(response => response.url() === BACKEND + '/city/list'
+    && response.request().method() === 'GET')
+  const [login, list] = await Promise.all([playerRequest, listRequest, page.goto(url.toString(), { waitUntil: 'networkidle' })])
+  const player = await login.json()
+  const city = await list.json()
+  if (login.status() !== 200 || list.status() !== 200 || player.code !== 0 || player.data.playerId !== playerId
+    || city.code !== 0 || list.request().headers()['x-player-id'] !== String(playerId)
+    || cityFailures(city.data).length || built.some(b => !city.data.buildings.some(row => row.id === b.id
+      && row.configId === b.configId && row.name === b.name && row.level === b.level && row.status === b.status))) {
+    throw new Error('Web登录、城建请求与本次探针的后端账号或15栋记录不一致')
+  }
+  await page.waitForFunction(() => {
+    if (window.cc === undefined || window.cc.director === undefined) return false
+    const scene = window.cc.director.getScene()
+    if (scene === null) return false
+    const nav = scene.getComponentInChildren('PanelNav')
+    const view = scene.getComponentInChildren('CityPanelView')
+    return nav?.currentKey === 'city' && view?.panel?.rows.length === 15 && view.gridTiles.length === 36
+  }, null, { timeout: 25_000 })
+  await page.waitForTimeout(2500)
+  // 收掉引导层与落成贺礼弹窗（都挡城景）
+  await page.evaluate((source) => {
+    const re = new RegExp(source)
+    const scene = window.cc.director.getScene()
+    const visit = (node) => {
+      const label = node.getComponent && node.getComponent('cc.Label')
+      if (/Guide/i.test(node.name) || (label !== null && label !== undefined && re.test(label.string ?? ''))) {
+        const view = node.getComponent('GuideView')
+        if (view !== null && view !== undefined) view.enabled = false
+        node.removeFromParent()
+        return
+      }
+      for (const child of node.children) visit(child)
     }
-    if (negativeIssues.length) failures.push(...negativeIssues)
-    await page.screenshot({ path: path.join(OUT, '14-city-full-negative-academy.png') })
-    const result = analyze(negative, 'negative-academy')
-    const academy = result.buildings.find(building => building.configId === 'academy')
-    if (negativeIssues.length || result.ok || !(academy?.occludedRatio > 0.20)) {
-      failures.push('学院真实节点/绘制序负控没有让同一主体遮挡门因学院遮挡>20%翻红')
-    } else {
-      console.log(`[full-city] PASS 学院真实负控被同门抓到：主体遮挡 ${(academy.occludedRatio * 100).toFixed(2)}%`)
+    visit(scene)
+    const popup = (() => {
+      let hit = null
+      const walk = (n) => { if (hit !== null) return; if (n.name === 'giftPopup') { hit = n; return } for (const c of n.children) walk(c) }
+      walk(scene)
+      return hit
+    })()
+    if (popup !== null && popup.activeInHierarchy === true) {
+      const view = popup.getComponent('GiftPopupView')
+      if (view !== null && view !== undefined) view.hide()
     }
-  } finally {
-    await page.evaluate(() => {
-      const restore = globalThis.__fullCityOcclusionRestore
-      restore.node.setPosition(restore.position)
-      restore.order.forEach((node, index) => node.setSiblingIndex(index))
-      delete globalThis.__fullCityOcclusionRestore
+    // 「自上次登录以来」那一屏（B25-S3）：本工具建了 15 栋楼、中间隔了十几分钟，
+    // 首登必然弹它，而它正好盖住城景中心（第一版截图就是这么被挡的）。
+    // 它是 `new Node('OfflineReport')` 建出来的宿主（OfflineReportOverlay 只是包着节点的普通类，
+    // 不是 Component）——所以按**节点名**整棵摘掉；第一版按组件找、结果只摘掉了那行标题。
+    const offline = (() => {
+      let hit = null
+      const walk = (n) => { if (hit !== null) return; if (n.name === 'OfflineReport') { hit = n; return } for (const c of n.children) walk(c) }
+      walk(scene)
+      return hit
+    })()
+    if (offline !== null) {
+      offline.active = false
+    }
+  }, /第\s*\d+\s*\/\s*\d+\s*步|我完成了|升级主城：/.source)
+
+  const collectFrame = () => page.evaluate(readFrame)
+  await page.waitForTimeout(200)
+  const frame = await collectFrame()
+  await page.screenshot({ path: SHOT })
+  const arts = frame.tiles.filter(tile => tile.drawable)
+  console.log('[full-city] 初始参考镜头', frame.zoom, '实际建筑', arts.length, '截图', SHOT)
+  for (const tile of arts) console.log('   ', tile.tile, tile.texts.join(' '), tile.frameName)
+  const steps = []
+  const analyze = (snapshot, phase) => {
+    const input = path.join(OUT, 'city-occlusion-' + phase + '-snapshot.json')
+    const output = path.join(OUT, 'city-occlusion-' + phase + '.json')
+    const issues = snapshotFailures(snapshot, built, phase)
+    if (existsSync(output)) unlinkSync(output)
+    const metadata = { layout: LAYOUT, backend: BACKEND, deviceId, playerId, zoom: snapshot.zoom,
+      artSource: snapshot.artSource, input, steps, bundleRoot: path.resolve(ROOT),
+      scope: '本轮 Web 预览与配置的 HTTP 响应，后端实现和存档持久化需另证' }
+    writeFileSync(input, JSON.stringify({ ...snapshot, phase, layout: LAYOUT, backend: BACKEND, deviceId, built,
+      buildings: snapshot.tiles.filter(tile => tile.drawable), identityErrors: issues, metadata }, null, 2))
+    const command = process.platform === 'win32' ? 'python' : 'python3'
+    const result = spawnSync(command, ['-B', 'tools/lib/city-occlusion.py', input, output], {
+      encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' }, maxBuffer: 2 * 1024 * 1024,
     })
+    if (result.error || !existsSync(output)) {
+      return { ok: false, errors: [...issues, command + '/Pillow主体mask量具未完成：'
+        + (result.error?.message ?? result.stderr?.trim() ?? result.status)], buildings: [] }
+    }
+    const measured = JSON.parse(readFileSync(output, 'utf8'))
+    measured.exitCode = result.status
+    if (measured.buildings.length !== 15 || measured.buildings.some(row => !Number.isFinite(row.occludedRatio)
+      || row.sourcePngSha256 !== sources[row.configId]?.sha256)) measured.errors.push('15栋主体遮挡数据或原图SHA不完整')
+    if (result.status !== 0 && !measured.errors.length) measured.errors.push('主体mask量具退出码=' + result.status)
+    measured.ok = result.status === 0 && measured.ok === true && !issues.length && !measured.errors.length
+    if (!measured.ok && !measured.errors.length) measured.errors.push(...issues, '主体mask未通过')
+    writeFileSync(output, JSON.stringify(measured, null, 2))
+    for (const building of measured.buildings) {
+      if (Number.isFinite(building.occludedRatio)) {
+        console.log('[full-city][' + phase + ']', building.name, building.frameName, '主体遮挡=' + (building.occludedRatio * 100).toFixed(2) + '%')
+      }
+    }
+    return measured
   }
-  await page.waitForTimeout(180)
-  const restored = await collectFrame()
-  await page.screenshot({ path: path.join(OUT, '14-city-full-restored-overview.png') })
-  const restoredResult = analyze(restored, 'restored')
-  if (!restoredResult.ok) failures.push(...restoredResult.errors)
-  if (JSON.stringify(restored.tiles.map(tile => [tile.tile, tile.actualPosition, tile.order]))
-    !== JSON.stringify(overview.tiles.map(tile => [tile.tile, tile.actualPosition, tile.order]))) {
-    failures.push('实体遮挡负控还原后实际位置/绘制序未恢复原快照')
+
+  const initial = analyze(frame, 'initial')
+  if (!initial.ok) failures.push(...initial.errors)
+  // 实点三次，最后一步须命中同一个缩小键并保持最小倍率。
+  let expected = referenceZoom(frame.content.height)
+  for (let i = 0; i < 3; i++) {
+    const point = await clickNodeViaCocos(page, { name: 'ZoomOutButton', within: 'city' })
+    if (!point.clicked) throw new Error('缩小键第' + (i + 1) + '次相机往返/引擎命中失败：' + point.reason)
+    await page.waitForTimeout(240)
+    const observed = await page.evaluate(() => window.cc.director.getScene().getComponentInChildren('CityPanelView').stage.scale.x)
+    expected = Math.max(MIN_ZOOM, expected - 0.3)
+    steps.push({ x: point.x, y: point.y, expected, observed })
+    if (!near(observed, expected)) failures.push('缩小键第' + (i + 1) + '次实测=' + observed + ' 预期=' + expected)
+  }
+  const overview = await collectFrame()
+  await page.screenshot({ path: path.join(OUT, '14-city-full-overview.png') })
+  const normalOcclusion = analyze(overview, 'overview')
+  if (!normalOcclusion.ok) failures.push(...normalOcclusion.errors)
+
+  // 同一页面把学院实际节点放到当前主堡背后。主堡会按HUD净空缩放，历史固定坐标不再保证遮挡。
+  // 负控沿本轮真实主堡的位置和绘制深度，仍只改显示节点，绝不写城建API或存档。
+  const negativeReady = await page.evaluate(() => {
+    const scene = window.cc.director.getScene()
+    const cityView = scene.getComponentInChildren('CityPanelView')
+    const entry = typeof window.System?.entries === 'function' ? Array.from(window.System.entries())
+      .find(([key, module]) => /(?:^|\/)CitySceneAnchors\.ts(?:$|\?)/.test(key)
+        && typeof module?.scenePlatesBackToFront === 'function') : null
+    const layout = entry?.[1]
+    const rows = cityView?.panel?.rows ?? []
+    const academyRow = rows.find(row => row.configId === 'academy')
+    const academy = academyRow ? cityView.gridTiles.find(tile => tile.plate.gridX === academyRow.gridX && tile.plate.gridY === academyRow.gridY) : null
+    const mainRow = rows.find(row => row.configId === 'main_city')
+    const main = mainRow ? cityView.gridTiles.find(tile => tile.plate.gridX === mainRow.gridX && tile.plate.gridY === mainRow.gridY) : null
+    const scale = cityView?.sceneLayout?.scale
+    if (!academy || !main || !layout || !Number.isFinite(scale) || scale <= 0
+      || !academy.node.parent || academy.node.parent !== main.node.parent || !Number.isFinite(main.plate.depth)) return false
+    const grid = academy.node.parent
+    globalThis.__fullCityOcclusionRestore = { node: academy.node, position: academy.node.position.clone(), order: [...grid.children] }
+    academy.node.setPosition(main.node.position.clone())
+    const ordered = layout.scenePlatesBackToFront(cityView.gridTiles.map(tile => ({ ...tile.plate,
+      depth: tile === academy ? main.plate.depth - 1 : tile.plate.depth,
+      x: tile === academy ? academy.node.position.x : tile.plate.x })))
+    const first = Math.min(...cityView.gridTiles.map(tile => tile.node.getSiblingIndex()))
+    ordered.forEach((plate, index) => cityView.gridTiles.find(tile => tile.plate.gridX === plate.gridX
+      && tile.plate.gridY === plate.gridY)?.node.setSiblingIndex(first + index))
+    return true
+  })
+  if (!negativeReady) failures.push('学院实画遮挡负控前提缺失：学院/主堡同父节点、投影模块或真实绘制序不可读')
+  if (negativeReady) {
+    try {
+      await page.waitForTimeout(180)
+      const negative = await collectFrame()
+      const negativeIssues = snapshotFailures(negative, built, 'negative-academy')
+      const negativeAcademy = negative.tiles.find(tile => tile.configId === 'academy')
+      const negativeMain = negative.tiles.find(tile => tile.configId === 'main_city')
+      if (!negativeAcademy || !negativeMain
+        || JSON.stringify(negativeAcademy.actualPosition) !== JSON.stringify(negativeMain.actualPosition)
+        || !(negativeAcademy.order[0] < negativeMain.order[0])) {
+        negativeIssues.push('学院负控未实际处于本轮主堡同位置且绘制在主堡后方')
+      }
+      if (negativeIssues.length) failures.push(...negativeIssues)
+      await page.screenshot({ path: path.join(OUT, '14-city-full-negative-academy.png') })
+      const result = analyze(negative, 'negative-academy')
+      const academy = result.buildings.find(building => building.configId === 'academy')
+      if (negativeIssues.length || result.ok || result.exitCode !== 1 || result.errors.length !== 1
+        || !(academy?.occludedRatio > 0.20) || academy.ok !== false
+        || !academy.occluders.some(b => b.configId === 'main_city' && b.overlapRatio > 0.20)) {
+        failures.push('学院真实节点/绘制序负控没有让同一主体遮挡门因学院遮挡>20%翻红')
+      } else {
+        console.log(`[full-city] PASS 学院真实负控被同门抓到：主体遮挡 ${(academy.occludedRatio * 100).toFixed(2)}%`)
+      }
+    } finally {
+      await page.evaluate(() => {
+        const restore = globalThis.__fullCityOcclusionRestore
+        restore.node.setPosition(restore.position)
+        restore.order.forEach((node, index) => node.setSiblingIndex(index))
+        delete globalThis.__fullCityOcclusionRestore
+      })
+    }
+    await page.waitForTimeout(180)
+    const restored = await collectFrame()
+    await page.screenshot({ path: path.join(OUT, '14-city-full-restored-overview.png') })
+    const restoredResult = analyze(restored, 'restored')
+    if (!restoredResult.ok) failures.push(...restoredResult.errors)
+    const positions = snapshot => snapshot.tiles.map(tile => [tile.tile, tile.actualPosition, tile.order,
+      tile.parts?.map(part => [part.order, part.screenCorners]) ?? tile.screenCorners])
+    if (!same(positions(restored), positions(overview))) {
+      failures.push('实体遮挡负控还原后实际位置/绘制序未恢复原快照')
+    }
   }
 }
-await browser.close()
-await preview.close()
+const preview = await startPreviewServer({ root: ROOT, backend: BACKEND, port: PORT })
+try {
+  preview.assertRewritten()
+  const browser = await chromium.launch({ headless: true })
+  try {
+    await verifyScene(preview, browser)
+  } finally {
+    await browser.close()
+  }
+} finally {
+  await preview.close()
+}
 console.log(`[full-city] 页面与控制台报错 ${errors.length} 条${errors.length ? '：' + errors[0] : ''}`)
 if (errors.length > 0) {
   failures.push(`页面报错 ${errors.length} 条：${errors[0]}`)
@@ -509,6 +760,4 @@ if (failures.length > 0) {
   console.error(`[full-city] 判据失败：${failures.join('；')}`)
   process.exit(1)
 }
-console.log('[full-city] 全绿：15类实际正稿、中文标注与存档格位完整对应；主体遮挡均≤20%，本轮学院真实负控红→还原绿')
-void GRID
-void MAIN_CITY
+console.log('[full-city] Web 验收通过：36格与API 15栋对应，参考镜头、镜像主堡、双塔城墙和主体遮挡≤20%，学院节点负控红→还原绿')

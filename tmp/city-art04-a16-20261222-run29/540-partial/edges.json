@@ -1,0 +1,27 @@
+{
+  "gap": 11.999999999999993,
+  "leftPoint": [
+    307.0353,
+    333.29165
+  ],
+  "rightPoint": [
+    308,
+    356
+  ],
+  "labelHit": {
+    "targets": [
+      "LabelAnchor-0"
+    ],
+    "id": "bld_d347bd68_wall",
+    "title": "城墙 Lv1",
+    "buildMode": false
+  },
+  "buildHit": {
+    "targets": [
+      "DetailBuildButton"
+    ],
+    "id": null,
+    "title": "建造 · 选择空地",
+    "buildMode": true
+  }
+}

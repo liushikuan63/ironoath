@@ -1,8 +1,5 @@
 package com.ironoath.web.controller;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -22,7 +19,6 @@ import com.ironoath.web.dto.generated.AllianceApplicationListResp;
 import com.ironoath.web.dto.generated.AllianceListResp;
 import com.ironoath.web.dto.generated.AllianceMemberReq;
 import com.ironoath.web.dto.generated.AllianceRoleReq;
-import com.ironoath.web.dto.generated.AllianceMember;
 import com.ironoath.web.dto.generated.AllianceReviewReq;
 import com.ironoath.web.dto.generated.AllianceSelfReq;
 import com.ironoath.web.dto.generated.AllianceSyncReq;
@@ -31,22 +27,13 @@ import com.ironoath.web.dto.generated.AllianceTechReq;
 import com.ironoath.web.dto.generated.AllianceTechResp;
 import com.ironoath.web.dto.generated.SocialSummaryResp;
 import com.ironoath.web.service.SocialAppService;
-import com.ironoath.web.social.SocialStore;
 
 /**
  * 职责：联盟域 HTTP 入口（B10 §2）。
- * 依赖：Spring Web、{@link SocialAppService}、{@link SocialStore}（只为 diff 同步读版本号）。
+ * 依赖：Spring Web、{@link SocialAppService}。
  *
  * <p><b>{@code POST /alliance/sync} 是验收 10 的落点</b>：成员数据变更只下发 diff，不全量同步。
- * 客户端带上手里的版本号，版本相同就返回 unchanged=true 与三个空列表 ——
- * 与 B07 地图 chunk 的版本号是同一套思路（那里的验收 6 是「无变化时二次请求实体数为 0」）。
- * 150 人的成员列表是联盟数据里最大的一块，每次心跳都带上它就把 diff 同步的意义抵消掉了。
- *
- * <p><b>当前实现的 diff 粒度是「全有或全无」</b>：版本相同则什么都不给，
- * 版本不同则把所有成员都放进 changedMembers。这满足验收 10 的可观测行为
- * （无变化时零数据量），但还没做到「只给变化的那几个人」——
- * 那需要在 Alliance 里给每个成员记一个 lastChangedVersion，属 B16 的性能批次。
- * 已记入待办清单。
+ * 版本相同返回两个空列表。首次、旧档或游标超过历史范围时，changedMembers 给当前快照。
  */
 @RestController
 @RequestMapping("/alliance")
@@ -54,12 +41,10 @@ public class AllianceController {
 
     private final SocialAppService social;
     private final TimeService timeService;
-    private final SocialStore store;
 
-    public AllianceController(SocialAppService social, TimeService timeService, SocialStore store) {
+    public AllianceController(SocialAppService social, TimeService timeService) {
         this.social = social;
         this.timeService = timeService;
-        this.store = store;
     }
 
     /** 创建联盟。消耗 global.ALLIANCE_CREATE_COST_GOLD 金币，且解散保护期内不能再建（验收 7）。 */
@@ -195,20 +180,7 @@ public class AllianceController {
     @PostMapping("/sync")
     public Result<AllianceSyncResp> sync(@RequestHeader(CityController.PLAYER_HEADER) String playerId,
                                          @RequestBody AllianceSyncReq req) {
-        String me = requirePlayer(playerId);
-        long now = timeService.serverNow();
-        var alliance = store.allianceOf(me)
-                .orElseThrow(() -> new BizException(ErrorCode.ALLIANCE_NOT_FOUND, "playerId=" + me));
-
-        boolean unchanged = alliance.version() == req.version();
-        List<AllianceMember> changed = new ArrayList<>();
-        List<String> removed = new ArrayList<>();
-        if (!unchanged && req.wantMembers()) {
-            // 版本不同就把当前成员全量作为 changed 下发（粒度说明见类注释）
-            changed.addAll(social.allianceMembers(me, now));
-        }
-        return Result.ok(new AllianceSyncResp(alliance.version(), unchanged, changed, removed,
-                alliance.fund(), alliance.level(), alliance.memberCount(), "", now));
+        return Result.ok(social.allianceSync(requirePlayer(playerId), req, timeService.serverNow()));
     }
 
     private static String requirePlayer(String playerId) {

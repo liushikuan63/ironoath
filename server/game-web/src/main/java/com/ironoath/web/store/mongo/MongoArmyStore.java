@@ -10,7 +10,10 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * 职责：军队存档的 MongoDB 实现（生产存储）。
@@ -35,6 +38,19 @@ public final class MongoArmyStore implements ArmyRepository {
         }
         ArmyDocument doc = mongo.findById(playerId, ArmyDocument.class, ArmyDocument.COLLECTION);
         return Optional.ofNullable(doc).map(ArmyDocument::toDomain);
+    }
+
+    @Override
+    public Map<String, ArmyState> findByPlayerIds(Set<String> playerIds) {
+        if (playerIds.isEmpty()) {
+            return Map.of();
+        }
+        Query query = Query.query(Criteria.where("_id").in(playerIds));
+        Map<String, ArmyState> result = new LinkedHashMap<>();
+        for (ArmyDocument doc : mongo.find(query, ArmyDocument.class, ArmyDocument.COLLECTION)) {
+            result.put(doc.playerId(), doc.toDomain());
+        }
+        return result;
     }
 
     @Override
@@ -74,6 +90,7 @@ public final class MongoArmyStore implements ArmyRepository {
                 .set("treatTotalSeconds", doc.treatTotalSeconds())
                 .set("treatOriginalSeconds", doc.treatOriginalSeconds())
                 .set("treatCost", doc.treatCost())
+                .set("treatmentBatch", doc.treatmentBatch())
                 .set("extraSlots", doc.extraSlots())
                 .set("autoTrain", doc.autoTrain())
                 .set("rallyRefunds", doc.rallyRefunds())

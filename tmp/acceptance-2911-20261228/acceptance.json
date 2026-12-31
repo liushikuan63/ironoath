@@ -1,0 +1,135 @@
+{
+  "issue": 2911,
+  "title": "B22 关注上限并发与重复关注",
+  "parent": "09323c2c88f2954a87457fbf679f14a97efe185c",
+  "owner": "01a2b8e1-4b82-7b33-8070-e2391f58d7b7",
+  "turn": "01a2b8e1-4c4a-7533-b21c-a82533921248",
+  "time": "2026-12-28T03:25:38+08:00",
+  "production": [
+    "SocialAppService",
+    "SocialStore",
+    "InMemorySocialStore",
+    "MongoSocialStore"
+  ],
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/service/SocialAppService.java": "b5d659ae09f2e87ccec4f6927d979823094eb67b6ee4e008f960562d478b2e39",
+    "server/game-web/src/main/java/com/ironoath/web/social/SocialStore.java": "ba9518238ecbc4aefe23b49b83223f068d66061106d4b1297ff4628cc2b5e02f",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemorySocialStore.java": "f6cbd3c0550f09409113cc033f63b33f92b9a3d84fc24f469d2a97ef66bca330",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoSocialStore.java": "af9181ce8c3b29daf3d0da8d822ee7455cfd78d067e122d5a5d6cf11f8aaa975",
+    "server/game-web/src/test/java/com/ironoath/web/store/FollowAdmissionTest.java": "0bc2f0ebf1cee0515760de246cf0ba2e55eb2479778419b56f1291df08feae76"
+  },
+  "independent": {
+    "inputs": {
+      "client/temp/qa-01a2b381/season-2869/follow211/http-acceptance.json": "28be52aa2f7ec6ea9cdf0ca15d7b4b6ee82ba58afc3fcb2dcc70e4b017a935f5",
+      "client/temp/qa-01a2b381/season-2869/follow211/candidate/candidate.patch": "8e6c0bba5d4f8370362103f2c26a7dc29dd68b11b6f45ed8d03e5f1d199de1af",
+      "client/temp/qa-01a2b381/season-2869/joint/follow01/result.json": "17e87341ee59040616d4be48f1ccff93fbac3068d6d0c587346b7ae55e919b2c",
+      "client/temp/qa-01a2b381/season-2869/joint/follow-tests.patch": "b67a3b16e490f44b5c49b639b96896975f3a5eae1c5c277f6be32ac872e12c64"
+    },
+    "verified": 37,
+    "red": {
+      "different": {
+        "codes": [
+          0,
+          0
+        ],
+        "preWriteCount": 49,
+        "attemptSizes": [
+          51,
+          50
+        ],
+        "finalCount": 51,
+        "overflow": true,
+        "serialChecks": 0
+      },
+      "same": {
+        "codes": [
+          0,
+          0
+        ],
+        "preWriteCount": 49,
+        "attemptSizes": [
+          50,
+          50
+        ],
+        "finalCount": 50,
+        "overflow": false,
+        "serialChecks": 7
+      }
+    },
+    "green": {
+      "different": {
+        "codes": [
+          0,
+          10059
+        ],
+        "preWriteCount": 49,
+        "attemptSizes": [
+          50,
+          null
+        ],
+        "finalCount": 50,
+        "overflow": false,
+        "serialChecks": 7
+      },
+      "same": {
+        "codes": [
+          0,
+          0
+        ],
+        "preWriteCount": 49,
+        "attemptSizes": [
+          50,
+          50
+        ],
+        "finalCount": 50,
+        "overflow": false,
+        "serialChecks": 7
+      }
+    },
+    "base": "f49e0b628c258bf97cddebafa1f557abe04c04c7",
+    "joint": 11,
+    "scope": "仅本机 Spring test 与隔离 Mongo 7，合成玩家。初次建号按运行记录计数，未保存建号响应。 双 JVM 使用同一 Redis，核实地址和 RedissonPlayerLock 装配。关注容量由 Mongo 条件更新保证，尚需全写端升级。"
+  },
+  "integration": {
+    "path": "client/temp/qa-01a2b8e1/2911/green",
+    "base": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+    "prod": 1058,
+    "unchanged": 1026,
+    "verifiedClasses": 1604,
+    "input": "415d364abfbe8ccd1228b679777b579176ac95f923133dfd06e48cfe8ff6a4f6",
+    "result": {
+      "exit": 0,
+      "log": "bd21ca4eba849c0521e2c61762884ed896abd654d9c76fcbebee6b62097c3406",
+      "time": "2026-12-28T03:07:07+08:00",
+      "summary": [
+        "[        53 tests found           ]",
+        "[         0 tests skipped         ]",
+        "[        53 tests started         ]",
+        "[         0 tests aborted         ]",
+        "[        53 tests successful      ]",
+        "[         0 tests failed          ]"
+      ]
+    },
+    "selected": [
+      "com.ironoath.web.store.FollowAdmissionTest",
+      "com.ironoath.web.FollowEndpointTest",
+      "com.ironoath.web.FollowListQueryCountTest",
+      "com.ironoath.web.store.SocialStoreEquivalenceTest",
+      "com.ironoath.web.ReportBlockEndpointTest",
+      "com.ironoath.web.ClaimBoundaryTest"
+    ],
+    "mongo": {
+      "container": "9291bba50cf94971e533d2ea88ad96ba03a5928f4f907d00ad7c53bcc4f417c5",
+      "exit": 0,
+      "time": "2026-12-28T03:07:08+08:00"
+    }
+  },
+  "summary": "同一账号的两个不同目标争最后一格，独验双 JVM 从 49 越至 51 的首红修至 50，分别返回 0、10059。同目标双写均为 0 且只占一格。当前联合内存、隔离 Mongo 7、MockMvc 共 53 过，零失败、中止、跳过。",
+  "remaining": "上线须所有关注写端升级。双 JVM 为独验，未做混版、真机、生产。",
+  "continuation": {
+    "ownership": "4319adf8f0fcbad0061ceac96c509ecfacd71b0a66bf73c53e8805d7507dbaaa",
+    "snapshot": "91af72e383a63bcad3825cc934076ffb6fc84b34558867dc899b8b083e734f1b",
+    "verified": 55,
+    "receipt": "088e4fa65fa840adac5eb6ddc113c110685e74c03d6748aaf0b2942090d152fc"
+  }
+}

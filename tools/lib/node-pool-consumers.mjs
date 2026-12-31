@@ -534,10 +534,11 @@ export function nodePoolConsumersPage({ op, panel, component, specs, mode } = {}
       maps: Object.entries(view).filter(([key, value]) => value instanceof Map && key !== 'listsByScope').map(([, value]) => value),
       callbacks: ({ bag: ['onUseItem', 'onOpenBatch'], hero: ['onHeroAction', 'onLineupEdit', 'onCompose'],
         quest: ['onClaim', 'onClaimActivity', 'onActivityOpened', 'onScopeRequested', 'onPromptVisibility'],
-        stage: ['onChallenge', 'onSweep', 'onBuyStamina'],
-        social: ['onRowAction', 'onHelpAll', 'onDonate', 'onSocialCreate', 'onSocialExit', 'onSocialTransfer', 'onSocialExpand',
+        stage: ['onChallenge', 'onSweep', 'onBuyStamina', 'onRetryStamina'],
+        social: ['onRowAction', 'onHelpAll', 'onDonate', 'onSocialCreate', 'onCancelConfirmation', 'onSocialExit',
+          'onSocialTransfer', 'onSocialExpand',
           'onSocialApply', 'onSocialJoin', 'onSocialReview', 'onSocialSetRole', 'onNation', 'onSocialResearch', 'onChatEnter',
-          'onRallyEnter', 'onRallyJoin', 'onRallyQuit', 'onRallyCancel', 'onChatChannel', 'onChatOpenPeer', 'onChatSend',
+          'onRallyEnter', 'onRallyRetry', 'onRallyJoin', 'onRallyQuit', 'onRallyCancel', 'onChatChannel', 'onChatOpenPeer', 'onChatSend',
           'onChatOpenReport', 'onChatAction', 'onChatManageBlocks', 'onChatTurnPage'] })[activePanel],
       calls: 0, error: null, exit: null, frames: 0, frameEvent: cc.Director.EVENT_END_FRAME }
     for (const s of state.pools) {

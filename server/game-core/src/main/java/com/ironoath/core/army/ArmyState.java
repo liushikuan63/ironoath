@@ -45,6 +45,10 @@ public final class ArmyState {
         repositoryVersion = version;
     }
 
+    public boolean hasRepositoryVersion(long version) {
+        return repositoryVersion >= 0L && repositoryVersion == version;
+    }
+
     public void requireRepositoryVersion(long expectedVersion) {
         if (repositoryVersion >= 0L && repositoryVersion != expectedVersion) {
             throw new ArmyVersionConflictException("军队快照版本与提交版本不符：快照=" + repositoryVersion
@@ -60,6 +64,30 @@ public final class ArmyState {
     private final Map<String, Long> wounded = new LinkedHashMap<>();
     /** 治疗完成时刻；null 表示没有在治疗。 */
     private Long treatFinishAt;
+    private TreatmentBatch treatmentBatch;
+    // 只随此次军队副本传给提交方，未保存的预检和模拟不能撤销求助。
+    private transient String collectedTreatmentId;
+
+    public String collectedTreatmentId() {
+        return collectedTreatmentId;
+    }
+
+    /** 费用、倒计时和求助都属于开治时的这批兵。后入院的兵继续占床，等待下一次治疗。 */
+    public record TreatmentBatch(long originalFinishAt, Map<String, Long> units, Long startVersion) {
+        public TreatmentBatch {
+            if (units == null || units.isEmpty()) {
+                throw new IllegalArgumentException("治疗批次不能为空");
+            }
+            units = Collections.unmodifiableMap(new LinkedHashMap<>(units));
+            units.forEach((unit, count) -> {
+                requireText(unit, "unitId");
+                if (count == null || count <= 0L) {
+                    throw new IllegalArgumentException("治疗人数必须为正");
+                }
+            });
+        }
+    }
+
     private long treatTotalSeconds;
     private long treatOriginalSeconds;
     /** 本次治疗的资源消耗快照，取消时按它算返还（配置热更后也不会拿到过期数字）。 */
@@ -222,6 +250,11 @@ public final class ArmyState {
         return sum;
     }
 
+    /** 战斗内核只接收空床数。实际收治仍传医院总容量，避免重复扣除原有伤兵。 */
+    public long availableHospitalBeds(long hospitalCapacity) {
+        return Math.max(0L, hospitalCapacity - totalWounded());
+    }
+
     public Map<String, TrainingTask> queue() {
         return Collections.unmodifiableMap(queue);
     }
@@ -232,6 +265,16 @@ public final class ArmyState {
 
     public int extraSlots() {
         return extraSlots;
+    }
+
+    /** 同一玩家两次治疗可能原定同刻完成。用开治时冻结的军队版本区分，旧存档沿用旧求助键。 */
+    public String treatmentId() {
+        if (treatmentBatch == null) {
+            return null;
+        }
+        String deadline = Long.toString(treatmentBatch.originalFinishAt());
+        Long version = treatmentBatch.startVersion();
+        return version == null ? deadline : deadline + "_" + version;
     }
 
     public Long treatFinishAt() {
@@ -365,7 +408,8 @@ public final class ArmyState {
         // （6 秒减 2% = 5.88 秒，ceil 回 6 秒），而这是每次训练都发生的系统性偏差。
         totalSeconds = Rates.shortenSeconds(totalSeconds, speedPercentFixed);
         long finishAt = now + totalSeconds * 1000L;
-        queue.put(unitId, new TrainingTask(unitId, count, now, finishAt, totalSeconds, totalSeconds));
+        queue.put(unitId, new TrainingTask(unitId, count, now, finishAt, totalSeconds, totalSeconds,
+                repositoryVersion >= 0L ? repositoryVersion : null));
         return finishAt;
     }
 
@@ -377,19 +421,21 @@ public final class ArmyState {
      * @return 本次完成的兵种 id 列表，顺序与入队顺序一致
      */
     public java.util.List<String> collectFinished(long now) {
-        java.util.List<String> finished = new java.util.ArrayList<>();
-        java.util.List<String> due = new java.util.ArrayList<>();
-        for (TrainingTask task : queue.values()) {
-            if (task.finishAt() <= now) {
-                due.add(task.unitId());
-            }
-        }
-        for (String unitId : due) {
-            TrainingTask task = queue.remove(unitId);
-            troops.merge(unitId, task.count(), Long::sum);
-            finished.add(unitId);
+        List<String> finished = new java.util.ArrayList<>();
+        for (TrainingTask task : collectFinishedTasks(now)) {
+            finished.add(task.unitId());
         }
         return finished;
+    }
+
+    /** 保留完成批次的数量和原求助编号，便于提交成功后推进任务、精确撤回。 */
+    public List<TrainingTask> collectFinishedTasks(long now) {
+        List<TrainingTask> due = queue.values().stream().filter(task -> task.finishAt() <= now).toList();
+        for (TrainingTask task : due) {
+            queue.remove(task.unitId());
+            troops.merge(task.unitId(), task.count(), Long::sum);
+        }
+        return due;
     }
 
     /**
@@ -446,6 +492,31 @@ public final class ArmyState {
         return speedUp(unitId, Math.max(1L, seconds), now);
     }
 
+    /** 账本中的累计比例包含本次授予。返回本批训练实际提前的毫秒数。 */
+    public long applyTrainingHelpMillis(String unitId, long grantedFixed, long totalFixed, long now) {
+        TrainingTask task = queue.get(unitId);
+        if (task == null || task.remainingSeconds(now) <= 0L) {
+            return 0L;
+        }
+        long reduced = Math.min(task.finishAt() - now, helpMillis(task.originalSeconds(), grantedFixed, totalFixed));
+        if (reduced > 0L) {
+            queue.put(unitId, task.withFinishAt(task.finishAt() - reduced));
+        }
+        return reduced;
+    }
+
+    // 整秒取整只对账本累计值做一次，取前后之差，不把道具加速和自然流逝算入互助。
+    // 单次不足一秒时保留毫秒精度，60 秒的 50 次 1% 帮助每次减 600 毫秒。
+    private static long helpMillis(long originalSeconds, long grantedFixed, long totalFixed) {
+        long duration = FixedPoint.of(originalSeconds);
+        if (FixedPoint.mul(duration, grantedFixed) < FixedPoint.ONE) {
+            return FixedPoint.mul(Math.multiplyExact(originalSeconds, 1000L), grantedFixed);
+        }
+        long before = FixedPoint.round(FixedPoint.mul(duration, totalFixed - grantedFixed));
+        long after = FixedPoint.round(FixedPoint.mul(duration, totalFixed));
+        return Math.multiplyExact(after - before, 1000L);
+    }
+
     /**
      * 取消一批训练。
      *
@@ -488,7 +559,7 @@ public final class ArmyState {
         if (hospitalCapacity < 0L) {
             throw new IllegalArgumentException("医院容量不得为负：" + hospitalCapacity);
         }
-        long room = hospitalCapacity - totalWounded();
+        long room = availableHospitalBeds(hospitalCapacity);
         long overflowDead = 0L;
         // 按传入顺序收容：顺序即战斗结算的兵种顺序，
         // 用 LinkedHashMap 而不是 HashMap 才能让「谁被挤死了」可复现
@@ -511,7 +582,7 @@ public final class ArmyState {
     }
 
     /**
-     * 开始治疗全部伤兵。
+     * 开始治疗此刻的全部伤兵。
      *
      * @param totalSeconds 治疗总时长 = 伤兵数 × TREAT_TIME_PER_WOUNDED，由调用方算好传入
      * @param cost         治疗资源消耗（由调用方按 unit 表训练消耗 × TREAT_COST_RATIO 算好），
@@ -530,10 +601,14 @@ public final class ArmyState {
         if (totalSeconds <= 0L) {
             throw new IllegalArgumentException("治疗时长必须为正，实际=" + totalSeconds);
         }
+        long finish = Math.addExact(now, Math.multiplyExact(totalSeconds, 1000L));
+        TreatmentBatch batch = new TreatmentBatch(finish, wounded,
+                repositoryVersion >= 0L ? repositoryVersion : null);
+        treatCost = cost == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(cost));
+        treatmentBatch = batch;
         treatTotalSeconds = totalSeconds;
         treatOriginalSeconds = totalSeconds;
-        treatFinishAt = now + totalSeconds * 1000L;
-        treatCost = cost == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(cost));
+        treatFinishAt = finish;
         return treatFinishAt;
     }
 
@@ -572,6 +647,16 @@ public final class ArmyState {
         return speedUpTreatment(Math.max(1L, seconds), now);
     }
 
+    /** 与训练按同一账本口径提前治疗截止时间，返回实际提前的毫秒数。 */
+    public long applyTreatmentHelpMillis(long grantedFixed, long totalFixed, long now) {
+        if (treatFinishAt == null || treatRemainingSeconds(now) <= 0L) {
+            return 0L;
+        }
+        long reduced = Math.min(treatFinishAt - now, helpMillis(treatOriginalSeconds, grantedFixed, totalFixed));
+        treatFinishAt -= reduced;
+        return reduced;
+    }
+
     /**
      * 收割已完成的治疗：伤兵归队。
      *
@@ -585,15 +670,21 @@ public final class ArmyState {
         if (treatFinishAt == null || treatFinishAt > now) {
             return Map.of();
         }
-        Map<String, Long> returned = new LinkedHashMap<>(wounded);
-        for (Map.Entry<String, Long> entry : returned.entrySet()) {
-            troops.merge(entry.getKey(), entry.getValue(), Long::sum);
-        }
-        wounded.clear();
-        treatFinishAt = null;
-        treatTotalSeconds = 0L;
-        treatOriginalSeconds = 0L;
-        treatCost = Map.of();
+        Map<String, Long> returned = new LinkedHashMap<>(treatmentBatch.units());
+        // 先算完再一起归队。任何兵种数量溢出时，剩余床位和本批治疗均可原样恢复。
+        Map<String, Long> after = new LinkedHashMap<>();
+        returned.forEach((unit, count) -> after.put(unit, Math.addExact(countOf(unit), count)));
+        returned.forEach((unit, count) -> {
+            long remaining = wounded.get(unit) - count;
+            if (remaining == 0L) {
+                wounded.remove(unit);
+            } else {
+                wounded.put(unit, remaining);
+            }
+        });
+        troops.putAll(after);
+        collectedTreatmentId = treatmentId();
+        clearTreatment();
         return returned;
     }
 
@@ -608,11 +699,16 @@ public final class ArmyState {
                     com.ironoath.common.ErrorCode.PARAM_INVALID, "当前没有在治疗，无法取消");
         }
         Map<String, Long> cost = treatCost;
+        clearTreatment();
+        return cost;
+    }
+
+    private void clearTreatment() {
+        treatmentBatch = null;
         treatFinishAt = null;
         treatTotalSeconds = 0L;
         treatOriginalSeconds = 0L;
         treatCost = Map.of();
-        return cost;
     }
 
     // ---------- 直接改兵力（战斗结算、掠夺、补偿） ----------
@@ -698,7 +794,10 @@ public final class ArmyState {
                 wounded.put(k, v);
             }
         });
+        // 旧格式没有治疗批次。首次恢复时只接受当时在院的正数伤兵，随后新增的伤兵另计。
+        collectedTreatmentId = null;
         treatFinishAt = restoredTreatFinishAt;
+        treatmentBatch = treatFinishAt == null ? null : new TreatmentBatch(treatFinishAt, wounded, null);
         treatTotalSeconds = restoredTreatTotalSeconds;
         treatOriginalSeconds = restoredTreatOriginalSeconds;
         treatCost = Collections.unmodifiableMap(costCopy);
@@ -719,7 +818,8 @@ public final class ArmyState {
     public record Snapshot(Map<String, Long> troops, List<TrainingTask> queue, Map<String, Long> wounded,
                            Long treatFinishAt, long treatTotalSeconds, long treatOriginalSeconds,
                            Map<String, Long> treatCost, int extraSlots, AutoTrainPolicy autoTrain,
-                           List<String> rallyRefunds,Map<String,StrategicWoundReceipt> strategicWounds) {
+                           List<String> rallyRefunds, Map<String, StrategicWoundReceipt> strategicWounds,
+                           TreatmentBatch treatmentBatch) {
 
         public Snapshot {
             // Keep the existing null shape and iteration order, while detaching
@@ -732,7 +832,27 @@ public final class ArmyState {
             // 不该因为一次读档就开始花钱
             autoTrain = autoTrain == null ? AutoTrainPolicy.off() : autoTrain;
             rallyRefunds = rallyRefunds == null ? List.of() : List.copyOf(rallyRefunds);
-            strategicWounds=freezeStrategicWounds(strategicWounds);
+            strategicWounds = freezeStrategicWounds(strategicWounds);
+            if (treatmentBatch != null) {
+                if (treatFinishAt == null || treatFinishAt > treatmentBatch.originalFinishAt() || wounded == null) {
+                    throw new IllegalArgumentException("治疗批次与治疗状态不一致");
+                }
+                for (var entry : treatmentBatch.units().entrySet()) {
+                    Long present = wounded.get(entry.getKey());
+                    if (present == null || present < entry.getValue()) {
+                        throw new IllegalArgumentException("治疗人数超过对应兵种的在院人数");
+                    }
+                }
+            }
+        }
+
+        /** 旧存档尚未单独记录付费治疗批次。 */
+        public Snapshot(Map<String, Long> troops, List<TrainingTask> queue, Map<String, Long> wounded,
+                        Long treatFinishAt, long treatTotalSeconds, long treatOriginalSeconds,
+                        Map<String, Long> treatCost, int extraSlots, AutoTrainPolicy autoTrain,
+                        List<String> rallyRefunds, Map<String, StrategicWoundReceipt> strategicWounds) {
+            this(troops, queue, wounded, treatFinishAt, treatTotalSeconds, treatOriginalSeconds,
+                    treatCost, extraSlots, autoTrain, rallyRefunds, strategicWounds, null);
         }
 
         /** 旧档/旧调用形状没有战略伤兵凭据，不能因此改变原医院或兵力。 */
@@ -764,7 +884,7 @@ public final class ArmyState {
     public Snapshot snapshot() {
         return new Snapshot(troops(), List.copyOf(queue().values()), wounded(), treatFinishAt(),
                 treatTotalSeconds(), treatOriginalSeconds(), treatCost(), extraSlots(), autoTrain,
-                List.copyOf(rallyRefunds),strategicWounds);
+                List.copyOf(rallyRefunds), strategicWounds, treatmentBatch);
     }
 
     /** 由快照重建。写入语义完全交给 {@link #restore} —— 那里已有"入参可能是内部视图"的防护。 */
@@ -781,6 +901,9 @@ public final class ArmyState {
                 snapshot.treatTotalSeconds(), snapshot.treatOriginalSeconds(),
                 snapshot.treatCost(), snapshot.extraSlots());
         // 策略单独设：restore 的签名是四个调用点共用的（测试直接用），不为一个新字段去动它
+        if (snapshot.treatmentBatch() != null) {
+            state.treatmentBatch = snapshot.treatmentBatch();
+        }
         state.setAutoTrain(snapshot.autoTrain());
         state.rallyRefunds.addAll(snapshot.rallyRefunds());
         state.strategicWounds.putAll(snapshot.strategicWounds());
@@ -802,11 +925,17 @@ public final class ArmyState {
     /**
      * 一批训练任务。
      *
+     * @param startVersion 开训时的仓库版本，区分原定完成时间相同的两批训练。旧档为空。
      * @param originalSeconds 原始总时长，加速不会改变它 —— 帮助加速的百分比必须以原始时长为基数，
      *                        否则减少量会逐次复利缩水（与城建的 upgradeOriginalSeconds 同理）
      */
     public record TrainingTask(String unitId, long count, long startedAt,
-                               long finishAt, long totalSeconds, long originalSeconds) {
+                               long finishAt, long totalSeconds, long originalSeconds, Long startVersion) {
+
+        public TrainingTask(String unitId, long count, long startedAt,
+                            long finishAt, long totalSeconds, long originalSeconds) {
+            this(unitId, count, startedAt, finishAt, totalSeconds, originalSeconds, null);
+        }
 
         public TrainingTask {
             requireText(unitId, "unitId");
@@ -845,7 +974,8 @@ public final class ArmyState {
         }
 
         public TrainingTask withFinishAt(long newFinishAt) {
-            return new TrainingTask(unitId, count, startedAt, newFinishAt, totalSeconds, originalSeconds);
+            return new TrainingTask(unitId, count, startedAt, newFinishAt, totalSeconds, originalSeconds,
+                    startVersion);
         }
     }
 }

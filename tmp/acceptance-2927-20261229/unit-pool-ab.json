@@ -1,0 +1,141 @@
+{
+  "at": "2026-12-29T06:26:11+08:00",
+  "owner": "01a2beb8-5dd4-7762-be89-aab0e32a9708",
+  "parent": "c1c0d058d3442195ad42bd7b945a74a1dfe4b4e6",
+  "branch": "codex/actionable-main-20261205",
+  "scope": "Isolated loopback memory, synthetic users, local only",
+  "summary": "普通1倍新号预热后正常组与禁用组各6轮。第六轮累计获取均126次，真实工厂计数分别0与126。逐步核对可见内容、几何与接口行为一致，输入冻结且清理完成。",
+  "limits": "仅部队行池构造与行为对照。未推断堆内存、垃圾回收或帧率收益，其他六个行池另验。",
+  "source": {
+    "baseline": "922559475d2a99ddc592a4f6e89e301d8b4e6318",
+    "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+    "jar": "fb82f80b5b32502c68214f5699855b27c6a1076e4a497b6fc0f1cfbf7d55606a",
+    "inputs": "ac931e52ab22eb00cc05dbcca39dfc24718663e39df124388d9b5688a734e643",
+    "batch": "4f5d5b147af23eee1eb26ce45caa1676c009ca304f12603550bc3a721c149fb4"
+  },
+  "original": [
+    "PREREQ verify-node-pool-ab-runtime.mjs (BACKEND_ORIGIN, port 37695)"
+  ],
+  "results": [
+    {
+      "folder": "client/temp/qa-01a2beb8/2927/pool-01",
+      "probe": "verify-node-pool-ab-runtime.mjs",
+      "source": "2ca0308c48bbec9f9f1cfbaf8a82f5d16e7b0f301ff58883169bb48a1a8d78eb",
+      "city": 1,
+      "speed": 1,
+      "start": "2026-12-29T06:19:38+08:00",
+      "end": "2026-12-29T06:19:48+08:00",
+      "exit": 0,
+      "probeLog": "b07314552282ff413ad4cd6aa926db0a03b2b22f04388811277f6291e56e872f",
+      "evidence": {
+        "disabled-cycle-1.png": "d0f331ddb3cab20a9763c4dac16f2e851adbe94922b801b8523b5be62067b200",
+        "disabled-cycle-6.png": "d0f331ddb3cab20a9763c4dac16f2e851adbe94922b801b8523b5be62067b200",
+        "node-pool-ab.json": "48beb0d750fb07634e6dde5c1e0807030d83d41d7212acf81a83e42774229121",
+        "normal-cycle-1.png": "d0f331ddb3cab20a9763c4dac16f2e851adbe94922b801b8523b5be62067b200",
+        "normal-cycle-6.png": "d0f331ddb3cab20a9763c4dac16f2e851adbe94922b801b8523b5be62067b200"
+      },
+      "config": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "ports": [
+        39706,
+        39707
+      ],
+      "released": [
+        true,
+        true
+      ]
+    }
+  ],
+  "review": {
+    "cycles": [
+      "normal cycle=1 created=6 realFactory=0 acquires=51 idle=3",
+      "normal cycle=2 created=6 realFactory=0 acquires=66 idle=3",
+      "normal cycle=3 created=6 realFactory=0 acquires=81 idle=3",
+      "normal cycle=4 created=6 realFactory=0 acquires=96 idle=3",
+      "normal cycle=5 created=6 realFactory=0 acquires=111 idle=3",
+      "normal cycle=6 created=6 realFactory=0 acquires=126 idle=3",
+      "disabled cycle=1 created=54 realFactory=48 acquires=48 idle=0",
+      "disabled cycle=2 created=69 realFactory=63 acquires=63 idle=0",
+      "disabled cycle=3 created=84 realFactory=78 acquires=78 idle=0",
+      "disabled cycle=4 created=99 realFactory=93 acquires=93 idle=0",
+      "disabled cycle=5 created=117 realFactory=111 acquires=111 idle=0",
+      "disabled cycle=6 created=132 realFactory=126 acquires=126 idle=0"
+    ],
+    "verdict": {
+      "pass": true,
+      "checks": [
+        {
+          "name": "两组真实面板且重复次数充分",
+          "pass": true
+        },
+        {
+          "name": "冻结产物/JAR/配置未在运行中改变",
+          "pass": true
+        },
+        {
+          "name": "同一 UID、真实军队响应及生产池实现",
+          "pass": true
+        },
+        {
+          "name": "生产页签清单相同且非空",
+          "pass": true
+        },
+        {
+          "name": "normal 所有真实点击生效且显示非空",
+          "pass": true
+        },
+        {
+          "name": "normal 计数真实且结构完整",
+          "pass": true
+        },
+        {
+          "name": "normal 无脚本/错误响应/越界后端",
+          "pass": true
+        },
+        {
+          "name": "normal 页签未产生业务 API 副作用",
+          "pass": true
+        },
+        {
+          "name": "normal patch/绑定/节点/页面均清理",
+          "pass": true
+        },
+        {
+          "name": "disabled 所有真实点击生效且显示非空",
+          "pass": true
+        },
+        {
+          "name": "disabled 计数真实且结构完整",
+          "pass": true
+        },
+        {
+          "name": "disabled 无脚本/错误响应/越界后端",
+          "pass": true
+        },
+        {
+          "name": "disabled 页签未产生业务 API 副作用",
+          "pass": true
+        },
+        {
+          "name": "disabled patch/绑定/节点/页面均清理",
+          "pass": true
+        },
+        {
+          "name": "normal 预热后真实构造收敛而 acquire/复用继续",
+          "pass": true
+        },
+        {
+          "name": "disabled 每轮均真实构造且没有复用/空闲/悬空绑定",
+          "pass": true
+        },
+        {
+          "name": "每次相同 pointer 动作后的可见内容/几何/API 行为一致",
+          "pass": true
+        },
+        {
+          "name": "未把构造复用证据冒称 heap/GC 因果收益",
+          "pass": true
+        }
+      ]
+    }
+  }
+}

@@ -146,7 +146,7 @@ public class HeroStatsService {
      */
     public long[] equipSetBonuses(EquipLedger equips, Lineup lineup, HeroRoster roster) {
         Map<String, Integer> pieces = new LinkedHashMap<>();
-        for (String heroId : lineup.members()) {
+        for (String heroId : lineup.activeMembers()) {
             HeroInstance instance = roster.hero(heroId);
             for (String slotValue : instance.equips().values()) {
                 EquipLedger.Resolved resolved = equips.resolve(slotValue);
@@ -198,13 +198,11 @@ public class HeroStatsService {
 
     /** 一套编队的完整加成与统帅值。 */
     public HeroCalculator.TeamBonus teamBonus(EquipLedger equips, Lineup lineup, HeroRoster roster) {
-        HeroAttrs main = null;
-        List<HeroAttrs> subs = new ArrayList<>();
-        if (lineup.isFormed()) {
-            // 不再自己写 lineup.main() != null —— "算不算成形"这条规则住在 Lineup.isFormed() 里，
-            // 定义哪天收紧（例如要求副将也到位），这里跟着走而不是按旧口径静默算加成
-            main = finalAttrs(equips, roster.hero(lineup.main()));
+        if (!lineup.isFormed()) {
+            return HeroCalculator.teamBonus(null, List.of(), 0L, 0L, 0L, 0, rules());
         }
+        HeroAttrs main = finalAttrs(equips, roster.hero(lineup.main()));
+        List<HeroAttrs> subs = new ArrayList<>();
         for (String subId : lineup.subs()) {
             subs.add(subId == null ? null : finalAttrs(equips, roster.hero(subId)));
         }

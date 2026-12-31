@@ -1,0 +1,347 @@
+{
+  "issue": 2912,
+  "title": "B16 崩溃分段与公告热更响应预算",
+  "parent": "dbfe7012e2eb5b829bdf3641103313918a4fbb2f",
+  "owner": "01a2b8e1-4b82-7b33-8070-e2391f58d7b7",
+  "turn": "01a2b8e1-4c4a-7533-b21c-a82533921248",
+  "time": "2026-12-28T03:37:07+08:00",
+  "production": [
+    "OpsController → OpsAppService → ResultBodyAdvice → CrashResponseBudget",
+    "NoticeService 初载及 ConfigRegistry 热更前校验",
+    "tools/verify-devtools-runtime.mjs"
+  ],
+  "sources": {
+    "CC开发全流程.md": "d722e7db9cdab4386b4fbf281a0a6b0e764b6959365657c3840aab2c13d72d83",
+    "client/assets/scripts/net/generated/OpsProtocol.ts": "76e67526477d91ca30dea13e205cd76b616bc7482b1ab5e5cba059b76d3c6ced",
+    "contract/proto/ops.schema.json": "c55a16c1b42623c850096baab0225a3596490af0b8cf1c332a19aaa34f75ab4a",
+    "scripts/check.sh": "a692f40ec72e96b1c58d28c093a7f2bdedbbcc38908bb1c95dfbc4257cd01555",
+    "scripts/test-verify-devtools-runtime.mjs": "9cd14a21d8ebf922955765077b774cd1cac256b903d822467a676b391ab70ffe",
+    "server/game-web/src/main/java/com/ironoath/web/controller/OpsController.java": "30b37cb20a0ed7b175be61f395cee2039840116d787c762cda693bd3be95e349",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/CrashDetailResp.java": "a460a90839b7097410d0b0e626c80c26d8391a8f449996f951130edf2d22a83c",
+    "server/game-web/src/main/java/com/ironoath/web/dto/generated/CrashListItem.java": "9a2e83f63397aa9ba92dce79dd75a645fe16930f33fb4862aeae4045902a0bfc",
+    "server/game-web/src/main/java/com/ironoath/web/service/OpsAppService.java": "c1ef24e0f2ae8dc4a2a98f805c3193991fce3f31d03ea139547b3e10227814d7",
+    "server/game-web/src/main/java/com/ironoath/web/web/CrashResponseBudget.java": "e7323913ea0282daa68676d1afbb6e73d4eb59ba99ddff11a97a8f0d7d00d8cc",
+    "server/game-web/src/main/java/com/ironoath/web/web/ResultBodyAdvice.java": "e7f07ea912268d6b556bf3e3db5f21cf53579d1fcac43a793d1505f84c1145c0",
+    "server/game-web/src/test/java/com/ironoath/web/CityUpgradePublicMessageTest.java": "7841fe038fa95a310fdb54670f99c40b1ac7563a9c3159600f55b3e236dc3cc7",
+    "server/game-web/src/test/java/com/ironoath/web/OpsEndpointTest.java": "5f1be9f21d5f54bb92b0d3c6dbe9c5aee1665c808dfe1f90ba693ddf03132e08",
+    "server/game-web/src/test/java/com/ironoath/web/PerfPayloadBudgetHttpTest.java": "83bc530f8fefda729973914f2e4ae9ad593b7a21823a126b565b3c32aa192804",
+    "tools/verify-devtools-runtime.mjs": "d3f3e67ee0a73ca4cc082721f2e5c242f89e9289b47b47a8c69daa76a997472e",
+    "数据看板需求.md": "9a24f5deac4b0c5101a26cd848d3c802937e76772079b7a5f6d5fd8279ecc606",
+    "server/game-web/src/test/java/com/ironoath/web/NoticeAndHotUpdateEndpointTest.java": "5adb39308720bca91cd327fe995bdb6d8b4dd57005e635842929cc8ba0e34091",
+    "server/game-web/src/main/java/com/ironoath/web/filter/TraceIdFilter.java": "42e32cb2096b45aa61624ce4b010d5bb13a71ed7ea2f1e8b3e965707901931ee",
+    "server/game-web/src/main/java/com/ironoath/web/notice/NoticeService.java": "6c7c89669f192c544a57d940b8dfd302f904ed84620dd45ee2e5e54414b250f6"
+  },
+  "independent": {
+    "client/temp/qa-01a2b380/b16-limit/bundle/B16-budget.patch": "c9854ecaf942b37f050a0d9ae2c01d728aaeb452d55ad1156236a1da00b99371",
+    "client/temp/qa-01a2b528/B16-notice.patch": "50528690624c74615b8a305464af512de7012212ad39d9c8b2f870cdfcc46e32",
+    "client/temp/qa-01a2b380/b16-limit/bundle/acceptance.json": "7a37f2c3cab8b25f164fc1996482f007459ac5f163fe8e2d9144a42983e98e45",
+    "client/temp/qa-01a2b528/acceptance.json": "a93d2fc75e7bab20385e1ca1c6ba07270685afe0b534ae85aa892e4ddfa2f023",
+    "client/temp/qa-01a2b528/historical-readback.json": "21655635bfcfa6cb416b508a643c76c6df99c14c249ed59555cbe47779a67e73",
+    "client/temp/qa-01a2b15b/b16-missing/server-coverage.json": "b4ba8d7d0d6eaf9175ae11215944033553176437fe82f81d3af59014c30b8807"
+  },
+  "integration": {
+    "path": "client/temp/qa-01a2b8e1/2912/green",
+    "base": "73213521eec0ef2237576027f0dba916e5789d351fa463cd219113825372d4f2",
+    "prod": 1059,
+    "unchanged": 1019,
+    "verifiedClasses": 1604,
+    "input": "ae0a252b128210e13b0e9dfd12ebd0f56f1a97e9f960fe048eb2560838d63d89",
+    "result": {
+      "exit": 0,
+      "log": "78baac59d33305e82614d67d9d19b7c5e4334da3c9b10fd178dae1cfd3d249be",
+      "time": "2026-12-28T03:28:33+08:00",
+      "summary": [
+        "[        67 tests found           ]",
+        "[         0 tests skipped         ]",
+        "[        67 tests started         ]",
+        "[         0 tests aborted         ]",
+        "[        67 tests successful      ]",
+        "[         0 tests failed          ]"
+      ]
+    },
+    "selected": [
+      "com.ironoath.web.OpsEndpointTest",
+      "com.ironoath.web.CityUpgradePublicMessageTest",
+      "com.ironoath.web.PerfBudgetTest",
+      "com.ironoath.web.PerfPayloadBudgetHttpTest",
+      "com.ironoath.web.NoticeAndHotUpdateEndpointTest"
+    ],
+    "mongo": null
+  },
+  "summary": "索引保留行数，详情以 UTF-16 偏移续读。同一内存后端公告上界 20480 B 通过，20481 B 拒绝，列表、整表、清单读回一致。仅 IDE 帧判 0，次页出现产品帧正确报 1。Java 67 过，Node 11 过，均零跳过，离线重生成与同步通过。",
+  "remaining": "本机合成数据。普通接口跨版成功 176/177 路径、177/178 操作，支付回调另验。客户端跨版 150/150，同版 52/150，#6 仍黄。全门、真机、七日与生产未验。",
+  "localGates": {
+    "gen": {
+      "exit": 1,
+      "log": "ba7e5994b9a240e59203f403ffe87507eca308f065a3142a0909708ed92e25ca"
+    },
+    "gen2": {
+      "exit": 1,
+      "log": "c94960c726ed8371dd1276f16f207aa8da4412fa5ea3b6a53ae48e166e0593ac"
+    },
+    "gen3": {
+      "exit": 0,
+      "log": "220b9f15f654cb2c71990d0fed913babce90b452e7591093fa57935ba39ce888"
+    },
+    "sync": {
+      "exit": 0,
+      "log": "49fdc502ded4cbf9fbaf9ecb32ed2d3c19ca98cff5b96408451446ca4f6459a7"
+    },
+    "defs": {
+      "exit": 0,
+      "log": "3d91473f3ab041a3f982e3d0f902e8dc705fbebc87b1e7854c6d665261546640"
+    },
+    "paths": {
+      "exit": 0,
+      "log": "539f150763a6dfe24b2d8a5ff57f22f093611bff95cd0f1411a80836e00a6e42"
+    },
+    "node": {
+      "exit": 0,
+      "log": "ba0a41cc00110f97cad2fadb61be33e73c64221bb38e9fa80cb10ceeb7d2d3a7"
+    },
+    "joint-client": {
+      "exit": 0,
+      "log": "210baeeab42cf9b24efc677ba1492a77c1c5aec997fb9bdfc0ef034fa0ecb700"
+    }
+  },
+  "localRegen": {
+    "inputs": "24e135fb46e24c3701eb459f6e0be0686f7ed34c7093f2fea90532f949e0f7c3",
+    "count": 628,
+    "firstErrors": [
+      "classworlds 1.1-alpha-2",
+      "assertj-core 3.25.3, byte-buddy 1.14.13"
+    ],
+    "resolution": "local offline dependency copies"
+  },
+  "http": {
+    "path": "client/temp/qa-01a2b8e1/2912/joint-http",
+    "sha": "fa47170aea84f26e6a5163ee7da5bfce70ea688681e5a5b5180658700e24056d",
+    "driver": "f2a69fa2dbac85c9ce555144973c6c1ad06a5b87f4a3bf394e795dd89a721def",
+    "pid": 84544,
+    "port": 54588,
+    "closed": true,
+    "ownerStoppedExit": 1,
+    "noticeRequests": 20,
+    "noticeRejected": [
+      {
+        "index": 5,
+        "path": "/ops/config/reload?actor=local-notice-qa",
+        "method": "POST",
+        "requestBytes": 2,
+        "http": 500,
+        "code": 1005,
+        "bytes": 328,
+        "traceMatched": true,
+        "endpoint": "/notice/list",
+        "upperBytes": 22874,
+        "limit": 20480,
+        "case": "original-overflow",
+        "notice": "d190867d8bd5e3de9090c15d7e4cb1f96739b73d597f991df4979687b3369b56",
+        "globalConfig": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7"
+      },
+      {
+        "index": 17,
+        "path": "/ops/config/reload?actor=local-notice-qa",
+        "method": "POST",
+        "requestBytes": 2,
+        "http": 500,
+        "code": 1005,
+        "bytes": 329,
+        "traceMatched": true,
+        "endpoint": "/config/table",
+        "upperBytes": 20481,
+        "limit": 20480,
+        "case": "one-byte-over",
+        "notice": "70330dfb8bdc2cd07e1e9c5bcc7c3a19572be6d758bca876e887997907ddc3a5",
+        "globalConfig": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7"
+      }
+    ],
+    "snapshots": [
+      {
+        "case": "initial",
+        "view": "0b42cc54ead9bcee84c7eada88271ce7f6b25ed6d764e4d3c5dd39e4ef968497",
+        "rows": 0,
+        "live": 0,
+        "listBytes": 272,
+        "tableBytes": 342,
+        "tableBound": 605,
+        "manifestBytes": 357
+      },
+      {
+        "case": "original-rejected",
+        "view": "0b42cc54ead9bcee84c7eada88271ce7f6b25ed6d764e4d3c5dd39e4ef968497",
+        "rows": 0,
+        "live": 0,
+        "listBytes": 272,
+        "tableBytes": 342,
+        "tableBound": 605,
+        "manifestBytes": 357
+      },
+      {
+        "case": "good",
+        "view": "6621dc6cf4ccbe9edd40709a794a7594f7b38daa9e7f13479df773c729029284",
+        "rows": 20,
+        "live": 20,
+        "listBytes": 16655,
+        "tableBytes": 17532,
+        "tableBound": 17795,
+        "manifestBytes": 357
+      },
+      {
+        "case": "exact-limit",
+        "view": "e379894a9fe5dca3ba2157676995295119861bb0a2d614d4e9bbb530f5489d3d",
+        "rows": 20,
+        "live": 20,
+        "listBytes": 19340,
+        "tableBytes": 20217,
+        "tableBound": 20480,
+        "manifestBytes": 357
+      },
+      {
+        "case": "one-byte-rejected",
+        "view": "e379894a9fe5dca3ba2157676995295119861bb0a2d614d4e9bbb530f5489d3d",
+        "rows": 20,
+        "live": 20,
+        "listBytes": 19340,
+        "tableBytes": 20217,
+        "tableBound": 20480,
+        "manifestBytes": 357
+      }
+    ],
+    "crashRequests": 11,
+    "events": [
+      {
+        "event": "time",
+        "data": {
+          "speed": 1,
+          "measured": 0.9990566037735849
+        }
+      },
+      {
+        "event": "step",
+        "data": {
+          "idx": 1,
+          "sha": "d3db938187f74d11b60ba79281d5060c3b279facf6bbfdf12f6480486f6f2503",
+          "count": 3
+        }
+      },
+      {
+        "event": "boot-fixture",
+        "data": {
+          "size": 10,
+          "clientVersion": "dev-local-fixture",
+          "realWechat": false
+        }
+      },
+      {
+        "event": "fixture-stack",
+        "data": {
+          "ide": true,
+          "bytes": 19016,
+          "pages": [
+            20479,
+            2730
+          ],
+          "cut": 5677,
+          "chars": 6000,
+          "tailAt": 5974
+        }
+      },
+      {
+        "event": "verdict",
+        "data": {
+          "label": "one-fixed",
+          "sha256": "d3f3e67ee0a73ca4cc082721f2e5c242f89e9289b47b47a8c69daa76a997472e",
+          "exit": 0,
+          "verdict": 0,
+          "rows": 7,
+          "pages": [
+            20479,
+            2730
+          ],
+          "complete": true,
+          "metrics": "40aabf2cea25ed71a42d249af1834eeafd6d505eacc0317240b13a361226a02d",
+          "log": "fe0389ce2b4ed92550b21b4c572739650c3c82af04cb4ffda9666730119ed8e2"
+        }
+      },
+      {
+        "event": "fixture-stack",
+        "data": {
+          "ide": false,
+          "bytes": 19018,
+          "pages": [
+            20479,
+            2732
+          ],
+          "cut": 5677,
+          "chars": 6000,
+          "tailAt": 5975
+        }
+      },
+      {
+        "event": "verdict",
+        "data": {
+          "label": "two-fixed",
+          "sha256": "d3f3e67ee0a73ca4cc082721f2e5c242f89e9289b47b47a8c69daa76a997472e",
+          "exit": 1,
+          "verdict": 1,
+          "rows": 9,
+          "pages": [
+            20479,
+            2732,
+            20479,
+            2730
+          ],
+          "complete": true,
+          "metrics": "3051c5f1eef9fb2f9bc9303e7a1fe81c140963658596d8cdbceee50d3c01b5e5",
+          "log": "8f2fe7d4a3c35c77fdad5d13c04ba9824d40062b85ba9fa1fa5f330be3581cd6"
+        }
+      },
+      {
+        "event": "passed",
+        "data": {
+          "idx": 1,
+          "count": 11
+        }
+      },
+      {
+        "event": "done",
+        "data": {
+          "count": 11
+        }
+      }
+    ]
+  },
+  "historical": {
+    "responseCount": 8020,
+    "success": 7900,
+    "rejected": 120,
+    "maximum": 20480,
+    "paths": 176,
+    "operations": 177
+  },
+  "initial": [
+    {
+      "route": "/notice/list",
+      "method": "GET",
+      "status": 200,
+      "code": 0,
+      "bytes": 22515,
+      "success": true
+    },
+    {
+      "route": "/config/table",
+      "method": "GET",
+      "status": 200,
+      "code": 0,
+      "bytes": 23385,
+      "success": true
+    }
+  ],
+  "oldIndex": {
+    "index": 33589,
+    "javaFailures": 2,
+    "nodeFailures": 3,
+    "nodeFiltered": 4
+  }
+}

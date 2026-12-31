@@ -7,6 +7,8 @@ import com.ironoath.core.world.WorldGenerator;
 import com.ironoath.core.world.WorldRepository;
 import com.ironoath.web.service.WorldAppService;
 import com.ironoath.web.service.WorldTargets;
+import com.ironoath.web.store.memory.InMemoryMarchStore;
+import com.ironoath.web.store.memory.InMemoryWorldStore;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
@@ -44,6 +46,22 @@ class WorldTargetPlacementTest {
         assertThat(service.homeOf("legacy-owned-fixture")).isEqualTo(RESERVED.get(0));
         verify(store, never()).moveCity(anyString(), any());
         verify(store, never()).placeCity(anyString(), any());
+    }
+
+    @Test void concurrentFirstVisitReturnsTheWinningCity() {
+        String id = "same-player";
+        Coord home = Coord.of(11, 22);
+        var memory = new InMemoryWorldStore(new InMemoryMarchStore(32), 32);
+        when(store.cityOf(id)).thenAnswer(call -> memory.cityOf(id));
+        when(store.placeCity(eq(id), any())).thenAnswer(call -> {
+            // 另一请求在首次查询与尝试落位之间抢先成功。
+            assertThat(memory.placeCity(id, home)).isTrue();
+            return memory.placeCity(id, call.getArgument(1));
+        });
+
+        assertThat(service.homeOf(id)).isEqualTo(home);
+        verify(store).placeCity(eq(id), any());
+        verify(store, never()).saveFog(anyString(), any(), anyLong());
     }
 
     @Test void newHomeSkipsReservedSpawnCandidate() {

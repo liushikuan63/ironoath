@@ -1,0 +1,1 @@
+﻿D:\Java\nodejs\node20.13.0\node.exe D:\tmp\ironoath-release-20261205\tmp\city-art03-minview-current-20261219-run01\verify-five-types-default-960x360.mjs

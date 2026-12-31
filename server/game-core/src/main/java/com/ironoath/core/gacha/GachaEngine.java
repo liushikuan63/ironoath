@@ -57,7 +57,7 @@ public final class GachaEngine {
      *                        写死 SSR 会让新手池的 UP 永远无法兑现，而且不会报错，
      *                        只会表现为「公示说 UP，玩家却永远抽不到 UP 武将」
      * @param upShareFixed    命中 UP 档位时，结果是 UP 武将的占比（0.5 ⇒ 5000）
-     * @param upGuaranteeAfter 连续这么多次「命中 UP 档位但不是 UP 武将」之后，下一次必为 UP；
+     * @param upGuaranteeAfter 命中 UP 档位的强保阈值 n，连续 n-1 次非 UP 后下一次必为 UP；
      *                        0 表示不启用（限定池公示文案里的「连续 2 次非 UP 则第 3 次必为 UP」⇒ 3）
      */
     public record Pool(String poolId,

@@ -152,6 +152,20 @@ for (const action of ['train', 'march', 'refill'] as const) {
   })
 }
 
+for (const action of ['read', 'wear', 'takeOff', 'forge'] as const) {
+  test('装备分页：' + action + ' 退避时换号，不能以新身份重发', async () => {
+    const h = createHarness({ delay: async () => { h.net.setPlayer('next') } })
+    h.net.setPlayer('original')
+    h.http.script = [new Error('temporary disconnect'), envelope({})]
+    const outcome = action === 'read' ? await h.api.equipInstances()
+      : action === 'forge' ? await h.api.forgeEquip({ equipUid: 'e1' })
+        : await h.api.heroEquip({ heroId: 'hero_ssr_01', slot: 'WEAPON', equipUid: action === 'wear' ? 'e1' : null })
+    assert.equal(h.net.currentPlayerId, 'next')
+    assert.equal(outcome.kind, 'network')
+    assert.equal(h.http.calls.length, 1)
+  })
+}
+
 test('每个 ok 响应都喂一次 TimeSync，rtt 与 rawOffset 都用本次请求的实测值', async () => {
   const { api, http, timeSync } = createHarness()
   assert.equal(timeSync.acceptedSamples(), 0)
@@ -192,6 +206,42 @@ test('变更请求自动注入 requestId，且 NetModule 用的就是同一个�
   assert.ok((body.requestId as string).length > 0)
   assert.equal(body.stageId, 'stage_01_01')
   assert.equal(http.calls[0]?.method, 'POST')
+})
+
+for (const action of ['create', 'status'] as const) {
+  test('B16 新登录开始后停止原订单退避重试 ' + action, async () => {
+    const h = createHarness({ delay: async () => { h.api.beginSession() } })
+    h.net.setPlayer('original')
+    h.http.script = [new Error('temporary disconnect'), envelope({})]
+    const result = action === 'create'
+      ? await h.api.createPayOrder('gift_stuck_supply')
+      : await h.api.payOrderStatus('old-order')
+    assert.equal(result.kind, 'network')
+    assert.equal(h.http.calls.length, 1)
+  })
+
+  test('B16 同一登录下仍可重试订单请求 ' + action, async () => {
+    const h = createHarness()
+    h.net.setPlayer('original')
+    h.http.script = [new Error('temporary disconnect'), envelope({})]
+    const result = action === 'create'
+      ? await h.api.createPayOrder('gift_stuck_supply')
+      : await h.api.payOrderStatus('old-order')
+    assert.equal(result.kind, 'ok')
+    assert.equal(h.http.calls.length, 2)
+    assert.deepEqual(h.http.calls[0], h.http.calls[1])
+  })
+}
+
+test('B16 旧批已受理的迟到响应不再重投，也不校准新会话时钟', async () => {
+  const h = createHarness()
+  h.http.script = [envelope({ accepted: 1, failed: 0 }, 90000)]
+  const offset = h.timeSync.offsetMs()
+  const pending = h.api.trackBatch([{ name: 'pay_click', ts: 1000, params: { productId: 'gift' } }])
+  h.api.beginSession()
+  h.net.setPlayer('second')
+  assert.equal((await pending).kind, 'ok')
+  assert.equal(h.timeSync.offsetMs(), offset)
 })
 
 test('支付下单恢复显式沿用失联请求号，普通下单仍生成新号', async () => {
@@ -247,7 +297,92 @@ test('端点路径与 Controller 一致（这几条最容易写错，错了就�
   assert.equal(http.lastUrl(), 'https://game.test/resource/detail')
 
   await api.battleReports()
-  assert.equal(http.lastUrl(), 'https://game.test/battle/reports')
+  assert.equal(http.lastUrl(), 'https://game.test/battle/reports?paged=true')
+})
+
+test('战报翻页按末行双键续取，保留同刻全量和旧端无分页响应', async () => {
+  const { api, http } = createHarness()
+  const a = { reportId: 'a', createdAt: 200, expiresAt: 400 }
+  const b = { reportId: 'b', createdAt: 200, expiresAt: 400 }
+  const c = { reportId: 'c', createdAt: 100, expiresAt: 400 }
+  http.script = [
+    envelope({ reports: [a], serverNow: 300, hasMore: true }),
+    envelope({ reports: [b, c], serverNow: 301, hasMore: false }),
+    envelope({ reports: [a, b, c], serverNow: 302 }),
+  ]
+  const all = await api.battleReports()
+  assert.equal(all.kind, 'ok')
+  if (all.kind === 'ok') assert.deepEqual(all.data, { reports: [a, b, c], serverNow: 301 })
+  assert.equal(http.calls.length, 2)
+  assert.equal(http.lastUrl(), 'https://game.test/battle/reports?afterCreatedAt=200&afterReportId=a&paged=true')
+  const previous = await api.battleReports()
+  assert.equal(previous.kind, 'ok')
+  if (previous.kind === 'ok') assert.deepEqual(previous.data, { reports: [a, b, c], serverNow: 302 })
+  assert.equal(http.calls.length, 3)
+})
+
+test('战报翻页第二页拒绝或换号，丢弃首屏且不跨账号重试', async () => {
+  const first = envelope({ reports: [{ reportId: 'a', createdAt: 200, expiresAt: 400 }], serverNow: 300, hasMore: true })
+  const h = createHarness()
+  h.http.script = [first, envelope(null, 301, 1001, '请求参数不合法')]
+  assert.equal((await h.api.battleReports()).kind, 'biz')
+  const switched = createHarness({ delay: async () => { switched.api.beginSession() } })
+  switched.http.script = [first, new Error('连接中断'), envelope({ reports: [], serverNow: 302 })]
+  assert.equal((await switched.api.battleReports()).kind, 'network')
+  assert.equal(switched.http.calls.length, 2)
+})
+
+test('战报翻页拒绝空续页、重复和倒退，允许末页恰好过期', async () => {
+  const a = { reportId: 'b', createdAt: 200, expiresAt: 400 }
+  for (const rows of [[], [a], [{ ...a, reportId: 'a' }], [{ ...a, createdAt: 201 }]]) {
+    const { api, http } = createHarness()
+    http.script = [envelope({ reports: [a], serverNow: 300, hasMore: true }),
+      envelope({ reports: rows, serverNow: 301, hasMore: true }), envelope(null, 302, 1001)]
+    assert.equal((await api.battleReports()).kind, 'network')
+    assert.equal(http.calls.length, 2)
+  }
+  const { api, http } = createHarness()
+  http.script = [envelope({ reports: [a], serverNow: 300, hasMore: true }),
+    envelope({ reports: [], serverNow: 301, hasMore: false })]
+  const result = await api.battleReports()
+  assert.equal(result.kind, 'ok')
+  if (result.kind === 'ok') assert.deepEqual(result.data.reports, [a])
+})
+
+test('战报翻页在末页按服务端时间剔除前页到期项，锚点仍用原始末行', async () => {
+  const active = { reportId: 'a', createdAt: 200, expiresAt: 302 }
+  const edge = { reportId: 'b', createdAt: 200, expiresAt: 301 }
+  for (const rows of [[active, edge], [edge]]) {
+    const { api, http } = createHarness()
+    http.script = [
+      envelope({ reports: rows, serverNow: 300, hasMore: true }),
+      envelope({ reports: [], serverNow: 301, hasMore: false }),
+    ]
+    const result = await api.battleReports()
+    assert.equal(http.lastUrl(), 'https://game.test/battle/reports?afterCreatedAt=200&afterReportId=b&paged=true')
+    assert.equal(result.kind, 'ok')
+    if (result.kind === 'ok') {
+      assert.deepEqual(result.data, { reports: rows.length === 2 ? [active] : [], serverNow: 301 })
+    }
+  }
+})
+
+test('战报翻页拒绝后页混入旧服全表、跨时间重复编号和非法行', async () => {
+  const a = { reportId: 'a', createdAt: 200, expiresAt: 400 }
+  for (const next of [
+    { reports: [a], serverNow: 302 },
+    { reports: [{ ...a, createdAt: 100 }], serverNow: 302, hasMore: false },
+    { reports: [{ reportId: ' ', createdAt: 100, expiresAt: 400 }], serverNow: 302, hasMore: false },
+    { reports: [{ reportId: 'b', createdAt: 100 }], serverNow: 302, hasMore: false },
+    { reports: [], serverNow: null, hasMore: false },
+    { reports: [{ reportId: 'b', createdAt: -1 }], serverNow: 302, hasMore: false },
+    { reports: [], serverNow: 302, hasMore: 'false' },
+  ]) {
+    const { api, http } = createHarness()
+    http.script = [envelope({ reports: [a], serverNow: 300, hasMore: true }), envelope(next)]
+    assert.equal((await api.battleReports()).kind, 'network')
+    assert.equal(http.calls.length, 2)
+  }
 })
 
 test('加速类道具的目标 id 走 /item/use；开箱走 /item/openBatch', async () => {
@@ -572,4 +707,139 @@ test('变更请求默认不入离线队列：断网时如实失败，而不是�
   assert.equal(outcome.kind, 'network')
   assert.equal(outcome.queued, false,
     '抽卡会扣资源：三小时前点的那一次在网络恢复后悄悄执行，玩家看到的是「钻石少了但不记得抽过」')
+})
+
+test('B25 repeat RED late marches cannot feed or calibrate a reentered world', async () => {
+  const h = createHarness()
+  const empty = { marches: [], home: { x: 48, y: 48 }, maxConcurrent: 3,
+    ...LAYOUT, serverNow: 5_000 }
+  h.http.script = [envelope(empty)]
+  await h.api.enterWorld()
+  const originalGet = h.http.get.bind(h.http)
+  let deliver!: (value: HttpResponse) => void
+  h.http.get = () => new Promise<HttpResponse>(resolve => { deliver = resolve })
+  const pending = h.api.marches()
+  h.net.setPlayer('REPEAT_OTHER_ACCOUNT')
+  h.net.setAuthToken('repeat-owned-new-ticket')
+  h.api.leaveWorld()
+  h.http.get = originalGet
+  await h.api.enterWorld()
+  const model = worldModel()
+  assert.ok(model)
+  const samples = h.timeSync.acceptedSamples()
+  deliver(envelope({ ...empty, serverNow: 9_000, marches: [{
+    marchId: 'repeat-old-account-march', from: { x: 48, y: 48 }, to: { x: 148, y: 48 },
+    status: 'MARCHING', targetType: 'MONSTER', targetId: null, action: 'ATTACK',
+    startAt: 0, arriveAt: 10_000, returnStartAt: null, returnArriveAt: null,
+    units: [], heroes: [], load: 0, loadCap: 100, teamSpeed: 10,
+    position: { x: 48, y: 48 }, progressFixed: 0, gatherFinishAt: null, serverNow: 9_000,
+  }] }, 9_000))
+  const outcome = await pending
+  assert.notEqual(outcome.kind, 'ok', 'a stale account read cannot be delivered as current success')
+  assert.equal(worldModel(), model)
+  assert.equal(model.frame(5_000).marches.length, 0)
+  assert.equal(h.timeSync.acceptedSamples(), samples, 'discard before global time calibration')
+})
+
+
+type ComposeWriteAction = 'scout' | 'squad' | 'alliance' | 'nation' | 'join'
+
+function sendComposeWrite(api: GameApi, action: ComposeWriteAction) {
+  const units = [{ unitId: 'unit_infantry_t1', count: 30 }]
+  const heroes = ['manual-hero-two', 'manual-hero-one']
+  if (action === 'scout') return api.worldScout({ toX: 60, toY: 60, units })
+  if (action === 'join') return api.rallyJoin({ rallyId: 'manual-owned-rally', troops: units, heroes })
+  const req = { targetCoord: { x: 60, y: 60 }, targetType: 'PLAYER_CITY' as const,
+    troops: units, heroes }
+  if (action === 'squad') return api.squadRally(req)
+  if (action === 'alliance') return api.allianceRally({ ...req, maxMembers: 2, prepareMinutes: 10 })
+  return api.nationRally({ ...req, maxMembers: 2, prepareMinutes: 10 })
+}
+
+for (const action of ['scout', 'squad', 'alliance', 'nation', 'join'] as const) {
+  test(`手动编成 ${action} 真实写口退避切号后停止原意图重投`, async () => {
+    const h = createHarness({ delay: async () => {
+      h.net.setPlayer('MANUAL_OTHER_ACCOUNT')
+      h.net.setAuthToken('manual-other-ticket')
+    } })
+    h.net.setPlayer('MANUAL_ORIGINAL_ACCOUNT')
+    h.net.setAuthToken('manual-original-ticket')
+    h.http.script = [new Error('temporary disconnect'), envelope({})]
+    assert.equal((await sendComposeWrite(h.api, action)).kind, 'network')
+    assert.equal(h.http.calls.length, 1, '原账号编成意图不能以新账号身份再次发送')
+  })
+}
+
+
+for (const action of ['scout', 'squad', 'alliance', 'nation', 'join'] as const) {
+  test(`手动编成 ${action} 同身份断网重试复用同一请求键及有序名单`, async () => {
+    const h = createHarness()
+    h.net.setPlayer('MANUAL_ORIGINAL_ACCOUNT')
+    h.net.setAuthToken('manual-original-ticket')
+    h.http.script = [new Error('temporary disconnect'), envelope({})]
+    assert.equal((await sendComposeWrite(h.api, action)).kind, 'ok')
+    assert.equal(h.http.calls.length, 2)
+    const bodies = h.http.calls.map(call => JSON.parse(call.body) as Record<string, unknown>)
+    assert.equal(bodies[0]?.requestId, bodies[1]?.requestId)
+    assert.equal(typeof bodies[0]?.requestId, 'string')
+    for (const body of bodies) {
+      if (action === 'scout') assert.equal(Object.prototype.hasOwnProperty.call(body, 'heroes'), false)
+      else assert.deepEqual(body.heroes, ['manual-hero-two', 'manual-hero-one'])
+    }
+  })
+}
+
+
+for (const action of ['march', 'scout', 'squad', 'alliance', 'nation', 'join'] as const) {
+  test(`登录开始使 ${action} 的真实 NetModule 退避失效，同 UID 新意图仍能重试`, async () => {
+    let startLogin = true
+    const h = createHarness({ delay: async () => {
+      if (startLogin) {
+        startLogin = false
+        h.api.beginSession()
+      }
+    } })
+    h.net.setPlayer('MANUAL_SAME_ACCOUNT')
+    h.net.setAuthToken('manual-same-ticket')
+    h.store.patch({ playerId: 'MANUAL_SAME_ACCOUNT' })
+    const state = h.store.getState()
+    const headers: Array<Readonly<Record<string, string>>> = []
+    const post = h.http.post.bind(h.http)
+    h.http.post = (url, body, requestHeaders) => {
+      headers.push({ ...requestHeaders })
+      return post(url, body, requestHeaders)
+    }
+    const send = () => action === 'march'
+      ? h.api.worldMarch({ toX: 60, toY: 60,
+        units: [{ unitId: 'unit_infantry_t1', count: 30 }], heroes: [], action: 'ATTACK' })
+      : sendComposeWrite(h.api, action)
+    h.http.script = [new Error('temporary disconnect before login'), envelope({})]
+    assert.equal((await send()).kind, 'network')
+    assert.equal(h.http.calls.length, 1, '仅开始登录也必须停止旧请求退避重投')
+    assert.equal(h.store.getState(), state, 'beginSession 不提前改写已有 Store')
+    assert.equal(h.net.hasAuthToken(), true, '保留现有登录前身份行为')
+    const previousKey = h.http.lastBody().requestId
+    h.http.calls.length = 0
+    headers.length = 0
+    h.http.script = [new Error('new same-account intent retries'), envelope({})]
+    assert.equal((await send()).kind, 'ok', '新请求捕获新 revision，同 UID 也能正常重试')
+    assert.equal(h.http.calls.length, 2)
+    const bodies = h.http.calls.map(call => JSON.parse(call.body) as Record<string, unknown>)
+    assert.notEqual(bodies[0]?.requestId, previousKey)
+    assert.equal(bodies[0]?.requestId, bodies[1]?.requestId)
+    assert.ok(headers.every(value => value['X-Player-Id'] === 'MANUAL_SAME_ACCOUNT'))
+    assert.ok(headers.every(value => value.Authorization === 'Bearer manual-same-ticket'))
+  })
+}
+
+test('登录开始保留未绑定请求的既有重试行为', async () => {
+  const h = createHarness({ delay: async () => h.api.beginSession() })
+  h.net.setPlayer('MANUAL_SAME_ACCOUNT')
+  h.net.setAuthToken('manual-same-ticket')
+  h.http.script = [new Error('init temporarily disconnected'), envelope({ playerId: 'new-player' })]
+  const outcome = await h.net.post('/player/init', { deviceId: 'manual-next-login' }, { idempotent: true })
+  assert.equal(outcome.kind, 'ok')
+  assert.equal(h.http.calls.length, 2)
+  const bodies = h.http.calls.map(call => JSON.parse(call.body) as Record<string, unknown>)
+  assert.equal(bodies[0]?.requestId, bodies[1]?.requestId)
 })

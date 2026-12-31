@@ -1,0 +1,376 @@
+{
+  "task": "#2850",
+  "scope": "JDK 17 / offline Maven / synthetic test-profile data. Battle simulator, stage and battle-report services, isolated Mongo for worldWeb.",
+  "writer": "01a2b003-ed8b-7e33-b4aa-a3c894260214",
+  "turn": "01a2b003-ee3c-7e02-834f-bd5450723658",
+  "branch": "codex/actionable-main-20261205",
+  "base": "e21841464448e722c93ed9f4c114a2693c17bd1a",
+  "status": "HEAL_PASS_B09_STRICT_FAIL",
+  "candidate": "ec9294d2deb2d046db451589015bd8a34eb32e9ed508669329ed122913a6d625",
+  "manifest": "SHA256 of path UTF8, NUL, raw file SHA256 in sorted tracked server and contract/config paths",
+  "sources": {
+    "server/game-battle/src/main/java/com/ironoath/battle/BattleSimulator.java": "41dd45547181d342a24c04db1f9ea5c3c4e65135edc68588c5daec6647713fd6",
+    "server/game-battle/src/test/java/com/ironoath/battle/HealEnablesNoLossTest.java": "6a3b9c2a69dbaa1738dbef4629c42e0415e5deeabd8f795761a5071b0fb45bb0"
+  },
+  "evidenceRoot": "client/temp/qa-heal-01a2b003",
+  "harness": "496b01e8735975a568f876dfeb49c923d38c13450f10d114a4fed1fef1aa019c",
+  "runs": {
+    "healRed": {
+      "args": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-battle",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=HealEnablesNoLossTest#healingPreservesTheRemainderWhenTheLastTypeIsFull+healingCanSpillAcrossMultipleTypes+healingKeepsTheExistingSplitWhenTheRemainderFits",
+        "test"
+      ],
+      "sha256": "75e4a7641702f200db34797e6c7253bf9f1b224e4911868c5a33eee721fce5ff",
+      "files": 1575,
+      "exit": 1,
+      "counts": {
+        "tests": 3,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sweepExit": 0,
+      "xmlSuites": 1,
+      "resultsHash": "82890d532d1c6f8befeb26d0cf6d2b7a18991328d7ef605db821d315f6d2771d",
+      "xmlHash": "11770d50fa167757dd29c880fed2ba5cb2b912158743ad6a21a54dfeeaf7c0b2",
+      "initialFailures": {
+        "healingCanSpillAcrossMultipleTypes": "[实际返还人数] \nexpected: 3L\n but was: 1L",
+        "healingPreservesTheRemainderWhenTheLastTypeIsFull": "[实际返还人数] \nexpected: 8L\n but was: 7L"
+      }
+    },
+    "healGreen": {
+      "args": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-battle",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=com.ironoath.battle.*Test",
+        "test"
+      ],
+      "sha256": "ec9294d2deb2d046db451589015bd8a34eb32e9ed508669329ed122913a6d625",
+      "files": 1575,
+      "exit": 0,
+      "counts": {
+        "tests": 68,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sweepExit": 0,
+      "xmlSuites": 7,
+      "resultsHash": "40abc120d2f9f456f8c589d1cb1e3e779124e5b1e846192bb7626096b31bc6c5",
+      "xmlHash": "da312a35364c95dc0755ac85965e0306c3443ed715c2f6b550bd15e52063eef4",
+      "newTests": [
+        "healingCanSpillAcrossMultipleTypes",
+        "healingPreservesTheRemainderWhenTheLastTypeIsFull",
+        "healingKeepsTheExistingSplitWhenTheRemainderFits"
+      ]
+    },
+    "worldWeb": {
+      "args": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=StageEquipSetProductionTest,CapturedBattlePreparationTest,StrategicBattleArrivalDispatchTest,StrategicBattleMarchOutcomeTest,StrategicBattleHospitalSettlementTest,StageStoreContractTest,MongoStageProgressStoreContractTest,BattleReportStoreEquivalenceTest,BattleReportFatigueTest,BattleReportExactTest,BattleReportExactRecoveryTest,StageEndpointTest,StageContractParityTest,StageListSinglePlayerReadTest,StageExecuteTechReadCountTest,StageEquipDropTest,StageChallengePlayerReadCountTest",
+        "-Dironoath.test.mongo.uri=mongodb://127.0.0.1:61052/?serverSelectionTimeoutMS=3000",
+        "test"
+      ],
+      "sha256": "ec9294d2deb2d046db451589015bd8a34eb32e9ed508669329ed122913a6d625",
+      "files": 1575,
+      "exit": 0,
+      "counts": {
+        "tests": 160,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sweepExit": 0,
+      "xmlSuites": 17,
+      "resultsHash": "be08176a507104335de2e5c7c903bcc8132369048dfcfb287e9477de4344130a",
+      "xmlHash": "b52b700ba57c5b4c53e83946aec0cbe1206e9d4f39fba02e621b213afd7cb760",
+      "mongo": {
+        "pid": 59692,
+        "port": "61052",
+        "bind": "127.0.0.1",
+        "db": "client\\temp\\qa-heal-01a2b003\\worldWeb\\db",
+        "binary": "f1af8d01d448f3696489f10abd06a676d2bb225c4254646c126e001d79adfa8f",
+        "exit": 0,
+        "shutdown": 0
+      }
+    },
+    "b09Standard": {
+      "args": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=B09SevenDayReachabilityIT#recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets",
+        "-Dironoath.g01.revision=e21841464448e722c93ed9f4c114a2693c17bd1a+sha256:ec9294d2deb2d046db451589015bd8a34eb32e9ed508669329ed122913a6d625",
+        "-Dironoath.g01.evidenceDir=D:/tmp/ironoath-release-20261205/client/temp/qa-heal-01a2b003/b09Standard/experiment",
+        "test"
+      ],
+      "sha256": "ec9294d2deb2d046db451589015bd8a34eb32e9ed508669329ed122913a6d625",
+      "files": 1575,
+      "exit": 1,
+      "counts": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sweepExit": 0,
+      "xmlSuites": 1,
+      "resultsHash": "e168670db99295fd417a6d5fc52b1655530e3d3fe69ab6a4f3505fe040bd2b9d",
+      "xmlHash": "992c39f330df4d9e15a37fcdb5b87bb26ab82f19584fb7606cf92e0ec48fb5f3",
+      "failure": "[B09-4 requires a declared ordinary F2P strategy with all thirty stages cumulatively three-starred by day seven] \nExpecting actual not to be empty",
+      "sourceSnapshot": {
+        "G01ProductionReachabilityTest.java": "d01e3779c8d2f7784b1bc5624bbb5770a53a4db0623aefa8d6f488fe2cbe5eff",
+        "B09SevenDayReachabilityIT.java": "9d1b4fa15d3c60d89b5ec1870d039916edfa2f5cc56a5a951cae00e6747874dc",
+        "BattleSimulator.java": "41dd45547181d342a24c04db1f9ea5c3c4e65135edc68588c5daec6647713fd6"
+      },
+      "runId": "494bac2b-8686-4ce6-a075-f6336e4f7dc1",
+      "eventCount": 15107,
+      "continuous": true,
+      "goalEvent": 15107,
+      "configFingerprintSHA256": "080489fd3f46487ff0546fa9b6607814392246f0f27b59862f2afaacde4e5a98",
+      "summarySHA256": "eee10537458ded6fe9dae40108cebff36f6fd250bdb17fc3395d04194830faa2",
+      "timelineSHA256": "21528a7947005d1038e75414d876392d149dd9b8b10e6721987ca69335f67ff3",
+      "strategies": {
+        "new-login": {
+          "threeStars": 0,
+          "cleared": 0,
+          "missingNoLoss": 0,
+          "missingWithinRounds": 0,
+          "unattempted": 30
+        },
+        "casual-pve": {
+          "threeStars": 5,
+          "cleared": 14,
+          "missingNoLoss": 8,
+          "missingWithinRounds": 8,
+          "unattempted": 15
+        },
+        "daily-active": {
+          "threeStars": 8,
+          "cleared": 22,
+          "missingNoLoss": 14,
+          "missingWithinRounds": 9,
+          "unattempted": 7
+        },
+        "squad-active": {
+          "threeStars": 10,
+          "cleared": 26,
+          "missingNoLoss": 16,
+          "missingWithinRounds": 3,
+          "unattempted": 3
+        },
+        "mature-target": {
+          "threeStars": 9,
+          "cleared": 26,
+          "missingNoLoss": 17,
+          "missingWithinRounds": 4,
+          "unattempted": 3
+        },
+        "mature-earned-growth": {
+          "threeStars": 11,
+          "cleared": 23,
+          "missingNoLoss": 12,
+          "missingWithinRounds": 1,
+          "unattempted": 6
+        },
+        "squad-tech-priority": {
+          "threeStars": 12,
+          "cleared": 22,
+          "missingNoLoss": 10,
+          "missingWithinRounds": 0,
+          "unattempted": 7
+        }
+      },
+      "stageChallenges": 473,
+      "goal": {
+        "observed": true,
+        "day": 7,
+        "requiredStageCount": 30,
+        "met": false,
+        "completedStrategies": []
+      },
+      "lastStrategy": {
+        "name": "squad-tech-priority",
+        "weekdays": [],
+        "minutes": 90,
+        "cityTarget": 12,
+        "troopTarget": 400,
+        "monsterTarget": 8,
+        "huntsPerSession": 3,
+        "cooperative": true,
+        "buyIron": true
+      },
+      "lastProfile": {
+        "trained": 409,
+        "availableTroops": 0,
+        "hospitalWounded": 230,
+        "actualDead": 179,
+        "cityLevel": 10,
+        "training": 0
+      }
+    },
+    "b09NoSiege": {
+      "args": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=B09TechEarnedTreatmentIronCavalryLookaheadNoSiegeSevenDayReachabilityIT#recordsReachabilityThroughProductionServicesWithoutGrantingFixtureAssets",
+        "-Dironoath.g01.revision=e21841464448e722c93ed9f4c114a2693c17bd1a+sha256:ec9294d2deb2d046db451589015bd8a34eb32e9ed508669329ed122913a6d625",
+        "-Dironoath.g01.evidenceDir=D:/tmp/ironoath-release-20261205/client/temp/qa-heal-01a2b003/b09NoSiege/experiment",
+        "test"
+      ],
+      "sha256": "ec9294d2deb2d046db451589015bd8a34eb32e9ed508669329ed122913a6d625",
+      "files": 1575,
+      "exit": 1,
+      "counts": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "sweepExit": 0,
+      "xmlSuites": 1,
+      "resultsHash": "f93d8e555bb95ca52fc5eb140d171c8a80fd6d8076ee3013acc015d8dbe36172",
+      "xmlHash": "bc3c80d2bd2dc6dd61861623103da25e8c2bf1894ca643cfca26fe2892a711dd",
+      "failure": "[B09-4 requires a declared ordinary F2P strategy with all thirty stages cumulatively three-starred by day seven] \nExpecting actual not to be empty",
+      "sourceSnapshot": {
+        "G01ProductionReachabilityTest.java": "d01e3779c8d2f7784b1bc5624bbb5770a53a4db0623aefa8d6f488fe2cbe5eff",
+        "B09TechEarnedTreatmentIronCavalryLookaheadNoSiegeSevenDayReachabilityIT.java": "94bbbd349db19adf2f047eb563023084b585a24c1518c34838f2258c07299961",
+        "BattleSimulator.java": "41dd45547181d342a24c04db1f9ea5c3c4e65135edc68588c5daec6647713fd6"
+      },
+      "runId": "30249011-f62f-441a-9e5f-ab5e05d64854",
+      "eventCount": 16329,
+      "continuous": true,
+      "goalEvent": 16329,
+      "configFingerprintSHA256": "080489fd3f46487ff0546fa9b6607814392246f0f27b59862f2afaacde4e5a98",
+      "summarySHA256": "3ae0a6610e8c5d1d93bdbe14a1d64141302d0ece772c437febaf5b18d0381f77",
+      "timelineSHA256": "4626121af2a099c2670d6717c95be54f9f9d87cd22947dd0b34de9a6e474e17a",
+      "strategies": {
+        "new-login": {
+          "threeStars": 0,
+          "cleared": 0,
+          "missingNoLoss": 0,
+          "missingWithinRounds": 0,
+          "unattempted": 30
+        },
+        "casual-pve": {
+          "threeStars": 8,
+          "cleared": 18,
+          "missingNoLoss": 10,
+          "missingWithinRounds": 7,
+          "unattempted": 11
+        },
+        "daily-active": {
+          "threeStars": 9,
+          "cleared": 22,
+          "missingNoLoss": 13,
+          "missingWithinRounds": 9,
+          "unattempted": 7
+        },
+        "squad-active": {
+          "threeStars": 9,
+          "cleared": 26,
+          "missingNoLoss": 17,
+          "missingWithinRounds": 5,
+          "unattempted": 3
+        },
+        "mature-target": {
+          "threeStars": 10,
+          "cleared": 26,
+          "missingNoLoss": 16,
+          "missingWithinRounds": 4,
+          "unattempted": 3
+        },
+        "mature-earned-growth": {
+          "threeStars": 13,
+          "cleared": 30,
+          "missingNoLoss": 17,
+          "missingWithinRounds": 5,
+          "unattempted": 0
+        },
+        "squad-tech-priority": {
+          "threeStars": 11,
+          "cleared": 30,
+          "missingNoLoss": 19,
+          "missingWithinRounds": 6,
+          "unattempted": 0
+        }
+      },
+      "stageChallenges": 480,
+      "goal": {
+        "observed": true,
+        "day": 7,
+        "requiredStageCount": 30,
+        "met": false,
+        "completedStrategies": []
+      },
+      "lastStrategy": {
+        "name": "squad-tech-priority",
+        "weekdays": [],
+        "minutes": 90,
+        "cityTarget": 12,
+        "troopTarget": 400,
+        "monsterTarget": 8,
+        "huntsPerSession": 3,
+        "cooperative": true,
+        "buyIron": true
+      },
+      "lastProfile": {
+        "trained": 500,
+        "availableTroops": 0,
+        "hospitalWounded": 208,
+        "actualDead": 292,
+        "cityLevel": 11,
+        "training": 0
+      },
+      "original2709": {
+        "eventCount": 16362,
+        "timelineSHA256": "d5af091e27bbf3af0a8f1518f71efc5be7ffdb716c9fac5e95182b7401a759ca",
+        "summarySHA256": "2f7d74b2ab04fcb48afdf403e11311e07bba07ce08e0fd292bb8ed50900f29f7",
+        "policySame": true,
+        "matchedHistoricalSeeds": []
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+Run35 preserves run34 report: assertions passed and screenshot was captured, but final verifier verdict still expected zoom 1.5. Correct final expected default zoom to 0.6; retain no-interaction condition and source checks.

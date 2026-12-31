@@ -34,10 +34,13 @@ class Label {
   static VerticalAlign = { CENTER: 1 }; static Overflow = { NONE: 0, SHRINK: 2 }
   node!: Node; string = ''; fontSize = 0; lineHeight = 0; color: unknown
   horizontalAlign = 0; verticalAlign = 0; overflow = 0; enableWrapText = true
-  updateRenderData(): void {
+  get naturalWidth(): number {
+    return Array.from(this.string).reduce((width, char) => width + (/[^\u0000-\u00ff]/.test(char) ? 1 : .5), 0) * this.fontSize
+  }
+  updateRenderData(_force?: boolean): void {
     if (this.overflow !== Label.Overflow.NONE) return
     const box = this.node.getComponent(UITransform)!
-    box.setContentSize(this.string.length * this.fontSize, this.lineHeight)
+    box.setContentSize(this.naturalWidth, this.lineHeight)
   }
 }
 class Sprite { enabled = true; spriteFrame: { name: string } | null = null }
@@ -112,8 +115,9 @@ function setup(height = 443.6018957345971): {
     applyIronButton: (node: Node, state: string, width: number, tall: number) => art(node, 'ui.button.iron:' + state, width, tall),
     applyCommandButton: (node: Node, state: string, width: number, tall: number) => art(node, 'ui.button.command:' + state, width, tall) })
   // Use the production fit/create/paint methods; only navigation area and resize clock are substituted.
+  const fonts = exportsFor('UiFont', {})
   const Equip = exportsFor('EquipPanelView', { view: { getVisibleSize: () => size }, ...styles,
-    applySystemUiFont: (label: Label) => label, PANEL_IRON_INSET }).EquipPanelView as new () => EquipHarness
+    ...fonts, PANEL_IRON_INSET }).EquipPanelView as new () => EquipHarness
   const equip = new Equip(); equip.node.layer = 1
   // DialogStyle's public traversal reads PanelNav by string, matching production.
   const originalGet = equip.node.getComponent.bind(equip.node)
@@ -271,4 +275,81 @@ test('行命中区与强化控制分离，卸下回调保uid/slot/takeOff，capt
   action.emit('touch-end'); assert.deepEqual(calls, [['serverUid', 'WEAPON', true]])
   const caption = forge.children.find(n => n.getComponent(Label))!
   assert.equal(caption.getComponent(Label)!.fontSize, 16); assert.equal(caption.getComponent(Label)!.enableWrapText, false)
+})
+
+const detailCases: readonly { readonly name: string; readonly value: EquipRow }[] = [
+  { name: '常规槽位', value: { ...row('known'), name: '验收装备', forgeText: '强化 +0 / 10' } },
+  { name: '未知槽位', value: { ...row('unknown'), name: '验收装备', slot: 'FUTURE_SLOT' as EquipRow['slot'],
+    slotText: '未知装备部位', forgeText: '强化 +0 / 10' } },
+  { name: '长强化文本', value: { ...row('long', true, '卸下'), name: '验收装备', slotText: '未知装备部位',
+    forgeText: '强化 +123456789 / 1234567890' } },
+  { name: '无换装动作的强化状态', value: { ...row('status', false, null), name: '验收装备', slotText: '未知装备部位',
+    reasonText: '暂不能强化', forgeText: '强化 +0 / 10' } },
+  { name: '无换装动作的可强化状态', value: { ...row('ready-status', true, null), name: '验收装备', slotText: '未知装备部位',
+    forgeText: '强化 +0 / 10' } },
+]
+for (const height of [540, 443.6018957345971, 360]) {
+  for (const sample of detailCases) test(`${height}高${sample.name}的部位强化列与右侧动作状态保持间距`, () => {
+    const { equip, area, size, resize } = setup(height)
+    const value = sample.value
+    equip.render(data([value]))
+    const content = find(equip.node, 'DialogContentContent')
+    const text = `${value.slotText} · ${value.forgeText}`
+    const detail = content.children.find(node => node.getComponent(Label)?.string === text)!
+    const tailText = value.actionText ?? (value.canForge ? '可强化' : value.reasonText ?? '')
+    const tail = content.children.find(node => node.getComponent(Label)?.string === tailText)!
+    const assertSeparated = (): void => {
+      assert.ok(detail && tail, '服务端完整文案和动作状态都必须存在')
+      const detailBox = own(detail), tailBox = own(tail)
+      assert.ok(detailBox.width > 0)
+      assert.ok(detailBox.x + detailBox.width + 8 <= tailBox.x,
+        `部位强化列${detailBox.x}..${detailBox.x + detailBox.width}不得覆盖右列${tailBox.x}`)
+      assert.ok(detailBox.x + detailBox.width < own(find(equip.node, 'forge-' + value.uid)).x)
+      const label = detail.getComponent(Label)!
+      assert.equal(label.string, text)
+      assert.equal(label.fontSize, 14)
+      assert.equal(label.enableWrapText, false)
+      assert.equal(label.overflow, Label.Overflow.SHRINK)
+      if (sample.name === '常规槽位') assert.ok(detailBox.width >= label.naturalWidth, '常规文案无需缩小设定字号')
+      assert.ok(inside(detailBox, own(content)))
+    }
+    assertSeparated()
+    size.height = height === 360 ? 760 : 360
+    area.height = size.height - 83.885
+    resize()
+    assertSeparated()
+    const calls: unknown[][] = []
+    equip.onRowAction = (...args) => calls.push(args)
+    find(equip.node, 'equip-' + value.uid).emit('touch-end')
+    assert.deepEqual(calls, value.actionText === null ? [] : [[value.uid, value.slot, value.actionText === '卸下']])
+  })
+}
+
+test('常规槽位保留14号可读文字，窄屏resize按实际右侧状态宽度重新留位', () => {
+  const { equip, area, size, resize } = setup(540)
+  const value = row('resize-width', true, '装备')
+  equip.render(data([value]))
+  const content = find(equip.node, 'DialogContentContent')
+  const detail = content.children.find(node => node.getComponent(Label)?.string === `${value.slotText} · ${value.forgeText}`)!
+  const tail = content.children.find(node => node.getComponent(Label)?.string === '装备')!
+  const width = detail.getComponent(UITransform)!.width
+  tail.getComponent(Label)!.fontSize = 21
+  size.width = 720; size.height = 360; area.x = -322; area.width = 644; area.height = 276.115; resize()
+  assert.ok(detail.getComponent(UITransform)!.width < width, 'resize重新量取右列实际宽度')
+  assert.ok(own(detail).x + own(detail).width + 8 <= own(tail).x)
+  assert.ok(inside(own(find(equip.node, 'card')), area))
+  assert.equal(detail.getComponent(Label)!.fontSize, 14)
+  assert.equal(detail.getComponent(Label)!.string, `${value.slotText} · ${value.forgeText}`)
+})
+
+test('无换装动作且无状态文案时部位强化列仍让开强化按钮', () => {
+  const { equip } = setup(540)
+  const value = { ...row('no-tail', false, null), reasonText: null, slotText: '未知装备部位' }
+  equip.render(data([value]))
+  const content = find(equip.node, 'DialogContentContent')
+  const detail = content.children.find(node => node.getComponent(Label)?.string === `${value.slotText} · ${value.forgeText}`)!
+  assert.ok(detail.getComponent(UITransform)!.width > 0)
+  assert.ok(own(detail).x + own(detail).width < own(find(equip.node, 'forge-' + value.uid)).x)
+  assert.equal(detail.getComponent(Label)!.enableWrapText, false)
+  assert.equal(find(equip.node, 'equip-' + value.uid).hasEventListener('touch-end'), false)
 })

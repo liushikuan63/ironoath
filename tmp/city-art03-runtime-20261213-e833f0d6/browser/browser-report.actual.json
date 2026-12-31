@@ -1,0 +1,594 @@
+{
+  "sourceHead": "e833f0d6fde2d992ada487a64a595cc8bf38e1bd",
+  "fixture": {
+    "id": "city-art03-layout-fixture",
+    "playerId": "fixture-city-art03-layout",
+    "deviceId": "fixture-device-city-art03-layout",
+    "realBackendReached": false,
+    "buildings": [
+      {
+        "configId": "main_city",
+        "name": "主城",
+        "gridX": 3,
+        "gridY": 3
+      },
+      {
+        "configId": "barracks",
+        "name": "兵营",
+        "gridX": 0,
+        "gridY": 2
+      },
+      {
+        "configId": "warehouse",
+        "name": "仓库",
+        "gridX": 4,
+        "gridY": 0
+      },
+      {
+        "configId": "academy",
+        "name": "学院",
+        "gridX": 3,
+        "gridY": 1
+      },
+      {
+        "configId": "farm",
+        "name": "农田",
+        "gridX": 0,
+        "gridY": 5
+      }
+    ]
+  },
+  "artifact": {
+    "root": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art03-runtime-20261213-e833f0d6\\source-worktree\\client\\build\\web-mobile",
+    "fileCount": 340,
+    "totalBytes": 7584625,
+    "manifestSha256": "57fc81bd23ea29452a198a5d0cad8443746ff61d83f8c205a6fadba295bad189"
+  },
+  "preview": {
+    "origin": "http://127.0.0.1:54080",
+    "rewrittenApiAddressCount": 2,
+    "realBackendReached": false
+  },
+  "viewports": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "rendered": {
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900
+        },
+        "zoom": 1.5,
+        "focusX": -4.8,
+        "focusY": 100,
+        "viewAdjusted": false,
+        "buildings": [
+          {
+            "id": "fixture-main-city",
+            "configId": "main_city",
+            "name": "主城",
+            "level": 3,
+            "grid": {
+              "x": 3,
+              "y": 3
+            },
+            "productionNode": "Grid-21",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "主城",
+            "displayedLevel": "3级",
+            "registeredPlate": {
+              "x": -4.8,
+              "y": 40.8,
+              "width": 132.48,
+              "height": 49.92
+            }
+          },
+          {
+            "id": "fixture-barracks",
+            "configId": "barracks",
+            "name": "兵营",
+            "level": 1,
+            "grid": {
+              "x": 0,
+              "y": 2
+            },
+            "productionNode": "Grid-12",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "兵营",
+            "displayedLevel": "1级",
+            "registeredPlate": {
+              "x": -192,
+              "y": -103.2,
+              "width": 57.599999999999994,
+              "height": 28.799999999999997
+            }
+          },
+          {
+            "id": "fixture-warehouse",
+            "configId": "warehouse",
+            "name": "仓库",
+            "level": 1,
+            "grid": {
+              "x": 4,
+              "y": 0
+            },
+            "productionNode": "Grid-4",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "仓库",
+            "displayedLevel": "1级",
+            "registeredPlate": {
+              "x": 259.2,
+              "y": 69.6,
+              "width": 55.68,
+              "height": 26.88
+            }
+          },
+          {
+            "id": "fixture-academy",
+            "configId": "academy",
+            "name": "学院",
+            "level": 1,
+            "grid": {
+              "x": 3,
+              "y": 1
+            },
+            "productionNode": "Grid-9",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "学院",
+            "displayedLevel": "1级",
+            "registeredPlate": {
+              "x": 307.2,
+              "y": -151.2,
+              "width": 57.599999999999994,
+              "height": 28.799999999999997
+            }
+          },
+          {
+            "id": "fixture-farm",
+            "configId": "farm",
+            "name": "农田",
+            "level": 1,
+            "grid": {
+              "x": 0,
+              "y": 5
+            },
+            "productionNode": "Grid-30",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "农田",
+            "displayedLevel": "1级",
+            "registeredPlate": {
+              "x": -336,
+              "y": -208.79999999999998,
+              "width": 51.839999999999996,
+              "height": 26.88
+            }
+          }
+        ]
+      },
+      "screenshot": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art03-runtime-20261213-e833f0d6\\browser\\city-art03-1440x900.png"
+    },
+    {
+      "viewport": {
+        "width": 960,
+        "height": 600
+      },
+      "rendered": {
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 960,
+          "height": 600
+        },
+        "zoom": 1.5,
+        "focusX": -4.8,
+        "focusY": 100,
+        "viewAdjusted": false,
+        "buildings": [
+          {
+            "id": "fixture-main-city",
+            "configId": "main_city",
+            "name": "主城",
+            "level": 3,
+            "grid": {
+              "x": 3,
+              "y": 3
+            },
+            "productionNode": "Grid-21",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "主城",
+            "displayedLevel": "3级",
+            "registeredPlate": {
+              "x": -4.8,
+              "y": 40.8,
+              "width": 132.48,
+              "height": 49.92
+            }
+          },
+          {
+            "id": "fixture-barracks",
+            "configId": "barracks",
+            "name": "兵营",
+            "level": 1,
+            "grid": {
+              "x": 0,
+              "y": 2
+            },
+            "productionNode": "Grid-12",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "兵营",
+            "displayedLevel": "1级",
+            "registeredPlate": {
+              "x": -192,
+              "y": -103.2,
+              "width": 57.599999999999994,
+              "height": 28.799999999999997
+            }
+          },
+          {
+            "id": "fixture-warehouse",
+            "configId": "warehouse",
+            "name": "仓库",
+            "level": 1,
+            "grid": {
+              "x": 4,
+              "y": 0
+            },
+            "productionNode": "Grid-4",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "仓库",
+            "displayedLevel": "1级",
+            "registeredPlate": {
+              "x": 259.2,
+              "y": 69.6,
+              "width": 55.68,
+              "height": 26.88
+            }
+          },
+          {
+            "id": "fixture-academy",
+            "configId": "academy",
+            "name": "学院",
+            "level": 1,
+            "grid": {
+              "x": 3,
+              "y": 1
+            },
+            "productionNode": "Grid-9",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "学院",
+            "displayedLevel": "1级",
+            "registeredPlate": {
+              "x": 307.2,
+              "y": -151.2,
+              "width": 57.599999999999994,
+              "height": 28.799999999999997
+            }
+          },
+          {
+            "id": "fixture-farm",
+            "configId": "farm",
+            "name": "农田",
+            "level": 1,
+            "grid": {
+              "x": 0,
+              "y": 5
+            },
+            "productionNode": "Grid-30",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "农田",
+            "displayedLevel": "1级",
+            "registeredPlate": {
+              "x": -336,
+              "y": -208.79999999999998,
+              "width": 51.839999999999996,
+              "height": 26.88
+            }
+          }
+        ]
+      },
+      "screenshot": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art03-runtime-20261213-e833f0d6\\browser\\city-art03-960x600.png"
+    },
+    {
+      "viewport": {
+        "width": 960,
+        "height": 360
+      },
+      "rendered": {
+        "canvas": {
+          "x": 0,
+          "y": 0,
+          "width": 960,
+          "height": 360
+        },
+        "zoom": 1.5,
+        "focusX": -4.8,
+        "focusY": 25.799999999999997,
+        "viewAdjusted": false,
+        "buildings": [
+          {
+            "id": "fixture-main-city",
+            "configId": "main_city",
+            "name": "主城",
+            "level": 3,
+            "grid": {
+              "x": 3,
+              "y": 3
+            },
+            "productionNode": "Grid-21",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "主城",
+            "displayedLevel": "3级",
+            "registeredPlate": {
+              "x": -4.8,
+              "y": 40.8,
+              "width": 132.48,
+              "height": 49.92
+            }
+          },
+          {
+            "id": "fixture-barracks",
+            "configId": "barracks",
+            "name": "兵营",
+            "level": 1,
+            "grid": {
+              "x": 0,
+              "y": 2
+            },
+            "productionNode": "Grid-12",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "兵营",
+            "displayedLevel": "1级",
+            "registeredPlate": {
+              "x": -192,
+              "y": -103.2,
+              "width": 57.599999999999994,
+              "height": 28.799999999999997
+            }
+          },
+          {
+            "id": "fixture-warehouse",
+            "configId": "warehouse",
+            "name": "仓库",
+            "level": 1,
+            "grid": {
+              "x": 4,
+              "y": 0
+            },
+            "productionNode": "Grid-4",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "仓库",
+            "displayedLevel": "1级",
+            "registeredPlate": {
+              "x": 259.2,
+              "y": 69.6,
+              "width": 55.68,
+              "height": 26.88
+            }
+          },
+          {
+            "id": "fixture-academy",
+            "configId": "academy",
+            "name": "学院",
+            "level": 1,
+            "grid": {
+              "x": 3,
+              "y": 1
+            },
+            "productionNode": "Grid-9",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "学院",
+            "displayedLevel": "1级",
+            "registeredPlate": {
+              "x": 307.2,
+              "y": -151.2,
+              "width": 57.599999999999994,
+              "height": 28.799999999999997
+            }
+          },
+          {
+            "id": "fixture-farm",
+            "configId": "farm",
+            "name": "农田",
+            "level": 1,
+            "grid": {
+              "x": 0,
+              "y": 5
+            },
+            "productionNode": "Grid-30",
+            "tileVisible": true,
+            "iconVisible": true,
+            "nameVisible": true,
+            "displayedName": "农田",
+            "displayedLevel": "1级",
+            "registeredPlate": {
+              "x": -336,
+              "y": -208.79999999999998,
+              "width": 51.839999999999996,
+              "height": 26.88
+            }
+          }
+        ]
+      },
+      "screenshot": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art03-runtime-20261213-e833f0d6\\browser\\city-art03-960x360.png"
+    }
+  ],
+  "transport": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/ops/app/version",
+        "body": {
+          "clientVersion": "1.0.0",
+          "playerId": null
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/player/init",
+        "body": {
+          "requestId": "req-1797166011964-2",
+          "deviceId": "fixture-device-city-art03-layout",
+          "nickName": "无名君主",
+          "clientTime": 1797166011964,
+          "wxCode": ""
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/city/list",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/army/list",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/hero/list",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/bag/list",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/resource/detail",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/stage/list",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/stamina",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/social/summary",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/player/power",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/world/marches",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/quest/list",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/social/reddot",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/city/harvest-learning",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/gift/popup",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/battle/reports",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/world/reports",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/city/list",
+        "body": null
+      },
+      {
+        "method": "GET",
+        "path": "/city/harvest-learning",
+        "body": null
+      }
+    ],
+    "blocked": [],
+    "failed": [],
+    "unexpected": [
+      "/army/list",
+      "/hero/list",
+      "/bag/list",
+      "/resource/detail",
+      "/stage/list",
+      "/stamina",
+      "/social/summary",
+      "/player/power",
+      "/quest/list",
+      "/social/reddot"
+    ]
+  },
+  "diagnostics": {
+    "pageErrors": [],
+    "consoleErrors": []
+  },
+  "screenshots": {
+    "city-art03-1440x900.png": {
+      "bytes": 2242279,
+      "sha256": "9545cd2f6bb36c196f9e1c49298d3257b4eeb7825d8962a7a4af063a47cabc90"
+    },
+    "city-art03-960x600.png": {
+      "bytes": 1125286,
+      "sha256": "b243bf835471b097826e5401a3080198f5c04715bcb9b4ea0932be1214dcc066"
+    },
+    "city-art03-960x360.png": {
+      "bytes": 655636,
+      "sha256": "65b0b74c8431fed1a94e1b0836a3e03de2daef8feb5144816214de09bbe1a384"
+    }
+  },
+  "exit": 0,
+  "finishedAtUtc": "2026-12-13T12:46:52.680Z"
+}

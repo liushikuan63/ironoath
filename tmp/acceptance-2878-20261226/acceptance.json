@@ -1,0 +1,97 @@
+{
+  "parent": "bb351f8c5cb3b0f696a8cdb5086dd24d7acbe2bc",
+  "writer": "01a2b276-2cd3-7262-af70-90cafaa617aa",
+  "originalThread": "01a2b12b-6c4d-7c92-909a-cf1f75a68e09",
+  "rawLines": {
+    "1614": {
+      "exit": 0,
+      "rawSHA256": "265dfbe0aa1acb58e02174532d6c82f43ce7cf751f7118ac27e8b3085cf10f24",
+      "tags": [
+        "B13_RESULT {\"players\":51,\"requested\":51,\"cap\":50,\"orderedChecks\":[[\"beforeRace\",49,8575,49],[\"afterRace\",50,8800,50],[\"fullRetry\",50,8800,50],[\"alreadyJoined\",50,8800,50],[\"quit\",49,8575,51],[\"retryFilled\",50,8802,52],[\"repeatOK\",50,8802,52]],\"race\":[0,10052],\"armyWrites\":[1,2],\"fullRetry\":10052,\"duplicate\":10051,\"reusedJoinKey\":0,\"repeatedJoin\":1002,\"cancel\":\"CANCELLED\",\"repeatedCancel\":[1002,10050],\"pending\":0,\"restored\":51,\"baseTotals\":[52275,6528],\"http\":220,\"codes\":{\"0\":214,\"10052\":2,\"10051\":1,\"1002\":2,\"10050\":1},\"routes\":{\"/player/init\":51,\"/alliance/create\":2,\"/alliance/apply\":49,\"/alliance/review\":49,\"/nation/found\":1,\"/nation/join\":1,\"/rally/policy\":1,\"/rally/nation\":1,\"/rally/join\":54,\"/rally\":7,\"/rally/quit\":1,\"/rally/cancel\":3}}"
+      ]
+    },
+    "1869": {
+      "exit": 0,
+      "rawSHA256": "ee2fcd63b83cf318a064ee0fc138919a542bb9ce0c5fc95ececf87544936f7e9",
+      "tags": [
+        "B13_RESULT {\"fixture\":\"gate_north\",\"target\":6524054,\"attackBefore\":463325,\"cases\":[{\"real\":49,\"pledged\":25,\"merged\":1225,\"start\":0,\"attack\":461325,\"band\":[714,140000,32939,6458550],\"guard\":6004,\"status\":\"RETURNING\",\"slot\":false,\"verifiedPlayers\":50,\"reports\":0},{\"real\":50,\"pledged\":26,\"merged\":1300,\"start\":0,\"attack\":461245,\"band\":[707,141420,32610,6522927],\"guard\":6004,\"status\":\"RETURNING\",\"slot\":false,\"verifiedPlayers\":50,\"reports\":0},{\"real\":50,\"pledged\":25,\"merged\":1250,\"start\":0,\"attack\":461325,\"band\":[707,141420,32616,6524058],\"guard\":0,\"status\":\"FIGHTING\",\"slot\":true,\"winner\":\"DEFENDER\",\"finished\":true,\"reports\":1,\"finalMarch\":\"DELETED\"}],\"http\":301,\"codes\":{\"0\":300,\"6004\":1}}"
+      ]
+    },
+    "1937": {
+      "exit": 0,
+      "rawSHA256": "79add2b1f5d99b507b1913fb3a1a69b52f6589d632d209b47c7578f1a5061b16",
+      "tags": [
+        "B13_RESULT {\"target\":6524054,\"roster\":[26,24,25],\"restCount\":48,\"attackBefore\":463325,\"caseResult\":{\"real\":50,\"pledged\":26,\"merged\":1250,\"start\":0,\"attack\":461245,\"band\":[707,141420,32610,6522927],\"guard\":6004,\"status\":\"RETURNING\",\"slot\":false,\"verifiedPlayers\":50,\"reports\":0},\"http\":201,\"codes\":{\"0\":201}}"
+      ]
+    },
+    "1961": {
+      "exit": 1,
+      "rawSHA256": "6f87f510a600a708a3b5ad493dd6c972755b7df43870cfa2794bd82b211131a0",
+      "tags": [
+        "B13_RESULT {\"target\":\"PLAYER_CITY\",\"requested\":50,\"real\":49,\"peak\":125000,\"attackerBefore\":100000,\"defenderBefore\":7070,\"power49\":[714,140000,7140,1400000],\"power50\":[707,141420,7070,1414200],\"merged\":1250,\"arrivalPower\":100000,\"arrivalBand49\":[714,140000,7140,1400000],\"start50\":0,\"status\":\"RETURNING\",\"paired\":[1,1],\"beforeTarget\":91,\"afterTarget\":0,\"winner\":\"ATTACKER\",\"http\":201,\"codes\":{\"0\":201}}"
+      ]
+    },
+    "1967": {
+      "exit": 0,
+      "rawSHA256": "c805cd57ce7231ab30cdc401078b999ff3c9b66993e9764a2148ee9e5a5bcb31",
+      "tags": [
+        "B13_RESULT {\"target\":\"PLAYER_CITY\",\"requested\":50,\"real\":50,\"peak\":125000,\"attackerBefore\":100000,\"defenderBefore\":7070,\"power49\":[714,140000,7140,1400000],\"power50\":[707,141420,7070,1414200],\"merged\":1250,\"arrivalPower\":100000,\"arrivalBand49\":[714,140000,7140,1400000],\"start50\":0,\"status\":\"RETURNING\",\"paired\":[1,1],\"beforeTarget\":91,\"afterTarget\":0,\"winner\":\"ATTACKER\",\"http\":202,\"codes\":{\"0\":202}}"
+      ]
+    },
+    "2355": {
+      "exit": 1,
+      "rawSHA256": "c5a720bfcc2b55b43de3ac0ae87a9b25144a9498d07a5890473be42aa62152da",
+      "tags": [
+        "B13_RESULT {\"cases\":[{\"name\":\"onTime\",\"http\":false,\"at\":1790007201000,\"winner\":\"attack\",\"score\":830,\"delta\":0,\"building\":250,\"kills\":67,\"settled\":1790007201000,\"award\":1790007201000,\"season\":\"season_01\",\"boards\":[67,0],\"replay\":\"same\"},{\"name\":\"plus2h\",\"http\":false,\"at\":1790014401000,\"winner\":\"attack\",\"score\":2030,\"delta\":1200,\"building\":250,\"kills\":67,\"settled\":1790014401000,\"award\":1790014401000,\"season\":\"season_01\",\"boards\":[67,0],\"replay\":\"same\"},{\"name\":\"season2\",\"http\":true,\"at\":1790265601000,\"winner\":\"attack\",\"score\":43890,\"delta\":43060,\"building\":250,\"kills\":67,\"settled\":1790265601000,\"award\":1790265601000,\"season\":\"season_02\",\"boards\":[0,67],\"replay\":\"same\"}],\"expected\":830,\"counts\":{\"0\":11},\"http\":11}"
+      ]
+    },
+    "2432": {
+      "exit": 0,
+      "rawSHA256": "b8db70c12ea8afd3d855b9e6d6589f46048c36f73c0f2856ae910984a0c113ac",
+      "tags": [
+        "B13_RESULT {\"cases\":[{\"name\":\"onTime\",\"http\":false,\"at\":1790007201000,\"winner\":\"attack\",\"score\":830,\"delta\":0,\"building\":250,\"kills\":67,\"settled\":1790007201000,\"award\":1790007201000,\"season\":\"season_01\",\"boards\":[67,0],\"replay\":\"same\"},{\"name\":\"plus2h\",\"http\":false,\"at\":1790014401000,\"winner\":\"attack\",\"score\":830,\"delta\":0,\"building\":250,\"kills\":67,\"settled\":1790014401000,\"award\":1790014401000,\"season\":\"season_01\",\"boards\":[67,0],\"replay\":\"same\"},{\"name\":\"season2\",\"http\":true,\"at\":1790265601000,\"winner\":\"attack\",\"score\":830,\"delta\":0,\"building\":250,\"kills\":67,\"settled\":1790265601000,\"award\":1790265601000,\"season\":\"season_02\",\"boards\":[0,67],\"replay\":\"same\"}],\"expected\":830,\"counts\":{\"0\":11},\"http\":11}"
+      ]
+    },
+    "2786": {
+      "exit": 1,
+      "rawSHA256": "8be0e918e340d7bf7c822febb4f43d11d555c85a990a21637201a73a49ff95f0",
+      "tags": [
+        "B13_RESULT {\"found\":2,\"started\":2,\"successful\":0,\"skipped\":0,\"aborted\":0,\"failed\":2,\"containersFailed\":0,\"failures\":[[\"围城读档后首次迟读只结至围城截止，筹备时间不占用围城时长\",\"org.opentest4j.AssertionFailedError\",\"\\r\\nexpected: 830L\\r\\n but was: 2030L\"],[\"截止前不足一分钟换手，迟读不能补齐新持有国的整分钟\",\"org.opentest4j.AssertionFailedError\",\"\\r\\nexpected: 0L\\r\\n but was: 10L\"]]}",
+        "B13_RESULT {\"found\":2,\"started\":2,\"successful\":0,\"skipped\":0,\"aborted\":0,\"failed\":2,\"containersFailed\":0,\"failures\":[[\"围城读档后首次迟读只结至围城截止，筹备时间不占用围城时长\",\"org.opentest4j.AssertionFailedError\",\"\\r\\nexpected: 830L\\r\\n but was: 2030L\"],[\"截止前不足一分钟换手，迟读不能补齐新持有国的整分钟\",\"org.opentest4j.AssertionFailedEr"
+      ]
+    },
+    "2791": {
+      "exit": 0,
+      "rawSHA256": "b8678fee93cb28393ddb98ea3dbbdd734a444ad0a998aadc80b7d00f11d429ee",
+      "tags": [
+        "B13_RESULT {\"found\":2,\"started\":2,\"successful\":2,\"skipped\":0,\"aborted\":0,\"failed\":0,\"containersFailed\":0,\"failures\":[]}"
+      ]
+    }
+  },
+  "old": {
+    "server/game-core/src/main/java/com/ironoath/core/nation/WarScoreBoard.java": "fabb870a47e5fae6eb75de474825a4ca247519ceaf10984a2a0a1b554bc9f518",
+    "server/game-core/src/test/java/com/ironoath/core/nation/NationSystemTest.java": "d3b03921507913809198901dc35fdee1e43d8fcca16a5c94b25f771e77131536"
+  },
+  "integrated": {
+    "server/game-core/src/main/java/com/ironoath/core/nation/WarScoreBoard.java": "4621a432bc854f661d66cdd8ff3cdbedf25fda5c623ab571a551eac9cd7134af",
+    "server/game-core/src/test/java/com/ironoath/core/nation/NationSystemTest.java": "645ecfdbc7b3685f3289c19431baa040f67255520f4777e73fb97b40f5d7964e"
+  },
+  "clock": "seventh minute, deadline, first observation +2h or next season",
+  "firstReadBefore": [
+    830,
+    2030,
+    43890
+  ],
+  "firstReadAfter": [
+    830,
+    830,
+    830
+  ],
+  "transfer": "59999ms remaining, late by 1ms, previous 890, current 10 -> 0, winner unchanged",
+  "boundaries": "7 including old save 530, whole siege 900, last 1ms 0",
+  "scope": "JDK17 memory JUnit Platform 1.10.2 and a204f897b Spring test, MockMvc declaration and next-season read. Seeded gates, capital and 67 kills. Raw bytes verified offline. No rerun. No Mongo.",
+  "prerequisiteFailures": [
+    2774,
+    2781
+  ]
+}

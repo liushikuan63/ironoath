@@ -69,11 +69,13 @@ class Label {
 }
 class Sprite { enabled = true; spriteFrame: { name: string } | null = null }
 class Node {
+  isValid = true
   layer = 1; active = true; parent: Node | null = null; position = new Vec3()
   readonly children: Node[] = []
   private readonly components = new Map<Function, unknown>()
   private readonly events = new Map<string, () => void>()
   constructor(readonly name: string) {}
+  get activeInHierarchy(): boolean { return this.active && (this.parent?.activeInHierarchy ?? true) }
   addChild(node: Node): void { node.parent = this; this.children.push(node) }
   setSiblingIndex(index: number): void {
     if (this.parent === null) return
@@ -95,7 +97,7 @@ class Node {
   removeFromParent(): void {
     this.parent?.children.splice(this.parent.children.indexOf(this), 1); this.parent = null
   }
-  destroy(): void { this.removeFromParent() }
+  destroy(): void { this.isValid = false; this.removeFromParent() }
 }
 class Component { node = new Node('host'); isValid = true }
 class Color { constructor(..._values: number[]) {} }
@@ -489,7 +491,7 @@ function questWithGuide(guide: GuideHarness, area: Rect = { ...nativeArea }, mat
     applyIronButton: (node: Node, _state: string, width: number, height: number) => art(node, 'ui.button.iron', width, height),
     applyCommandButton: (node: Node, _state: string, width: number, height: number) => art(node, 'ui.button.chip', width, height) })
   const QuestPanel = sceneClass<QuestHarness>('QuestPanelView', { view: { getVisibleSize: () => size },
-    ...uiTokens, applySystemUiFont: (label: Label) => label, buildQuestList, candidateLabel, candidatePreview, chosenClaimReq, ...paging,
+    ...uiTokens, ...sceneExports('UiFont', {}), buildQuestList, candidateLabel, candidatePreview, chosenClaimReq, ...paging,
     applySlicedSprite: art, applyDialogButton: styles.applyDialogButton, applyPanelSurface: styles.applyPanelSurface, createDialogScroll: styles.createDialogScroll,
     heroPortraitKey: (id: string) => id.startsWith("hero_sr_") ? "portrait" : null, applyAnyIconSprite: art,
     paintCompactDialogFrame: styles.paintCompactDialogFrame, dialogContentRect: () => area,
@@ -863,11 +865,134 @@ test('单双动作Caption使用固定44高单行SHRINK，禁用NONE的55.44高�
   }
 })
 
+test('320/360短高city同一气泡随安全区重排，步数与双按钮同排且正文保62高和原字号', () => {
+  const safeAreas = [{ left: 0, right: 0, top: 0, bottom: 0 },
+    { left: 53.4597156398104, right: 53.4597156398104,
+      top: 58.0473933649289, bottom: 23.8862559241706 }]
+  for (const optional of [false, true]) {
+    const { guide, size, area } = setup('city', optional), bubble = guide.bubble!
+    const box = (node: Node): Rect => {
+      let x = node.position.x, y = node.position.y
+      for (let parent = node.parent; parent !== null && parent !== bubble; parent = parent.parent) {
+        x += parent.position.x; y += parent.position.y
+      }
+      const ui = dimensions(node)
+      return { x: x - ui.width / 2, y: y - ui.height / 2, width: ui.width, height: ui.height }
+    }
+    for (const height of [320, 330, 340, 350, 360, nativeSize.height, 600, 320]) {
+      for (const safe of safeAreas) {
+        size.height = height
+        Object.assign(area, { x: -480 + safe.left, y: -height / 2 + safe.bottom + 60,
+          width: 960 - safe.left - safe.right, height: height - safe.top - safe.bottom - 60 })
+        guide.repaint()
+        assert.equal(guide.bubble, bubble, 'resize复用同一生产气泡')
+        const layout = guideBubbleLayout(area, 960, height, 'city',
+          { width: 420, height: 150, margin: 24, buttonWidth: 150 })
+        assert.equal(dimensions(bubble).height, layout.inlinePosition ? 124 : 150)
+        assert.equal(dimensions(bubble).width, layout.width)
+        assert.ok(bubble.position.y + dimensions(bubble).height / 2 <= height / 2 - safe.top + 1e-7)
+        const body = bubble.getChildByName('GuideStepText')!, position = bubble.getChildByName('GuideStepPosition')!
+        const row = bubble.getChildByName('GuideButtons')!, buttons = row.children.filter(node => node.active)
+        assert.equal(dimensions(body).height, 62); assert.equal(body.getComponent(Label)!.fontSize, 20)
+        assert.equal(body.getComponent(Label)!.lineHeight, 26)
+        for (const node of [position, ...buttons]) assert.equal(intersects(box(body), box(node)), false)
+        for (const button of buttons) {
+          assert.equal(intersects(box(position), box(button)), false)
+          const caption = button.getChildByName('caption')!, label = caption.getComponent(Label)!
+          assert.equal(dimensions(button).height, 44); assert.equal(dimensions(caption).height, 44)
+          assert.equal(label.fontSize, 22); assert.equal(label.lineHeight, 28)
+          label.updateRenderData(); assert.equal(label.actualFontSize, 22, '单/双键文案不缩小字号')
+        }
+        if (buttons.length > 1) assert.equal(intersects(box(buttons[0]!), box(buttons[1]!)), false)
+        assert.equal(position.getComponent(Label)!.string, layout.inlinePosition ? '1/1' : '第 1 / 1 步')
+      }
+    }
+  }
+})
+
+test('124高city的HELD完整失败提示占正文净区，保步数与按钮并恢复原服务端正文', () => {
+  const { guide, size, area, restoreHeld } = setup('city', true)
+  size.height = 320; Object.assign(area, { x: -426.5402843601896, y: -76.1137440758294,
+    width: 853.0805687203791, height: 178.0663507109005 }); guide.repaint()
+  const bubble = guide.bubble!, body = bubble.getChildByName('GuideStepText')!.getComponent(Label)!
+  const position = bubble.getChildByName('GuideStepPosition')!.getComponent(Label)!
+  assert.equal(dimensions(bubble).height, 124)
+  guide.applyProgress(1, false)
+  assert.equal(body.string, '尚未完成，请先完成当前操作'); assert.equal(position.string, '1/1')
+  assert.equal(dimensions(body.node).width, 324); assert.equal(dimensions(body.node).height, 62)
+  assert.equal(body.fontSize, 20); assert.equal(body.lineHeight, 26)
+  restoreHeld(); assert.equal(body.string, '服务端下发正文')
+  guide.setBubbleSuppressed('city', true); guide.applyProgress(1, false); restoreHeld()
+  assert.equal(bubble.active, false); assert.equal(body.string, '服务端下发正文')
+})
+
 interface ResourceTutorialHarness {
   node: Node; harvestLearning: CityHarvestLearningResp; resourceTutor: Node | null
   onOpenHarvestQuest: (() => void) | null; onResourceTutorialVisibility: ((visible: boolean) => void) | null
   openResourceTutorial(index?: number): void
+  queueDetails: { node: Node } | null
+  onDisable(): void; onEnable(): void
 }
+function cityGuideCallback(guide: GuideHarness): { visible: (value: boolean) => void; host: { guide: GuideHarness; destroyed: boolean } } {
+  const ast = ts.createSourceFile('GameBootstrap.ts', sceneSource('GameBootstrap'), ts.ScriptTarget.ES2020, true)
+  let callback: ts.Expression | undefined
+  const scan = (node: ts.Node): void => {
+    if (ts.isBinaryExpression(node) && ts.isPropertyAccessExpression(node.left)
+      && node.left.expression.getText(ast) === 'city' && node.left.name.text === 'onResourceTutorialVisibility') callback = node.right
+    ts.forEachChild(node, scan)
+  }
+  scan(ast); assert.ok(callback, '城市弹窗必须接上实际生产可见性回调')
+  const code = ts.transpileModule('exports.callback=(function(){return (' + callback.getText(ast) + ')}).call(host)',
+    { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS } }).outputText
+  const exports: Record<string, unknown> = {}, host = { guide, destroyed: false }
+  runInNewContext(code, { exports, host })
+  return { visible: exports.callback as (value: boolean) => void, host }
+}
+test('城市自带遮罩的弹窗通过生产回调让出整层Guide，关闭及销毁不抢其他弹层', () => {
+  const { guide, restoreHeld } = setup()
+  const { visible, host } = cityGuideCallback(guide)
+  visible(true)
+  assert.equal(guide.node.active, false, '不能仅收气泡并留下GuideMask抢城市模态的触摸')
+  assert.equal(guide.blockerNodes.length, 0)
+  guide.repaint(); guide.applyProgress(1, false); restoreHeld()
+  assert.equal(guide.node.active, false, '异步回执不能抢回模态层级')
+  guide.setOverlaySuppressed('giftPopup', true)
+  visible(false)
+  assert.equal(guide.node.active, false, '城市关闭不能解除其他弹层的抑制')
+  guide.setOverlaySuppressed('giftPopup', false)
+  assert.equal(guide.node.active, true)
+  assert.ok(guide.blockerNodes.length > 0)
+  assert.equal(guide.bubble!.getChildByName('GuideStepText')!.getComponent(Label)!.string, '服务端下发正文')
+  host.destroyed = true; visible(true)
+  assert.equal(guide.node.active, true, '销毁宿主的迟到通知不得重画Guide')
+})
+test('资源教学离城释放全局Guide，回城恢复，并存Queue及其他overlay互不解除', () => {
+  const { guide } = setup(), { visible } = cityGuideCallback(guide)
+  const city = resourceTutorial(nativeArea)
+  city.onResourceTutorialVisibility = visible
+  for (const withQueue of [false, true]) {
+    city.openResourceTutorial()
+    if (withQueue) { city.queueDetails = { node: new Node('QueueDetailsPanel') } }
+    assert.equal(guide.node.active, false)
+    city.node.active = false; city.onDisable()
+    assert.equal(guide.node.active, true, '隐藏的城市教学不能压住其他页面Guide')
+    assert.equal(city.queueDetails, null)
+    assert.ok(city.resourceTutor, '离城保留教学状态以便回城恢复')
+    guide.setOverlaySuppressed('giftPopup', true)
+    city.node.active = true; city.onEnable()
+    assert.equal(guide.node.active, false)
+    ;(city.resourceTutor as Node | null)!.getChildByName('ResourceTutorialClose')!.emit('touch-end')
+    assert.equal(city.resourceTutor, null)
+    assert.equal(guide.node.active, false, '关闭教学不能解除礼包遮罩')
+    guide.setOverlaySuppressed('giftPopup', false)
+    assert.equal(guide.node.active, true)
+    city.openResourceTutorial()
+    city.openResourceTutorial(1)
+    assert.equal(guide.node.active, false, '切换资源教学继续独占输入')
+    ;(city.resourceTutor as Node | null)!.getChildByName('ResourceTutorialClose')!.emit('touch-end')
+    assert.equal(guide.node.active, true)
+  }
+})
 function resourceTutorial(area: Rect): ResourceTutorialHarness {
   const art = () => false
   const size = { width: 960, height: area.height + 84 }
@@ -918,7 +1043,7 @@ test('资源教学固定五按钮在短屏净区且任务入口走真实导航�
     dialog.getChildByName('ResourceTutorialQuest')!.emit('touch-end')
     assert.equal(current, 'quest'); assert.equal(city.resourceTutor, null); assert.deepEqual(visibility, [true, false])
     city.openResourceTutorial(1)
-    city.resourceTutor!.getChildByName('ResourceTutorialClose')!.emit('touch-end')
+    ;(city.resourceTutor as Node | null)!.getChildByName('ResourceTutorialClose')!.emit('touch-end')
     assert.equal(current, 'quest', 'return closes the dialog without sending a claim or changing panel')
     assert.equal(city.resourceTutor, null); assert.deepEqual(visibility, [true, false, true, false])
   }
@@ -1005,6 +1130,238 @@ const monsterComposeView: MarchComposeView = {
   compose: { options: [], totalText: '0', hasTroops: false, canSubmit: false, blockedReason: '尚未编成' },
   notice: null, submitting: false,
 }
+interface MarchHeroHarness extends MarchVisibilityHarness {
+  onToggleHero: ((heroId: string) => void) | null
+  onSetPrimaryHero: ((heroId: string) => void) | null
+  onConfirm: (() => void) | null
+  onCancel: (() => void) | null
+}
+
+function actualMarchHeroOverlay(height = nativeSize.height): MarchHeroHarness {
+  const size = { width: 960, height }
+  const area = height === nativeSize.height ? capturedCapsuleArea
+    : { x: -480, y: -height / 2 + 60, width: 960, height: height - 60 }
+  const styles = sceneExports('DialogStyle', {
+    view: { getVisibleSize: () => size }, PANEL_IRON_INSET, ...uiTokens,
+    dialogLayout, dialogBodyFlow: requireDialogBodyFlow,
+    applySlicedSprite: () => false, applyIronButton: () => false, applyCommandButton: () => false,
+  })
+  const March = sceneExports('MarchComposeOverlay', {
+    ...styles, PANEL_IRON_INSET, dialogLayout,
+    applyContainedSprite: () => false, applySlicedSprite: () => false,
+    applySystemUiFont: (label: Label) => label, view: { getVisibleSize: () => size },
+  }).MarchComposeOverlay as new (parent: Node) => MarchHeroHarness
+  const game = new Node('Game'), original = game.getComponent.bind(game)
+  Object.assign(game, { getComponent: (kind: unknown) => kind === 'PanelNav'
+    ? { current: () => 'world', contentRectFor: () => area }
+    : original(kind as new () => unknown) })
+  return new March(game)
+}
+
+function descendant(node: Node, name: string): Node {
+  if (node.name === name) return node
+  for (const child of node.children) {
+    if (child.name === name) return child
+    try { return descendant(child, name) } catch { /* Search the next branch. */ }
+  }
+  throw new Error(`missing scene node ${name}`)
+}
+
+function marchHeroView(): MarchComposeView {
+  return {
+    ...monsterComposeView,
+    compose: {
+      options: Array.from({ length: 5 }, (_, index) => ({ unitId: `unit-${index}`,
+        name: `兵种${index + 1}`, tier: 1, available: 100, selected: 10, unlocked: true, unlockHint: null })),
+      totalText: '50', hasTroops: true, canSubmit: true, blockedReason: null,
+    },
+    heroes: {
+      options: Array.from({ length: 7 }, (_, index) => ({ heroId: `manual-hidden-${index}`,
+        name: `武将${index + 1}`, selected: index < 2,
+        order: index === 0 ? 2 : index === 1 ? 1 : 0, primary: index === 1,
+        canToggle: true, canSetPrimary: index === 0, blockedReason: null })),
+      selectedIds: ['manual-hidden-1', 'manual-hidden-0'], limit: 3,
+      summaryText: '已选 2/3 人', applicable: true, canSubmit: true, blockedReason: null, notice: null,
+    },
+  }
+}
+
+function openMarchHeroes(overlay: MarchHeroHarness, current: MarchComposeView): Node {
+  overlay.render(current)
+  descendant(overlay.node, '编成武将').emit('touch-end')
+  const picker = overlay.node.getChildByName('MarchHeroPicker')
+  assert.ok(picker, '真实编成必须提供随军武将入口')
+  assert.equal(picker.active, true)
+  return picker
+}
+
+test('编成选将生产入口真实接到AppRoot的选择与主将方法', () => {
+  const ast = ts.createSourceFile('GameBootstrap.ts', sceneSource('GameBootstrap'), ts.ScriptTarget.ES2020, true)
+  const callbacks = new Map<string, ts.Expression>()
+  const scan = (node: ts.Node): void => {
+    if (ts.isBinaryExpression(node) && ts.isPropertyAccessExpression(node.left)
+      && node.left.expression.getText(ast) === 'this.marchCompose'
+      && ['onToggleHero', 'onSetPrimaryHero'].includes(node.left.name.text)) callbacks.set(node.left.name.text, node.right)
+    ts.forEachChild(node, scan)
+  }
+  scan(ast)
+  const intents: string[] = []
+  const host = { root: { toggleMarchHero: (id: string) => intents.push('toggle/' + id),
+    setMarchPrimaryHero: (id: string) => intents.push('primary/' + id) } }
+  for (const name of ['onToggleHero', 'onSetPrimaryHero']) {
+    const callback = callbacks.get(name)
+    assert.ok(callback, 'GameBootstrap必须接上' + name)
+    const exports: Record<string, unknown> = {}
+    const code = ts.transpileModule('exports.callback=(function(){return (' + callback.getText(ast) + ')}).call(host)',
+      { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS } }).outputText
+    runInNewContext(code, { exports, host })
+    ;(exports.callback as (id: string) => void)('selected-from-click')
+  }
+  assert.deepEqual(intents, ['toggle/selected-from-click', 'primary/selected-from-click'])
+})
+
+test('真实随军武将按主副顺序显示，选择移除设主将与三页末项均可达', () => {
+  const overlay = actualMarchHeroOverlay(), intents: string[] = [], current = marchHeroView()
+  overlay.onToggleHero = id => intents.push('toggle/' + id)
+  overlay.onSetPrimaryHero = id => intents.push('primary/' + id)
+  const picker = openMarchHeroes(overlay, current)
+  assert.match(descendant(picker, 'heroSummary').getComponent(Label)!.string, /主将 武将2、副将 武将1/)
+  const first = descendant(picker, 'heroOption0'), second = descendant(picker, 'heroOption1')
+  assert.match(descendant(first, 'heroDetail').getComponent(Label)!.string, /副将.*第 2 位/)
+  assert.match(descendant(second, 'heroDetail').getComponent(Label)!.string, /主将.*第 1 位/)
+  assert.equal(descendant(first, '武将选择').getChildByName('Caption')!.getComponent(Label)!.string, '移除')
+  descendant(first, '武将选择').emit('touch-end')
+  descendant(first, '武将设主将').emit('touch-end')
+  descendant(picker, '武将下一页').emit('touch-end')
+  assert.equal(descendant(picker, 'heroPage').getComponent(Label)!.string, '第 2 / 3 页')
+  assert.equal(descendant(descendant(picker, 'heroOption0'), 'heroName').getComponent(Label)!.string, '武将4')
+  descendant(descendant(picker, 'heroOption0'), '武将选择').emit('touch-end')
+  descendant(picker, '武将下一页').emit('touch-end')
+  assert.equal(descendant(picker, 'heroPage').getComponent(Label)!.string, '第 3 / 3 页')
+  assert.equal(descendant(descendant(picker, 'heroOption0'), 'heroName').getComponent(Label)!.string, '武将7')
+  assert.equal(descendant(picker, 'heroOption1').active, false)
+  descendant(descendant(picker, 'heroOption0'), '武将选择').emit('touch-end')
+  descendant(picker, '武将下一页').emit('touch-end')
+  assert.equal(descendant(picker, 'heroPage').getComponent(Label)!.string, '第 3 / 3 页')
+  descendant(picker, '武将上一页').emit('touch-end')
+  assert.equal(descendant(picker, 'heroPage').getComponent(Label)!.string, '第 2 / 3 页')
+  assert.deepEqual(intents, ['toggle/manual-hidden-0', 'primary/manual-hidden-0',
+    'toggle/manual-hidden-3', 'toggle/manual-hidden-6'])
+})
+
+test('选将忙与未知请求遵从最新门禁，侦察保留可见草稿并禁止编辑', () => {
+  const overlay = actualMarchHeroOverlay(), current = marchHeroView(), intents: string[] = []
+  overlay.onToggleHero = id => intents.push(id)
+  overlay.onSetPrimaryHero = id => intents.push(id)
+  const picker = openMarchHeroes(overlay, current)
+  const row = descendant(picker, 'heroOption0'), toggle = descendant(row, '武将选择'), primary = descendant(row, '武将设主将')
+  overlay.render({ ...current, submitting: true })
+  toggle.emit('touch-end'); primary.emit('touch-end')
+  assert.match(descendant(picker, 'heroNotice').getComponent(Label)!.string, /请求处理中/)
+  const frozen = current.heroes!.options.map(option => ({ ...option, canToggle: false, canSetPrimary: false }))
+  overlay.render({ ...current, notice: '上次请求结果尚未确认，请等待刷新',
+    compose: { ...current.compose, canSubmit: false, blockedReason: '上次请求结果尚未确认，请等待刷新' },
+    heroes: { ...current.heroes!, options: frozen } })
+  toggle.emit('touch-end'); primary.emit('touch-end')
+  assert.match(descendant(picker, 'heroNotice').getComponent(Label)!.string, /结果尚未确认/)
+  overlay.render({ ...current, mode: 'SCOUT', heroes: { ...current.heroes!, applicable: false,
+    options: frozen, notice: '侦察命令不携带武将，切回出征可继续编辑本次名单' } })
+  toggle.emit('touch-end'); primary.emit('touch-end')
+  assert.match(descendant(picker, 'heroSummary').getComponent(Label)!.string, /主将 武将2、副将 武将1/)
+  assert.match(descendant(picker, 'heroNotice').getComponent(Label)!.string, /切回出征可继续编辑/)
+  toggle.emit('touch-start'); toggle.emit('touch-cancel')
+  assert.deepEqual(intents, [])
+})
+
+test('随军武将上限与未就绪原因可见，空名单合法，未知名称回退不展示内部id', () => {
+  const overlay = actualMarchHeroOverlay(), current = marchHeroView(), intents: string[] = []
+  overlay.onToggleHero = id => intents.push(id)
+  const heroes = current.heroes!
+  const picker = openMarchHeroes(overlay, { ...current, heroes: { ...heroes, limit: null,
+    canSubmit: false, blockedReason: '随军武将人数上限尚未就绪，请等待刷新或移除已选武将',
+    options: heroes.options.map((option, index) => ({ ...option,
+      name: index === 2 ? option.heroId : option.name, canToggle: option.selected,
+      blockedReason: option.selected ? null : '随军武将人数上限尚未就绪' })) } })
+  assert.match(descendant(picker, 'heroNotice').getComponent(Label)!.string, /人数上限尚未就绪/)
+  const third = descendant(picker, 'heroOption2')
+  assert.equal(descendant(third, 'heroName').getComponent(Label)!.string, '未知武将')
+  descendant(third, '武将选择').emit('touch-end'); assert.deepEqual(intents, [])
+  overlay.render({ ...current, heroes: { ...heroes, options: heroes.options.map(option => ({ ...option,
+    canToggle: false, canSetPrimary: false, blockedReason: '已达到 2 人上限，先移除一名武将' })) } })
+  assert.match(descendant(third, 'heroDetail').getComponent(Label)!.string, /已达到 2 人上限/)
+  overlay.render({ ...current, heroes: { ...heroes, options: [], selectedIds: [], limit: null,
+    summaryText: '已选 0 人，上限读取中', canSubmit: true, blockedReason: null } })
+  assert.equal(descendant(picker, 'heroOption0').active, false)
+  assert.match(descendant(picker, 'heroNotice').getComponent(Label)!.string, /可不带武将出征/)
+  descendant(picker, '武将返回').emit('touch-end')
+  let confirmed = 0; overlay.onConfirm = () => confirmed++
+  descendant(overlay.node, '编成出征').emit('touch-start')
+  assert.equal(confirmed, 1)
+})
+
+test('编成确认遵守可提交结论，返回只关选将，换目标与空目标关闭旧选择层', () => {
+  const overlay = actualMarchHeroOverlay(), current = marchHeroView(), intents: string[] = []
+  let confirmed = 0, cancelled = 0
+  overlay.onConfirm = () => confirmed++
+  overlay.onCancel = () => cancelled++
+  overlay.onToggleHero = id => intents.push(id)
+  const picker = openMarchHeroes(overlay, current), oldToggle = descendant(descendant(picker, 'heroOption0'), '武将选择')
+  const confirm = descendant(overlay.node, '编成出征')
+  confirm.emit('touch-start'); assert.equal(confirmed, 0, '子面板打开时不向底层确认传播')
+  descendant(picker, '武将返回').emit('touch-end')
+  assert.equal(picker.active, false); assert.equal(cancelled, 0)
+  overlay.render({ ...current, compose: { ...current.compose, canSubmit: false, blockedReason: '先选兵' } })
+  confirm.emit('touch-start'); assert.equal(confirmed, 0)
+  overlay.render({ ...current, heroes: { ...current.heroes!, canSubmit: false, blockedReason: '已选武将超过当前人数上限' } })
+  confirm.emit('touch-start'); assert.equal(confirmed, 0)
+  overlay.render({ ...current, submitting: true }); confirm.emit('touch-start'); assert.equal(confirmed, 0)
+  openMarchHeroes(overlay, current)
+  descendant(picker, '武将下一页').emit('touch-end')
+  overlay.render({ ...current, targetId: 'new-target' }); assert.equal(picker.active, false)
+  oldToggle.emit('touch-end'); assert.deepEqual(intents, [])
+  descendant(overlay.node, '编成武将').emit('touch-end')
+  assert.equal(descendant(picker, 'heroPage').getComponent(Label)!.string, '第 1 / 3 页')
+  overlay.render({ ...current, targetId: '' }); assert.equal(picker.active, false)
+  oldToggle.emit('touch-end'); confirm.emit('touch-start')
+  assert.deepEqual(intents, []); assert.equal(confirmed, 0)
+})
+
+for (const height of [nativeSize.height, 600, 640]) {
+  test(`真实选将${height}高视口的末行可滚入，分页返回固定在正文外，兵种与集结行保留`, () => {
+    const overlay = actualMarchHeroOverlay(height), current = marchHeroView()
+    const picker = openMarchHeroes(overlay, current), frame = picker.getChildByName('plate')!
+    const area = height === nativeSize.height ? capturedCapsuleArea
+      : { x: -480, y: -height / 2 + 60, width: 960, height: height - 60 }
+    const viewport = picker.getChildByName('DialogContent')!, content = viewport.children[0]!
+    const scroll = viewport.getComponent(ScrollView)!
+    assert.ok(contained(treeOwnRect(frame), area))
+    assert.equal(scroll.cancelInnerEvents, true); assert.equal(scroll.elastic, false)
+    assert.ok(content.getComponent(UITransform)!.height > dimensions(viewport).height)
+    for (const name of ['武将上一页', '武将下一页', '武将返回']) {
+      const button = picker.getChildByName(name)!
+      assert.ok(contained(treeOwnRect(button), treeOwnRect(frame)))
+      assert.equal(intersects(treeOwnRect(button), treeOwnRect(viewport)), false)
+      assert.equal(button.hasEventListener('touch-start'), false)
+      assert.equal(button.hasEventListener('touch-end'), true)
+    }
+    const last = descendant(picker, 'heroOption2')
+    scroll.scrollToOffset(new Vec2(0, -last.position.y + dimensions(last).height / 2 - dimensions(viewport).height))
+    const bottom = treeOwnRect(last).y, visibleBottom = treeOwnRect(viewport).y
+    assert.ok(Math.abs(bottom - visibleBottom) < .001, '末项完整滚至正文下沿，动作不会被固定页脚压住')
+    for (const name of ['heroName', 'heroDetail', '武将选择', '武将设主将']) {
+      assert.ok(contained(treeOwnRect(descendant(last, name)), treeOwnRect(last)))
+    }
+    for (let row = 0; row < 5; row++) assert.equal(descendant(overlay.node, `composeRow${row}`).active, true)
+    overlay.render({ ...current, mode: 'RALLY', rallyScopes: [{ scope: 'SQUAD', label: '小队', blocked: null }] })
+    for (let row = 0; row < 4; row++) assert.equal(descendant(overlay.node, `composeRow${row}`).active, true)
+    assert.equal(descendant(overlay.node, 'composeRow4').active, false)
+    assert.equal(descendant(overlay.node, 'rallyBand').active, true)
+    const offset = scroll.getScrollOffset().y
+    overlay.render({ ...current, mode: 'RALLY', rallyScopes: [{ scope: 'SQUAD', label: '小队', blocked: null }] })
+    assert.equal(scroll.getScrollOffset().y, offset)
+  })
+}
+
 test('实际编成render打开与空目标关闭让出完整引导层，提交中不恢复旧气泡', () => {
   const { guide } = setup(), overlay = actualMarchOverlay()
   const reports: unknown[] = []

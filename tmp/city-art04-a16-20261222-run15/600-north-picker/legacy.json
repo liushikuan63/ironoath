@@ -1,0 +1,999 @@
+{
+  "originalSite": {
+    "id": "bld_d347bd68_lumber_camp",
+    "configId": "lumber_camp",
+    "name": "伐木场",
+    "level": 0,
+    "gridX": 2,
+    "gridY": 0,
+    "status": "IDLE",
+    "finishAt": null,
+    "remainingSeconds": 0,
+    "progress": 10000,
+    "startedAt": 0,
+    "totalSeconds": 0,
+    "helpCount": 0
+  },
+  "phases": [
+    {
+      "phase": "pending",
+      "picker": {
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "rows": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "firstTitle": "label",
+        "titleVisible": false,
+        "pageLabel": "label",
+        "pageVisible": false,
+        "cancel": null
+      },
+      "message": "",
+      "stone": 11022,
+      "woodRate": 200,
+      "bar": true,
+      "visible": [
+        {
+          "name": "伐木场",
+          "dx": -15.358333333333334,
+          "dy": 0.1583333333333421
+        }
+      ],
+      "mode": false,
+      "modal": false,
+      "id": "bld_d347bd68_lumber_camp",
+      "level": 0,
+      "status": "IDLE",
+      "selected": null,
+      "title": "点击建筑查看详情",
+      "description": "点建筑查看详情，或点「建造」放置新建筑",
+      "zoom": 0.95,
+      "adjusted": false,
+      "icon": false,
+      "tag": true,
+      "label": [
+        "伐木场",
+        "待建"
+      ],
+      "at": [
+        262.944,
+        243.45599999999996
+      ],
+      "plate": [
+        245.84400000000002,
+        252.32266666666663
+      ],
+      "upgrade": null,
+      "cancel": null,
+      "build": null,
+      "buildOptions": [],
+      "occupied": 15,
+      "used": 0,
+      "sha256": "1635e7ab3a48d680482e04320eb8253c0c83120638954d54b3fc7b06681a65af",
+      "actions": 0
+    },
+    {
+      "phase": "base",
+      "picker": {
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "rows": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "firstTitle": "label",
+        "titleVisible": false,
+        "pageLabel": "label",
+        "pageVisible": false,
+        "cancel": null
+      },
+      "message": "",
+      "stone": 11022,
+      "woodRate": 200,
+      "bar": true,
+      "visible": [
+        {
+          "name": "伐木场",
+          "dx": -15.358333333333334,
+          "dy": 0.1583333333333421
+        }
+      ],
+      "mode": false,
+      "modal": false,
+      "id": "bld_d347bd68_lumber_camp",
+      "level": 0,
+      "status": "IDLE",
+      "selected": "bld_d347bd68_lumber_camp",
+      "title": "伐木场 Lv0",
+      "description": "原址待建",
+      "zoom": 0.95,
+      "adjusted": false,
+      "icon": false,
+      "tag": true,
+      "label": [
+        "伐木场",
+        "待建"
+      ],
+      "at": [
+        262.944,
+        243.45599999999996
+      ],
+      "plate": [
+        245.84400000000002,
+        252.32266666666663
+      ],
+      "upgrade": {
+        "text": "续建",
+        "at": [
+          481,
+          505.99999999999994
+        ]
+      },
+      "cancel": null,
+      "build": null,
+      "buildOptions": [],
+      "occupied": 15,
+      "used": 0,
+      "sha256": "7fd303084cb70802c8784ff0cfc69a48e01e5e6ea50f65ebec57bae4ce95137f",
+      "actions": 0
+    },
+    {
+      "phase": "selected",
+      "picker": {
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "rows": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "firstTitle": "label",
+        "titleVisible": false,
+        "pageLabel": "label",
+        "pageVisible": false,
+        "cancel": null
+      },
+      "message": "",
+      "stone": 11022,
+      "woodRate": 200,
+      "bar": true,
+      "visible": [
+        {
+          "name": "伐木场",
+          "dx": -15.358333333333334,
+          "dy": 0.1583333333333421
+        }
+      ],
+      "mode": false,
+      "modal": false,
+      "id": "bld_d347bd68_lumber_camp",
+      "level": 0,
+      "status": "IDLE",
+      "selected": "bld_d347bd68_lumber_camp",
+      "title": "伐木场 Lv0",
+      "description": "原址待建",
+      "zoom": 0.95,
+      "adjusted": false,
+      "icon": false,
+      "tag": true,
+      "label": [
+        "伐木场",
+        "待建"
+      ],
+      "at": [
+        262.944,
+        243.45599999999996
+      ],
+      "plate": [
+        245.84400000000002,
+        252.32266666666663
+      ],
+      "upgrade": {
+        "text": "续建",
+        "at": [
+          481,
+          505.99999999999994
+        ]
+      },
+      "cancel": null,
+      "build": null,
+      "buildOptions": [],
+      "occupied": 15,
+      "used": 0,
+      "sha256": "4bee0d1efa570203034c4263af87e0804559984f092edce6650ec67c54618227",
+      "actions": 0
+    },
+    {
+      "phase": "active",
+      "picker": {
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "rows": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "firstTitle": "label",
+        "titleVisible": false,
+        "pageLabel": "label",
+        "pageVisible": false,
+        "cancel": null
+      },
+      "message": "",
+      "stone": 10622,
+      "woodRate": 200,
+      "bar": true,
+      "visible": [
+        {
+          "name": "伐木场",
+          "dx": -15.358333333333334,
+          "dy": 0.1583333333333421
+        }
+      ],
+      "mode": false,
+      "modal": false,
+      "id": "bld_d347bd68_lumber_camp",
+      "level": 0,
+      "status": "UPGRADING",
+      "selected": "bld_d347bd68_lumber_camp",
+      "title": "伐木场 Lv0",
+      "description": "升级中 · 1% · 00分19秒",
+      "zoom": 0.95,
+      "adjusted": false,
+      "icon": true,
+      "tag": true,
+      "label": [
+        "伐木场",
+        "0级"
+      ],
+      "at": [
+        262.944,
+        243.45599999999996
+      ],
+      "plate": [
+        245.84400000000002,
+        252.32266666666663
+      ],
+      "upgrade": null,
+      "cancel": {
+        "text": "取消",
+        "at": [
+          841,
+          505.99999999999994
+        ]
+      },
+      "build": null,
+      "buildOptions": [],
+      "occupied": 15,
+      "used": 1,
+      "sha256": "17685b777bc88bb953c0984c051a28ac8677e16a5352e62c1cc2b5e657b028be",
+      "actions": 1
+    },
+    {
+      "phase": "released",
+      "picker": {
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "rows": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "firstTitle": "label",
+        "titleVisible": false,
+        "pageLabel": "label",
+        "pageVisible": false,
+        "cancel": null
+      },
+      "message": "已取消建造 · 退回 石料 +240",
+      "stone": 10862,
+      "woodRate": 200,
+      "bar": true,
+      "visible": [],
+      "mode": false,
+      "modal": false,
+      "id": null,
+      "level": null,
+      "status": null,
+      "selected": null,
+      "title": "点击建筑查看详情",
+      "description": "点建筑查看详情，或点「建造」放置新建筑",
+      "zoom": 0.95,
+      "adjusted": false,
+      "icon": false,
+      "tag": false,
+      "label": [
+        "",
+        ""
+      ],
+      "at": [
+        262.944,
+        243.45599999999996
+      ],
+      "plate": [
+        245.84400000000002,
+        252.32266666666663
+      ],
+      "upgrade": null,
+      "cancel": null,
+      "build": {
+        "text": "建造",
+        "at": [
+          100,
+          472.99999999999994
+        ]
+      },
+      "buildOptions": [
+        "lumber_camp"
+      ],
+      "occupied": 14,
+      "used": 0,
+      "sha256": "3fb784bd626c2a50a729c99f1686c99127669c9a2ecc4fab14c88fe6fd8bab7b",
+      "actions": 2
+    },
+    {
+      "phase": "choosing",
+      "picker": {
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "rows": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "firstTitle": "label",
+        "titleVisible": false,
+        "pageLabel": "label",
+        "pageVisible": false,
+        "cancel": null
+      },
+      "message": "",
+      "stone": 10862,
+      "woodRate": 200,
+      "bar": true,
+      "visible": [],
+      "mode": true,
+      "modal": false,
+      "id": null,
+      "level": null,
+      "status": null,
+      "selected": null,
+      "title": "建造 · 选择空地",
+      "description": "金色落点可以建造，点选后选择建筑",
+      "zoom": 0.95,
+      "adjusted": false,
+      "icon": false,
+      "tag": false,
+      "label": [
+        "",
+        ""
+      ],
+      "at": [
+        262.944,
+        243.45599999999996
+      ],
+      "plate": [
+        245.84400000000002,
+        252.32266666666663
+      ],
+      "upgrade": null,
+      "cancel": null,
+      "build": {
+        "text": "取消建造",
+        "at": [
+          244,
+          430.99999999999994
+        ]
+      },
+      "buildOptions": [
+        "lumber_camp"
+      ],
+      "occupied": 14,
+      "used": 0,
+      "sha256": "d8e3ea2eb32d8ebb8a77b16473e44dd25ef78cf660442f934a0247280b728065",
+      "actions": 2
+    },
+    {
+      "phase": "picker",
+      "picker": {
+        "open": true,
+        "scrim": true,
+        "ids": [
+          "lumber_camp"
+        ],
+        "rows": [
+          true,
+          false,
+          false,
+          false
+        ],
+        "firstTitle": "伐木场",
+        "titleVisible": true,
+        "pageLabel": "1 个可选项",
+        "pageVisible": true,
+        "cancel": [
+          592,
+          438.99999999999994
+        ]
+      },
+      "message": "",
+      "stone": 10862,
+      "woodRate": 200,
+      "bar": false,
+      "visible": [],
+      "mode": true,
+      "modal": true,
+      "id": null,
+      "level": null,
+      "status": null,
+      "selected": null,
+      "title": "建造 · 选择空地",
+      "description": "金色落点可以建造，点选后选择建筑",
+      "zoom": 0.95,
+      "adjusted": false,
+      "icon": false,
+      "tag": false,
+      "label": [
+        "",
+        ""
+      ],
+      "at": [
+        262.944,
+        243.45599999999996
+      ],
+      "plate": [
+        245.84400000000002,
+        252.32266666666663
+      ],
+      "upgrade": null,
+      "cancel": null,
+      "build": null,
+      "buildOptions": [
+        "lumber_camp"
+      ],
+      "occupied": 14,
+      "used": 0,
+      "sha256": "17c4535c996a99f99d9701f0fb60c28b7c9f0f1a8878f56d9ecf50f1f58030bd",
+      "actions": 2
+    },
+    {
+      "phase": "restored",
+      "picker": {
+        "open": false,
+        "scrim": false,
+        "ids": [],
+        "rows": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "firstTitle": "伐木场",
+        "titleVisible": false,
+        "pageLabel": "1 个可选项",
+        "pageVisible": false,
+        "cancel": null
+      },
+      "message": "",
+      "stone": 10862,
+      "woodRate": 200,
+      "bar": true,
+      "visible": [],
+      "mode": false,
+      "modal": false,
+      "id": null,
+      "level": null,
+      "status": null,
+      "selected": null,
+      "title": "点击建筑查看详情",
+      "description": "点建筑查看详情，或点「建造」放置新建筑",
+      "zoom": 0.95,
+      "adjusted": false,
+      "icon": false,
+      "tag": false,
+      "label": [
+        "",
+        ""
+      ],
+      "at": [
+        262.944,
+        243.45599999999996
+      ],
+      "plate": [
+        245.84400000000002,
+        252.32266666666663
+      ],
+      "upgrade": null,
+      "cancel": null,
+      "build": {
+        "text": "建造",
+        "at": [
+          100,
+          472.99999999999994
+        ]
+      },
+      "buildOptions": [
+        "lumber_camp"
+      ],
+      "occupied": 14,
+      "used": 0,
+      "sha256": "260ee5786378d5bed545eb42cb06e5bc37288aeedf9a863fdcb55587683f033e",
+      "actions": 2
+    }
+  ],
+  "actions": [
+    {
+      "path": "/city/upgrade",
+      "configId": "lumber_camp",
+      "gridX": null,
+      "gridY": null,
+      "requestIdPresent": true
+    },
+    {
+      "path": "/city/cancel",
+      "buildingId": "bld_d347bd68_lumber_camp",
+      "requestIdPresent": true
+    }
+  ],
+  "refreshes": [
+    {
+      "endpoint": "/city/upgrade",
+      "received": [
+        {
+          "method": "POST",
+          "path": "/city/upgrade"
+        },
+        {
+          "method": "GET",
+          "path": "/city/list"
+        },
+        {
+          "method": "GET",
+          "path": "/city/harvest-learning"
+        },
+        {
+          "method": "GET",
+          "path": "/player/power"
+        },
+        {
+          "method": "GET",
+          "path": "/social/reddot"
+        }
+      ],
+      "receipt": {
+        "buildingId": "bld_d347bd68_lumber_camp",
+        "level": 1,
+        "finishAt": 1797711684000,
+        "cost": [
+          {
+            "type": "STONE",
+            "amount": 400
+          }
+        ],
+        "powerDelta": 4
+      },
+      "stone": 10622,
+      "woodRate": 200,
+      "queues": {
+        "used": 1,
+        "available": 1,
+        "max": 3
+      },
+      "harvest": {
+        "resources": [
+          {
+            "type": "WOOD",
+            "name": "木材",
+            "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "STONE",
+            "name": "石料",
+            "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_quarry"
+          },
+          {
+            "type": "IRON",
+            "name": "铁矿",
+            "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_iron_mine"
+          },
+          {
+            "type": "GRAIN",
+            "name": "粮草",
+            "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_farm"
+          },
+          {
+            "type": "GOLD",
+            "name": "金币",
+            "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "STAMINA",
+            "name": "体力",
+            "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          }
+        ],
+        "collectAllUnlocked": false,
+        "requiredMainLevel": 12,
+        "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。",
+        "serverNow": 1797711664000
+      },
+      "detail": {
+        "power": {
+          "displayPower": 294,
+          "matchPower": 72,
+          "peakPower": 90
+        },
+        "currentMatchPower": 0,
+        "peakMemoryFloor": 72,
+        "breakdown": {
+          "building": 294,
+          "troops": 0,
+          "heroes": 0,
+          "tech": 0,
+          "equipment": 0
+        },
+        "serverNow": 1797711664000
+      },
+      "reddot": {
+        "nodes": [],
+        "leafCount": 0,
+        "serverNow": 1797711664000
+      }
+    },
+    {
+      "endpoint": "/city/cancel",
+      "received": [
+        {
+          "method": "POST",
+          "path": "/city/cancel"
+        },
+        {
+          "method": "GET",
+          "path": "/city/list"
+        },
+        {
+          "method": "GET",
+          "path": "/city/harvest-learning"
+        },
+        {
+          "method": "GET",
+          "path": "/resource/detail"
+        },
+        {
+          "method": "GET",
+          "path": "/social/reddot"
+        }
+      ],
+      "receipt": {
+        "buildingId": "bld_d347bd68_lumber_camp",
+        "refund": [
+          {
+            "type": "STONE",
+            "amount": 240
+          }
+        ]
+      },
+      "stone": 10862,
+      "woodRate": 200,
+      "queues": {
+        "used": 0,
+        "available": 1,
+        "max": 3
+      },
+      "harvest": {
+        "resources": [
+          {
+            "type": "WOOD",
+            "name": "木材",
+            "description": "木材用于建造和升级建筑。先建伐木场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "STONE",
+            "name": "石料",
+            "description": "石料用于建造和升级建筑。先建采石场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_quarry"
+          },
+          {
+            "type": "IRON",
+            "name": "铁矿",
+            "description": "铁矿用于训练部队和建筑升级。先建铁矿场，再选择它手动收割一次。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_iron_mine"
+          },
+          {
+            "type": "GRAIN",
+            "name": "粮草",
+            "description": "粮草用于练兵和军事行动。先建农田，再选择它手动收割一次；攒粮任务达标后记得领奖。",
+            "manualRequired": true,
+            "manuallyCollected": false,
+            "collectableBuildingId": "bld_d347bd68_farm"
+          },
+          {
+            "type": "GOLD",
+            "name": "金币",
+            "description": "金币用于召募、购买商品及付费加速。金币不会自动产出，不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          },
+          {
+            "type": "STAMINA",
+            "name": "体力",
+            "description": "体力用于打野与关卡，随服务端时间恢复，上限后停止恢复；不计入手动采集教学。",
+            "manualRequired": false,
+            "manuallyCollected": false,
+            "collectableBuildingId": null
+          }
+        ],
+        "collectAllUnlocked": false,
+        "requiredMainLevel": 12,
+        "unlockReason": "一键收割需主城 12 级，并完成四种资源手动采集。",
+        "serverNow": 1797711664000
+      },
+      "detail": {
+        "resources": [
+          {
+            "type": "WOOD",
+            "current": 9123,
+            "cap": 52000,
+            "protectedAmount": 10400,
+            "perHour": 200,
+            "lastSettle": 1797711660250,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 200,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "STONE",
+            "current": 10862,
+            "cap": 52000,
+            "protectedAmount": 10400,
+            "perHour": 320,
+            "lastSettle": 1797711656500,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 200,
+                "isPercent": false
+              },
+              {
+                "source": "采石场 Lv1",
+                "amount": 120,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "IRON",
+            "current": 8269,
+            "cap": 42000,
+            "protectedAmount": 8400,
+            "perHour": 160,
+            "lastSettle": 1797711642125,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 100,
+                "isPercent": false
+              },
+              {
+                "source": "铁矿场 Lv1",
+                "amount": 60,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "GRAIN",
+            "current": 28960,
+            "cap": 62000,
+            "protectedAmount": 12400,
+            "perHour": 640,
+            "lastSettle": 1797711661500,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 400,
+                "isPercent": false
+              },
+              {
+                "source": "农田 Lv1",
+                "amount": 240,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "GOLD",
+            "current": 200,
+            "cap": 1000000,
+            "protectedAmount": 0,
+            "perHour": 0,
+            "lastSettle": 1797711664000,
+            "full": false,
+            "breakdown": [
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          },
+          {
+            "type": "STAMINA",
+            "current": 114,
+            "cap": 114,
+            "protectedAmount": 0,
+            "perHour": 10,
+            "lastSettle": 1797711664000,
+            "full": true,
+            "breakdown": [
+              {
+                "source": "领地基础产出",
+                "amount": 10,
+                "isPercent": false
+              },
+              {
+                "source": "科技、国家、国策与要塞加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "联盟加成",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              },
+              {
+                "source": "道具 buff",
+                "amount": 0,
+                "isPercent": true,
+                "percentFixed": 0
+              }
+            ]
+          }
+        ],
+        "serverNow": 1797711664000
+      },
+      "reddot": {
+        "nodes": [],
+        "leafCount": 0,
+        "serverNow": 1797711664000
+      }
+    }
+  ]
+}

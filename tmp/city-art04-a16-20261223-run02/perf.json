@@ -1,0 +1,646 @@
+{
+  "scope": "LOCAL_WEB_MOBILE",
+  "head": "d377075e4f1d667697c19fcf9854b5a8f663971f",
+  "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+  "durationMs": 5000,
+  "warmupMs": 1600,
+  "sourceHashes": {
+    "tmp/city-art04-a16-20261222-run19/queue-fixture-adapter-2810.mjs": "a6c0b6bbea52615d7c81b42eb9859dbcd11d3f809d19435c1a0275d794997bfa",
+    "tmp/city-art04-a16-20261222-run18/zoom-fixture-adapter-2809.mjs": "606b2d551dc428ef8dbe55cd31ccb052d4a2cbe8c12c564c1d9348395284ccc1",
+    "tools/verify-city-zoom-runtime.mjs": "bbec307f56cb185e66994f530cf5257946ec1cfe1f4c0f5812ec5e80b10f01e5",
+    "tools/lib/cocos-click.mjs": "2705f48382165067a34f18f7cf6b95b66fb6e99210b99f4763a8eef1864c7cf6",
+    "tools/lib/guide-overlay.mjs": "40cedab5aa8657b4e4ebde09cfd538e0362f5d88a141b39851e34499dafe6f22",
+    "tools/lib/city-hud-edge-evidence.mjs": "b6420444bc274d9d0e1adfcc692c867e9d73d6f563fa011f8374ee06d532fb62"
+  },
+  "builds": {
+    "before": {
+      "head": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+      "manifest": "c58ceb0f380a13d124726aec9be1504ed72b692da786c25f03e79100a7ffd09c",
+      "sources": {
+        "client/assets/scripts/game/city/CitySceneAnchors.ts": "e2bfc83d2523f3f307034f49795c2e8bb882f289fbe7c9d29a81c01fe9199f78",
+        "client/assets/scripts/scene/CityPanelView.ts": "4f81810d13844052e7bc497bae91994c7ac922a8611477fd2684179727d670fe",
+        "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+        "client/assets/scripts/scene/GameBootstrap.ts": "d98e207e653d39dbd8f5344a4aa8558eb6363f106688bfe3a7f3d696e0c3972b",
+        "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+        "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+        "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+        "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+      },
+      "keyOutputs": {
+        "index.html": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+        "application.js": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+        "assets/main/index.js": "018d947a4d695ab26a9ab8a197cbbb21a781e6392cea916b463624c1ec1fd201",
+        "assets/main/config.json": "2056597ca3397ea841eae37084ba5465dac8587251b19c0ea2700ab477adb85a",
+        "assets/resources/config.json": "10f583f83ee8b0fc962dc1f2ff463249ae9e4cf31da7e397b042b8a6c741a202",
+        "assets/internal/config.json": "ed5fe4286ac7ccc8bc08188296502480f98cf956e74dc04780afa9b58fc60385"
+      },
+      "fileCount": 340,
+      "webBytes": 7678915
+    },
+    "after": {
+      "head": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+      "manifest": "1ec0bc21e21b1c3fa3ebd92da3eeb2f83a52e63905697133a1a1d90fb55f000a",
+      "sources": {
+        "client/assets/scripts/game/city/CitySceneAnchors.ts": "e2bfc83d2523f3f307034f49795c2e8bb882f289fbe7c9d29a81c01fe9199f78",
+        "client/assets/scripts/scene/CityPanelView.ts": "6285559695b98cc00afd0280b50409bebb4438d49faf7ffaaf12f4d9c6f18a53",
+        "client/assets/scripts/scene/GuideView.ts": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695",
+        "client/assets/scripts/scene/GameBootstrap.ts": "d98e207e653d39dbd8f5344a4aa8558eb6363f106688bfe3a7f3d696e0c3972b",
+        "client/assets/scripts/game/ui/GuideLayout.ts": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd",
+        "client/assets/scripts/scene/ArtCatalog.ts": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd",
+        "client/assets/scripts/game/city/CityPanel.ts": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82",
+        "client/assets/scripts/game/art/ArtFamilies.ts": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+      },
+      "keyOutputs": {
+        "index.html": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+        "application.js": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+        "assets/main/index.js": "6fcb4a17a460569d7c0953bcc2ca345c33306497770e36c8f184310428f77e53",
+        "assets/main/config.json": "2056597ca3397ea841eae37084ba5465dac8587251b19c0ea2700ab477adb85a",
+        "assets/resources/config.json": "10f583f83ee8b0fc962dc1f2ff463249ae9e4cf31da7e397b042b8a6c741a202",
+        "assets/internal/config.json": "ed5fe4286ac7ccc8bc08188296502480f98cf956e74dc04780afa9b58fc60385"
+      },
+      "fileCount": 340,
+      "webBytes": 7679601
+    }
+  },
+  "runs": [
+    {
+      "name": "AB-before-360",
+      "height": 360,
+      "stage": "before",
+      "round": "AB",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "intervals": 301,
+      "elapsed": 5015.699999928474,
+      "fps": 60.011563690869146,
+      "gapMs": {
+        "min": 13.700000047683716,
+        "median": 16.600000023841858,
+        "p95": 18,
+        "max": 19.699999928474426
+      },
+      "over50ms": 0,
+      "drawCalls": {
+        "min": 127,
+        "median": 127,
+        "p95": 127,
+        "max": 127
+      },
+      "instances": {
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "triangles": {
+        "min": 4520,
+        "median": 4520,
+        "p95": 4520,
+        "max": 4520
+      },
+      "textureBytes": {
+        "min": 46025532,
+        "median": 46025532,
+        "p95": 46025532,
+        "max": 46025532
+      },
+      "bufferBytes": {
+        "min": 94450136,
+        "median": 94450136,
+        "p95": 94450136,
+        "max": 94450136
+      }
+    },
+    {
+      "name": "AB-after-360",
+      "height": 360,
+      "stage": "after",
+      "round": "AB",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "intervals": 296,
+      "elapsed": 5016.300000071526,
+      "fps": 59.00763510870152,
+      "gapMs": {
+        "min": 14.399999976158142,
+        "median": 16.799999952316284,
+        "p95": 18.299999952316284,
+        "max": 32.700000047683716
+      },
+      "over50ms": 0,
+      "drawCalls": {
+        "min": 127,
+        "median": 127,
+        "p95": 127,
+        "max": 127
+      },
+      "instances": {
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "triangles": {
+        "min": 4556,
+        "median": 4556,
+        "p95": 4556,
+        "max": 4556
+      },
+      "textureBytes": {
+        "min": 46025532,
+        "median": 46025532,
+        "p95": 46025532,
+        "max": 46025532
+      },
+      "bufferBytes": {
+        "min": 94452944,
+        "median": 94452944,
+        "p95": 94452944,
+        "max": 94452944
+      }
+    },
+    {
+      "name": "BA-after-360",
+      "height": 360,
+      "stage": "after",
+      "round": "BA",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "intervals": 233,
+      "elapsed": 5016.399999976158,
+      "fps": 46.44765170263683,
+      "gapMs": {
+        "min": 14.5,
+        "median": 17.199999928474426,
+        "p95": 33.59999990463257,
+        "max": 34.799999952316284
+      },
+      "over50ms": 0,
+      "drawCalls": {
+        "min": 127,
+        "median": 127,
+        "p95": 127,
+        "max": 127
+      },
+      "instances": {
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "triangles": {
+        "min": 4556,
+        "median": 4556,
+        "p95": 4556,
+        "max": 4556
+      },
+      "textureBytes": {
+        "min": 46025532,
+        "median": 46025532,
+        "p95": 46025532,
+        "max": 46025532
+      },
+      "bufferBytes": {
+        "min": 94452944,
+        "median": 94452944,
+        "p95": 94452944,
+        "max": 94452944
+      }
+    },
+    {
+      "name": "BA-before-360",
+      "height": 360,
+      "stage": "before",
+      "round": "BA",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "intervals": 300,
+      "elapsed": 5000.100000023842,
+      "fps": 59.99880002371343,
+      "gapMs": {
+        "min": 14.099999904632568,
+        "median": 16.699999928474426,
+        "p95": 17.899999976158142,
+        "max": 19.199999928474426
+      },
+      "over50ms": 0,
+      "drawCalls": {
+        "min": 127,
+        "median": 127,
+        "p95": 127,
+        "max": 127
+      },
+      "instances": {
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "triangles": {
+        "min": 4520,
+        "median": 4520,
+        "p95": 4520,
+        "max": 4520
+      },
+      "textureBytes": {
+        "min": 46025532,
+        "median": 46025532,
+        "p95": 46025532,
+        "max": 46025532
+      },
+      "bufferBytes": {
+        "min": 94450136,
+        "median": 94450136,
+        "p95": 94450136,
+        "max": 94450136
+      }
+    },
+    {
+      "name": "AB-before-540",
+      "height": 540,
+      "stage": "before",
+      "round": "AB",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "intervals": 300,
+      "elapsed": 5000.200000047684,
+      "fps": 59.997600095424,
+      "gapMs": {
+        "min": 14,
+        "median": 16.600000023841858,
+        "p95": 17.90000009536743,
+        "max": 19.800000071525574
+      },
+      "over50ms": 0,
+      "drawCalls": {
+        "min": 129,
+        "median": 129,
+        "p95": 129,
+        "max": 129
+      },
+      "instances": {
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "triangles": {
+        "min": 4546,
+        "median": 4546,
+        "p95": 4546,
+        "max": 4546
+      },
+      "textureBytes": {
+        "min": 46016784,
+        "median": 46016784,
+        "p95": 46016784,
+        "max": 46016784
+      },
+      "bufferBytes": {
+        "min": 94452164,
+        "median": 94452164,
+        "p95": 94452164,
+        "max": 94452164
+      }
+    },
+    {
+      "name": "AB-after-540",
+      "height": 540,
+      "stage": "after",
+      "round": "AB",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "intervals": 300,
+      "elapsed": 5000.700000047684,
+      "fps": 59.99160117526334,
+      "gapMs": {
+        "min": 14.299999952316284,
+        "median": 16.600000023841858,
+        "p95": 17.899999976158142,
+        "max": 20.300000071525574
+      },
+      "over50ms": 0,
+      "drawCalls": {
+        "min": 129,
+        "median": 129,
+        "p95": 129,
+        "max": 129
+      },
+      "instances": {
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "triangles": {
+        "min": 4582,
+        "median": 4582,
+        "p95": 4582,
+        "max": 4582
+      },
+      "textureBytes": {
+        "min": 46016784,
+        "median": 46016784,
+        "p95": 46016784,
+        "max": 46016784
+      },
+      "bufferBytes": {
+        "min": 94454972,
+        "median": 94454972,
+        "p95": 94454972,
+        "max": 94454972
+      }
+    },
+    {
+      "name": "BA-after-540",
+      "height": 540,
+      "stage": "after",
+      "round": "BA",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "intervals": 301,
+      "elapsed": 5016.400000095367,
+      "fps": 60.0031895371736,
+      "gapMs": {
+        "min": 13.300000071525574,
+        "median": 16.700000047683716,
+        "p95": 18.100000023841858,
+        "max": 19.40000009536743
+      },
+      "over50ms": 0,
+      "drawCalls": {
+        "min": 129,
+        "median": 129,
+        "p95": 129,
+        "max": 129
+      },
+      "instances": {
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "triangles": {
+        "min": 4582,
+        "median": 4582,
+        "p95": 4582,
+        "max": 4582
+      },
+      "textureBytes": {
+        "min": 46016784,
+        "median": 46016784,
+        "p95": 46016784,
+        "max": 46016784
+      },
+      "bufferBytes": {
+        "min": 94454972,
+        "median": 94454972,
+        "p95": 94454972,
+        "max": 94454972
+      }
+    },
+    {
+      "name": "BA-before-540",
+      "height": 540,
+      "stage": "before",
+      "round": "BA",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "intervals": 301,
+      "elapsed": 5014.5,
+      "fps": 60.02592481802772,
+      "gapMs": {
+        "min": 13.099999904632568,
+        "median": 16.600000023841858,
+        "p95": 17.899999976158142,
+        "max": 19.40000009536743
+      },
+      "over50ms": 0,
+      "drawCalls": {
+        "min": 129,
+        "median": 129,
+        "p95": 129,
+        "max": 129
+      },
+      "instances": {
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "triangles": {
+        "min": 4546,
+        "median": 4546,
+        "p95": 4546,
+        "max": 4546
+      },
+      "textureBytes": {
+        "min": 46016784,
+        "median": 46016784,
+        "p95": 46016784,
+        "max": 46016784
+      },
+      "bufferBytes": {
+        "min": 94452164,
+        "median": 94452164,
+        "p95": 94452164,
+        "max": 94452164
+      }
+    },
+    {
+      "name": "AB-before-600",
+      "height": 600,
+      "stage": "before",
+      "round": "AB",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "intervals": 300,
+      "elapsed": 5000.700000047684,
+      "fps": 59.99160117526334,
+      "gapMs": {
+        "min": 14.200000047683716,
+        "median": 16.600000023841858,
+        "p95": 18,
+        "max": 20.299999952316284
+      },
+      "over50ms": 0,
+      "drawCalls": {
+        "min": 128,
+        "median": 128,
+        "p95": 128,
+        "max": 128
+      },
+      "instances": {
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "triangles": {
+        "min": 4527,
+        "median": 4527,
+        "p95": 4527,
+        "max": 4527
+      },
+      "textureBytes": {
+        "min": 46016784,
+        "median": 46016784,
+        "p95": 46016784,
+        "max": 46016784
+      },
+      "bufferBytes": {
+        "min": 92092648,
+        "median": 92092648,
+        "p95": 92092648,
+        "max": 92092648
+      }
+    },
+    {
+      "name": "AB-after-600",
+      "height": 600,
+      "stage": "after",
+      "round": "AB",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "intervals": 301,
+      "elapsed": 5014.800000071526,
+      "fps": 60.022333890824534,
+      "gapMs": {
+        "min": 13.100000023841858,
+        "median": 16.699999928474426,
+        "p95": 17.90000009536743,
+        "max": 20.299999952316284
+      },
+      "over50ms": 0,
+      "drawCalls": {
+        "min": 128,
+        "median": 128,
+        "p95": 128,
+        "max": 128
+      },
+      "instances": {
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "triangles": {
+        "min": 4563,
+        "median": 4563,
+        "p95": 4563,
+        "max": 4563
+      },
+      "textureBytes": {
+        "min": 46016784,
+        "median": 46016784,
+        "p95": 46016784,
+        "max": 46016784
+      },
+      "bufferBytes": {
+        "min": 92095456,
+        "median": 92095456,
+        "p95": 92095456,
+        "max": 92095456
+      }
+    },
+    {
+      "name": "BA-after-600",
+      "height": 600,
+      "stage": "after",
+      "round": "BA",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "intervals": 301,
+      "elapsed": 5016.5,
+      "fps": 60.00199342170836,
+      "gapMs": {
+        "min": 13.800000071525574,
+        "median": 16.699999928474426,
+        "p95": 18,
+        "max": 19.899999976158142
+      },
+      "over50ms": 0,
+      "drawCalls": {
+        "min": 128,
+        "median": 128,
+        "p95": 128,
+        "max": 128
+      },
+      "instances": {
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "triangles": {
+        "min": 4563,
+        "median": 4563,
+        "p95": 4563,
+        "max": 4563
+      },
+      "textureBytes": {
+        "min": 46016784,
+        "median": 46016784,
+        "p95": 46016784,
+        "max": 46016784
+      },
+      "bufferBytes": {
+        "min": 92095456,
+        "median": 92095456,
+        "p95": 92095456,
+        "max": 92095456
+      }
+    },
+    {
+      "name": "BA-before-600",
+      "height": 600,
+      "stage": "before",
+      "round": "BA",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "api": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "intervals": 289,
+      "elapsed": 5001.200000047684,
+      "fps": 57.78613132793021,
+      "gapMs": {
+        "min": 14,
+        "median": 16.700000047683716,
+        "p95": 18.600000023841858,
+        "max": 35
+      },
+      "over50ms": 0,
+      "drawCalls": {
+        "min": 128,
+        "median": 128,
+        "p95": 128,
+        "max": 128
+      },
+      "instances": {
+        "min": 0,
+        "median": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "triangles": {
+        "min": 4527,
+        "median": 4527,
+        "p95": 4527,
+        "max": 4527
+      },
+      "textureBytes": {
+        "min": 46016784,
+        "median": 46016784,
+        "p95": 46016784,
+        "max": 46016784
+      },
+      "bufferBytes": {
+        "min": 92092648,
+        "median": 92092648,
+        "p95": 92092648,
+        "max": 92092648
+      }
+    }
+  ],
+  "status": "PASS",
+  "chromium": "153.0.8010.12",
+  "cleanup": true
+}

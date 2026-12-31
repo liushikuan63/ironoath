@@ -1,0 +1,72 @@
+{
+  "issue": 2975,
+  "parent": "0c57eae222cd3c6246bca1bf1134e6736711a26f",
+  "owner": "01a2c1ce-2113-75a3-8b05-3a40f34e93fe",
+  "turn": "01a2c1ce-2210-7280-9402-1c58f38e9cd9",
+  "checked": "2026-12-29T20:47:50+08:00",
+  "status": "PASS_FOCUSED_SYNTHETIC",
+  "summary": "接 #2974。过期会话静默，跨币种成功仅补背包、资源和红点。切回原币种补余额但不恢复旧提示，同页普通重读保留花费。4 个失败项修复后与 2 个新交错对照合计 6/6，两个类型检查退出 0。",
+  "remaining": "此前 6 项通过对照未复跑。旧货架点击、登录守卫、退避切号另验。未验引擎与设备弱网。",
+  "scope": "client/temp/qa-01a2c1ce/2927",
+  "checks": {
+    "red_sha256": "cff9edba384e23cdd25ad1660325d37da69da21e5a35778ad1cd9a682506d2d8",
+    "fixed": [
+      "兑换补读：切到赛季币再收到金币成功，只补同号背包资源红点",
+      "兑换补读：切到赛季币再收到金币拒绝，不污染当前页错误和埋点",
+      "兑换补读：重登导致旧回执失效时不向新会话报网络错误",
+      "兑换补读：离开再回金币页需更新余额，但不恢复上次页签的提示"
+    ],
+    "headless": 0,
+    "testcheck": 0
+  },
+  "runs": [
+    {
+      "tag": "green01",
+      "ts": "5.4.5",
+      "node": "v20.13.0",
+      "fresh": "b011d7c7-5567-4576-becd-b9e1a407666a",
+      "compile": 0,
+      "excluded": 449,
+      "names": [
+        "兑换补读：切到赛季币再收到金币成功，只补同号背包资源红点",
+        "兑换补读：切到赛季币再收到金币拒绝，不污染当前页错误和埋点",
+        "兑换补读：重登导致旧回执失效时不向新会话报网络错误",
+        "兑换补读：离开再回金币页需更新余额，但不恢复上次页签的提示",
+        "兑换补读：新页仍在读取时旧成功不抢占列表，保留同号到账刷新",
+        "兑换补读：同签重读不撤销当前花费，回执后补读与更新的列表竞争"
+      ],
+      "exit": 0,
+      "summary": [
+        "# tests 6",
+        "# pass 6",
+        "# fail 0",
+        "# cancelled 0",
+        "# skipped 0"
+      ],
+      "failures": []
+    }
+  ],
+  "method": "AppRoot.buyShopRow → GameApi.shopBuy → /shop/buy，hold 延迟兑换回执，holdMigrationRead 延迟 /shop/list 响应。比较普通货架回调的余额、限购、资格、提示和调用顺序，并核对错误与埋点。 另验新签列表尚在途时的补读隔离、同签手动读取与补读再次交错。",
+  "source_sha256": {
+    "client/assets/scripts/game/session/AppRoot.ts": "f512db2c435f28cc1c553ceb0379becb2725ae19673797847cd48a39666435a1",
+    "client/assets/scripts/game/session/GameApi.ts": "7381dd7ab9c6ca1b2e3daff3a6c2f00fab8aefc881714fca3f0e4b9473b14e0f",
+    "client/assets/scripts/scene/GameBootstrap.ts": "7ebdf4a0646cb94192023ceea23432f44a39c199100f68734aa17ae24ea14187",
+    "client/assets/scripts/scene/ShopPanelView.ts": "a91bf76939ac74687bba9e6e5adf77f4af001de16cc6b8b05f69b20ea0e02758",
+    "client/tests/AppRoot.test.ts": "8896f4b5b7f47380fda44fb67d8287dad16868ee0bc8dcb205e34f9eb739c3f8"
+  },
+  "sha256": {
+    "select.cjs": "e83397d56da032c92315a66b9a0acdc51ec1b8f564acba07396f1b06683b8a9f",
+    "green01/compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "green01/shop.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "green01/shop.tap": "f98fdb46df4fa2824aab42b205050f0117df564a31a62183413559b827f967c5",
+    "green01/proof.json": "178d061dee6732faa33dc36e163b0e02888ec552376e907e67ef78d457777807",
+    "green01/tests/OnlyFreshShop.js": "11699d0bbf11780ea34e79c0436e6e74e56f1877df07720f7e03cfa25aaabeee",
+    "green01/assets/scripts/game/session/AppRoot.js": "478df5b5e66fff2582bf4d8cf2aa0abdb21c937d5aaebfe9a7e2ca2d7fa771eb",
+    "green01/tests/AppRoot.test.js": "3332b2f2a855d435c82ac331f83c11e1854f9619abc395733aae3989bfda9627",
+    "green01/assets/scripts/game/session/GameApi.js": "248b352648d1a4ef9d626570aa810d9d58ffc1c05a568a1a958488716f146913",
+    "2975-headless.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "2975-testcheck.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+  },
+  "prior2973": "66b6af7b6d1fe20bf16e427e0da982c62e4b8a5b6436d204cab7fc7049bf9c86",
+  "limits": "Only new synthetic cases with fresh IDs, in-memory RoutingHttp. No real data, external calls, payment, engine or device network tests."
+}

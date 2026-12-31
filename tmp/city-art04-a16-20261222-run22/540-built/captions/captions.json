@@ -1,0 +1,2209 @@
+[
+  {
+    "name": "refund",
+    "point": null,
+    "selected": "bld_d347bd68_wall",
+    "tiles": [
+      {
+        "id": "bld_main_city",
+        "type": "main_city",
+        "anchor": "LabelAnchor-21",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          431.74,
+          79.5367,
+          507.74,
+          96.9533
+        ],
+        "plate": [
+          431.74,
+          79.5367,
+          507.74,
+          96.9533
+        ]
+      },
+      {
+        "id": "bld_d347bd68_wall",
+        "type": "wall",
+        "anchor": "LabelAnchor-0",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          305.0353,
+          354.5833,
+          358.8687,
+          372
+        ],
+        "plate": [
+          305.0353,
+          354.5833,
+          358.8687,
+          372
+        ]
+      },
+      {
+        "id": "bld_d347bd68_lumber_camp",
+        "type": "lumber_camp",
+        "anchor": "LabelAnchor-2",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          213.3857,
+          128.1767,
+          278.3023,
+          145.5933
+        ],
+        "plate": [
+          213.3857,
+          128.1767,
+          278.3023,
+          145.5933
+        ]
+      },
+      {
+        "id": "bld_d347bd68_quarry",
+        "type": "quarry",
+        "anchor": "LabelAnchor-4",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          657.3017,
+          206.3047,
+          722.2183,
+          223.7213
+        ],
+        "plate": [
+          657.3017,
+          206.3047,
+          722.2183,
+          223.7213
+        ]
+      },
+      {
+        "id": "bld_d347bd68_farm",
+        "type": "farm",
+        "anchor": "LabelAnchor-6",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          102.8753,
+          118.7527,
+          156.7087,
+          136.1693
+        ],
+        "plate": [
+          102.8753,
+          118.7527,
+          156.7087,
+          136.1693
+        ]
+      },
+      {
+        "id": "bld_d347bd68_iron_mine",
+        "type": "iron_mine",
+        "anchor": "LabelAnchor-8",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          139.2857,
+          235.4887,
+          204.2023,
+          252.9053
+        ],
+        "plate": [
+          139.2857,
+          235.4887,
+          204.2023,
+          252.9053
+        ]
+      },
+      {
+        "id": "bld_d347bd68_warehouse",
+        "type": "warehouse",
+        "anchor": "LabelAnchor-10",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          730.3313,
+          117.8407,
+          784.1647,
+          135.2573
+        ],
+        "plate": [
+          730.3313,
+          117.8407,
+          784.1647,
+          135.2573
+        ]
+      },
+      {
+        "id": "bld_d347bd68_barracks",
+        "type": "barracks",
+        "anchor": "LabelAnchor-12",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          340.1473,
+          111.3047,
+          393.9807,
+          128.7213
+        ],
+        "plate": [
+          340.1473,
+          111.3047,
+          393.9807,
+          128.7213
+        ]
+      },
+      {
+        "id": "bld_d347bd68_stable",
+        "type": "stable",
+        "anchor": "LabelAnchor-14",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          265.5913,
+          206.1527,
+          319.4247,
+          223.5693
+        ],
+        "plate": [
+          265.5913,
+          206.1527,
+          319.4247,
+          223.5693
+        ]
+      },
+      {
+        "id": "bld_d347bd68_archery_range",
+        "type": "archery_range",
+        "anchor": "LabelAnchor-16",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          806.9393,
+          85.7886,
+          860.7727,
+          103.2053
+        ],
+        "plate": [
+          806.9393,
+          85.7886,
+          860.7727,
+          103.2053
+        ]
+      },
+      {
+        "id": "bld_d347bd68_siege_workshop",
+        "type": "siege_workshop",
+        "anchor": "LabelAnchor-18",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          312.7057,
+          266.5837,
+          388.7057,
+          284.0003
+        ],
+        "plate": [
+          312.7057,
+          266.5837,
+          388.7057,
+          284.0003
+        ]
+      },
+      {
+        "id": "bld_d347bd68_drill_ground",
+        "type": "drill_ground",
+        "anchor": "LabelAnchor-20",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          739.4513,
+          246.2807,
+          793.2847,
+          263.6973
+        ],
+        "plate": [
+          739.4513,
+          246.2807,
+          793.2847,
+          263.6973
+        ]
+      },
+      {
+        "id": "bld_d347bd68_hospital",
+        "type": "hospital",
+        "anchor": "LabelAnchor-22",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          582.5873,
+          242.7847,
+          636.4207,
+          260.2013
+        ],
+        "plate": [
+          582.5873,
+          242.7847,
+          636.4207,
+          260.2013
+        ]
+      },
+      {
+        "id": "bld_d347bd68_academy",
+        "type": "academy",
+        "anchor": "LabelAnchor-24",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          415.0073,
+          237.1607,
+          468.8407,
+          254.5773
+        ],
+        "plate": [
+          415.0073,
+          237.1607,
+          468.8407,
+          254.5773
+        ]
+      },
+      {
+        "id": "bld_d347bd68_embassy",
+        "type": "embassy",
+        "anchor": "LabelAnchor-26",
+        "shown": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "hit": [
+          557.0513,
+          370.4647,
+          610.8847,
+          387.8813
+        ],
+        "plate": [
+          557.0513,
+          370.4647,
+          610.8847,
+          387.8813
+        ]
+      }
+    ],
+    "panel": [
+      0,
+      388,
+      960,
+      464
+    ],
+    "events": [],
+    "zoom": 0.95,
+    "adjusted": false,
+    "y": 85.43766666666667,
+    "sha256": "94a71c114d4839cb8f323254da4d72382427a43e2f0d18948c9b7bf1c86df9d9"
+  },
+  {
+    "name": "guard",
+    "point": [
+      583.968,
+      379.173
+    ],
+    "selected": "bld_d347bd68_wall",
+    "tiles": [
+      {
+        "id": "bld_main_city",
+        "type": "main_city",
+        "anchor": "LabelAnchor-21",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          431.74,
+          79.5367,
+          507.74,
+          96.9533
+        ],
+        "plate": [
+          431.74,
+          79.5367,
+          507.74,
+          96.9533
+        ]
+      },
+      {
+        "id": "bld_d347bd68_wall",
+        "type": "wall",
+        "anchor": "LabelAnchor-0",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          305.0353,
+          354.5833,
+          358.8687,
+          372
+        ],
+        "plate": [
+          305.0353,
+          354.5833,
+          358.8687,
+          372
+        ]
+      },
+      {
+        "id": "bld_d347bd68_lumber_camp",
+        "type": "lumber_camp",
+        "anchor": "LabelAnchor-2",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          213.3857,
+          128.1767,
+          278.3023,
+          145.5933
+        ],
+        "plate": [
+          213.3857,
+          128.1767,
+          278.3023,
+          145.5933
+        ]
+      },
+      {
+        "id": "bld_d347bd68_quarry",
+        "type": "quarry",
+        "anchor": "LabelAnchor-4",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          657.3017,
+          206.3047,
+          722.2183,
+          223.7213
+        ],
+        "plate": [
+          657.3017,
+          206.3047,
+          722.2183,
+          223.7213
+        ]
+      },
+      {
+        "id": "bld_d347bd68_farm",
+        "type": "farm",
+        "anchor": "LabelAnchor-6",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          102.8753,
+          118.7527,
+          156.7087,
+          136.1693
+        ],
+        "plate": [
+          102.8753,
+          118.7527,
+          156.7087,
+          136.1693
+        ]
+      },
+      {
+        "id": "bld_d347bd68_iron_mine",
+        "type": "iron_mine",
+        "anchor": "LabelAnchor-8",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          139.2857,
+          235.4887,
+          204.2023,
+          252.9053
+        ],
+        "plate": [
+          139.2857,
+          235.4887,
+          204.2023,
+          252.9053
+        ]
+      },
+      {
+        "id": "bld_d347bd68_warehouse",
+        "type": "warehouse",
+        "anchor": "LabelAnchor-10",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          730.3313,
+          117.8407,
+          784.1647,
+          135.2573
+        ],
+        "plate": [
+          730.3313,
+          117.8407,
+          784.1647,
+          135.2573
+        ]
+      },
+      {
+        "id": "bld_d347bd68_barracks",
+        "type": "barracks",
+        "anchor": "LabelAnchor-12",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          340.1473,
+          111.3047,
+          393.9807,
+          128.7213
+        ],
+        "plate": [
+          340.1473,
+          111.3047,
+          393.9807,
+          128.7213
+        ]
+      },
+      {
+        "id": "bld_d347bd68_stable",
+        "type": "stable",
+        "anchor": "LabelAnchor-14",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          265.5913,
+          206.1527,
+          319.4247,
+          223.5693
+        ],
+        "plate": [
+          265.5913,
+          206.1527,
+          319.4247,
+          223.5693
+        ]
+      },
+      {
+        "id": "bld_d347bd68_archery_range",
+        "type": "archery_range",
+        "anchor": "LabelAnchor-16",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          806.9393,
+          85.7886,
+          860.7727,
+          103.2053
+        ],
+        "plate": [
+          806.9393,
+          85.7886,
+          860.7727,
+          103.2053
+        ]
+      },
+      {
+        "id": "bld_d347bd68_siege_workshop",
+        "type": "siege_workshop",
+        "anchor": "LabelAnchor-18",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          312.7057,
+          266.5837,
+          388.7057,
+          284.0003
+        ],
+        "plate": [
+          312.7057,
+          266.5837,
+          388.7057,
+          284.0003
+        ]
+      },
+      {
+        "id": "bld_d347bd68_drill_ground",
+        "type": "drill_ground",
+        "anchor": "LabelAnchor-20",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          739.4513,
+          246.2807,
+          793.2847,
+          263.6973
+        ],
+        "plate": [
+          739.4513,
+          246.2807,
+          793.2847,
+          263.6973
+        ]
+      },
+      {
+        "id": "bld_d347bd68_hospital",
+        "type": "hospital",
+        "anchor": "LabelAnchor-22",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          582.5873,
+          242.7847,
+          636.4207,
+          260.2013
+        ],
+        "plate": [
+          582.5873,
+          242.7847,
+          636.4207,
+          260.2013
+        ]
+      },
+      {
+        "id": "bld_d347bd68_academy",
+        "type": "academy",
+        "anchor": "LabelAnchor-24",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          415.0073,
+          237.1607,
+          468.8407,
+          254.5773
+        ],
+        "plate": [
+          415.0073,
+          237.1607,
+          468.8407,
+          254.5773
+        ]
+      },
+      {
+        "id": "bld_d347bd68_embassy",
+        "type": "embassy",
+        "anchor": "LabelAnchor-26",
+        "shown": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "hit": [
+          557.0513,
+          370.4647,
+          610.8847,
+          387.8813
+        ],
+        "plate": [
+          557.0513,
+          370.4647,
+          610.8847,
+          387.8813
+        ]
+      }
+    ],
+    "panel": [
+      0,
+      388,
+      960,
+      464
+    ],
+    "events": [
+      {
+        "target": "Grid-26",
+        "at": [
+          583,
+          379
+        ]
+      }
+    ],
+    "zoom": 0.95,
+    "adjusted": false,
+    "y": 85.43766666666667,
+    "sha256": "94a71c114d4839cb8f323254da4d72382427a43e2f0d18948c9b7bf1c86df9d9"
+  },
+  {
+    "name": "dismiss",
+    "point": [
+      60,
+      240
+    ],
+    "selected": null,
+    "tiles": [
+      {
+        "id": "bld_main_city",
+        "type": "main_city",
+        "anchor": "LabelAnchor-21",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          431.74,
+          151.9743,
+          507.74,
+          169.391
+        ],
+        "plate": [
+          431.74,
+          151.9743,
+          507.74,
+          169.391
+        ]
+      },
+      {
+        "id": "bld_d347bd68_wall",
+        "type": "wall",
+        "anchor": "LabelAnchor-0",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          274.9993,
+          373.5497,
+          328.8327,
+          390.9663
+        ],
+        "plate": [
+          274.9993,
+          373.5497,
+          328.8327,
+          390.9663
+        ]
+      },
+      {
+        "id": "bld_d347bd68_lumber_camp",
+        "type": "lumber_camp",
+        "anchor": "LabelAnchor-2",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          213.3857,
+          200.6143,
+          278.3023,
+          218.031
+        ],
+        "plate": [
+          213.3857,
+          200.6143,
+          278.3023,
+          218.031
+        ]
+      },
+      {
+        "id": "bld_d347bd68_quarry",
+        "type": "quarry",
+        "anchor": "LabelAnchor-4",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          657.3017,
+          278.7423,
+          722.2183,
+          296.159
+        ],
+        "plate": [
+          657.3017,
+          278.7423,
+          722.2183,
+          296.159
+        ]
+      },
+      {
+        "id": "bld_d347bd68_farm",
+        "type": "farm",
+        "anchor": "LabelAnchor-6",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          102.8753,
+          191.1903,
+          156.7087,
+          208.607
+        ],
+        "plate": [
+          102.8753,
+          191.1903,
+          156.7087,
+          208.607
+        ]
+      },
+      {
+        "id": "bld_d347bd68_iron_mine",
+        "type": "iron_mine",
+        "anchor": "LabelAnchor-8",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          139.2857,
+          307.9263,
+          204.2023,
+          325.343
+        ],
+        "plate": [
+          139.2857,
+          307.9263,
+          204.2023,
+          325.343
+        ]
+      },
+      {
+        "id": "bld_d347bd68_warehouse",
+        "type": "warehouse",
+        "anchor": "LabelAnchor-10",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          730.3313,
+          190.2783,
+          784.1647,
+          207.695
+        ],
+        "plate": [
+          730.3313,
+          190.2783,
+          784.1647,
+          207.695
+        ]
+      },
+      {
+        "id": "bld_d347bd68_barracks",
+        "type": "barracks",
+        "anchor": "LabelAnchor-12",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          340.1473,
+          183.7423,
+          393.9807,
+          201.159
+        ],
+        "plate": [
+          340.1473,
+          183.7423,
+          393.9807,
+          201.159
+        ]
+      },
+      {
+        "id": "bld_d347bd68_stable",
+        "type": "stable",
+        "anchor": "LabelAnchor-14",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          265.5913,
+          278.5903,
+          319.4247,
+          296.007
+        ],
+        "plate": [
+          265.5913,
+          278.5903,
+          319.4247,
+          296.007
+        ]
+      },
+      {
+        "id": "bld_d347bd68_archery_range",
+        "type": "archery_range",
+        "anchor": "LabelAnchor-16",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          806.9393,
+          158.2263,
+          860.7727,
+          175.6429
+        ],
+        "plate": [
+          806.9393,
+          158.2263,
+          860.7727,
+          175.6429
+        ]
+      },
+      {
+        "id": "bld_d347bd68_siege_workshop",
+        "type": "siege_workshop",
+        "anchor": "LabelAnchor-18",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          312.7057,
+          339.0213,
+          388.7057,
+          356.438
+        ],
+        "plate": [
+          312.7057,
+          339.0213,
+          388.7057,
+          356.438
+        ]
+      },
+      {
+        "id": "bld_d347bd68_drill_ground",
+        "type": "drill_ground",
+        "anchor": "LabelAnchor-20",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          739.4513,
+          322.5183,
+          793.2847,
+          339.935
+        ],
+        "plate": [
+          739.4513,
+          322.5183,
+          793.2847,
+          339.935
+        ]
+      },
+      {
+        "id": "bld_d347bd68_hospital",
+        "type": "hospital",
+        "anchor": "LabelAnchor-22",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          582.5873,
+          315.2223,
+          636.4207,
+          332.639
+        ],
+        "plate": [
+          582.5873,
+          315.2223,
+          636.4207,
+          332.639
+        ]
+      },
+      {
+        "id": "bld_d347bd68_academy",
+        "type": "academy",
+        "anchor": "LabelAnchor-24",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          415.0073,
+          309.5983,
+          468.8407,
+          327.015
+        ],
+        "plate": [
+          415.0073,
+          309.5983,
+          468.8407,
+          327.015
+        ]
+      },
+      {
+        "id": "bld_d347bd68_embassy",
+        "type": "embassy",
+        "anchor": "LabelAnchor-26",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          557.0513,
+          442.9023,
+          610.8847,
+          460.319
+        ],
+        "plate": [
+          557.0513,
+          442.9023,
+          610.8847,
+          460.319
+        ]
+      }
+    ],
+    "panel": null,
+    "events": [
+      {
+        "target": "CityStage",
+        "at": [
+          60,
+          240
+        ]
+      }
+    ],
+    "zoom": 0.95,
+    "adjusted": false,
+    "y": 13,
+    "sha256": "4bea1952fe5b367a4fe9b6e6d44d02cec5c219e9f990672c6fee0fd27c37d5a4"
+  },
+  {
+    "name": "overview",
+    "point": null,
+    "selected": null,
+    "tiles": [
+      {
+        "id": "bld_main_city",
+        "type": "main_city",
+        "anchor": "LabelAnchor-21",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          431.74,
+          151.9743,
+          507.74,
+          169.391
+        ],
+        "plate": [
+          431.74,
+          151.9743,
+          507.74,
+          169.391
+        ]
+      },
+      {
+        "id": "bld_d347bd68_wall",
+        "type": "wall",
+        "anchor": "LabelAnchor-0",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          274.9993,
+          373.5497,
+          328.8327,
+          390.9663
+        ],
+        "plate": [
+          274.9993,
+          373.5497,
+          328.8327,
+          390.9663
+        ]
+      },
+      {
+        "id": "bld_d347bd68_lumber_camp",
+        "type": "lumber_camp",
+        "anchor": "LabelAnchor-2",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          213.3857,
+          200.6143,
+          278.3023,
+          218.031
+        ],
+        "plate": [
+          213.3857,
+          200.6143,
+          278.3023,
+          218.031
+        ]
+      },
+      {
+        "id": "bld_d347bd68_quarry",
+        "type": "quarry",
+        "anchor": "LabelAnchor-4",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          657.3017,
+          278.7423,
+          722.2183,
+          296.159
+        ],
+        "plate": [
+          657.3017,
+          278.7423,
+          722.2183,
+          296.159
+        ]
+      },
+      {
+        "id": "bld_d347bd68_farm",
+        "type": "farm",
+        "anchor": "LabelAnchor-6",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          102.8753,
+          191.1903,
+          156.7087,
+          208.607
+        ],
+        "plate": [
+          102.8753,
+          191.1903,
+          156.7087,
+          208.607
+        ]
+      },
+      {
+        "id": "bld_d347bd68_iron_mine",
+        "type": "iron_mine",
+        "anchor": "LabelAnchor-8",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          139.2857,
+          307.9263,
+          204.2023,
+          325.343
+        ],
+        "plate": [
+          139.2857,
+          307.9263,
+          204.2023,
+          325.343
+        ]
+      },
+      {
+        "id": "bld_d347bd68_warehouse",
+        "type": "warehouse",
+        "anchor": "LabelAnchor-10",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          730.3313,
+          190.2783,
+          784.1647,
+          207.695
+        ],
+        "plate": [
+          730.3313,
+          190.2783,
+          784.1647,
+          207.695
+        ]
+      },
+      {
+        "id": "bld_d347bd68_barracks",
+        "type": "barracks",
+        "anchor": "LabelAnchor-12",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          340.1473,
+          183.7423,
+          393.9807,
+          201.159
+        ],
+        "plate": [
+          340.1473,
+          183.7423,
+          393.9807,
+          201.159
+        ]
+      },
+      {
+        "id": "bld_d347bd68_stable",
+        "type": "stable",
+        "anchor": "LabelAnchor-14",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          265.5913,
+          278.5903,
+          319.4247,
+          296.007
+        ],
+        "plate": [
+          265.5913,
+          278.5903,
+          319.4247,
+          296.007
+        ]
+      },
+      {
+        "id": "bld_d347bd68_archery_range",
+        "type": "archery_range",
+        "anchor": "LabelAnchor-16",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          806.9393,
+          158.2263,
+          860.7727,
+          175.6429
+        ],
+        "plate": [
+          806.9393,
+          158.2263,
+          860.7727,
+          175.6429
+        ]
+      },
+      {
+        "id": "bld_d347bd68_siege_workshop",
+        "type": "siege_workshop",
+        "anchor": "LabelAnchor-18",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          312.7057,
+          339.0213,
+          388.7057,
+          356.438
+        ],
+        "plate": [
+          312.7057,
+          339.0213,
+          388.7057,
+          356.438
+        ]
+      },
+      {
+        "id": "bld_d347bd68_drill_ground",
+        "type": "drill_ground",
+        "anchor": "LabelAnchor-20",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          739.4513,
+          322.5183,
+          793.2847,
+          339.935
+        ],
+        "plate": [
+          739.4513,
+          322.5183,
+          793.2847,
+          339.935
+        ]
+      },
+      {
+        "id": "bld_d347bd68_hospital",
+        "type": "hospital",
+        "anchor": "LabelAnchor-22",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          582.5873,
+          315.2223,
+          636.4207,
+          332.639
+        ],
+        "plate": [
+          582.5873,
+          315.2223,
+          636.4207,
+          332.639
+        ]
+      },
+      {
+        "id": "bld_d347bd68_academy",
+        "type": "academy",
+        "anchor": "LabelAnchor-24",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          415.0073,
+          309.5983,
+          468.8407,
+          327.015
+        ],
+        "plate": [
+          415.0073,
+          309.5983,
+          468.8407,
+          327.015
+        ]
+      },
+      {
+        "id": "bld_d347bd68_embassy",
+        "type": "embassy",
+        "anchor": "LabelAnchor-26",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          557.0513,
+          442.9023,
+          610.8847,
+          460.319
+        ],
+        "plate": [
+          557.0513,
+          442.9023,
+          610.8847,
+          460.319
+        ]
+      }
+    ],
+    "panel": null,
+    "events": [],
+    "zoom": 0.95,
+    "adjusted": false,
+    "y": 13,
+    "sha256": "4bea1952fe5b367a4fe9b6e6d44d02cec5c219e9f990672c6fee0fd27c37d5a4"
+  },
+  {
+    "name": "reselect",
+    "point": [
+      583.968,
+      451.61065
+    ],
+    "selected": "bld_d347bd68_embassy",
+    "tiles": [
+      {
+        "id": "bld_main_city",
+        "type": "main_city",
+        "anchor": "LabelAnchor-21",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          431.74,
+          64.4887,
+          507.74,
+          81.9053
+        ],
+        "plate": [
+          431.74,
+          64.4887,
+          507.74,
+          81.9053
+        ]
+      },
+      {
+        "id": "bld_d347bd68_wall",
+        "type": "wall",
+        "anchor": "LabelAnchor-0",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          305.0353,
+          363.1687,
+          358.8687,
+          380.5853
+        ],
+        "plate": [
+          305.0353,
+          363.1687,
+          358.8687,
+          380.5853
+        ]
+      },
+      {
+        "id": "bld_d347bd68_lumber_camp",
+        "type": "lumber_camp",
+        "anchor": "LabelAnchor-2",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          213.3857,
+          113.1287,
+          278.3023,
+          130.5453
+        ],
+        "plate": [
+          213.3857,
+          113.1287,
+          278.3023,
+          130.5453
+        ]
+      },
+      {
+        "id": "bld_d347bd68_quarry",
+        "type": "quarry",
+        "anchor": "LabelAnchor-4",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          657.3017,
+          191.2567,
+          722.2183,
+          208.6733
+        ],
+        "plate": [
+          657.3017,
+          191.2567,
+          722.2183,
+          208.6733
+        ]
+      },
+      {
+        "id": "bld_d347bd68_farm",
+        "type": "farm",
+        "anchor": "LabelAnchor-6",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          102.8753,
+          103.7047,
+          156.7087,
+          121.1213
+        ],
+        "plate": [
+          102.8753,
+          103.7047,
+          156.7087,
+          121.1213
+        ]
+      },
+      {
+        "id": "bld_d347bd68_iron_mine",
+        "type": "iron_mine",
+        "anchor": "LabelAnchor-8",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          139.2857,
+          220.4407,
+          204.2023,
+          237.8573
+        ],
+        "plate": [
+          139.2857,
+          220.4407,
+          204.2023,
+          237.8573
+        ]
+      },
+      {
+        "id": "bld_d347bd68_warehouse",
+        "type": "warehouse",
+        "anchor": "LabelAnchor-10",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          730.3313,
+          102.7927,
+          784.1647,
+          120.2093
+        ],
+        "plate": [
+          730.3313,
+          102.7927,
+          784.1647,
+          120.2093
+        ]
+      },
+      {
+        "id": "bld_d347bd68_barracks",
+        "type": "barracks",
+        "anchor": "LabelAnchor-12",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          340.1473,
+          96.2567,
+          393.9807,
+          113.6733
+        ],
+        "plate": [
+          340.1473,
+          96.2567,
+          393.9807,
+          113.6733
+        ]
+      },
+      {
+        "id": "bld_d347bd68_stable",
+        "type": "stable",
+        "anchor": "LabelAnchor-14",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          265.5913,
+          191.1047,
+          319.4247,
+          208.5213
+        ],
+        "plate": [
+          265.5913,
+          191.1047,
+          319.4247,
+          208.5213
+        ]
+      },
+      {
+        "id": "bld_d347bd68_archery_range",
+        "type": "archery_range",
+        "anchor": "LabelAnchor-16",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          806.9393,
+          70.7406,
+          860.7727,
+          88.1573
+        ],
+        "plate": [
+          806.9393,
+          70.7406,
+          860.7727,
+          88.1573
+        ]
+      },
+      {
+        "id": "bld_d347bd68_siege_workshop",
+        "type": "siege_workshop",
+        "anchor": "LabelAnchor-18",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          312.7057,
+          251.5357,
+          388.7057,
+          268.9523
+        ],
+        "plate": [
+          312.7057,
+          251.5357,
+          388.7057,
+          268.9523
+        ]
+      },
+      {
+        "id": "bld_d347bd68_drill_ground",
+        "type": "drill_ground",
+        "anchor": "LabelAnchor-20",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          739.4513,
+          231.2327,
+          793.2847,
+          248.6493
+        ],
+        "plate": [
+          739.4513,
+          231.2327,
+          793.2847,
+          248.6493
+        ]
+      },
+      {
+        "id": "bld_d347bd68_hospital",
+        "type": "hospital",
+        "anchor": "LabelAnchor-22",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          582.5873,
+          227.7367,
+          636.4207,
+          245.1533
+        ],
+        "plate": [
+          582.5873,
+          227.7367,
+          636.4207,
+          245.1533
+        ]
+      },
+      {
+        "id": "bld_d347bd68_academy",
+        "type": "academy",
+        "anchor": "LabelAnchor-24",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          415.0073,
+          222.1127,
+          468.8407,
+          239.5293
+        ],
+        "plate": [
+          415.0073,
+          222.1127,
+          468.8407,
+          239.5293
+        ]
+      },
+      {
+        "id": "bld_d347bd68_embassy",
+        "type": "embassy",
+        "anchor": "LabelAnchor-26",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          557.0513,
+          323.0833,
+          610.8847,
+          340.5
+        ],
+        "plate": [
+          557.0513,
+          323.0833,
+          610.8847,
+          340.5
+        ]
+      }
+    ],
+    "panel": [
+      0,
+      388,
+      960,
+      464
+    ],
+    "events": [
+      {
+        "target": "LabelAnchor-26",
+        "at": [
+          583,
+          451
+        ]
+      }
+    ],
+    "zoom": 0.95,
+    "adjusted": false,
+    "y": 100.48566666666665,
+    "sha256": "37c07a69967c6786020d2d7e82988c65ebbbf71fa33552a46b64e4c7cffd2583"
+  },
+  {
+    "name": "returned",
+    "point": [
+      60,
+      240
+    ],
+    "selected": null,
+    "tiles": [
+      {
+        "id": "bld_main_city",
+        "type": "main_city",
+        "anchor": "LabelAnchor-21",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          431.74,
+          151.9743,
+          507.74,
+          169.391
+        ],
+        "plate": [
+          431.74,
+          151.9743,
+          507.74,
+          169.391
+        ]
+      },
+      {
+        "id": "bld_d347bd68_wall",
+        "type": "wall",
+        "anchor": "LabelAnchor-0",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          274.9993,
+          373.5497,
+          328.8327,
+          390.9663
+        ],
+        "plate": [
+          274.9993,
+          373.5497,
+          328.8327,
+          390.9663
+        ]
+      },
+      {
+        "id": "bld_d347bd68_lumber_camp",
+        "type": "lumber_camp",
+        "anchor": "LabelAnchor-2",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          213.3857,
+          200.6143,
+          278.3023,
+          218.031
+        ],
+        "plate": [
+          213.3857,
+          200.6143,
+          278.3023,
+          218.031
+        ]
+      },
+      {
+        "id": "bld_d347bd68_quarry",
+        "type": "quarry",
+        "anchor": "LabelAnchor-4",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          657.3017,
+          278.7423,
+          722.2183,
+          296.159
+        ],
+        "plate": [
+          657.3017,
+          278.7423,
+          722.2183,
+          296.159
+        ]
+      },
+      {
+        "id": "bld_d347bd68_farm",
+        "type": "farm",
+        "anchor": "LabelAnchor-6",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          102.8753,
+          191.1903,
+          156.7087,
+          208.607
+        ],
+        "plate": [
+          102.8753,
+          191.1903,
+          156.7087,
+          208.607
+        ]
+      },
+      {
+        "id": "bld_d347bd68_iron_mine",
+        "type": "iron_mine",
+        "anchor": "LabelAnchor-8",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          139.2857,
+          307.9263,
+          204.2023,
+          325.343
+        ],
+        "plate": [
+          139.2857,
+          307.9263,
+          204.2023,
+          325.343
+        ]
+      },
+      {
+        "id": "bld_d347bd68_warehouse",
+        "type": "warehouse",
+        "anchor": "LabelAnchor-10",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          730.3313,
+          190.2783,
+          784.1647,
+          207.695
+        ],
+        "plate": [
+          730.3313,
+          190.2783,
+          784.1647,
+          207.695
+        ]
+      },
+      {
+        "id": "bld_d347bd68_barracks",
+        "type": "barracks",
+        "anchor": "LabelAnchor-12",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          340.1473,
+          183.7423,
+          393.9807,
+          201.159
+        ],
+        "plate": [
+          340.1473,
+          183.7423,
+          393.9807,
+          201.159
+        ]
+      },
+      {
+        "id": "bld_d347bd68_stable",
+        "type": "stable",
+        "anchor": "LabelAnchor-14",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          265.5913,
+          278.5903,
+          319.4247,
+          296.007
+        ],
+        "plate": [
+          265.5913,
+          278.5903,
+          319.4247,
+          296.007
+        ]
+      },
+      {
+        "id": "bld_d347bd68_archery_range",
+        "type": "archery_range",
+        "anchor": "LabelAnchor-16",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          806.9393,
+          158.2263,
+          860.7727,
+          175.6429
+        ],
+        "plate": [
+          806.9393,
+          158.2263,
+          860.7727,
+          175.6429
+        ]
+      },
+      {
+        "id": "bld_d347bd68_siege_workshop",
+        "type": "siege_workshop",
+        "anchor": "LabelAnchor-18",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          312.7057,
+          339.0213,
+          388.7057,
+          356.438
+        ],
+        "plate": [
+          312.7057,
+          339.0213,
+          388.7057,
+          356.438
+        ]
+      },
+      {
+        "id": "bld_d347bd68_drill_ground",
+        "type": "drill_ground",
+        "anchor": "LabelAnchor-20",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          739.4513,
+          322.5183,
+          793.2847,
+          339.935
+        ],
+        "plate": [
+          739.4513,
+          322.5183,
+          793.2847,
+          339.935
+        ]
+      },
+      {
+        "id": "bld_d347bd68_hospital",
+        "type": "hospital",
+        "anchor": "LabelAnchor-22",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          582.5873,
+          315.2223,
+          636.4207,
+          332.639
+        ],
+        "plate": [
+          582.5873,
+          315.2223,
+          636.4207,
+          332.639
+        ]
+      },
+      {
+        "id": "bld_d347bd68_academy",
+        "type": "academy",
+        "anchor": "LabelAnchor-24",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          415.0073,
+          309.5983,
+          468.8407,
+          327.015
+        ],
+        "plate": [
+          415.0073,
+          309.5983,
+          468.8407,
+          327.015
+        ]
+      },
+      {
+        "id": "bld_d347bd68_embassy",
+        "type": "embassy",
+        "anchor": "LabelAnchor-26",
+        "shown": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "hit": [
+          557.0513,
+          442.9023,
+          610.8847,
+          460.319
+        ],
+        "plate": [
+          557.0513,
+          442.9023,
+          610.8847,
+          460.319
+        ]
+      }
+    ],
+    "panel": null,
+    "events": [
+      {
+        "target": "CityStage",
+        "at": [
+          60,
+          240
+        ]
+      }
+    ],
+    "zoom": 0.95,
+    "adjusted": false,
+    "y": 13,
+    "sha256": "4bea1952fe5b367a4fe9b6e6d44d02cec5c219e9f990672c6fee0fd27c37d5a4"
+  }
+]

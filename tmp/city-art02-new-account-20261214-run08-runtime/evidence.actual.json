@@ -1,0 +1,287 @@
+{
+  "taskId": "#2765",
+  "title": "CITY-ART-02 新号首屏仅展示已建主体（限定子条件）",
+  "contract": {
+    "source": "art-src/内城场景美术_VibeCoding规格.md:184",
+    "boundedAcceptance": "新号场景仅呈现服务端已建主体，且画面建筑能映射到真实建筑实例",
+    "fullContractStatus": "OPEN",
+    "remaining": "至少一份中期状态与全部合法格位覆盖仍未验证"
+  },
+  "serviceContract": {
+    "testClass": "server/game-web/src/test/java/com/ironoath/web/CityArt02NewAccountHttpContractTest.java",
+    "command": "D:/Java/maven/apache-maven-3.8.7/bin/mvn.cmd -f server/pom.xml -pl game-web -am -Dtest=CityArt02NewAccountHttpContractTest -Dsurefire.failIfNoSpecifiedTests=false test -DcityArt02.fixtureOutput=tmp/city-art02-new-account-20261214-run06/new-account-http-fixture.actual.json",
+    "java": "JDK 17 (D:/Java/jdk/microsoft-jdk-17)",
+    "profile": "test",
+    "storage": "in-memory repositories",
+    "fixedClockEpochMs": 1797250000000,
+    "exitCode": 0,
+    "testSummary": "-------------------------------------------------------------------------------\r\nTest set: com.ironoath.web.CityArt02NewAccountHttpContractTest\r\n-------------------------------------------------------------------------------\r\nTests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.828 s -- in com.ironoath.web.CityArt02NewAccountHttpContractTest",
+    "fixture": "tmp/city-art02-new-account-20261214-run06/new-account-http-fixture.actual.json",
+    "fixtureSha256": "f31f9b08ddc4ebf8d5af145ef8bfc8ec033bc88f0bb769a8bf6e20205196c77e",
+    "http": {
+      "playerInitStatus": 200,
+      "cityListStatus": 200,
+      "cityListCode": 0,
+      "buildingCount": 1,
+      "building": {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      "gridSize": 6,
+      "buildOptionCount": 14,
+      "queues": {
+        "used": 0,
+        "available": 2,
+        "max": 3
+      },
+      "resourceCount": 1,
+      "storedCityMatchesHttp": "test asserts the authoritative in-memory stored BuildingInstance and queue correspond to HTTP response",
+      "authTokenPersisted": false
+    }
+  },
+  "build": {
+    "artifact": "tmp/city-art03-1440x900-20261214-run01-build/source-worktree/client/build/web-mobile",
+    "tool": "Cocos Creator 3.8.7",
+    "sourceHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+    "wrapperExitCode": 0,
+    "cocosRawExitCode": 36,
+    "missingOrInvalidCount": 0,
+    "profilerDisabled": true,
+    "indexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "applicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+    "currentClientSourceDiffFromBuildHeadExitCode": 0,
+    "primaryAndIsolatedCityPanelViewSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c"
+  },
+  "runtime": {
+    "command": "node tmp/city-art02-new-account-20261214-run08-runtime/verify-city-art02-new-account-1440x900.mjs",
+    "verifierSource": "tmp/city-art02-new-account-20261214-run05-runtime/verify-city-art02-new-account-1440x900.mjs",
+    "verifierCopy": "tmp/city-art02-new-account-20261214-run08-runtime/verify-city-art02-new-account-1440x900.mjs",
+    "verifierSha256": "60d033ecb8e72a6cc37c2092a3a567a893751b3e92c4d5c073137619ba008523",
+    "env": {
+      "CITYART02_SOURCE_ROOT": "tmp/city-art03-1440x900-20261214-run01-build/source-worktree/client",
+      "CITYART02_WEB_ROOT": "tmp/city-art03-1440x900-20261214-run01-build/source-worktree/client/build/web-mobile",
+      "CITYART02_OUT": "tmp/city-art02-new-account-20261214-run08-runtime",
+      "CITYART02_FIXTURE_PATH": "tmp/city-art02-new-account-20261214-run06/new-account-http-fixture.actual.json"
+    },
+    "nodeVersion": "v24.19.0",
+    "exitCode": 0,
+    "report": "tmp/city-art02-new-account-20261214-run08-runtime/report.actual.json",
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1
+    },
+    "state": {
+      "gridSize": 6,
+      "gridTileCount": 36,
+      "buildingRows": 1,
+      "building": {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 1,
+        "gridX": 3,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      "visibleTileCount": 1,
+      "selectedId": null,
+      "buildMode": false,
+      "previewCount": 0,
+      "referenceStage": true,
+      "zoom": 0.95
+    },
+    "requestCount": [
+      {
+        "method": "POST",
+        "path": "/ops/app/version"
+      },
+      {
+        "method": "POST",
+        "path": "/player/init"
+      },
+      {
+        "method": "GET",
+        "path": "/city/list"
+      },
+      {
+        "method": "GET",
+        "path": "/army/list"
+      },
+      {
+        "method": "GET",
+        "path": "/hero/list"
+      },
+      {
+        "method": "GET",
+        "path": "/bag/list"
+      },
+      {
+        "method": "GET",
+        "path": "/resource/detail"
+      },
+      {
+        "method": "GET",
+        "path": "/stage/list"
+      },
+      {
+        "method": "GET",
+        "path": "/stamina"
+      },
+      {
+        "method": "GET",
+        "path": "/social/summary"
+      },
+      {
+        "method": "GET",
+        "path": "/player/power"
+      },
+      {
+        "method": "GET",
+        "path": "/world/marches"
+      },
+      {
+        "method": "GET",
+        "path": "/quest/list"
+      },
+      {
+        "method": "GET",
+        "path": "/social/reddot"
+      },
+      {
+        "method": "GET",
+        "path": "/city/harvest-learning"
+      },
+      {
+        "method": "GET",
+        "path": "/social/helpRequests"
+      },
+      {
+        "method": "GET",
+        "path": "/gift/popup"
+      },
+      {
+        "method": "GET",
+        "path": "/battle/reports"
+      },
+      {
+        "method": "GET",
+        "path": "/world/reports"
+      },
+      {
+        "method": "GET",
+        "path": "/city/list"
+      },
+      {
+        "method": "GET",
+        "path": "/city/harvest-learning"
+      }
+    ],
+    "fallbackCount": [
+      {
+        "method": "GET",
+        "path": "/army/list"
+      },
+      {
+        "method": "GET",
+        "path": "/hero/list"
+      },
+      {
+        "method": "GET",
+        "path": "/bag/list"
+      },
+      {
+        "method": "GET",
+        "path": "/resource/detail"
+      },
+      {
+        "method": "GET",
+        "path": "/stage/list"
+      },
+      {
+        "method": "GET",
+        "path": "/stamina"
+      },
+      {
+        "method": "GET",
+        "path": "/social/summary"
+      },
+      {
+        "method": "GET",
+        "path": "/quest/list"
+      },
+      {
+        "method": "GET",
+        "path": "/social/reddot"
+      },
+      {
+        "method": "GET",
+        "path": "/social/helpRequests"
+      }
+    ],
+    "deniedWrites": 0,
+    "blocked": 0,
+    "failed": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "cleanup": {
+      "pageClosed": true,
+      "contextClosed": true,
+      "browserClosed": true,
+      "previewClosed": true
+    },
+    "screenshot": {
+      "path": "tmp/city-art02-new-account-20261214-run08-runtime/city-art02-new-account-1440x900.png",
+      "bytes": 2106759,
+      "sha256": "e43030b1d051c86a763d8ad85ed5b8b2f84453fda97e2fa8e9ec64f95a7d4bf6"
+    }
+  },
+  "retainedNonProductFailures": [
+    {
+      "run": "tmp/city-art02-new-account-20261214-run01",
+      "exitCode": 1,
+      "error": "Unknown lifecycle phase \".failIfNoSpecifiedTests=false\". You must specify a valid lifecycle phase or a goal in the format <plugin-prefix>:<goal> or <plugin-group-id>:<plugin-artifact-id>[:<plugin-version>]:<goal>. Available lifecycle phases are: validate, initialize, generate-sources, process-sources, generate-resources, process-resources, compile, process-classes, generate-test-sources, process-test-sources, generate-test-resources, process-test-resources, test-compile, process-test-classes, test, prepare-package, package, pre-integration-test, integration-test, post-integration-test, verify, install, deploy, pre-clean, clean, post-clean, pre-site, site, post-site, site-deploy. -> [Help 1]",
+      "classification": "PowerShell argument splitting prevented Maven from entering the reactor; no product assertion executed"
+    },
+    {
+      "run": "tmp/city-art02-new-account-20261214-run07-runtime",
+      "exitCode": 1,
+      "error": "expected registered Plan-* nodes to be present for negative visibility assertion",
+      "classification": "Harness incorrectly required Plan-* preview nodes; referenceStage intentionally creates none; assertion corrected and run08 passed"
+    }
+  ],
+  "limitations": [
+    "Only the new-account first-view subcondition passes; CITY-ART-02 remains open for mid-game state and all legal layouts.",
+    "Isolated local in-memory HTTP and Cocos fixture only; no production backend, real player database, WeChat native runtime, or player account was contacted.",
+    "The reused build was produced at 613e57e1c6c2d22b210ef762bef531d63e237f7b; the current tracked client source is byte-identical to that build input for client assets, and this task did not rebuild it."
+  ],
+  "projectBoundaries": {
+    "overallProject": "INCOMPLETE",
+    "wechatNative": "NO_RUN",
+    "runtime": "8 complete / 2 PARTIAL / 1 SKIP / exit 2",
+    "candidate04": "REJECTED_VISUAL",
+    "prior2749": "exit1/PARTIAL_NOT_ACCEPTED",
+    "p54": "102PASS/1FAIL",
+    "realBackend": "NO_RUN",
+    "researchBudget": 0,
+    "strict": "G01/B09 FAIL",
+    "playerDatabase": "NO_RUN"
+  }
+}

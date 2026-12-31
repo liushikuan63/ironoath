@@ -95,6 +95,13 @@ export class RecruitPanelView extends Component {
     this.redraw()
   }
 
+  /** 未激活面板也会缓存视图，切号时一起清掉。 */
+  resetSession(): void {
+    this.pending = null
+    this.data = null
+    if (this.built && this.isValid) this.redraw()
+  }
+
   private buildBackground(): void {
     const size = view.getVisibleSize()
     const node = new Node('Background')

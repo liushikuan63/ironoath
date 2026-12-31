@@ -1,0 +1,170 @@
+{
+  "status": "PASS_FOCUSED",
+  "parent": "dc7a299cc226103c88796f415a76972f987c64b8",
+  "scope": "local synthetic dev 1x, Chromium 1280x720",
+  "qa": "client/temp/qa-gacha-01a2afae",
+  "sources": {
+    "client/assets/scripts/game/session/AppRoot.ts": "f1cab13c7ec8f9ca9655f4c6121038988dbb860ed5d1272a8442dad6a4a203fa",
+    "client/assets/scripts/scene/GameBootstrap.ts": "c7b688e45154ba6ecd862c44aa4bcb3be19cf65eee94acce63111d85cbd949b2",
+    "client/tests/AppRoot.test.ts": "f867b7319c9c8f43536056797745fe05d19cea77e7eeb67c19ee3ac4a81652a9",
+    "client/tests/GameBootstrapNavRefresh.test.ts": "681a39fd590fe1c55c48295c030a74f717373eb158e1468438b43e6437b3b17e",
+    "tools/verify-gacha-history.mjs": "23140b85b8cc25f8d9117ae6fe89c34b74e0c965de63d713202a2dc680fc35ae"
+  },
+  "web": {
+    "sha256": "9434d84faf6954e9650dcf859f1f8b1c6362e19c078e7c48dc1332e943d7b93e",
+    "files": 340,
+    "source": "98f1727e464b206d7e82a491b02beb77766114b76d788f3e52041ea060525317",
+    "inputs": 635,
+    "cmd": "bash scripts/build-webmobile.sh",
+    "exit": 0
+  },
+  "tests": {
+    "red": {
+      "tscExit": 0,
+      "exit": 1,
+      "command": "Node 20.13.0 --test --test-name-pattern=抽取记录 AppRoot",
+      "failures": [
+        "not ok 163 - 抽取记录：较早的请求迟到成功不覆盖第二页",
+        "not ok 164 - 抽取记录：较早的请求迟到失败不报错"
+      ],
+      "tests": 370,
+      "pass": 0,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 368,
+      "todo": 0
+    },
+    "green": {
+      "tscExit": 0,
+      "exit": 0,
+      "command": "Node 20.13.0 --test AppRoot GachaHistory GachaPanel GameBootstrapNavRefresh",
+      "failures": [],
+      "tests": 406,
+      "pass": 406,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "runs": {
+    "draw01": {
+      "jar": "b4e1b312f70d3e284ff8409198eb2cf3d84cc0b7df40cc5a81fa854d85492272",
+      "profile": "dev",
+      "storage": "memory",
+      "lock": "jvm",
+      "speed": 1,
+      "owner": "qa-gacha-01a2afae",
+      "pid": 53760,
+      "origin": "http://127.0.0.1:55756",
+      "exit": 1,
+      "preview": 55757,
+      "web": "9434d84faf6954e9650dcf859f1f8b1c6362e19c078e7c48dc1332e943d7b93e",
+      "probe": "81b854e57e533ee13ae3ae75afcd748378a38f74f2cfa2f12d9266b313f4d1b6",
+      "stopped": true,
+      "screens": {
+        "closed.png": "bdc46cbbc9b89b5af2cf24277c0d7ef2ecb2aa72ad9875b1df600f8a35abcce9",
+        "empty.png": "ac532686f277e9c668b49debaf61a6e9de0f88c8dee099171bce403c3e2a0cfe",
+        "failure.png": "230e53c772ce19db065bc0cfbe0d9908c3afdb10be0c8a112f8285bdb59acc11"
+      },
+      "configDigest": "450931b5ea1ecb1f9cd101ce5c2c3ac0b786c8a1e1e150023ded7a7c46825700",
+      "events": [
+        "CLICK gacha history 998.6666666666666 88",
+        "HISTORY 0 抽取记录 ｜ 记录保留 90 天 ｜ 关闭 ｜ 还没有抽取记录：抽过的每一次都会记在这里，供你核对公示概率 ｜ 共 0 条 · 第 1/1 页",
+        "CLICK gacha drawOnce 354.6666666666667 382.66666666666663",
+        "CLICK gachaHistory CloseButton 1021.3333333333333 56",
+        "MASKED draw requests 0",
+        "CLICK gacha drawOnce 354.6666666666667 382.66666666666663",
+        "[verify-gacha-history] FAIL { histories: 1, draws: 1, errors: [] } AssertionError [ERR_ASSERTION]: gacha/history 坐标不可验证 node-inactive"
+      ],
+      "GH_DRAW": 1
+    },
+    "draw02": {
+      "jar": "b4e1b312f70d3e284ff8409198eb2cf3d84cc0b7df40cc5a81fa854d85492272",
+      "profile": "dev",
+      "storage": "memory",
+      "lock": "jvm",
+      "speed": 1,
+      "owner": "qa-gacha-01a2afae",
+      "pid": 5088,
+      "origin": "http://127.0.0.1:52670",
+      "exit": 0,
+      "preview": 52671,
+      "web": "9434d84faf6954e9650dcf859f1f8b1c6362e19c078e7c48dc1332e943d7b93e",
+      "probe": "23140b85b8cc25f8d9117ae6fe89c34b74e0c965de63d713202a2dc680fc35ae",
+      "stopped": true,
+      "screens": {
+        "after-draw.png": "078abb4ad50365ec8be32fe0a92cb9d8441e282e2916efe4ff7d79c0d1d8dbbd",
+        "closed.png": "bdc46cbbc9b89b5af2cf24277c0d7ef2ecb2aa72ad9875b1df600f8a35abcce9",
+        "drawn.png": "f28a83583b2621ded3f2b8c29d58003062c2a7884d98ffdfd32cc10122b1963a",
+        "empty.png": "ac532686f277e9c668b49debaf61a6e9de0f88c8dee099171bce403c3e2a0cfe"
+      },
+      "visualReview": "初始 200 金币，空态保留 90 天。遮罩与关后同点 (354.67,382.67) 实点。抽后 50 金币，罗青禾，新手招募池，刚刚，共 1 条。",
+      "configDigest": "450931b5ea1ecb1f9cd101ce5c2c3ac0b786c8a1e1e150023ded7a7c46825700",
+      "events": [
+        "CLICK gacha history 998.6666666666666 88",
+        "HISTORY 0 抽取记录 ｜ 记录保留 90 天 ｜ 关闭 ｜ 还没有抽取记录：抽过的每一次都会记在这里，供你核对公示概率 ｜ 共 0 条 · 第 1/1 页",
+        "CLICK gacha drawOnce 354.6666666666667 382.66666666666663",
+        "CLICK gachaHistory CloseButton 1021.3333333333333 56",
+        "MASKED draw requests 0",
+        "CLICK gacha drawOnce 354.6666666666667 382.66666666666663",
+        "CLICK gacha history 998.6666666666666 88",
+        "HISTORY 1 抽取记录 ｜ 记录保留 90 天 ｜ 关闭 ｜ 罗青禾 ｜ 新手招募池 · 刚刚 ｜ 共 1 条 · 第 1/1 页",
+        "CLICK gachaHistory CloseButton 1021.3333333333333 56",
+        "[verify-gacha-history] PASS { histories: 2, draws: 1, drawPhase: 'PASS', errors: [] }"
+      ],
+      "GH_DRAW": 1
+    },
+    "negative": {
+      "jar": "b4e1b312f70d3e284ff8409198eb2cf3d84cc0b7df40cc5a81fa854d85492272",
+      "profile": "dev",
+      "storage": "memory",
+      "lock": "jvm",
+      "speed": 1,
+      "owner": "qa-gacha-01a2afae",
+      "pid": 58908,
+      "origin": "http://127.0.0.1:51728",
+      "exit": 1,
+      "preview": 51731,
+      "web": "9434d84faf6954e9650dcf859f1f8b1c6362e19c078e7c48dc1332e943d7b93e",
+      "probe": "23140b85b8cc25f8d9117ae6fe89c34b74e0c965de63d713202a2dc680fc35ae",
+      "stopped": true,
+      "screens": {
+        "closed.png": "bdc46cbbc9b89b5af2cf24277c0d7ef2ecb2aa72ad9875b1df600f8a35abcce9",
+        "failure.png": "0ca985db72380199b626aa83afb8aafc09697639dc68902854613ec710061dce"
+      },
+      "configDigest": "450931b5ea1ecb1f9cd101ce5c2c3ac0b786c8a1e1e150023ded7a7c46825700",
+      "events": [
+        "CLICK gacha history 998.6666666666666 88",
+        "[verify-gacha-history] FAIL {",
+        "  histories: 4,",
+        "  draws: 0,",
+        "  errors: [",
+        "    'Failed to load resource: net::ERR_FAILED',",
+        "    'Failed to load resource: net::ERR_FAILED',",
+        "    'Failed to load resource: net::ERR_FAILED',",
+        "    'Failed to load resource: net::ERR_FAILED'",
+        "  ]",
+        "} page.waitForResponse: Timeout 8000ms exceeded while waiting for event \"response\""
+      ],
+      "GH_DRAW": 1,
+      "GH_NEGCTL": "no-history-request"
+    }
+  },
+  "gates": {
+    "tsconfig.headless": 0,
+    "tsconfig.testcheck": 0,
+    "check-probe-endpoint-coverage.sh": {
+      "exit": 0,
+      "paths": 148,
+      "driven": 148,
+      "probes": 188
+    }
+  },
+  "excluded": [
+    "full suite",
+    "WeChat device",
+    "long term retention",
+    "browser pagination and reordered responses (covered in unit tests)"
+  ]
+}

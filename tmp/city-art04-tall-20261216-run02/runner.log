@@ -1,0 +1,30 @@
+{
+  "exit": 1,
+  "overlay": {
+    "expected": false,
+    "before": null,
+    "click": null,
+    "after": null
+  },
+  "layout": "north",
+  "requests": 0,
+  "fallbacks": 0,
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": null,
+  "cleanup": {
+    "pageClosed": false,
+    "contextClosed": false,
+    "browserClosed": false,
+    "previewClosed": false
+  },
+  "error": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'M client/assets/scripts/scene/CityPanelView.ts'\n- ''\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'M client/assets/scripts/scene/CityPanelView.ts'\n- ''\n\n    at file:///D:/tmp/ironoath-release-20261205/tmp/city-art04-tall-20261216-run02/verify-tall.mjs:137:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+  },
+  "report": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-tall-20261216-run02\\runtime\\report.actual.json"
+}

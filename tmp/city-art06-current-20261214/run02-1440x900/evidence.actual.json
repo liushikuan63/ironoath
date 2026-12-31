@@ -1,0 +1,139 @@
+{
+  "task": "CITY-ART-06 current-source selected-building detail/HUD review (#2763) 1440x900",
+  "writerThread": "01a267e7-3609-79f1-bc30-9f79fc27f216",
+  "sourceCommit": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+  "headAtRun": "112341acb726827449afd9f239f5f3901574fe7b",
+  "branch": "codex/actionable-main-20261205",
+  "sourceMatchesBuild": true,
+  "bundle": {
+    "indexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "applicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+    "cityPanelViewSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c"
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "fixture": {
+    "id": "city-art06-current-1440x900-fixture",
+    "playerId": "fixture-city-art06-current-1440x900",
+    "deviceId": "fixture-device-city-art06-current-1440x900",
+    "realBackendReached": false,
+    "selectedRegisteredBuilding": {
+      "id": "fixture-main-city",
+      "configId": "main_city",
+      "gridX": 3,
+      "gridY": 3
+    }
+  },
+  "selection": {
+    "target": "Grid-21",
+    "hitTestVerified": true,
+    "clicked": true,
+    "point": {
+      "x": 713.16,
+      "y": 397.85999999999996
+    },
+    "stateWriteBySelection": false
+  },
+  "state": {
+    "selectedId": "fixture-main-city",
+    "title": "主城 Lv3",
+    "status": "空闲",
+    "resourceLabels": [
+      "木材 50000/100000",
+      "石料 50000/100000",
+      "铁矿 50000/100000",
+      "粮食 50000/100000",
+      "金币 50000/100000",
+      "体力 100/100000"
+    ],
+    "allResourcesActive": true,
+    "queue": "队列0/2 详情",
+    "detailBounds": {
+      "left": 0,
+      "right": 1440,
+      "top": 672,
+      "bottom": 786
+    },
+    "titleBounds": {
+      "left": 18.000000000000014,
+      "right": 468,
+      "top": 678,
+      "bottom": 718.5
+    },
+    "statusBounds": {
+      "left": 18.000000000000014,
+      "right": 468,
+      "top": 724.5,
+      "bottom": 765
+    },
+    "upgradeButton": {
+      "name": "DetailUpgradeButton",
+      "active": true,
+      "labels": [
+        "升级"
+      ],
+      "rect": {
+        "left": 660,
+        "right": 782.9999999999999,
+        "top": 735,
+        "bottom": 783
+      }
+    },
+    "bottomNavBounds": {
+      "left": 45,
+      "right": 1395,
+      "top": 810,
+      "bottom": 888
+    },
+    "bottomNavEntries": [
+      "内城",
+      "军队",
+      "武将",
+      "任务",
+      "邮件",
+      "地图",
+      "设置",
+      "更多"
+    ],
+    "allNavItemsActive": true
+  },
+  "runtime": {
+    "exitCode": 0,
+    "localFixtureRequests": 21,
+    "fallbackRoutes": 11,
+    "fixtureDeniedWrites": [
+      {
+        "method": "POST",
+        "path": "/alliance/sync",
+        "phase": "load:1440x900",
+        "reason": "fixture denied write"
+      }
+    ],
+    "blockedRequests": 0,
+    "failedRequests": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "cleanup": {
+      "pageClosed": true,
+      "contextClosed": true,
+      "browserClosed": true,
+      "previewClosed": true
+    }
+  },
+  "screenshot": {
+    "path": "tmp/city-art06-current-20261214/run02-1440x900/city-art06-selected-1440x900-main-city.png",
+    "bytes": 2118174,
+    "sha256": "77a7321352df9930463331efb8788a235d6a842ffd71d7750aefaa56ea3cfbf7"
+  },
+  "manualReview": "At native 1440x900, the Cocos hit selects the main keep; selected title/status and active 升级 control are clear, with all resources, queue and eight navigation entries visible. The selected panel ends at y=786 and navigation starts at y=810 (24px gap). The selected ring, nameplate and control do not obscure selected details or navigation.",
+  "verdict": "PASS for the bounded 1440x900 selected-building detail/HUD condition.",
+  "boundaries": {
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "complete": false
+  }
+}

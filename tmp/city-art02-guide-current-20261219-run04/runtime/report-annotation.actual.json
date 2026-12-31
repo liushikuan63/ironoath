@@ -1,0 +1,10 @@
+{
+  "task": "#2786 report observation correction",
+  "rawReport": "tmp/city-art02-guide-current-20261219-run04/runtime/report.actual.json",
+  "rawObservedGuideRequestCount": 1,
+  "cause": "The old verifier apiPrefixes list omitted /guide/ even though its switch had a /guide/script route case. The request recorder only records API routes after that prefix check; unmatched same-origin requests were continued to preview. Therefore count 0 did not prove no request was sent or completed.",
+  "directAttachUsed": true,
+  "validConclusion": "Run04 produced the Guide frame by direct GuideView.attach and proved the local visual geometry only; it did not prove the AppRoot request path.",
+  "followup": "The independent #2787 verifier added /guide/ to the allowlist, removed direct attach, and captured exactly one GET /guide/script, HTTP200/code0, 7 steps, nextStepIndex1 through bootstrap.",
+  "status": "raw report preserved; prior no-request statement superseded by this annotation"
+}

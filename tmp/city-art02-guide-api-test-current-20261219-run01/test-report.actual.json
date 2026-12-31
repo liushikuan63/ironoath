@@ -1,0 +1,35 @@
+{
+  "task": "#2788 first-guide-script response for a newly initialized player",
+  "testClass": "com.ironoath.web.GuideEndpointTest",
+  "testMethod": "firstScriptForNewAccountStartsAtFirstStep",
+  "command": "mvn -f server/pom.xml -pl game-web -am -Dtest=GuideEndpointTest#firstScriptForNewAccountStartsAtFirstStep -Dsurefire.failIfNoSpecifiedTests=false test",
+  "exitCode": 0,
+  "maven": "Apache Maven 3.8.7",
+  "java": "Microsoft OpenJDK 17.0.12",
+  "surefire": {
+    "suite": "com.ironoath.web.GuideEndpointTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suiteSeconds": 22.669,
+    "caseSeconds": 1.621
+  },
+  "assertions": [
+    "new account response applies=true",
+    "step list size equals ConfigRegistry GuideCfg row count",
+    "first step id equals first config row",
+    "nextStepIndex equals first config row stepIndex",
+    "reading script leaves PlayerGuide.empty"
+  ],
+  "isolation": {
+    "mechanism": "SpringBootTest with MockMvc; Mongo auto-configuration explicitly excluded; in-memory player/hero/quest stores and fixed ClockSource; no server port",
+    "activeProfilesAnnotation": false,
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN"
+  },
+  "rawLog": "tmp\\city-art02-guide-api-test-current-20261219-run01\\maven.log",
+  "result": "pass",
+  "scope": "Server-side controller/API contract only; separate from #2787 browser run using a local intercepted HTTP fixture. Not a same-process live API-to-browser integration or overall project acceptance."
+}

@@ -119,6 +119,48 @@ class CityHarvestLearningTest {
         assertThat(players.findByPlayerId(id).orElseThrow().manuallyCollected()).isEmpty();
     }
 
+    @Test void idleManualCollectionCreditsOutputWithoutReportingAnotherUpgrade() {
+        String id = newPlayer();
+        String target = prepareResource(id, "lumber_camp", 0);
+        long before = players.findByPlayerId(id).orElseThrow().resource("WOOD").current();
+        ControlledClock.NOW.addAndGet(60_000L);
+
+        var response = city.collect(id, new CityCollectReq("req-" + UUID.randomUUID(), target));
+
+        assertThat(response.collected()).as("manual output is not a completed upgrade").isEmpty();
+        long output = response.output().stream().filter(row -> row.type().name().equals("WOOD"))
+                .mapToLong(row -> row.amount()).sum();
+        assertThat(output).isPositive();
+        assertThat(players.findByPlayerId(id).orElseThrow().resource("WOOD").current()).isEqualTo(before + output);
+        assertThat(players.findByPlayerId(id).orElseThrow().manuallyCollected()).contains("WOOD");
+        assertThat(cities.findByPlayerId(id).orElseThrow().building(target).level()).isEqualTo(1);
+        assertThat(city.list(id).queues().used()).isZero();
+    }
+
+    @Test void completionAlreadySettledByListIsNotReportedAgainByManualCollection() {
+        String id = newPlayer();
+        String target = prepareResource(id, "lumber_camp", 0);
+        var state = cities.findByPlayerId(id).orElseThrow();
+        long start = ControlledClock.NOW.get();
+        state.building(target).restore(1, 0, 0, com.ironoath.core.city.BuildingStatus.UPGRADING,
+                start + 20_000L, start, 20L, 20L, 0, 0L, 0L);
+        cities.save(id, state, cities.versionOf(id));
+        ControlledClock.NOW.addAndGet(60_000L);
+        var settled = city.list(id);
+        assertThat(settled.buildings().stream().filter(row -> row.id().equals(target)).findFirst().orElseThrow().level())
+                .isEqualTo(2);
+        assertThat(settled.queues().used()).isZero();
+        long before = players.findByPlayerId(id).orElseThrow().resource("WOOD").current();
+
+        var response = city.collect(id, new CityCollectReq("req-" + UUID.randomUUID(), target));
+
+        assertThat(response.collected()).as("the earlier list already completed this upgrade").isEmpty();
+        assertThat(response.output()).isEmpty();
+        assertThat(players.findByPlayerId(id).orElseThrow().resource("WOOD").current()).isEqualTo(before);
+        assertThat(players.findByPlayerId(id).orElseThrow().manuallyCollected()).contains("WOOD");
+        assertThat(cities.findByPlayerId(id).orElseThrow().building(target).level()).isEqualTo(2);
+    }
+
     @Test void oneManualResourceAtLevelTwelveStillCannotCollectAll() {
         String id = newPlayer(); setMainLevel(id, 12);
         String target = prepareResource(id, "lumber_camp", 0);

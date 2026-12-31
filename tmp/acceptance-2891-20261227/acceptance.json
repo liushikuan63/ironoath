@@ -1,0 +1,245 @@
+{
+  "issue": 2891,
+  "title": "B05 加速令同请求重试",
+  "parent": "0def1a066a7dfb742b4ae7495d30f2bcddd34fe6",
+  "sourcePatchSha256": "e7eb03fc151090bed0f580f6e712560510da42446f71b5595408d76d948ec317",
+  "before": {
+    "server/game-web/src/main/java/com/ironoath/web/service/ArmyAppService.java": "2b6a08bf6393e8efc16d2ee3765e8d5901f9fd4a4bd721a3be368b929aa3a5c4",
+    "server/game-web/src/test/java/com/ironoath/web/ArmyEndpointTest.java": "68d72665385cfd3b178222f50315faae315392dd7d29d4889465edb36ac5e5b1",
+    "server/game-web/src/test/java/com/ironoath/web/store/ArmySpeedUpConflictEquivalenceTest.java": "e2840fa523d3858266ee2c4894cd42da7582a93f1003fbed6259da23c7f97d37"
+  },
+  "after": {
+    "server/game-web/src/main/java/com/ironoath/web/service/ArmyAppService.java": "300b21eaa1044347ae170b37b62bcb5842e16933c7eaa868c6c0b4b1253de2a5",
+    "server/game-web/src/test/java/com/ironoath/web/ArmyEndpointTest.java": "601738178bc5b46650477db806d55e654217c543d60339c7a1d42d755c53243c",
+    "server/game-web/src/test/java/com/ironoath/web/store/ArmySpeedUpConflictEquivalenceTest.java": "081f94f6aaae01b4a30199ce14e7ba25040ecc292537c94acec4d42cfe526215"
+  },
+  "observed": "2026-12-27T12:27:47+08:00",
+  "verification": {
+    "red": {
+      "start": "2026-12-27T12:21:35+08:00",
+      "head": "0def1a066a7dfb742b4ae7495d30f2bcddd34fe6",
+      "command": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "client\\temp\\qa-01a2b51a\\jvm\\server\\pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-DargLine=-XX:ActiveProcessorCount=3 -Xmx1300m -Dserver.address=127.0.0.1",
+        "-Dtest=ArmyEndpointTest#trainingItemReplayAcrossEndpointsKeepsFirstDebit",
+        "test"
+      ],
+      "inputs": "dda26e9873d84bed7f7d1ea25eedb6d3c8d00a33f393c1b13097bc187ee2f70f",
+      "count": 1581,
+      "exit": 1,
+      "finish": "2026-12-27T12:22:09+08:00",
+      "log": "16a761a3845b44940cb9b68a5ffa66d880f9b49051b18e8fc646d15dad4157b6",
+      "tests": {
+        "ArmyEndpointTest": {
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "executed": [
+        "com.ironoath.web.ArmyEndpointTest#trainingItemReplayAcrossEndpointsKeepsFirstDebit"
+      ],
+      "drift": []
+    },
+    "green": {
+      "start": "2026-12-27T12:25:17+08:00",
+      "head": "0def1a066a7dfb742b4ae7495d30f2bcddd34fe6",
+      "command": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "client\\temp\\qa-01a2b51a\\jvm\\server\\pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-DargLine=-XX:ActiveProcessorCount=3 -Xmx1300m -Dserver.address=127.0.0.1",
+        "-Dtest=ArmyEndpointTest#trainingItemReplayAcrossEndpointsKeepsFirstDebit+itemUseRoutesSpeedUpByEffectKind+speedUpAfterTrainingFinishedDoesNotConsumeItem+speedUpAfterTrainingCancelledDoesNotConsumeItem+treatmentConflictRefundsOneItemAndPreservesConcurrentTroops+treatmentSpeedUpRouteReturnsReceiptAndConsumesConfiguredItem+treatmentRegistersAndTrainingCancelWithdraws",
+        "test"
+      ],
+      "inputs": "a4aee3bcfc2f7eff645540589542a8fb57ce3f9c107c2a4266d613e946fed466",
+      "count": 1581,
+      "exit": 0,
+      "finish": "2026-12-27T12:25:50+08:00",
+      "log": "9dd82c92bf224976dac1885d6a0ac3666d022e048eec7d1e4d834468ae06c8cd",
+      "tests": {
+        "ArmyEndpointTest": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      "executed": [
+        "com.ironoath.web.ArmyEndpointTest#speedUpAfterTrainingFinishedDoesNotConsumeItem",
+        "com.ironoath.web.ArmyEndpointTest#treatmentSpeedUpRouteReturnsReceiptAndConsumesConfiguredItem",
+        "com.ironoath.web.ArmyEndpointTest#treatmentRegistersAndTrainingCancelWithdraws",
+        "com.ironoath.web.ArmyEndpointTest#treatmentConflictRefundsOneItemAndPreservesConcurrentTroops",
+        "com.ironoath.web.ArmyEndpointTest#speedUpAfterTrainingCancelledDoesNotConsumeItem",
+        "com.ironoath.web.ArmyEndpointTest#trainingItemReplayAcrossEndpointsKeepsFirstDebit",
+        "com.ironoath.web.ArmyEndpointTest#itemUseRoutesSpeedUpByEffectKind"
+      ],
+      "drift": []
+    },
+    "candidate": {
+      "base": "0def1a066a7dfb742b4ae7495d30f2bcddd34fe6",
+      "sha256": "e7eb03fc151090bed0f580f6e712560510da42446f71b5595408d76d948ec317",
+      "files": {
+        "server/game-web/src/main/java/com/ironoath/web/service/ArmyAppService.java": {
+          "base": "2b6a08bf6393e8efc16d2ee3765e8d5901f9fd4a4bd721a3be368b929aa3a5c4",
+          "fixed": "300b21eaa1044347ae170b37b62bcb5842e16933c7eaa868c6c0b4b1253de2a5",
+          "removed": 35,
+          "added": 66
+        },
+        "server/game-web/src/test/java/com/ironoath/web/ArmyEndpointTest.java": {
+          "base": "68d72665385cfd3b178222f50315faae315392dd7d29d4889465edb36ac5e5b1",
+          "fixed": "18b448b145a839eb45cbfadcb14da794533e54870c75a2aac26519d7c761308b",
+          "removed": 1,
+          "added": 45
+        },
+        "server/game-web/src/test/java/com/ironoath/web/store/ArmySpeedUpConflictEquivalenceTest.java": {
+          "base": "e2840fa523d3858266ee2c4894cd42da7582a93f1003fbed6259da23c7f97d37",
+          "fixed": "081f94f6aaae01b4a30199ce14e7ba25040ecc292537c94acec4d42cfe526215",
+          "removed": 1,
+          "added": 136
+        }
+      },
+      "runs": {
+        "retry-red": {
+          "file": "../retry-red/acceptance.json",
+          "sha256": "91adc0be16556011a02121734632bffdf16fe021db36a4152e891b601b8e027b",
+          "log": "d529f9978dd12ba8b91e357fa241dd7a2d6d0ede9acefe13f0a1501d44364eaf",
+          "counts": {
+            "found": 12,
+            "passed": 0,
+            "failed": 12,
+            "skipped": 0,
+            "aborted": 0,
+            "containerFailed": 0,
+            "containerSkipped": 0,
+            "containerAborted": 0
+          },
+          "selection": [
+            "com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest#lostAcknowledgementKeepsSpeedUpKey(com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest$Backend,boolean,com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest$FailurePoint)"
+          ],
+          "mongoClosed": true,
+          "port": 60272,
+          "pid": 3992,
+          "compileSha256": "56dcf753dea43c57423d71d5ad572c30c3a477e60376219f8114f9d9b6f1993f",
+          "inputs": 42,
+          "classes": 106
+        },
+        "retry-extra": {
+          "file": "../retry-extra/acceptance.json",
+          "sha256": "9edb6a40cc6b747c8b12a69104b0df581d87436e60df5a8a25d820055d277a40",
+          "log": "5807413de1540b9e7f857613bfc4ed36f53af60b5230d46ff03d115f62848583",
+          "counts": {
+            "found": 9,
+            "passed": 4,
+            "failed": 5,
+            "skipped": 0,
+            "aborted": 0,
+            "containerFailed": 0,
+            "containerSkipped": 0,
+            "containerAborted": 0
+          },
+          "selection": [
+            "com.ironoath.web.ArmyEndpointTest#treatmentReplayAfterCitySaveFailureIsRejectedOverHttp",
+            "com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest#treatmentRetryRequiresConfirmedRefund(com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest$Backend,com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest$RefundResult)",
+            "com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest#trainingRetryAllowedAfterInsufficientStock(com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest$Backend)"
+          ],
+          "mongoClosed": true,
+          "port": 51200,
+          "pid": 60516,
+          "compileSha256": "c43234e40f4dede10993f0c4c54d69a095c568bffe035687cfbae362f6650520",
+          "inputs": 2,
+          "classes": 14
+        },
+        "retry-fixed": {
+          "file": "../retry-fixed/acceptance.json",
+          "sha256": "e0e6d6c653385205c30b7c18f0ee7c0eba8819bd4cf4e822b3687146b558a5ee",
+          "log": "5c93b496c0c46128f51d96d067e4e9aeee2f3788460cb88f1dec9ea5a9ae1454",
+          "counts": {
+            "found": 21,
+            "passed": 20,
+            "failed": 1,
+            "skipped": 0,
+            "aborted": 0,
+            "containerFailed": 0,
+            "containerSkipped": 0,
+            "containerAborted": 0
+          },
+          "selection": [
+            "com.ironoath.web.ArmyEndpointTest#treatmentReplayAfterCitySaveFailureIsRejectedOverHttp",
+            "com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest#treatmentRetryRequiresConfirmedRefund(com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest$Backend,com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest$RefundResult)",
+            "com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest#lostAcknowledgementKeepsSpeedUpKey(com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest$Backend,boolean,com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest$FailurePoint)",
+            "com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest#trainingRetryAllowedAfterInsufficientStock(com.ironoath.web.store.ArmySpeedUpConflictEquivalenceTest$Backend)"
+          ],
+          "mongoClosed": true,
+          "port": 56063,
+          "pid": 59792,
+          "compileSha256": "4a94ed5982dd29641bbe07af45e8820c7ac13188ef872610e7db1479c9ce55f3",
+          "inputs": 42,
+          "classes": 109
+        },
+        "retry-http": {
+          "file": "../retry-http/acceptance.json",
+          "sha256": "43ce67a66bbe236f7624494e028e7001d5d5e4f991500661000cbca725e3a1b8",
+          "log": "6ef7a3b527a3aab5950765cdfc09e3d09eb6503ec8777530a9222621ee59c1ab",
+          "counts": {
+            "found": 1,
+            "passed": 1,
+            "failed": 0,
+            "skipped": 0,
+            "aborted": 0,
+            "containerFailed": 0,
+            "containerSkipped": 0,
+            "containerAborted": 0
+          },
+          "selection": [
+            "com.ironoath.web.ArmyEndpointTest#treatmentReplayAfterCitySaveFailureIsRejectedOverHttp"
+          ],
+          "mongoClosed": true,
+          "port": 62957,
+          "pid": 8412,
+          "compileSha256": "5aed338e077add734c6be8994baec2688d7406ab2ab2b35b34e24d13201d28f1",
+          "inputs": 1,
+          "classes": 1
+        }
+      },
+      "accepted": {
+        "distinct": 21,
+        "failed": 0,
+        "skipped": 0,
+        "aborted": 0,
+        "basis": "20 from retry-fixed and only the failed HTTP case from retry-http. The only intervening code change is in that HTTP test.",
+        "red": "12 double charges plus 1 HTTP double charge and 4 wrongly accepted retries after missing or unconfirmed refund. 4 controls passed.",
+        "http": "POST /army/treatSpeedUp, city save after army save throws. HTTP 500 SYSTEM_ERROR then 200 REQUEST_DUPLICATED 1002, 2 items to 1, unchanged on retry, finish -3600000 ms, army version initial + 1 both times.",
+        "service": "Memory and loopback Mongo army, inventory and idempotency. 2 endpoints x 3 failures x 2 backends plus 6 conflict/refund cases and 2 insufficient stock retries."
+      },
+      "limits": [
+        "Local, synthetic inputs. No production deployment, device or full release verification.",
+        "Unknown outcome retains the key within the existing TTL. No inference of lost charges or new automatic reimbursement. New request IDs and expired keys are separate.",
+        "Service fault injection plus real HTTP for the post-army city failure. Injected exceptions are not network cuts.",
+        "Integration, broader gates and local ledger commit belong to the coordinator."
+      ]
+    },
+    "newCase": "trainingItemReplayAcrossEndpointsKeepsFirstDebit, local test HTTP /item/use 500 then /army/speedUp 200 duplicate, same requestId and one army version advance",
+    "candidateReceipt": "a04f00d3e8428f08c6e806b9417349b14a7004b7b7614c7ee6f4a52e139c84a2",
+    "ttlSeconds": 86400
+  },
+  "scope": "训练或治疗加速已扣令、回执丢失时，同键重试曾多扣一张。扣令前标记结果待确认，确认未扣或足额返还才在失败时释放请求键。两种存储和治疗 HTTP 合计 21 项通过。新增背包转训练 HTTP 复现库存 2→1→0，修后 2→1→1，第二次返回 1002，倒计时只减一次，版本只增一。交集 7 过零跳。",
+  "limitations": "仅覆盖配置的请求有效期。结果未知时保留请求键，自动补发、新请求和过期后重放另计。本机注入保存异常，跨机断网和真机未验。"
+}

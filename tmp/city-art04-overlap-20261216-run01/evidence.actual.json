@@ -1,0 +1,291 @@
+{
+  "task": "#2770 CITY-ART-04 overlapping sprite bases",
+  "contract": "art-src/内城场景美术_VibeCoding规格.md:186",
+  "scope": "north layout / isolated frozen Cocos / 1440x900 / stable (2,2) and barracks (0,2)",
+  "geometry": {
+    "rear": {
+      "gridX": 2,
+      "gridY": 2,
+      "labelAnchor": true,
+      "nameplate": true,
+      "icon": true,
+      "levelLabel": true,
+      "nameLabel": true,
+      "name": "马厩",
+      "level": "1级",
+      "frameUuid": "55f88a4d-3a29-47dc-8fd9-2208a3142486@f9941",
+      "frameName": "building-stable-v1",
+      "iconBounds": {
+        "left": 377.4528,
+        "right": 515.3471999999999,
+        "top": 449.9807999999999,
+        "bottom": 587.8751999999998
+      },
+      "sibling": 17,
+      "base": {
+        "x": 446.40000000000003,
+        "y": 562.0199999999999
+      },
+      "label": {
+        "x": 446.40000000000003,
+        "y": 581.0199999999998
+      }
+    },
+    "front": {
+      "gridX": 0,
+      "gridY": 2,
+      "labelAnchor": true,
+      "nameplate": true,
+      "icon": true,
+      "levelLabel": true,
+      "nameLabel": true,
+      "name": "兵营",
+      "level": "1级",
+      "frameUuid": "5f76e613-f1e9-420b-b7ca-574622c2c88c@f9941",
+      "frameName": "building-barracks-v1",
+      "iconBounds": {
+        "left": 375.8112000000001,
+        "right": 516.9888,
+        "top": 486.14729999999986,
+        "bottom": 627.3248999999998
+      },
+      "sibling": 19,
+      "base": {
+        "x": 446.40000000000003,
+        "y": 603.0599999999998
+      },
+      "label": {
+        "x": 446.40000000000003,
+        "y": 622.0599999999998
+      }
+    },
+    "width": 137.8943999999999,
+    "height": 101.72789999999998,
+    "rearBaseInsideFrontBox": true,
+    "unit": "CSS px",
+    "scope": "UITransform bounds, not an opaque pixel mask or diamond intersection"
+  },
+  "steps": [
+    {
+      "hitNode": "Grid-14",
+      "configId": "stable",
+      "expected": {
+        "selectedId": "bld_d347bd68_stable",
+        "selectedTitle": "马厩 Lv1",
+        "selectedStatus": "空闲",
+        "buildMode": false
+      },
+      "base": {
+        "x": 446.40000000000003,
+        "y": 562.0199999999999
+      },
+      "before": {
+        "selectedId": null,
+        "selectedTitle": "点击建筑查看详情",
+        "selectedStatus": "点建筑查看详情，或点「建造」放置新建筑",
+        "buildMode": false
+      },
+      "requestStart": 21,
+      "click": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "Grid-14",
+        "x": 446.4,
+        "y": 562.02,
+        "engine": {
+          "x": 446.4,
+          "y": 337.9800000000001
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 446.4,
+              "y": 337.9800000000001
+            },
+            "css": {
+              "x": 446.4,
+              "y": 562.02
+            },
+            "roundTripDrift": 0,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "after": {
+        "selectedId": "bld_d347bd68_stable",
+        "selectedTitle": "马厩 Lv1",
+        "selectedStatus": "空闲",
+        "buildMode": false
+      },
+      "requests": [],
+      "screenshot": {
+        "path": "tmp/city-art04-overlap-20261216-run01/north/1-stable.png",
+        "bytes": 2125660,
+        "sha256": "4c544fddb33e7b020f3ef0d29539d0b8414f7cf34a9d6ba7699373526027f522"
+      }
+    },
+    {
+      "hitNode": "Grid-12",
+      "configId": "barracks",
+      "expected": {
+        "selectedId": "bld_d347bd68_barracks",
+        "selectedTitle": "兵营 Lv1",
+        "selectedStatus": "空闲",
+        "buildMode": false
+      },
+      "base": {
+        "x": 446.40000000000003,
+        "y": 603.0599999999998
+      },
+      "before": {
+        "selectedId": "bld_d347bd68_stable",
+        "selectedTitle": "马厩 Lv1",
+        "selectedStatus": "空闲",
+        "buildMode": false
+      },
+      "requestStart": 21,
+      "click": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "Grid-12",
+        "x": 446.4,
+        "y": 603.06,
+        "engine": {
+          "x": 446.4,
+          "y": 296.9400000000001
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 446.4,
+              "y": 296.9400000000001
+            },
+            "css": {
+              "x": 446.4,
+              "y": 603.06
+            },
+            "roundTripDrift": 2.842170943040401E-14,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "after": {
+        "selectedId": "bld_d347bd68_barracks",
+        "selectedTitle": "兵营 Lv1",
+        "selectedStatus": "空闲",
+        "buildMode": false
+      },
+      "requests": [],
+      "screenshot": {
+        "path": "tmp/city-art04-overlap-20261216-run01/north/2-barracks.png",
+        "bytes": 2125437,
+        "sha256": "46efd980c70a8485ec6a7cc1594b12d2f1bfe71f0afcb863e69d3d80c7b378ee"
+      }
+    },
+    {
+      "hitNode": "Grid-14",
+      "configId": "stable",
+      "expected": {
+        "selectedId": "bld_d347bd68_stable",
+        "selectedTitle": "马厩 Lv1",
+        "selectedStatus": "空闲",
+        "buildMode": false
+      },
+      "base": {
+        "x": 446.40000000000003,
+        "y": 562.0199999999999
+      },
+      "before": {
+        "selectedId": "bld_d347bd68_barracks",
+        "selectedTitle": "兵营 Lv1",
+        "selectedStatus": "空闲",
+        "buildMode": false
+      },
+      "requestStart": 21,
+      "click": {
+        "clicked": true,
+        "verified": true,
+        "reason": null,
+        "node": "Grid-14",
+        "x": 446.4,
+        "y": 562.02,
+        "engine": {
+          "x": 446.4,
+          "y": 337.9800000000001
+        },
+        "dpr": 1,
+        "camera": "Camera",
+        "attempts": [
+          {
+            "camera": "Camera",
+            "engine": {
+              "x": 446.4,
+              "y": 337.9800000000001
+            },
+            "css": {
+              "x": 446.4,
+              "y": 562.02
+            },
+            "roundTripDrift": 0,
+            "roundTripOk": true,
+            "hitTest": true,
+            "insideCanvas": true
+          }
+        ],
+        "compare": []
+      },
+      "after": {
+        "selectedId": "bld_d347bd68_stable",
+        "selectedTitle": "马厩 Lv1",
+        "selectedStatus": "空闲",
+        "buildMode": false
+      },
+      "requests": [],
+      "screenshot": {
+        "path": "tmp/city-art04-overlap-20261216-run01/north/3-stable.png",
+        "bytes": 2125719,
+        "sha256": "68aeb7319af16fa340ebb9f75009ee91cabf4407280513778e9886cf4010dbcc"
+      }
+    }
+  ],
+  "runtime": {
+    "exit": 0,
+    "requests": 21,
+    "fallbacks": 8,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "deniedWrites": 0,
+    "cleanup": {
+      "pageClosed": true,
+      "contextClosed": true,
+      "browserClosed": true,
+      "previewClosed": true
+    }
+  },
+  "screenshots": {
+    "stable3": "68aeb7319af16fa340ebb9f75009ee91cabf4407280513778e9886cf4010dbcc",
+    "barracks": "46efd980c70a8485ec6a7cc1594b12d2f1bfe71f0afcb863e69d3d80c7b378ee",
+    "stable1": "4c544fddb33e7b020f3ef0d29539d0b8414f7cf34a9d6ba7699373526027f522"
+  },
+  "verdict": "PASS_OVERLAPPING_BASES_ONLY",
+  "limitations": [
+    "UITransform sprite boxes overlap 137.8944 x 101.7279 CSS px and rear stable base lies inside front barracks sprite box",
+    "This does not prove transparent upper main_city or wall-overlap samples",
+    "Details panel still occludes lower scene labels in screenshots",
+    "realBackend/playerDatabase/wechatNative=NO_RUN"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "scope": "archived-local-fixture",
+  "sourceHead": "3067dde6adcc3abea276bbea487c3a24f2a0739d",
+  "cityViewSha256": "6998f82b7c88a153babb2120d52422677e9c2715ef37b1dbb53339b69f4c0b61",
+  "results": [
+    {
+      "height": 360,
+      "png": 8,
+      "actions": 2,
+      "hits": 3,
+      "covered": [
+        [
+          1,
+          4
+        ]
+      ],
+      "hudBlocked": true,
+      "restored": true,
+      "cleanup": true
+    },
+    {
+      "height": 540,
+      "png": 8,
+      "actions": 2,
+      "hits": 4,
+      "covered": [],
+      "hudBlocked": true,
+      "restored": true,
+      "cleanup": true
+    },
+    {
+      "height": 600,
+      "png": 8,
+      "actions": 2,
+      "hits": 4,
+      "covered": [],
+      "hudBlocked": true,
+      "restored": true,
+      "cleanup": true
+    }
+  ]
+}

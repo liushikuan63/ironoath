@@ -1,0 +1,16 @@
+{
+  "reviewedAtUtc": "2026-12-13T21:26:05.656Z",
+  "artifact": "tmp/city-art03-overview-20261214-run01/city-art03-overview-960x360-minzoom.png",
+  "sha256": "5efe8633171917f76291e4853987d350a7efb2ea701342f542800c89fef44e75",
+  "viewport": "960x360",
+  "camera": "zoom 1.0, no selection, no drag",
+  "observations": [
+    "主堡居中，轮廓可辨。",
+    "右上仓库可辨。",
+    "左下建筑轮廓被底部导航部分遮住。",
+    "学院、兵营、农田未能在这一张全景图中分别与明确的建筑主体对应；“学院·研究”等UI字样不单独算作建筑可辨。"
+  ],
+  "criterion": "CITY-ART-03 requires main keep, barracks, warehouse, academy, farm to be visually identifiable in actual views (art-src/内城场景美术_VibeCoding规格.md:185).",
+  "result": "FAIL for simultaneous five-building identification",
+  "scope": "One frozen-bundle 960x360 minimum-zoom fixture screenshot only; default-view and native/real-service acceptance remain unpassed."
+}

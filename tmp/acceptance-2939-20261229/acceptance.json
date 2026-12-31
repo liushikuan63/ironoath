@@ -1,0 +1,342 @@
+{
+  "title": "B16 登录失败提示被埋点响应清除",
+  "at": "2026-12-29T08:38:50+08:00",
+  "owner": "01a2bf2c-5251-7461-a03e-c539bae71f7d",
+  "turn": "01a2bf2c-52d7-7e41-b62c-8a1e23fb2713",
+  "parent": "61726e4704cfa1a8c0bf02ca84a162c8e9834080",
+  "summary": "首次登录请求断开，641 毫秒时重试成功进入关卡。连续断开 6 秒时，登录共发 4 次。恢复后观察 6.6 秒，登录无新增且无 WebSocket。暂扣埋点响应 1761 毫秒，失败提示仍在，放行后 5 毫秒采到提示消失。重新进入才登录成功。",
+  "limits": "提示消失时登录仍未恢复。仅本机 WebMobile 合成号，按请求模拟断网，未验真机 3G。#139 的自动重登策略仍待裁决。",
+  "local": "client/temp/qa-01a2bf2c/2927",
+  "evidence": {
+    "inputs": {
+      "checked": "2026-12-29T08:28:22+08:00",
+      "assets": 340,
+      "archiveInputs": 637,
+      "inputs": 1589,
+      "jars": 97,
+      "classes": 2320,
+      "proof": "5b514a758b1aed4b8c53690c2e8b96fbd765add0b91e9e4cec22c5db7e10e427",
+      "main": "7aacb8c38ac274adf60502311439fb26272071c10f95efe81f9857847bd738d1",
+      "java": "cfb1dd5dab6f787cfbc854b912ed155586cf49af422ebafb98f8e30d47149860",
+      "fixture": "a35d89dae7fefc0540fc1321b48f857f44beec5abed9d535222181eda1f06ed5",
+      "runner": "e8fd6c9887bbae97ea367a7c992e04613f848affa4d6fba8f7971cbb42e16486"
+    },
+    "method": "New isolated scenarios using loopback memory server with fresh synthetic IDs. Abort player/init only. Retain version request, real telemetry and response, control GET /stamina and same device refresh. No client overrides.",
+    "firstError": "link.cjs failed node syntax check before launch. channel exit 1, 6 !== 4 counts version and telemetry alongside four player/init calls. tide exit 0. The test confirms a gap, not a fix.",
+    "observations": {
+      "retry": {
+        "shots": [
+          {
+            "t": 2540,
+            "label": "retry",
+            "text": "网络不稳定，正在重试（第 1 次）",
+            "file": "manual-retry.png",
+            "hash": "9d3d99fe72653be76f18df7c08a0157273e2e54971c3fb2f59de2957a386bfe8"
+          },
+          {
+            "t": 3307,
+            "label": "reconnected",
+            "text": null,
+            "file": "manual-reconnected.png",
+            "hash": "d712bd3256e5533f9ba1f0e2fc30416889586158116458afa83d324a2a562eb0"
+          }
+        ],
+        "notices": [
+          {
+            "t": 77,
+            "value": null
+          },
+          {
+            "t": 2467,
+            "value": "网络不稳定，正在重试（第 1 次）"
+          },
+          {
+            "t": 3111,
+            "value": null
+          }
+        ],
+        "attempts": [
+          {
+            "t": 2452,
+            "elapsed": 1,
+            "request": "6c219e0b1dca",
+            "blocked": true
+          },
+          {
+            "t": 3092,
+            "elapsed": 641,
+            "request": "6c219e0b1dca",
+            "blocked": false
+          }
+        ],
+        "issues": [
+          "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+        ],
+        "loggedIn": true,
+        "sockets": 1,
+        "folder": "channel",
+        "readback": "5142dab44d2d681c73ac3c09ab9faa5c81762aa8ce8267616d4fbf42ec239822",
+        "source": "manual.json",
+        "host": 0,
+        "browser": 1,
+        "released": true,
+        "end": "c674028c359e0d539fc814d0f85fbd1cb2e369b77222bb5ec847ae358544735c"
+      },
+      "observed": {
+        "shots": [
+          {
+            "t": 2452,
+            "label": "retry",
+            "text": "网络不稳定，正在重试（第 1 次）",
+            "file": "sweep-retry.png",
+            "hash": "9d3d99fe72653be76f18df7c08a0157273e2e54971c3fb2f59de2957a386bfe8"
+          },
+          {
+            "t": 6285,
+            "label": "exhausted",
+            "text": "网络不稳定，重试 3 次仍未接通，请检查网络",
+            "file": "sweep-exhausted.png",
+            "hash": "80304f477e76b6007fac68a43e8e3e0420769163ca0affcb3a1a27b3b8c93197"
+          },
+          {
+            "t": 14971,
+            "label": "returned",
+            "text": null,
+            "file": "sweep-returned.png",
+            "hash": "c4921e1652cbb8600d15bdd16feca006361bc60cd95e18f5f95283e8c11c7e82"
+          },
+          {
+            "t": 17527,
+            "label": "reentered",
+            "text": null,
+            "file": "sweep-reentered.png",
+            "hash": "d712bd3256e5533f9ba1f0e2fc30416889586158116458afa83d324a2a562eb0"
+          }
+        ],
+        "notices": [
+          {
+            "t": 74,
+            "value": null
+          },
+          {
+            "t": 2381,
+            "value": "网络不稳定，正在重试（第 1 次）"
+          },
+          {
+            "t": 2907,
+            "value": "网络不稳定，正在重试（第 2 次）"
+          },
+          {
+            "t": 4024,
+            "value": "网络不稳定，正在重试（第 3 次）"
+          },
+          {
+            "t": 6224,
+            "value": "网络不稳定，重试 3 次仍未接通，请检查网络"
+          },
+          {
+            "t": 13239,
+            "value": null
+          },
+          {
+            "t": 15010,
+            "value": null
+          }
+        ],
+        "attempts": [
+          {
+            "t": 2370,
+            "elapsed": 0,
+            "request": "46c157b89d11",
+            "blocked": true
+          },
+          {
+            "t": 2900,
+            "elapsed": 530,
+            "request": "46c157b89d11",
+            "blocked": true
+          },
+          {
+            "t": 4017,
+            "elapsed": 1647,
+            "request": "46c157b89d11",
+            "blocked": true
+          },
+          {
+            "t": 6217,
+            "elapsed": 3847,
+            "request": "46c157b89d11",
+            "blocked": true
+          },
+          {
+            "t": 17294,
+            "elapsed": 14924,
+            "request": "28d9130b2d82",
+            "blocked": false
+          }
+        ],
+        "issues": [
+          "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+        ],
+        "idle": {
+          "duration": 6588,
+          "tries": 4,
+          "sockets": 0,
+          "calls": 6
+        },
+        "returned": 8383,
+        "control": [
+          200,
+          0
+        ],
+        "reopen": 14973,
+        "loggedIn": true,
+        "sockets": 1,
+        "folder": "channel",
+        "readback": "0bd29e18396642d6b2738a7dab40469eb148260cd558ab42177b5836787f0fb4",
+        "source": "sweep.json",
+        "host": 0,
+        "browser": 1,
+        "released": true,
+        "end": "c674028c359e0d539fc814d0f85fbd1cb2e369b77222bb5ec847ae358544735c"
+      },
+      "heldReply": {
+        "shots": [
+          {
+            "t": 2529,
+            "label": "retry",
+            "text": "网络不稳定，正在重试（第 1 次）",
+            "file": "sweep-retry.png",
+            "hash": "9d3d99fe72653be76f18df7c08a0157273e2e54971c3fb2f59de2957a386bfe8"
+          },
+          {
+            "t": 6677,
+            "label": "exhausted",
+            "text": "网络不稳定，重试 3 次仍未接通，请检查网络",
+            "file": "sweep-exhausted.png",
+            "hash": "80304f477e76b6007fac68a43e8e3e0420769163ca0affcb3a1a27b3b8c93197"
+          },
+          {
+            "t": 14977,
+            "label": "held",
+            "text": "网络不稳定，重试 3 次仍未接通，请检查网络",
+            "file": "sweep-held.png",
+            "hash": "80304f477e76b6007fac68a43e8e3e0420769163ca0affcb3a1a27b3b8c93197"
+          },
+          {
+            "t": 15043,
+            "label": "delivered",
+            "text": null,
+            "file": "sweep-delivered.png",
+            "hash": "c4921e1652cbb8600d15bdd16feca006361bc60cd95e18f5f95283e8c11c7e82"
+          },
+          {
+            "t": 17595,
+            "label": "reentered",
+            "text": null,
+            "file": "sweep-reentered.png",
+            "hash": "d712bd3256e5533f9ba1f0e2fc30416889586158116458afa83d324a2a562eb0"
+          }
+        ],
+        "notices": [
+          {
+            "t": 81,
+            "value": null
+          },
+          {
+            "t": 2425,
+            "value": "网络不稳定，正在重试（第 1 次）"
+          },
+          {
+            "t": 3032,
+            "value": "网络不稳定，正在重试（第 2 次）"
+          },
+          {
+            "t": 4249,
+            "value": "网络不稳定，正在重试（第 3 次）"
+          },
+          {
+            "t": 6615,
+            "value": "网络不稳定，重试 3 次仍未接通，请检查网络"
+          },
+          {
+            "t": 14982,
+            "value": null
+          },
+          {
+            "t": 15061,
+            "value": null
+          }
+        ],
+        "attempts": [
+          {
+            "t": 2413,
+            "elapsed": 0,
+            "request": "20d575766c7e",
+            "blocked": true
+          },
+          {
+            "t": 3027,
+            "elapsed": 614,
+            "request": "20d575766c7e",
+            "blocked": true
+          },
+          {
+            "t": 4244,
+            "elapsed": 1831,
+            "request": "20d575766c7e",
+            "blocked": true
+          },
+          {
+            "t": 6611,
+            "elapsed": 4198,
+            "request": "20d575766c7e",
+            "blocked": true
+          },
+          {
+            "t": 17334,
+            "elapsed": 14921,
+            "request": "d9bceeb4bf22",
+            "blocked": false
+          }
+        ],
+        "issues": [
+          "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+          "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+        ],
+        "idle": {
+          "duration": 6619,
+          "tries": 4,
+          "sockets": 0,
+          "calls": 6
+        },
+        "returned": 8424,
+        "held": {
+          "t": 13216,
+          "status": 200,
+          "code": 0
+        },
+        "deliver": 14977,
+        "control": [
+          200,
+          0
+        ],
+        "reopen": 15044,
+        "loggedIn": true,
+        "sockets": 1,
+        "folder": "tide",
+        "readback": "ab41087671e17e4fde080d927b6616978b08b868578da85fb957bc91eddca6d4",
+        "source": "sweep.json",
+        "host": 0,
+        "browser": 0,
+        "released": true,
+        "end": "f6a480e99111a40b5c750912311c3c25d0f58aed6c122b3eccfea288400aabc9"
+      }
+    }
+  }
+}

@@ -1,45 +1,71 @@
 package com.ironoath.web.limit;
 
 import com.ironoath.core.limit.DailyCounter;
-import org.redisson.api.RAtomicLong;
+import org.redisson.api.RScript;
 import org.redisson.api.RedissonClient;
+import org.redisson.client.codec.StringCodec;
 
 import java.time.Duration;
+import java.util.List;
+import java.util.Objects;
 
 /**
- * 职责：日计数器的<b>多实例</b>实现 —— Redisson 原子计数（生产用）。
- * 依赖：Redisson、game-core 的 DailyCounter 端口。
+ * Redis 多实例周期计数器，键名与既有部署兼容。
  *
- * <p>原子性靠 Redis 的 INCR：并发的两次调用会拿到不同的递增值，
- * 因此「先 INCR 再判断是否超限」是安全的 —— 超限就把刚加的那一次减回去。
- * 这比「先 GET 判断再 INCR」正确，后者在并发下会让多个请求同时通过检查。
+ * <p>日周调用保留八天，赛季和永久调用显式选择 PERSISTENT。
+ * 周期标签是任意字符串，不能凭标签形状推断保留策略。
+ * 每次读、消费或退款都会在同一脚本内修正仍存活旧键的 TTL。
+ * 已经自然过期的历史记录无法由计数器重建。
  *
- * <p><b>过期时间必须不短于最长的计周期</b>：本实现现在同时服务两种周期标签 ——
- * 日口径（{@code DayKey}，如广告加速每日次数）与周口径（{@code WeekKey}，商店的 WEEKLY 限购）。
- * 键里已经带了周期标签，所以跨期时自然会换键，留久一点只是晚点回收；
- * <b>而留短了是会多东西的</b>：2 天的 TTL 落在周键上，等于每个周期内会提前刷新一次限购，
- * 表现是「本周只能换 1 次的道具一周能换好几次」—— 那是直接刷出资产。
- * 取 8 天 = 一个周周期 + 同样的时钟偏差余量。
- *
- * <p>反过来记一条已知边界：{@code refreshType=NONE} 的商品行是<b>永久</b>额度
- * （周期标签是一个固定串），而 Redis 这边它同样按 8 天回收 —— 也就是在
- * {@code ironoath.lock=redisson} 的多实例部署下，永久额度目前会 8 天重置一次。
- * 今天这不影响任何一行商品（全表唯一的 NONE 行是 SEASON_COIN 计价，而那一页尚未开放兑换，
- * 见 {@code ShopAppService} 的 CURRENCY_OPEN 判定），但要把 NONE 用于真实商品时，
- * 必须先把这类键改成不过期或按更长的保留期存放。
+ * <p>读取、比较、修改和首次设置 TTL 在一个 Lua 脚本内完成。
+ * 比较使用非负十进制字符串，实际加减使用 Redis INCR/DECR，
+ * 避免 Lua double 在 2^53 以上损失 long 精度。
  */
 public final class RedissonDailyCounter implements DailyCounter {
 
     private static final String KEY_PREFIX = "ironoath:daily:";
     private static final Duration TTL = Duration.ofDays(8);
+    private static final String COUNTER_SCRIPT = """
+            local key = KEYS[1]
+            local stored = redis.call('get', key)
+            local current = stored or '0'
+            if string.sub(current, 1, 1) == '-' then
+                return redis.error_reply('counter must be nonnegative')
+            end
+            if stored then
+                if ARGV[3] == 'persistent' then
+                    redis.call('persist', key)
+                elseif redis.call('pttl', key) == -1 then
+                    redis.call('pexpire', key, ARGV[4])
+                end
+            end
+            if ARGV[1] == 'used' then
+                return current
+            end
+            if ARGV[1] == 'consume' then
+                local limit = ARGV[2]
+                if #current > #limit or (#current == #limit and current >= limit) then
+                    return '0'
+                end
+                redis.call('incr', key)
+                if not stored and ARGV[3] ~= 'persistent' then
+                    redis.call('pexpire', key, ARGV[4])
+                end
+                return '1'
+            end
+            if current ~= '0' then
+                redis.call('decr', key)
+            end
+            return '0'
+            """;
 
-    private final RedissonClient redisson;
+    private final RScript script;
 
     public RedissonDailyCounter(RedissonClient redisson) {
         if (redisson == null) {
             throw new IllegalArgumentException("RedissonClient 不得为 null");
         }
-        this.redisson = redisson;
+        this.script = redisson.getScript(StringCodec.INSTANCE);
     }
 
     private static String key(String scope, String ownerId, String dayKey) {
@@ -48,51 +74,47 @@ public final class RedissonDailyCounter implements DailyCounter {
 
     @Override
     public boolean tryConsume(String scope, String ownerId, String dayKey, long limit) {
-        validate(scope, ownerId, dayKey, limit);
-        RAtomicLong counter = redisson.getAtomicLong(key(scope, ownerId, dayKey));
-        long after = counter.incrementAndGet();
-        if (after == 1L) {
-            // 只有创建者设置 TTL：并发下多个请求都可能看到 after==1 之外的值，
-            // 但只会有一个拿到 1，因此不会重复设置或漏设置
-            counter.expire(TTL);
+        return tryConsume(scope, ownerId, dayKey, limit, Retention.EIGHT_DAYS);
+    }
+
+    @Override
+    public boolean tryConsume(String scope, String ownerId, String dayKey, long limit, Retention retention) {
+        if (limit <= 0L) {
+            throw new IllegalArgumentException("limit 必须为正数，实际=" + limit);
         }
-        if (after > limit) {
-            // 超限：把刚占用的名额退回去，否则计数会一直虚高，
-            // 导致「今日已用次数」显示得比实际多
-            counter.decrementAndGet();
-            return false;
-        }
-        return true;
+        return execute("consume", scope, ownerId, dayKey, limit, retention) == 1L;
     }
 
     @Override
     public long used(String scope, String ownerId, String dayKey) {
-        return redisson.getAtomicLong(key(scope, ownerId, dayKey)).get();
+        return used(scope, ownerId, dayKey, Retention.EIGHT_DAYS);
+    }
+
+    @Override
+    public long used(String scope, String ownerId, String dayKey, Retention retention) {
+        return execute("used", scope, ownerId, dayKey, 0L, retention);
     }
 
     @Override
     public void refund(String scope, String ownerId, String dayKey) {
-        RAtomicLong counter = redisson.getAtomicLong(key(scope, ownerId, dayKey));
-        // 不减到负数：负计数会让玩家靠反复退款刷出额外配额。
-        // RAtomicLong 没有 updateAndGet，用 CAS 循环实现同样的「读取-判断-写入」原子语义
-        while (true) {
-            long current = counter.get();
-            if (current <= 0L) {
-                return;
-            }
-            if (counter.compareAndSet(current, current - 1L)) {
-                return;
-            }
-        }
+        refund(scope, ownerId, dayKey, Retention.EIGHT_DAYS);
     }
 
-    private static void validate(String scope, String ownerId, String dayKey, long limit) {
+    @Override
+    public void refund(String scope, String ownerId, String dayKey, Retention retention) {
+        execute("refund", scope, ownerId, dayKey, 0L, retention);
+    }
+
+    private long execute(String operation, String scope, String ownerId, String dayKey,
+                         long limit, Retention retention) {
         if (scope == null || scope.isBlank() || ownerId == null || ownerId.isBlank()
                 || dayKey == null || dayKey.isBlank()) {
             throw new IllegalArgumentException("scope / ownerId / dayKey 都不得为空");
         }
-        if (limit <= 0L) {
-            throw new IllegalArgumentException("limit 必须为正数，实际=" + limit);
-        }
+        Objects.requireNonNull(retention, "retention 不得为 null");
+        String result = script.eval(RScript.Mode.READ_WRITE, COUNTER_SCRIPT, RScript.ReturnType.VALUE,
+                List.of(key(scope, ownerId, dayKey)), operation, Long.toString(limit),
+                retention == Retention.PERSISTENT ? "persistent" : "eight-days", Long.toString(TTL.toMillis()));
+        return Long.parseLong(result);
     }
 }

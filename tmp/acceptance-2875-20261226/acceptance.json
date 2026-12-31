@@ -1,0 +1,175 @@
+{
+  "parent": "9a0fc57dd3581e80e16a1f6282b6f24719f6d84b",
+  "writer": "01a2b276-2cd3-7262-af70-90cafaa617aa",
+  "origin": "client/temp/qa-01a2b072/mail-30-4960b90e/mongo/acceptance.json",
+  "originSha256": "919d3399c27960d05bd0786f8bfdfd9dc08d4c91b9f95e269887262f0b35d46d",
+  "receipt": {
+    "owner": "01a2b072-2e8e-7063-b9e8-0f6f456adf6b",
+    "release": "6c64f652a42ae5f3b6740b17f00ac050bb873c5f",
+    "build": "fbc897820632f9a5754a3757613bc3ef0fe5bb8b",
+    "changes": {
+      "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoMailStore.java": {
+        "old": "f92eb78bfda145be2c3399cd05980128ffe76d3172cca5390c84096f851d0be9",
+        "new": "261abc29ecdd7abc8d19efe43f052b9d4483ba5c176bcd6b891b8c6997bdbce2"
+      },
+      "server/game-web/src/test/java/com/ironoath/web/store/MailStoreEquivalenceTest.java": {
+        "old": "35a5753065a39641c5699c599811bfa50ebfa9d88f35847db7c6fed03d1f6894",
+        "new": "c787ea77b07216e33371a22e959e1ee8c64d1cae525439a9b9af6cf48ed7768e"
+      }
+    },
+    "patch": "7554e4d8551be97a955a2f47b35f00ea2a145b732377f250163645e1e7c53b7b",
+    "inputs": "7e5a881c36164f1541e212f3f5f35719050dadabb2b423ff2513bc6a3a3d2dd0",
+    "classDigest": "272f1f34cca5bc975c9a8ad026fdf184ba51076d2787835c61d51bc3cba91a0b",
+    "buildLog": "e658698199e5cf90ad8ce288a77298494da96e38977939583d12b1023e2573bb",
+    "classpathXml": "76834a664067388feaddbad0fd47a6cf66d8726df5bbdb50743273017e7668c0",
+    "topic": "B12 Mongo expired markRead for unpurged mail and retained battle pass delivery receipts",
+    "status": "ISOLATED_CANDIDATE_VERIFIED",
+    "integration": "Pending registered writer. Joint git apply --check --whitespace=error of the two patches at 6c64f652a42ae5f3b6740b17f00ac050bb873c5f returned 0.",
+    "scope": "JDK 17 javac overlay, JUnit Platform 1.10.2 in-memory and real loopback MongoDB stores. Spring test profile with three synthetic accounts, controlled ClockSource, random database and local Tomcat.",
+    "baseline": "client/temp/qa-01a2b12b/combined-test-compile/merged",
+    "baselineFiles": 1576,
+    "mainClasses": 1591,
+    "productionDriftFromBuildToRelease": [
+      "server/game-core/src/main/java/com/ironoath/core/army/ArmyState.java",
+      "server/game-web/src/main/java/com/ironoath/web/battle/MonsterBattleService.java",
+      "server/game-web/src/main/java/com/ironoath/web/battle/PlayerCityBattleService.java",
+      "server/game-web/src/main/java/com/ironoath/web/season/SeasonSettlementService.java",
+      "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java",
+      "server/game-web/src/main/java/com/ironoath/web/service/TargetSearchService.java"
+    ],
+    "artifacts": {
+      "client/temp/qa-01a2b072/mail-30-4960b90e/mongo/baseline.json": "d5795988d6ba17a3c1710153598a5aad6528cda5f6d6b573ff63adac04b6d95a",
+      "client/temp/qa-01a2b072/mail-30-4960b90e/mongo/red/compile.log": "5caf6e5a5a8a23bc311852ff0795b3b60a4e256ea3306ff6b8e0b0d4314811b6",
+      "client/temp/qa-01a2b072/mail-30-4960b90e/mongo/MailBoundaryRunner.java": "512616352e0d44b32267d2a4dde07cf7f370110bfe4890500fdacace4f0424e8",
+      "client/temp/qa-01a2b072/mail-30-4960b90e/mongo/candidate/MailBoundaryRunner.java": "5926b8c4beb7bbd2a58a558437a0a1e2aae3fad8df91592e0d3bb771881f8436",
+      "client/temp/qa-01a2b072/mail-30-4960b90e/mongo/candidate/MongoMailStore.java": "261abc29ecdd7abc8d19efe43f052b9d4483ba5c176bcd6b891b8c6997bdbce2",
+      "client/temp/qa-01a2b072/mail-30-4960b90e/mongo/candidate/MailStoreEquivalenceTest.java": "c787ea77b07216e33371a22e959e1ee8c64d1cae525439a9b9af6cf48ed7768e",
+      "client/temp/qa-01a2b072/mail-30-4960b90e/mongo/http-mongo.groovy": "20de8a9394f6c55d2a52802da2d7c4bd1f86c82ad08608d3edb4bd329f65cefc",
+      "client/temp/qa-01a2b072/mail-30-4960b90e/mongo/http-mongo.log": "3583547826a0ebde6f2a3c2e7924b96bc886ec13753b5d297ebea7314eb12313",
+      "client/temp/qa-01a2b072/mail-30-4960b90e/mongo/mongo-expired-read.patch": "7554e4d8551be97a955a2f47b35f00ea2a145b732377f250163645e1e7c53b7b",
+      "client/temp/qa-01a2b072/mail-30-4960b90e/mail-window.patch": "9864fb4edbd7a081608943ea0420d4c5bcdd7e2f905595543b8326e6a172288e",
+      "client/temp/qa-01a2b072/mail-30-4960b90e/acceptance.json": "b41572ed22d7ef5bf98ee6b7f892498fbc966ceb99e6cb5fe3ca63c1a049b18a"
+    },
+    "rawRelativeTo": "client/temp/qa-01a2b072/mail-30-4960b90e/mongo",
+    "junit": {
+      "red-mongo": {
+        "exit": 1,
+        "summary": [
+          "TOTAL 2 2 0 2 0 0 0"
+        ],
+        "log": "b509fdbc932f5c2cea9ea8ffd82bfe998232b24b04ad18fafb5316e764e39492",
+        "compileExit": 0,
+        "compileLog": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compiled": {
+          "com/ironoath/web/store/MailAcceptedPlanStoreTest.class": "b3b11757c74f88829771c794986033da9335b9f3b8f9a1556ca5f638fcc5246f",
+          "com/ironoath/web/store/MailStoreEquivalenceTest.class": "16521c79081690e75809d61660e6d90d84c9770a4559f40498036156e7d932a9",
+          "com/ironoath/web/store/TestMongo.class": "e163af6387510b3866400e3ff92161d72ab5f041eac8ef758918337f9252660b",
+          "MailBoundaryRunner$1.class": "46087115e488219ada3dee501be56c9a27c0879aaab61b436b0088b853c71a0d",
+          "MailBoundaryRunner.class": "922ca81caeaded30d8759bb52655b785f378ebfa0f11cceaa4d1a2511e7fc222"
+        },
+        "clean": [
+          "CLEAN ironoath_contract_6022756a absent"
+        ],
+        "failed": [
+          "RESULT FAILED [engine:junit-jupiter]/[class:com.ironoath.web.store.MailStoreEquivalenceTest]/[method:expiredUnreadMailRejectsFirstReadBeforePurge()]",
+          "RESULT FAILED [engine:junit-jupiter]/[class:com.ironoath.web.store.MailStoreEquivalenceTest]/[method:expiredRecoveryReceiptRejectsRepeatedReadAfterPurge()]"
+        ],
+        "result": "2f80244ae3d44e1f3219d965882b2fb885e49b0afa09dd0b802eda35851fd8ab",
+        "classes": {
+          "com.ironoath.web.store.MailStoreEquivalenceTest": 2
+        }
+      },
+      "green": {
+        "exit": 0,
+        "summary": [
+          "TOTAL 15 15 15 0 0 0 0"
+        ],
+        "log": "5f2e4ff9a18f7dc5948bb38e0f113ae346fb0773c0ca4c1a8b766814b5956985",
+        "compileExit": 0,
+        "compileLog": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compiled": {
+          "com/ironoath/web/store/MailAcceptedPlanStoreTest.class": "b3b11757c74f88829771c794986033da9335b9f3b8f9a1556ca5f638fcc5246f",
+          "com/ironoath/web/store/MailStoreEquivalenceTest.class": "16521c79081690e75809d61660e6d90d84c9770a4559f40498036156e7d932a9",
+          "com/ironoath/web/store/mongo/MongoMailStore.class": "fe0246cf48d57632aa5383693b4ab2e86ccf5e08d354eb38b676b4862ad61885",
+          "com/ironoath/web/store/TestMongo.class": "e163af6387510b3866400e3ff92161d72ab5f041eac8ef758918337f9252660b",
+          "MailBoundaryRunner$1.class": "46087115e488219ada3dee501be56c9a27c0879aaab61b436b0088b853c71a0d",
+          "MailBoundaryRunner.class": "922ca81caeaded30d8759bb52655b785f378ebfa0f11cceaa4d1a2511e7fc222"
+        },
+        "clean": [
+          "CLEAN ironoath_contract_bb2820b6 absent",
+          "CLEAN ironoath_contract_9b9a994a absent"
+        ],
+        "failed": [],
+        "result": "3d64a498bce1ec65d2100c53771298bf2b98aa53b995c1f5fb130cfe8a56889e",
+        "classes": {
+          "com.ironoath.web.store.MailStoreEquivalenceTest": 10,
+          "com.ironoath.web.store.MailAcceptedPlanStoreTest": 5
+        }
+      }
+    },
+    "retry": "red/compile.log: launcher compilation failed, MongoIterable<String>.filter unsupported. candidate/MailBoundaryRunner.java uses listDatabases with nameOnly filter. No test ran before correction. Initial timed socket readback 10035 was inconclusive, blocking loopback readback 10061 confirmed closure.",
+    "redReason": "MongoMailStore returned true at exact expiry on first read and after expiry on an already read durable BATTLE_PASS receipt. Both expected false. The candidate filters the atomic update by mail.expireAt and separately checks idempotent rereads.",
+    "combinedHttp": {
+      "commandExecution": "exec-53c82361-5a7c-4b0f-9f98-020d4b2b1bac",
+      "historyOrdinal": 3265,
+      "wrapperExit": 1,
+      "javaExit": 0,
+      "exitEvidence": "The post-process assertion at line 274 is inside the else branch for run.returncode == 0. Original driver emitted two INFO lines before OWNED. Corrected verifier matches tags in raw log and transcript. No rerun.",
+      "javaCommandTemplate": "args=[str(java),'-Xmx600m','-XX:-UsePerfData','-Djava.io.tmpdir='+private,'-Djava.awt.headless=true','-Dfile.encoding=UTF-8','-Dgroovy.grape.enable=false','-Dspring.profiles.active=test','-Dironoath.storage=mongo','-Dironoath.config-dir='+str(merged/'contract/config'),'-Dserver.address=127.0.0.1','-Dserver.port=0','-Dspring.main.banner-mode=off','-Dlogging.level.root=ERROR','-Dlogging.level.com.ironoath=ERROR','-classpath',';'.join(str(p) for p in cp),'groovy.ui.GroovyMain','-e','evaluate(System.in.getText(\\\"UTF-8\\\"))']",
+      "tempDir": "owned random child of client/temp/qa-01a2b072",
+      "cwd": "private",
+      "script": "http-mongo.groovy",
+      "stdin": "utf8",
+      "log": "http-mongo.log",
+      "overlay": {
+        "com/ironoath/web/mail/MailAppService.class": "647884fe09013ccb07af59fade2ee1fbdc6f1e50a6ddf3ed0c1b014807eefbfe",
+        "com/ironoath/web/store/mongo/MongoMailStore.class": "fe0246cf48d57632aa5383693b4ab2e86ccf5e08d354eb38b676b4862ad61885"
+      },
+      "fromLogs": {
+        "mail/MailAppService": "3ff4ba444810d7b3b144614fed086f1404acba8942aebcc3f77156505c53c6a3",
+        "store/mongo/MongoMailStore": "5f2e4ff9a18f7dc5948bb38e0f113ae346fb0773c0ca4c1a8b766814b5956985"
+      },
+      "summary": {
+        "/mail/claimAll#0": 4,
+        "/mail/list#0": 8,
+        "/mail/read#0": 2,
+        "/mail/read#12004": 3,
+        "/ops/mail/recent#0": 12,
+        "/ops/mail/send#0": 4,
+        "/player/init#0": 3,
+        "/resource/detail#0": 9
+      },
+      "observations": [
+        "OWNED ironoath_qa_mail_6f3ded6f535d4e808c4e304bf29dab3d",
+        "BOUND 63741 127.0.0.1 MongoMailStore MongoPlayerStore days=30 start=1798282653649 cutoff=1800874653649",
+        "WINDOW 60s.min=60 60000ms=2 limited=1 60001ms=1 60002ms=0",
+        "OBS T-1 A.visible=2 A.unread=2 B.read=0 B.claimed=1 B.goldDelta=19 C.unread=1 stored=4",
+        "OBS T A.expired.read=12004 A.readAt=null B.repeat=12004 B.originalTime=preserved A.claimed=1 A.goldDelta=13 C.claimed=0 C.goldDelta=0 recent=[1,0,0] lazyPurge=4->1 valid.read=0",
+        "OBS T+1 A.expired.read=12004 A.claimed=0 lazyPurge=1->0 listAgain=0 goldDelta=[13, 19, 0]",
+        "SUMMARY HTTP=45 [/mail/claimAll#0:4, /mail/list#0:8, /mail/read#0:2, /mail/read#12004:3, /ops/mail/recent#0:12, /ops/mail/send#0:4, /player/init#0:3, /resource/detail#0:9]",
+        "CLOSED true",
+        "CLEAN ironoath_qa_mail_6f3ded6f535d4e808c4e304bf29dab3d absent"
+      ],
+      "filteredVerificationExit": 0,
+      "port": 63741,
+      "serverPortProbe": 10061,
+      "removed": "ironoath_qa_mail_6f3ded6f535d4e808c4e304bf29dab3d"
+    },
+    "dependencies": "HTTP also includes the 30-day ops-recent window candidate from ../acceptance.json. Standalone Mongo store JUnit uses only the Mongo patch.",
+    "notRun": [
+      "serial release integration",
+      "WeChat client/device",
+      "30 days of elapsed wall clock time",
+      "full runtime batch",
+      "multi-process races"
+    ]
+  },
+  "filesVerified": 11,
+  "forwardCheck": 0,
+  "reverseCheck": 0,
+  "integrated": {
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoMailStore.java": "261abc29ecdd7abc8d19efe43f052b9d4483ba5c176bcd6b891b8c6997bdbce2",
+    "server/game-web/src/test/java/com/ironoath/web/store/MailStoreEquivalenceTest.java": "c787ea77b07216e33371a22e959e1ee8c64d1cae525439a9b9af6cf48ed7768e"
+  },
+  "evidenceReuse": "JDK17 candidate JUnit and loopback controlled clock HTTP. Original run logs, patch, preimages and postimages SHA256 matched. Test batches not replayed."
+}

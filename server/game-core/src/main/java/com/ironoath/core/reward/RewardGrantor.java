@@ -165,6 +165,51 @@ public final class RewardGrantor implements RewardService {
             throw new IllegalArgumentException("战令需要独立冻结计划身份");
         return grantFrozenAttachments(playerId,rewards,ctx);
     }
+    @Override public GrantResult grantPaid(String playerId, List<FrozenMailReward> rewards, RewardContext ctx) {
+        if (playerId == null || playerId.isBlank() || ctx == null || !ctx.durablePaidClaim() || !ctx.overflowToMail()
+                || !ctx.sourceRef().startsWith("paid:") || !ctx.claimFacts().contains("paid-plan-owned")
+                || rewards == null || rewards.isEmpty())
+            throw new IllegalArgumentException("付费奖励需要独立冻结计划身份");
+        return grantFrozenAttachments(playerId, rewards, ctx);
+    }
+    @Override
+    public GrantResult grantPaidOrder(String playerId, com.ironoath.core.pay.PaidOrderPlan plan, RewardContext ctx) {
+        if (playerId == null || playerId.isBlank() || plan == null || !plan.frozen() || ctx == null
+                || !ctx.durablePaidOrder() || !ctx.overflowToMail()
+                || !plan.businessKey().equals(ctx.sourceRef()) || !plan.businessKey().equals(ctx.traceId())
+                || !ctx.claimFacts().contains("paid-plan-owned"))
+            throw new IllegalArgumentException("普通付费订单需要独立的完整冻结计划身份");
+        var assets = new ArrayList<FrozenMailReward>();
+        var cumulative = new ArrayList<RewardItem>();
+        for (int index = 0; index < plan.entries().size(); index++) {
+            var entry = plan.entries().get(index);
+            var part = new RewardContext(ctx.source(), ctx.sourceRef(), ctx.traceId() + ":part:" + index,
+                    true, ctx.claimFacts());
+            if (entry.privilege() != null) {
+                extras.grantPaidOrderPrivilegeOnce(playerId, entry, part, plan.acceptedAt());
+                cumulative.add(entry.reward());
+            } else if (entry.hero() != null) {
+                var frozen = entry.hero();
+                boolean obtained = frozen.reward().type() == RewardType.HERO
+                        && extras.grantPaidOrderHeroOnce(playerId, frozen, part, plan.acceptedAt()).receipt().obtained();
+                if (obtained) {
+                    cumulative.add(entry.reward());
+                } else if (frozen.itemConversion() != null) {
+                    var conversion = frozen.itemConversion();
+                    assets.add(new FrozenMailReward(conversion.reward(), false, conversion.stackMax()));
+                    cumulative.add(conversion.reward());
+                }
+            } else {
+                assets.add(entry.asset());
+                cumulative.add(entry.reward());
+            }
+        }
+        var delivery = assets.isEmpty() ? new GrantResult(List.of(), List.of(), null, null)
+                : grantFrozenAttachments(playerId, assets, ctx);
+        // Asset methods report this attempt's delta. Order history needs every accepted line on recovery.
+        return new GrantResult(List.copyOf(cumulative), delivery.overflow(), delivery.mailId(), null);
+    }
+
     private GrantResult grantFrozenAttachments(String playerId,List<FrozenMailReward> rewards,RewardContext ctx) {
         long now=clock.getAsLong();
         var granted=new ArrayList<RewardItem>();var overflow=new ArrayList<RewardItem>();
@@ -175,7 +220,9 @@ public final class RewardGrantor implements RewardService {
             if(reward.type()==RewardType.ITEM) {
                 if(bagDone)continue;bagDone=true;
                 var bagPlan=rewards.stream().filter(f->f.reward().type()==RewardType.ITEM).toList();
-                var accepted=ctx.durableBattlePass()?bag.grantBattlePassBagOnce(playerId,bagPlan,ctx,now):bag.grantMailBagOnce(playerId,bagPlan,ctx,now);
+                var accepted = ctx.durablePaid() ? bag.grantPaidBagOnce(playerId, bagPlan, ctx, now)
+                        : ctx.durableBattlePass() ? bag.grantBattlePassBagOnce(playerId, bagPlan, ctx, now)
+                        : bag.grantMailBagOnce(playerId, bagPlan, ctx, now);
                 accepted.creditedNow().forEach((item,n)->granted.add(new RewardItem(RewardType.ITEM,item,n)));
                 var credits=new java.util.HashMap<String,Long>();
                 if(accepted.items()!=null){credits.putAll(accepted.items().credited());if(accepted.items().pendingOverflow())itemPending=accepted.items().businessKey();}
@@ -186,7 +233,7 @@ public final class RewardGrantor implements RewardService {
             } else if(reward.type()==RewardType.RESOURCE&&"GOLD".equals(reward.id())) {
                 if(goldDone)continue;goldDone=true;long count=0;
                 for(var f:rewards)if(f.reward().type()==RewardType.RESOURCE&&"GOLD".equals(f.reward().id()))count=Math.addExact(count,f.reward().count());
-                var part=new RewardContext("free_gold",ctx.sourceRef(),ctx.frozenGoldKey(),true,ctx.claimFacts());
+                var part=new RewardContext(ctx.durablePaid()?"paid_gold":"free_gold",ctx.sourceRef(),ctx.frozenGoldKey(),true,ctx.claimFacts());
                 var accepted=wallet.grantGoldOnce(playerId,count,part,now);
                 if(accepted.creditedNow()>0)granted.add(new RewardItem(RewardType.RESOURCE,"GOLD",accepted.creditedNow()));
                 if(accepted.receipt().overflow()>0)overflow.add(new RewardItem(RewardType.RESOURCE,"GOLD",accepted.receipt().overflow()));
@@ -194,7 +241,9 @@ public final class RewardGrantor implements RewardService {
             } else {
                 String key=ctx.traceId()+":part:"+index;
                 var part=new RewardContext(ctx.source(),ctx.sourceRef(),key,true,ctx.claimFacts());
-                var accepted=ctx.durableBattlePass()?wallet.grantBattlePassResourceOnce(playerId,reward,part,now):wallet.grantMailResourceOnce(playerId,reward,part,now);
+                var accepted = ctx.durablePaid() ? wallet.grantPaidResourceOnce(playerId, reward, part, now)
+                        : ctx.durableBattlePass() ? wallet.grantBattlePassResourceOnce(playerId, reward, part, now)
+                        : wallet.grantMailResourceOnce(playerId, reward, part, now);
                 if(accepted.creditedNow()>0)granted.add(reward.withCount(accepted.creditedNow()));
                 if(accepted.receipt().overflow()>0)overflow.add(reward.withCount(accepted.receipt().overflow()));
                 if(accepted.receipt().pendingOverflow())resourcePending.add(key);
@@ -261,7 +310,7 @@ public final class RewardGrantor implements RewardService {
     @Override public void recoverItemClaims(String playerId) {
         for (var receipt : bag.pendingItemClaims(playerId)) {
             // Quest's frozen plan owns the combined resource/item mail and its original expiry.
-            if ("quest_item".equals(receipt.source()) || (receipt.facts().contains("mail-plan-owned")||receipt.facts().contains("battlepass-plan-owned"))) continue;
+            if ("quest_item".equals(receipt.source()) || (receipt.facts().contains("mail-plan-owned")||receipt.facts().contains("battlepass-plan-owned")||receipt.facts().contains("paid-plan-owned"))) continue;
             grantItemsOnce(playerId, receipt.requested().entrySet().stream()
                     .map(e -> new RewardItem(RewardType.ITEM, e.getKey(), e.getValue())).toList(),
                     new RewardContext(receipt.source(), receipt.sourceRef(), receipt.businessKey(), true, receipt.facts()));
@@ -291,7 +340,7 @@ public final class RewardGrantor implements RewardService {
         }
         List<RewardItem> granted = accepted.creditedNow() == 0 ? List.of()
                 : List.of(new RewardItem(RewardType.RESOURCE, "GOLD", accepted.creditedNow()));
-        return new GrantResult(granted, overflow, mailId, null);
+        return new GrantResult(granted, overflow, mailId, null, accepted.reusedReceipt());
     }
 
     @Override
@@ -311,7 +360,7 @@ public final class RewardGrantor implements RewardService {
     @Override
     public void recoverGoldClaims(String playerId) {
         for (var receipt : wallet.pendingGoldClaims(playerId)) {
-            if((receipt.facts().contains("mail-plan-owned")||receipt.facts().contains("battlepass-plan-owned")))continue;
+            if((receipt.facts().contains("mail-plan-owned")||receipt.facts().contains("battlepass-plan-owned")||receipt.facts().contains("paid-plan-owned")))continue;
             grantGoldOnce(playerId, List.of(new RewardItem(RewardType.RESOURCE, "GOLD", receipt.requested())),
                     new RewardContext(receipt.source(), receipt.sourceRef(), receipt.businessKey(), true, receipt.facts()));
         }

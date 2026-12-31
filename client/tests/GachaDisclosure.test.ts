@@ -76,6 +76,8 @@ function rowToCfg(row: Record<string, unknown>): GachaCfg {
     nBaseChance: toFixed(row.nBaseChance),
     ssrPity: Number(row.ssrPity),
     srPity: Number(row.srPity),
+    upShare: toFixed(row.upShare),
+    upGuaranteeAfter: Number(row.upGuaranteeAfter),
     disclosureText: String(row.disclosureText),
   }
 }
@@ -103,7 +105,7 @@ function cfgToProb(pool: GachaCfg): GachaProbResp {
       { rarity: 'R', rateFixed: pool.rChance },
       { rarity: 'N', rateFixed: pool.nChance },
     ],
-    pityRule: { ssrPity: pool.ssrPity, srPity: pool.srPity, ssrUpGuarantee: 0 },
+    pityRule: { ssrPity: pool.ssrPity, srPity: pool.srPity, ssrUpGuarantee: pool.upGuaranteeAfter },
     disclosureText: pool.disclosureText,
     costItemId: pool.costItemId ?? null,
     costItemName: pool.costItemId === undefined ? null : itemNames.get(pool.costItemId) ?? null,
@@ -156,6 +158,16 @@ test('验收3：每个卡池的面板数值与 gacha 表逐项一致，一个数
     // 公示原文必须原样透传：合规要求「原文呈现，不得删减、折叠或以图标替代」
     assert.equal(view.disclosureText, pool.disclosureText)
   }
+})
+
+test('UP 强保响应沿用结构化配置，0 与非默认阈值均原样保留', () => {
+  for (const pool of pools) {
+    assert.equal(cfgToProb(pool).pityRule.ssrUpGuarantee, pool.upGuaranteeAfter)
+    assert.ok(Number.isInteger(pool.upShare), `${pool.id} 的 UP 份额必须是定点整数`)
+  }
+  const fixture: GachaCfg = { ...poolAt(0), upShare: 2500, upGuaranteeAfter: 4 }
+  assert.equal(cfgToProb(fixture).pityRule.ssrUpGuarantee, 4)
+  assert.equal(cfgToProb({ ...fixture, upGuaranteeAfter: 0 }).pityRule.ssrUpGuarantee, 0)
 })
 
 test('面板展示的是公示概率（含保底），不是每抽基础概率 —— 两者在真实配置里是不同的数', () => {

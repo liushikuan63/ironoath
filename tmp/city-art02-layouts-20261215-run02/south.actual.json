@@ -1,0 +1,3017 @@
+{
+  "profile" : "test",
+  "backingStore" : "in-memory repositories",
+  "layout" : "south",
+  "deviceId" : "layout-24f0673b-862b-4eab-8af0-eea200392e26",
+  "playerId" : "P0d0c959894e442a6ae492459e5a85d2e",
+  "fixedClockEpochMs" : 1798173328000,
+  "expectedAndAssertedHttpStatus" : 200,
+  "initialLogin" : {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "playerId" : "P0d0c959894e442a6ae492459e5a85d2e",
+      "authToken" : null,
+      "serverNow" : 1797711664000,
+      "profile" : {
+        "playerId" : "P0d0c959894e442a6ae492459e5a85d2e",
+        "nickName" : "内城布局",
+        "avatarId" : 1,
+        "createdAt" : 1797711664000,
+        "lastLoginAt" : 1797711664000
+      },
+      "cityLevel" : 1,
+      "resources" : {
+        "WOOD" : {
+          "current" : 5000,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797711664000
+        },
+        "STONE" : {
+          "current" : 5000,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797711664000
+        },
+        "IRON" : {
+          "current" : 2000,
+          "cap" : 10000,
+          "protectedAmount" : 2000,
+          "perHour" : 100,
+          "lastSettle" : 1797711664000
+        },
+        "GRAIN" : {
+          "current" : 8000,
+          "cap" : 30000,
+          "protectedAmount" : 6000,
+          "perHour" : 400,
+          "lastSettle" : 1797711664000
+        },
+        "GOLD" : {
+          "current" : 200,
+          "cap" : 1000000,
+          "protectedAmount" : 0,
+          "perHour" : 0,
+          "lastSettle" : 1797711664000
+        },
+        "STAMINA" : {
+          "current" : 100,
+          "cap" : 100,
+          "protectedAmount" : 0,
+          "perHour" : 10,
+          "lastSettle" : 1797711664000
+        }
+      },
+      "power" : {
+        "displayPower" : 100,
+        "matchPower" : 100,
+        "peakPower" : 100
+      },
+      "protectUntil" : 1797970864000,
+      "offlineReport" : {
+        "previousLoginAt" : null,
+        "minIdleMinutes" : 10,
+        "minItems" : 1
+      },
+      "resourceNames" : [ {
+        "type" : "GOLD",
+        "name" : "金币"
+      }, {
+        "type" : "GRAIN",
+        "name" : "粮草"
+      }, {
+        "type" : "IRON",
+        "name" : "铁矿"
+      }, {
+        "type" : "STAMINA",
+        "name" : "体力"
+      }, {
+        "type" : "STONE",
+        "name" : "石料"
+      }, {
+        "type" : "WOOD",
+        "name" : "木材"
+      } ],
+      "autoTrainDefaultBatches" : 3,
+      "toast" : {
+        "gapMs" : 120,
+        "maxQueued" : 12,
+        "stuckTimeoutMs" : 5000
+      }
+    },
+    "traceId" : "79fe2b3e2d534cda8df0d2696dbffa94",
+    "serverNow" : 1797711664000,
+    "detail" : null,
+    "success" : true
+  },
+  "history" : [ {
+    "request" : {
+      "requestId" : "ac1ed6ff-2dac-4823-96db-623d3b77f029",
+      "configId" : "main_city",
+      "gridX" : 3,
+      "gridY" : 3
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_main_city",
+        "level" : 2,
+        "finishAt" : 1797769294000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 1000
+        }, {
+          "type" : "STONE",
+          "amount" : 1000
+        } ],
+        "powerDelta" : 24
+      },
+      "traceId" : "e123ff4a61fe421080beb006f091e7e0",
+      "serverNow" : 1797769264000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1797769294000,
+    "settledBuilding" : {
+      "id" : "bld_main_city",
+      "configId" : "main_city",
+      "name" : "主城",
+      "level" : 2,
+      "gridX" : 3,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 2,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 7201,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1797769282000
+      },
+      "STONE" : {
+        "current" : 7201,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1797769282000
+      },
+      "IRON" : {
+        "current" : 3600,
+        "cap" : 10000,
+        "protectedAmount" : 2000,
+        "perHour" : 100,
+        "lastSettle" : 1797769264000
+      },
+      "GRAIN" : {
+        "current" : 14403,
+        "cap" : 30000,
+        "protectedAmount" : 6000,
+        "perHour" : 400,
+        "lastSettle" : 1797769291000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1797769294000
+      },
+      "STAMINA" : {
+        "current" : 100,
+        "cap" : 102,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1797769294000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "8685ba98-81fd-408a-9dd4-466de1d067cf",
+      "configId" : "main_city",
+      "gridX" : 3,
+      "gridY" : 3
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_main_city",
+        "level" : 3,
+        "finishAt" : 1797826929000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 1220
+        }, {
+          "type" : "STONE",
+          "amount" : 1220
+        } ],
+        "powerDelta" : 26
+      },
+      "traceId" : "994a6d088803455da7f32a6737863c20",
+      "serverNow" : 1797826894000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1797826929000,
+    "settledBuilding" : {
+      "id" : "bld_main_city",
+      "configId" : "main_city",
+      "name" : "主城",
+      "level" : 3,
+      "gridX" : 3,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 2,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 9183,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1797826918000
+      },
+      "STONE" : {
+        "current" : 9183,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1797826918000
+      },
+      "IRON" : {
+        "current" : 5201,
+        "cap" : 10000,
+        "protectedAmount" : 2000,
+        "perHour" : 100,
+        "lastSettle" : 1797826900000
+      },
+      "GRAIN" : {
+        "current" : 20807,
+        "cap" : 30000,
+        "protectedAmount" : 6000,
+        "perHour" : 400,
+        "lastSettle" : 1797826927000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1797826929000
+      },
+      "STAMINA" : {
+        "current" : 102,
+        "cap" : 104,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1797826929000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "4a47d4db-977a-462e-88b4-ed9c59c9e136",
+      "configId" : "main_city",
+      "gridX" : 3,
+      "gridY" : 3
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_main_city",
+        "level" : 4,
+        "finishAt" : 1797884571000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 1488
+        }, {
+          "type" : "STONE",
+          "amount" : 1488
+        } ],
+        "powerDelta" : 28
+      },
+      "traceId" : "48011d49211b46a196c272bce99724bc",
+      "serverNow" : 1797884529000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1797884571000,
+    "settledBuilding" : {
+      "id" : "bld_main_city",
+      "configId" : "main_city",
+      "name" : "主城",
+      "level" : 4,
+      "gridX" : 3,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 2,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 10897,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1797884554000
+      },
+      "STONE" : {
+        "current" : 10897,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1797884554000
+      },
+      "IRON" : {
+        "current" : 6802,
+        "cap" : 10000,
+        "protectedAmount" : 2000,
+        "perHour" : 100,
+        "lastSettle" : 1797884536000
+      },
+      "GRAIN" : {
+        "current" : 27211,
+        "cap" : 30000,
+        "protectedAmount" : 6000,
+        "perHour" : 400,
+        "lastSettle" : 1797884563000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1797884571000
+      },
+      "STAMINA" : {
+        "current" : 104,
+        "cap" : 106,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1797884571000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "52d18913-1c00-4f19-824f-f69aeb4cb074",
+      "configId" : "main_city",
+      "gridX" : 3,
+      "gridY" : 3
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_main_city",
+        "level" : 5,
+        "finishAt" : 1797942220000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 1816
+        }, {
+          "type" : "STONE",
+          "amount" : 1816
+        } ],
+        "powerDelta" : 29
+      },
+      "traceId" : "1cf378c33d64406c95efb0cb09b0d606",
+      "serverNow" : 1797942171000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1797942220000,
+    "settledBuilding" : {
+      "id" : "bld_main_city",
+      "configId" : "main_city",
+      "name" : "主城",
+      "level" : 5,
+      "gridX" : 3,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 2,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 12284,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1797942208000
+      },
+      "STONE" : {
+        "current" : 12284,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1797942208000
+      },
+      "IRON" : {
+        "current" : 8404,
+        "cap" : 10000,
+        "protectedAmount" : 2000,
+        "perHour" : 100,
+        "lastSettle" : 1797942208000
+      },
+      "GRAIN" : {
+        "current" : 30000,
+        "cap" : 30000,
+        "protectedAmount" : 6000,
+        "perHour" : 400,
+        "lastSettle" : 1797942220000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1797942220000
+      },
+      "STAMINA" : {
+        "current" : 106,
+        "cap" : 108,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1797942220000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "1aeea3f1-3fa1-4ae8-a4e8-a779e4582b10",
+      "configId" : "main_city",
+      "gridX" : 3,
+      "gridY" : 3
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_main_city",
+        "level" : 6,
+        "finishAt" : 1797999878000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 2215
+        }, {
+          "type" : "STONE",
+          "amount" : 2215
+        } ],
+        "powerDelta" : 30
+      },
+      "traceId" : "ff6e38a386644ed691e22380a93406c9",
+      "serverNow" : 1797999820000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1797999878000,
+    "settledBuilding" : {
+      "id" : "bld_main_city",
+      "configId" : "main_city",
+      "name" : "主城",
+      "level" : 6,
+      "gridX" : 3,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 13272,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1797999862000
+      },
+      "STONE" : {
+        "current" : 13272,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1797999862000
+      },
+      "IRON" : {
+        "current" : 10000,
+        "cap" : 10000,
+        "protectedAmount" : 2000,
+        "perHour" : 100,
+        "lastSettle" : 1797999878000
+      },
+      "GRAIN" : {
+        "current" : 30000,
+        "cap" : 30000,
+        "protectedAmount" : 6000,
+        "perHour" : 400,
+        "lastSettle" : 1797999878000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1797999878000
+      },
+      "STAMINA" : {
+        "current" : 108,
+        "cap" : 110,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1797999878000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "07af7d1f-b3c1-4aae-97ee-d5118e70449c",
+      "configId" : "main_city",
+      "gridX" : 3,
+      "gridY" : 3
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_main_city",
+        "level" : 7,
+        "finishAt" : 1798057547000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 2703
+        }, {
+          "type" : "STONE",
+          "amount" : 2703
+        } ],
+        "powerDelta" : 30
+      },
+      "traceId" : "705228efa3ff4a40ab8eec2ef896d62e",
+      "serverNow" : 1798057478000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798057547000,
+    "settledBuilding" : {
+      "id" : "bld_main_city",
+      "configId" : "main_city",
+      "name" : "主城",
+      "level" : 7,
+      "gridX" : 3,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 13773,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1798057534000
+      },
+      "STONE" : {
+        "current" : 13773,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1798057534000
+      },
+      "IRON" : {
+        "current" : 10000,
+        "cap" : 10000,
+        "protectedAmount" : 2000,
+        "perHour" : 100,
+        "lastSettle" : 1798057547000
+      },
+      "GRAIN" : {
+        "current" : 30000,
+        "cap" : 30000,
+        "protectedAmount" : 6000,
+        "perHour" : 400,
+        "lastSettle" : 1798057547000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798057547000
+      },
+      "STAMINA" : {
+        "current" : 110,
+        "cap" : 112,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798057547000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "f9c126c7-980c-44ee-993f-8e25d750eb16",
+      "configId" : "main_city",
+      "gridX" : 3,
+      "gridY" : 3
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_main_city",
+        "level" : 8,
+        "finishAt" : 1798115228000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 3297
+        }, {
+          "type" : "STONE",
+          "amount" : 3297
+        } ],
+        "powerDelta" : 31
+      },
+      "traceId" : "ad5b186cbea04077898da49297b4af67",
+      "serverNow" : 1798115147000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798115228000,
+    "settledBuilding" : {
+      "id" : "bld_main_city",
+      "configId" : "main_city",
+      "name" : "主城",
+      "level" : 8,
+      "gridX" : 3,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 13681,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1798115224000
+      },
+      "STONE" : {
+        "current" : 13681,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1798115224000
+      },
+      "IRON" : {
+        "current" : 10000,
+        "cap" : 10000,
+        "protectedAmount" : 2000,
+        "perHour" : 100,
+        "lastSettle" : 1798115228000
+      },
+      "GRAIN" : {
+        "current" : 30000,
+        "cap" : 30000,
+        "protectedAmount" : 6000,
+        "perHour" : 400,
+        "lastSettle" : 1798115228000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798115228000
+      },
+      "STAMINA" : {
+        "current" : 112,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798115228000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "1ea8a93c-30a6-4421-9c10-35fbc416d066",
+      "configId" : "wall",
+      "gridX" : 5,
+      "gridY" : 5
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_wall",
+        "level" : 1,
+        "finishAt" : 1798172878000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 300
+        }, {
+          "type" : "STONE",
+          "amount" : 1200
+        }, {
+          "type" : "IRON",
+          "amount" : 100
+        } ],
+        "powerDelta" : 7
+      },
+      "traceId" : "597b1f6dc91e40efb8cda44645c3030b",
+      "serverNow" : 1798172828000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798172878000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_wall",
+      "configId" : "wall",
+      "name" : "城墙",
+      "level" : 1,
+      "gridX" : 5,
+      "gridY" : 5,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 16584,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1798172878000
+      },
+      "STONE" : {
+        "current" : 15684,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1798172878000
+      },
+      "IRON" : {
+        "current" : 9901,
+        "cap" : 10000,
+        "protectedAmount" : 2000,
+        "perHour" : 100,
+        "lastSettle" : 1798172864000
+      },
+      "GRAIN" : {
+        "current" : 30000,
+        "cap" : 30000,
+        "protectedAmount" : 6000,
+        "perHour" : 400,
+        "lastSettle" : 1798172878000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798172878000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798172878000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "e4eb041c-f4df-4f79-8f20-93f3fc390796",
+      "configId" : "lumber_camp",
+      "gridX" : 3,
+      "gridY" : 5
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_lumber_camp",
+        "level" : 1,
+        "finishAt" : 1798172898000,
+        "cost" : [ {
+          "type" : "STONE",
+          "amount" : 400
+        } ],
+        "powerDelta" : 4
+      },
+      "traceId" : "a84ada3b6194443f83a3ef2275623267",
+      "serverNow" : 1798172878000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798172898000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_lumber_camp",
+      "configId" : "lumber_camp",
+      "name" : "伐木场",
+      "level" : 1,
+      "gridX" : 3,
+      "gridY" : 5,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 16585,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 320,
+        "lastSettle" : 1798172896750
+      },
+      "STONE" : {
+        "current" : 15285,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 200,
+        "lastSettle" : 1798172896000
+      },
+      "IRON" : {
+        "current" : 9901,
+        "cap" : 10000,
+        "protectedAmount" : 2000,
+        "perHour" : 100,
+        "lastSettle" : 1798172864000
+      },
+      "GRAIN" : {
+        "current" : 30000,
+        "cap" : 30000,
+        "protectedAmount" : 6000,
+        "perHour" : 400,
+        "lastSettle" : 1798172898000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798172898000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798172898000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "f2e49837-c3f0-4d07-aaae-ad2620197caa",
+      "configId" : "quarry",
+      "gridX" : 1,
+      "gridY" : 5
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_quarry",
+        "level" : 1,
+        "finishAt" : 1798172918000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 400
+        } ],
+        "powerDelta" : 4
+      },
+      "traceId" : "8617947fb4814d229ce8dcb7678945d6",
+      "serverNow" : 1798172898000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798172918000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_quarry",
+      "configId" : "quarry",
+      "name" : "采石场",
+      "level" : 1,
+      "gridX" : 1,
+      "gridY" : 5,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 16186,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 320,
+        "lastSettle" : 1798172908000
+      },
+      "STONE" : {
+        "current" : 15286,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 320,
+        "lastSettle" : 1798172915500
+      },
+      "IRON" : {
+        "current" : 9902,
+        "cap" : 10000,
+        "protectedAmount" : 2000,
+        "perHour" : 100,
+        "lastSettle" : 1798172900000
+      },
+      "GRAIN" : {
+        "current" : 30000,
+        "cap" : 30000,
+        "protectedAmount" : 6000,
+        "perHour" : 400,
+        "lastSettle" : 1798172918000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798172918000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798172918000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "067d8300-cee4-43d4-8491-a5c9bed094b8",
+      "configId" : "farm",
+      "gridX" : 5,
+      "gridY" : 4
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_farm",
+        "level" : 1,
+        "finishAt" : 1798172938000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 300
+        }, {
+          "type" : "STONE",
+          "amount" : 150
+        } ],
+        "powerDelta" : 3
+      },
+      "traceId" : "f03986ad6acb4faeb159917bceb45150",
+      "serverNow" : 1798172918000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798172938000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_farm",
+      "configId" : "farm",
+      "name" : "农田",
+      "level" : 1,
+      "gridX" : 5,
+      "gridY" : 4,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 15888,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 320,
+        "lastSettle" : 1798172930500
+      },
+      "STONE" : {
+        "current" : 15138,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 320,
+        "lastSettle" : 1798172938000
+      },
+      "IRON" : {
+        "current" : 9903,
+        "cap" : 10000,
+        "protectedAmount" : 2000,
+        "perHour" : 100,
+        "lastSettle" : 1798172936000
+      },
+      "GRAIN" : {
+        "current" : 30000,
+        "cap" : 30000,
+        "protectedAmount" : 6000,
+        "perHour" : 640,
+        "lastSettle" : 1798172938000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798172938000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798172938000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "dc62b394-336d-456e-a48e-9d5e09352fcb",
+      "configId" : "iron_mine",
+      "gridX" : 3,
+      "gridY" : 4
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_iron_mine",
+        "level" : 1,
+        "finishAt" : 1798172963000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 500
+        }, {
+          "type" : "STONE",
+          "amount" : 250
+        } ],
+        "powerDelta" : 5
+      },
+      "traceId" : "75195fd42ab345828ee65cf4c27753f1",
+      "serverNow" : 1798172938000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798172963000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_iron_mine",
+      "configId" : "iron_mine",
+      "name" : "铁矿场",
+      "level" : 1,
+      "gridX" : 3,
+      "gridY" : 4,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 15390,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 320,
+        "lastSettle" : 1798172953000
+      },
+      "STONE" : {
+        "current" : 14890,
+        "cap" : 20000,
+        "protectedAmount" : 4000,
+        "perHour" : 320,
+        "lastSettle" : 1798172960500
+      },
+      "IRON" : {
+        "current" : 9903,
+        "cap" : 10000,
+        "protectedAmount" : 2000,
+        "perHour" : 160,
+        "lastSettle" : 1798172946125
+      },
+      "GRAIN" : {
+        "current" : 30000,
+        "cap" : 30000,
+        "protectedAmount" : 6000,
+        "perHour" : 640,
+        "lastSettle" : 1798172963000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798172963000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798172963000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "927115fd-3619-4a1f-bf02-24e4eb429a0d",
+      "configId" : "warehouse",
+      "gridX" : 1,
+      "gridY" : 4
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_warehouse",
+        "level" : 1,
+        "finishAt" : 1798172988000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 600
+        }, {
+          "type" : "STONE",
+          "amount" : 300
+        } ],
+        "powerDelta" : 2
+      },
+      "traceId" : "8a99e31f80064394819946275392e227",
+      "serverNow" : 1798172963000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798172988000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_warehouse",
+      "configId" : "warehouse",
+      "name" : "仓库",
+      "level" : 1,
+      "gridX" : 1,
+      "gridY" : 4,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 14793,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798172986750
+      },
+      "STONE" : {
+        "current" : 14592,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798172983000
+      },
+      "IRON" : {
+        "current" : 9904,
+        "cap" : 42000,
+        "protectedAmount" : 8400,
+        "perHour" : 160,
+        "lastSettle" : 1798172968625
+      },
+      "GRAIN" : {
+        "current" : 30000,
+        "cap" : 62000,
+        "protectedAmount" : 12400,
+        "perHour" : 640,
+        "lastSettle" : 1798172988000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798172988000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798172988000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "4961db7d-03b5-49aa-8fd2-9813bbffa1c9",
+      "configId" : "barracks",
+      "gridX" : 5,
+      "gridY" : 3
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_barracks",
+        "level" : 1,
+        "finishAt" : 1798173028000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 800
+        }, {
+          "type" : "STONE",
+          "amount" : 400
+        }, {
+          "type" : "IRON",
+          "amount" : 200
+        } ],
+        "powerDelta" : 8
+      },
+      "traceId" : "3ae74f68fe4e41769980f872da311a16",
+      "serverNow" : 1798172988000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798173028000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_barracks",
+      "configId" : "barracks",
+      "name" : "兵营",
+      "level" : 1,
+      "gridX" : 5,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 13996,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173020500
+      },
+      "STONE" : {
+        "current" : 14196,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173028000
+      },
+      "IRON" : {
+        "current" : 9706,
+        "cap" : 42000,
+        "protectedAmount" : 8400,
+        "perHour" : 160,
+        "lastSettle" : 1798173013625
+      },
+      "GRAIN" : {
+        "current" : 30007,
+        "cap" : 62000,
+        "protectedAmount" : 12400,
+        "perHour" : 640,
+        "lastSettle" : 1798173027375
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798173028000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798173028000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "779922bf-7912-43ed-b803-d1e3dc764222",
+      "configId" : "stable",
+      "gridX" : 1,
+      "gridY" : 3
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_stable",
+        "level" : 1,
+        "finishAt" : 1798173073000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 700
+        }, {
+          "type" : "STONE",
+          "amount" : 300
+        }, {
+          "type" : "IRON",
+          "amount" : 300
+        }, {
+          "type" : "GRAIN",
+          "amount" : 200
+        } ],
+        "powerDelta" : 8
+      },
+      "traceId" : "b5911a2783964e548e782cb500957902",
+      "serverNow" : 1798173028000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798173073000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_stable",
+      "configId" : "stable",
+      "name" : "马厩",
+      "level" : 1,
+      "gridX" : 1,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 13300,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173065500
+      },
+      "STONE" : {
+        "current" : 13900,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173073000
+      },
+      "IRON" : {
+        "current" : 9408,
+        "cap" : 42000,
+        "protectedAmount" : 8400,
+        "perHour" : 160,
+        "lastSettle" : 1798173058625
+      },
+      "GRAIN" : {
+        "current" : 29815,
+        "cap" : 62000,
+        "protectedAmount" : 12400,
+        "perHour" : 640,
+        "lastSettle" : 1798173072375
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798173073000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798173073000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "f8ad239f-5a80-4d8d-bfa7-f5502ce2941d",
+      "configId" : "archery_range",
+      "gridX" : 5,
+      "gridY" : 2
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_archery_range",
+        "level" : 1,
+        "finishAt" : 1798173113000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 900
+        }, {
+          "type" : "STONE",
+          "amount" : 200
+        }, {
+          "type" : "IRON",
+          "amount" : 250
+        } ],
+        "powerDelta" : 8
+      },
+      "traceId" : "7064a16dbf73467e85e408048c238ddb",
+      "serverNow" : 1798173073000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798173113000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_archery_range",
+      "configId" : "archery_range",
+      "name" : "箭场",
+      "level" : 1,
+      "gridX" : 5,
+      "gridY" : 2,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 12404,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173110500
+      },
+      "STONE" : {
+        "current" : 13703,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173106750
+      },
+      "IRON" : {
+        "current" : 9160,
+        "cap" : 42000,
+        "protectedAmount" : 8400,
+        "perHour" : 160,
+        "lastSettle" : 1798173103625
+      },
+      "GRAIN" : {
+        "current" : 29822,
+        "cap" : 62000,
+        "protectedAmount" : 12400,
+        "perHour" : 640,
+        "lastSettle" : 1798173111750
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798173113000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798173113000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "c86a171f-75fc-471e-a08a-69167dc9871e",
+      "configId" : "siege_workshop",
+      "gridX" : 3,
+      "gridY" : 2
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_siege_workshop",
+        "level" : 1,
+        "finishAt" : 1798173173000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 1200
+        }, {
+          "type" : "STONE",
+          "amount" : 600
+        }, {
+          "type" : "IRON",
+          "amount" : 400
+        } ],
+        "powerDelta" : 10
+      },
+      "traceId" : "6b9bc9dd08814c57a8d3816126420ae6",
+      "serverNow" : 1798173113000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798173173000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_siege_workshop",
+      "configId" : "siege_workshop",
+      "name" : "攻城工坊",
+      "level" : 1,
+      "gridX" : 3,
+      "gridY" : 2,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 11209,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173166750
+      },
+      "STONE" : {
+        "current" : 13108,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173163000
+      },
+      "IRON" : {
+        "current" : 8763,
+        "cap" : 42000,
+        "protectedAmount" : 8400,
+        "perHour" : 160,
+        "lastSettle" : 1798173171125
+      },
+      "GRAIN" : {
+        "current" : 29832,
+        "cap" : 62000,
+        "protectedAmount" : 12400,
+        "perHour" : 640,
+        "lastSettle" : 1798173168000
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798173173000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798173173000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "36b304c7-7bf7-4983-ac39-9dc7d056454f",
+      "configId" : "drill_ground",
+      "gridX" : 1,
+      "gridY" : 2
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_drill_ground",
+        "level" : 1,
+        "finishAt" : 1798173208000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 500
+        }, {
+          "type" : "STONE",
+          "amount" : 500
+        }, {
+          "type" : "IRON",
+          "amount" : 100
+        }, {
+          "type" : "GRAIN",
+          "amount" : 100
+        } ],
+        "powerDelta" : 6
+      },
+      "traceId" : "e2b7adebaadb413483461debe0e4ddc0",
+      "serverNow" : 1798173173000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798173208000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_drill_ground",
+      "configId" : "drill_ground",
+      "name" : "校场",
+      "level" : 1,
+      "gridX" : 1,
+      "gridY" : 2,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 10712,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173200500
+      },
+      "STONE" : {
+        "current" : 12612,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173208000
+      },
+      "IRON" : {
+        "current" : 8664,
+        "cap" : 42000,
+        "protectedAmount" : 8400,
+        "perHour" : 160,
+        "lastSettle" : 1798173193625
+      },
+      "GRAIN" : {
+        "current" : 29739,
+        "cap" : 62000,
+        "protectedAmount" : 12400,
+        "perHour" : 640,
+        "lastSettle" : 1798173207375
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798173208000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798173208000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "00e6a484-df4a-494d-b236-bd13db48941d",
+      "configId" : "hospital",
+      "gridX" : 5,
+      "gridY" : 1
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_hospital",
+        "level" : 1,
+        "finishAt" : 1798173243000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 400
+        }, {
+          "type" : "STONE",
+          "amount" : 400
+        }, {
+          "type" : "IRON",
+          "amount" : 100
+        }, {
+          "type" : "GRAIN",
+          "amount" : 300
+        } ],
+        "powerDelta" : 3
+      },
+      "traceId" : "3650f0332bb340538ba627048f189071",
+      "serverNow" : 1798173208000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798173243000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_hospital",
+      "configId" : "hospital",
+      "name" : "医院",
+      "level" : 1,
+      "gridX" : 5,
+      "gridY" : 1,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 10315,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173234250
+      },
+      "STONE" : {
+        "current" : 12215,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173241750
+      },
+      "IRON" : {
+        "current" : 8566,
+        "cap" : 42000,
+        "protectedAmount" : 8400,
+        "perHour" : 160,
+        "lastSettle" : 1798173238625
+      },
+      "GRAIN" : {
+        "current" : 29445,
+        "cap" : 62000,
+        "protectedAmount" : 12400,
+        "perHour" : 640,
+        "lastSettle" : 1798173241125
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798173243000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798173243000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "dbfdba79-5aa0-4a82-a6b5-9770f1c1bb93",
+      "configId" : "academy",
+      "gridX" : 3,
+      "gridY" : 1
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_academy",
+        "level" : 1,
+        "finishAt" : 1798173298000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 700
+        }, {
+          "type" : "STONE",
+          "amount" : 700
+        }, {
+          "type" : "IRON",
+          "amount" : 300
+        }, {
+          "type" : "GRAIN",
+          "amount" : 300
+        } ],
+        "powerDelta" : 9
+      },
+      "traceId" : "8de776cc6c094bdfa0d7b1a4081eb0d8",
+      "serverNow" : 1798173243000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798173298000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_academy",
+      "configId" : "academy",
+      "name" : "学院",
+      "level" : 1,
+      "gridX" : 3,
+      "gridY" : 1,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 9620,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173290500
+      },
+      "STONE" : {
+        "current" : 11520,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173298000
+      },
+      "IRON" : {
+        "current" : 8268,
+        "cap" : 42000,
+        "protectedAmount" : 8400,
+        "perHour" : 160,
+        "lastSettle" : 1798173283625
+      },
+      "GRAIN" : {
+        "current" : 29155,
+        "cap" : 62000,
+        "protectedAmount" : 12400,
+        "perHour" : 640,
+        "lastSettle" : 1798173297375
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798173298000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798173298000
+      }
+    }
+  }, {
+    "request" : {
+      "requestId" : "9f6effe1-4b14-433b-a430-df13f7e2c296",
+      "configId" : "embassy",
+      "gridX" : 1,
+      "gridY" : 1
+    },
+    "response" : {
+      "code" : 0,
+      "msg" : "成功",
+      "data" : {
+        "buildingId" : "bld_e5a85d2e_embassy",
+        "level" : 1,
+        "finishAt" : 1798173328000,
+        "cost" : [ {
+          "type" : "WOOD",
+          "amount" : 500
+        }, {
+          "type" : "STONE",
+          "amount" : 500
+        }, {
+          "type" : "GRAIN",
+          "amount" : 200
+        } ],
+        "powerDelta" : 2
+      },
+      "traceId" : "422121080c174f51ae293eba261e7c29",
+      "serverNow" : 1798173298000,
+      "detail" : null,
+      "success" : true
+    },
+    "settledAt" : 1798173328000,
+    "settledBuilding" : {
+      "id" : "bld_e5a85d2e_embassy",
+      "configId" : "embassy",
+      "name" : "使馆",
+      "level" : 1,
+      "gridX" : 1,
+      "gridY" : 1,
+      "status" : "IDLE",
+      "finishAt" : null,
+      "remainingSeconds" : 0,
+      "progress" : 10000,
+      "startedAt" : 0,
+      "totalSeconds" : 0,
+      "helpCount" : 0
+    },
+    "queues" : {
+      "used" : 0,
+      "available" : 1,
+      "max" : 3
+    },
+    "resources" : {
+      "WOOD" : {
+        "current" : 9123,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173324250
+      },
+      "STONE" : {
+        "current" : 11022,
+        "cap" : 52000,
+        "protectedAmount" : 10400,
+        "perHour" : 320,
+        "lastSettle" : 1798173320500
+      },
+      "IRON" : {
+        "current" : 8269,
+        "cap" : 42000,
+        "protectedAmount" : 8400,
+        "perHour" : 160,
+        "lastSettle" : 1798173306125
+      },
+      "GRAIN" : {
+        "current" : 28960,
+        "cap" : 62000,
+        "protectedAmount" : 12400,
+        "perHour" : 640,
+        "lastSettle" : 1798173325500
+      },
+      "GOLD" : {
+        "current" : 200,
+        "cap" : 1000000,
+        "protectedAmount" : 0,
+        "perHour" : 0,
+        "lastSettle" : 1798173328000
+      },
+      "STAMINA" : {
+        "current" : 114,
+        "cap" : 114,
+        "protectedAmount" : 0,
+        "perHour" : 10,
+        "lastSettle" : 1798173328000
+      }
+    }
+  } ],
+  "beforeRelogin" : {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildings" : [ {
+        "id" : "bld_main_city",
+        "configId" : "main_city",
+        "name" : "主城",
+        "level" : 8,
+        "gridX" : 3,
+        "gridY" : 3,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_wall",
+        "configId" : "wall",
+        "name" : "城墙",
+        "level" : 1,
+        "gridX" : 5,
+        "gridY" : 5,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_lumber_camp",
+        "configId" : "lumber_camp",
+        "name" : "伐木场",
+        "level" : 1,
+        "gridX" : 3,
+        "gridY" : 5,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_quarry",
+        "configId" : "quarry",
+        "name" : "采石场",
+        "level" : 1,
+        "gridX" : 1,
+        "gridY" : 5,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_farm",
+        "configId" : "farm",
+        "name" : "农田",
+        "level" : 1,
+        "gridX" : 5,
+        "gridY" : 4,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_iron_mine",
+        "configId" : "iron_mine",
+        "name" : "铁矿场",
+        "level" : 1,
+        "gridX" : 3,
+        "gridY" : 4,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_warehouse",
+        "configId" : "warehouse",
+        "name" : "仓库",
+        "level" : 1,
+        "gridX" : 1,
+        "gridY" : 4,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_barracks",
+        "configId" : "barracks",
+        "name" : "兵营",
+        "level" : 1,
+        "gridX" : 5,
+        "gridY" : 3,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_stable",
+        "configId" : "stable",
+        "name" : "马厩",
+        "level" : 1,
+        "gridX" : 1,
+        "gridY" : 3,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_archery_range",
+        "configId" : "archery_range",
+        "name" : "箭场",
+        "level" : 1,
+        "gridX" : 5,
+        "gridY" : 2,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_siege_workshop",
+        "configId" : "siege_workshop",
+        "name" : "攻城工坊",
+        "level" : 1,
+        "gridX" : 3,
+        "gridY" : 2,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_drill_ground",
+        "configId" : "drill_ground",
+        "name" : "校场",
+        "level" : 1,
+        "gridX" : 1,
+        "gridY" : 2,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_hospital",
+        "configId" : "hospital",
+        "name" : "医院",
+        "level" : 1,
+        "gridX" : 5,
+        "gridY" : 1,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_academy",
+        "configId" : "academy",
+        "name" : "学院",
+        "level" : 1,
+        "gridX" : 3,
+        "gridY" : 1,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_embassy",
+        "configId" : "embassy",
+        "name" : "使馆",
+        "level" : 1,
+        "gridX" : 1,
+        "gridY" : 1,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      } ],
+      "buildOptions" : [ ],
+      "queues" : {
+        "used" : 0,
+        "available" : 1,
+        "max" : 3
+      },
+      "resources" : {
+        "WOOD" : {
+          "current" : 9123,
+          "cap" : 52000,
+          "protectedAmount" : 10400,
+          "perHour" : 320,
+          "lastSettle" : 1798173324250
+        },
+        "STONE" : {
+          "current" : 11022,
+          "cap" : 52000,
+          "protectedAmount" : 10400,
+          "perHour" : 320,
+          "lastSettle" : 1798173320500
+        },
+        "IRON" : {
+          "current" : 8269,
+          "cap" : 42000,
+          "protectedAmount" : 8400,
+          "perHour" : 160,
+          "lastSettle" : 1798173306125
+        },
+        "GRAIN" : {
+          "current" : 28960,
+          "cap" : 62000,
+          "protectedAmount" : 12400,
+          "perHour" : 640,
+          "lastSettle" : 1798173325500
+        },
+        "GOLD" : {
+          "current" : 200,
+          "cap" : 1000000,
+          "protectedAmount" : 0,
+          "perHour" : 0,
+          "lastSettle" : 1798173328000
+        },
+        "STAMINA" : {
+          "current" : 114,
+          "cap" : 114,
+          "protectedAmount" : 0,
+          "perHour" : 10,
+          "lastSettle" : 1798173328000
+        }
+      },
+      "gridSize" : 6,
+      "serverNow" : 1798173328000
+    },
+    "traceId" : "10d8f952460644eba347c201d01c10e8",
+    "serverNow" : 1798173328000,
+    "detail" : null,
+    "success" : true
+  },
+  "playerInitResponse" : {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "playerId" : "P0d0c959894e442a6ae492459e5a85d2e",
+      "authToken" : null,
+      "serverNow" : 1798173328000,
+      "profile" : {
+        "playerId" : "P0d0c959894e442a6ae492459e5a85d2e",
+        "nickName" : "内城布局",
+        "avatarId" : 1,
+        "createdAt" : 1797711664000,
+        "lastLoginAt" : 1798173328000
+      },
+      "cityLevel" : 8,
+      "resources" : {
+        "WOOD" : {
+          "current" : 9123,
+          "cap" : 52000,
+          "protectedAmount" : 10400,
+          "perHour" : 320,
+          "lastSettle" : 1798173324250
+        },
+        "STONE" : {
+          "current" : 11022,
+          "cap" : 52000,
+          "protectedAmount" : 10400,
+          "perHour" : 320,
+          "lastSettle" : 1798173320500
+        },
+        "IRON" : {
+          "current" : 8269,
+          "cap" : 42000,
+          "protectedAmount" : 8400,
+          "perHour" : 160,
+          "lastSettle" : 1798173306125
+        },
+        "GRAIN" : {
+          "current" : 28960,
+          "cap" : 62000,
+          "protectedAmount" : 12400,
+          "perHour" : 640,
+          "lastSettle" : 1798173325500
+        },
+        "GOLD" : {
+          "current" : 200,
+          "cap" : 1000000,
+          "protectedAmount" : 0,
+          "perHour" : 0,
+          "lastSettle" : 1798173328000
+        },
+        "STAMINA" : {
+          "current" : 114,
+          "cap" : 114,
+          "protectedAmount" : 0,
+          "perHour" : 10,
+          "lastSettle" : 1798173328000
+        }
+      },
+      "power" : {
+        "displayPower" : 296,
+        "matchPower" : 72,
+        "peakPower" : 90
+      },
+      "protectUntil" : 1797970864000,
+      "offlineReport" : {
+        "previousLoginAt" : 1797711664000,
+        "minIdleMinutes" : 10,
+        "minItems" : 1
+      },
+      "resourceNames" : [ {
+        "type" : "GOLD",
+        "name" : "金币"
+      }, {
+        "type" : "GRAIN",
+        "name" : "粮草"
+      }, {
+        "type" : "IRON",
+        "name" : "铁矿"
+      }, {
+        "type" : "STAMINA",
+        "name" : "体力"
+      }, {
+        "type" : "STONE",
+        "name" : "石料"
+      }, {
+        "type" : "WOOD",
+        "name" : "木材"
+      } ],
+      "autoTrainDefaultBatches" : 3,
+      "toast" : {
+        "gapMs" : 120,
+        "maxQueued" : 12,
+        "stuckTimeoutMs" : 5000
+      }
+    },
+    "traceId" : "f42336e791ed4c35bfbccef094f20c0b",
+    "serverNow" : 1798173328000,
+    "detail" : null,
+    "success" : true
+  },
+  "cityListResponse" : {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildings" : [ {
+        "id" : "bld_main_city",
+        "configId" : "main_city",
+        "name" : "主城",
+        "level" : 8,
+        "gridX" : 3,
+        "gridY" : 3,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_wall",
+        "configId" : "wall",
+        "name" : "城墙",
+        "level" : 1,
+        "gridX" : 5,
+        "gridY" : 5,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_lumber_camp",
+        "configId" : "lumber_camp",
+        "name" : "伐木场",
+        "level" : 1,
+        "gridX" : 3,
+        "gridY" : 5,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_quarry",
+        "configId" : "quarry",
+        "name" : "采石场",
+        "level" : 1,
+        "gridX" : 1,
+        "gridY" : 5,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_farm",
+        "configId" : "farm",
+        "name" : "农田",
+        "level" : 1,
+        "gridX" : 5,
+        "gridY" : 4,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_iron_mine",
+        "configId" : "iron_mine",
+        "name" : "铁矿场",
+        "level" : 1,
+        "gridX" : 3,
+        "gridY" : 4,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_warehouse",
+        "configId" : "warehouse",
+        "name" : "仓库",
+        "level" : 1,
+        "gridX" : 1,
+        "gridY" : 4,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_barracks",
+        "configId" : "barracks",
+        "name" : "兵营",
+        "level" : 1,
+        "gridX" : 5,
+        "gridY" : 3,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_stable",
+        "configId" : "stable",
+        "name" : "马厩",
+        "level" : 1,
+        "gridX" : 1,
+        "gridY" : 3,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_archery_range",
+        "configId" : "archery_range",
+        "name" : "箭场",
+        "level" : 1,
+        "gridX" : 5,
+        "gridY" : 2,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_siege_workshop",
+        "configId" : "siege_workshop",
+        "name" : "攻城工坊",
+        "level" : 1,
+        "gridX" : 3,
+        "gridY" : 2,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_drill_ground",
+        "configId" : "drill_ground",
+        "name" : "校场",
+        "level" : 1,
+        "gridX" : 1,
+        "gridY" : 2,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_hospital",
+        "configId" : "hospital",
+        "name" : "医院",
+        "level" : 1,
+        "gridX" : 5,
+        "gridY" : 1,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_academy",
+        "configId" : "academy",
+        "name" : "学院",
+        "level" : 1,
+        "gridX" : 3,
+        "gridY" : 1,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_e5a85d2e_embassy",
+        "configId" : "embassy",
+        "name" : "使馆",
+        "level" : 1,
+        "gridX" : 1,
+        "gridY" : 1,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      } ],
+      "buildOptions" : [ ],
+      "queues" : {
+        "used" : 0,
+        "available" : 1,
+        "max" : 3
+      },
+      "resources" : {
+        "WOOD" : {
+          "current" : 9123,
+          "cap" : 52000,
+          "protectedAmount" : 10400,
+          "perHour" : 320,
+          "lastSettle" : 1798173324250
+        },
+        "STONE" : {
+          "current" : 11022,
+          "cap" : 52000,
+          "protectedAmount" : 10400,
+          "perHour" : 320,
+          "lastSettle" : 1798173320500
+        },
+        "IRON" : {
+          "current" : 8269,
+          "cap" : 42000,
+          "protectedAmount" : 8400,
+          "perHour" : 160,
+          "lastSettle" : 1798173306125
+        },
+        "GRAIN" : {
+          "current" : 28960,
+          "cap" : 62000,
+          "protectedAmount" : 12400,
+          "perHour" : 640,
+          "lastSettle" : 1798173325500
+        },
+        "GOLD" : {
+          "current" : 200,
+          "cap" : 1000000,
+          "protectedAmount" : 0,
+          "perHour" : 0,
+          "lastSettle" : 1798173328000
+        },
+        "STAMINA" : {
+          "current" : 114,
+          "cap" : 114,
+          "protectedAmount" : 0,
+          "perHour" : 10,
+          "lastSettle" : 1798173328000
+        }
+      },
+      "gridSize" : 6,
+      "serverNow" : 1798173328000
+    },
+    "traceId" : "081bf6497caa45fc86f8826ffc04b9e5",
+    "serverNow" : 1798173328000,
+    "detail" : null,
+    "success" : true
+  },
+  "storedCity" : {
+    "buildings" : [ {
+      "instanceId" : "bld_main_city",
+      "configId" : "main_city",
+      "level" : 8,
+      "gridX" : 3,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 1797711664000,
+      "lastFinishedAt" : 1798115228000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_wall",
+      "configId" : "wall",
+      "level" : 1,
+      "gridX" : 5,
+      "gridY" : 5,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798172878000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_lumber_camp",
+      "configId" : "lumber_camp",
+      "level" : 1,
+      "gridX" : 3,
+      "gridY" : 5,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798172898000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_quarry",
+      "configId" : "quarry",
+      "level" : 1,
+      "gridX" : 1,
+      "gridY" : 5,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798172918000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_farm",
+      "configId" : "farm",
+      "level" : 1,
+      "gridX" : 5,
+      "gridY" : 4,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798172938000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_iron_mine",
+      "configId" : "iron_mine",
+      "level" : 1,
+      "gridX" : 3,
+      "gridY" : 4,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798172963000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_warehouse",
+      "configId" : "warehouse",
+      "level" : 1,
+      "gridX" : 1,
+      "gridY" : 4,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798172988000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_barracks",
+      "configId" : "barracks",
+      "level" : 1,
+      "gridX" : 5,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798173028000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_stable",
+      "configId" : "stable",
+      "level" : 1,
+      "gridX" : 1,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798173073000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_archery_range",
+      "configId" : "archery_range",
+      "level" : 1,
+      "gridX" : 5,
+      "gridY" : 2,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798173113000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_siege_workshop",
+      "configId" : "siege_workshop",
+      "level" : 1,
+      "gridX" : 3,
+      "gridY" : 2,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798173173000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_drill_ground",
+      "configId" : "drill_ground",
+      "level" : 1,
+      "gridX" : 1,
+      "gridY" : 2,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798173208000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_hospital",
+      "configId" : "hospital",
+      "level" : 1,
+      "gridX" : 5,
+      "gridY" : 1,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798173243000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_academy",
+      "configId" : "academy",
+      "level" : 1,
+      "gridX" : 3,
+      "gridY" : 1,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798173298000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_e5a85d2e_embassy",
+      "configId" : "embassy",
+      "level" : 1,
+      "gridX" : 1,
+      "gridY" : 1,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1798173328000,
+      "pausedAt" : 0
+    } ],
+    "extraQueues" : 0
+  },
+  "storedPlayerResources" : {
+    "WOOD" : {
+      "current" : 9123,
+      "cap" : 52000,
+      "protectedAmount" : 10400,
+      "perHour" : 320,
+      "lastSettle" : 1798173324250
+    },
+    "STONE" : {
+      "current" : 11022,
+      "cap" : 52000,
+      "protectedAmount" : 10400,
+      "perHour" : 320,
+      "lastSettle" : 1798173320500
+    },
+    "IRON" : {
+      "current" : 8269,
+      "cap" : 42000,
+      "protectedAmount" : 8400,
+      "perHour" : 160,
+      "lastSettle" : 1798173306125
+    },
+    "GRAIN" : {
+      "current" : 28960,
+      "cap" : 62000,
+      "protectedAmount" : 12400,
+      "perHour" : 640,
+      "lastSettle" : 1798173325500
+    },
+    "GOLD" : {
+      "current" : 200,
+      "cap" : 1000000,
+      "protectedAmount" : 0,
+      "perHour" : 0,
+      "lastSettle" : 1798173328000
+    },
+    "STAMINA" : {
+      "current" : 114,
+      "cap" : 114,
+      "protectedAmount" : 0,
+      "perHour" : 10,
+      "lastSettle" : 1798173328000
+    }
+  }
+}

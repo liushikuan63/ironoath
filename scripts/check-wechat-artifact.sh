@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 职责：微信小游戏构建产物的发布前卡口 —— 横屏方向 + 首包体积预算。
+# 职责：微信小游戏构建产物的发布前卡口 —— 横屏方向 + 首包/整包体积预算。
 # 依赖：node（读 game.json 与量体积）；产物由 CocosCreator 的 wechatgame 构建生成。
 #
 # 为什么必须是脚本而不是人记得检查：微信小游戏以竖屏启动时，游戏会被拉进一个
@@ -119,6 +119,7 @@ if [ "$DEBUG_BUILD" = "false" ] && [ -f "$BUILD_DIR/application.js" ] \
 fi
 
 FIRST_PACKAGE_MAX=$(param PERF_FIRST_PACKAGE_MAX_BYTES)
+TOTAL_PACKAGE_MAX=$(param PERF_TOTAL_PACKAGE_MAX_BYTES)
 # 首包只量「玩家第一次下载就要拿到的那些文件」：subpackages/** 是 wx.loadSubPackage 按需拉的，
 # 算进首包会变成「越分包越红」—— 与 check-package-size.sh 保持同一口径。
 if [ -d "$BUILD_DIR/subpackages" ]; then
@@ -128,7 +129,7 @@ else
   SIZE=$(du -sb "$BUILD_DIR" | cut -f1)
   SUB_SIZE=0
 fi
-TOTAL_SIZE=$((SIZE + SUB_SIZE))
+TOTAL_SIZE=$(du -sb "$BUILD_DIR" | cut -f1)
 mb() {
   node -e 'console.log((Number(process.argv[1]) / 1048576).toFixed(2))' "$1"
 }
@@ -136,9 +137,10 @@ SIZE_MB=$(mb "$SIZE")
 SUB_MB=$(mb "$SUB_SIZE")
 TOTAL_MB=$(mb "$TOTAL_SIZE")
 MAX_MB=$(mb "$FIRST_PACKAGE_MAX")
-echo "[check-wechat-artifact] 本次是 ${DEBUG_BUILD} 构建；首包：${SIZE_MB}MB（预算 ${MAX_MB}MB，来源 global.PERF_FIRST_PACKAGE_MAX_BYTES）｜分包：${SUB_MB}MB｜整包：${TOTAL_MB}MB"
+TOTAL_MAX_MB=$(mb "$TOTAL_PACKAGE_MAX")
+echo "[check-wechat-artifact] 本次是 ${DEBUG_BUILD} 构建；首包：${SIZE_MB}MB（预算 ${MAX_MB}MB，来源 global.PERF_FIRST_PACKAGE_MAX_BYTES）｜分包：${SUB_MB}MB｜整包：${TOTAL_MB}MB（预算 ${TOTAL_MAX_MB}MB，来源 global.PERF_TOTAL_PACKAGE_MAX_BYTES）"
 if [ "$SUB_SIZE" -gt 0 ]; then
-  echo "[check-wechat-artifact] 分包目录存在，不计入首包判定；整包上限微信侧另有约束，本仓库暂无对应全局参数，只打印不判红。"
+  echo "[check-wechat-artifact] 分包目录存在，不计入首包判定；整包由主包与全部分包合计判定。"
 fi
 
 if [ "$SIZE" -gt "$FIRST_PACKAGE_MAX" ]; then
@@ -148,6 +150,17 @@ if [ "$SIZE" -gt "$FIRST_PACKAGE_MAX" ]; then
   else
     echo "[check-wechat-artifact][FAIL] release 首包 ${SIZE_MB}MB 超过 ${MAX_MB}MB。"
     echo "  先看构成：cocos-js/（引擎）与 assets/（图集）各占多少，再决定裁剪引擎模块还是把资源分包。"
+    FAIL=1
+  fi
+fi
+
+if [ "$TOTAL_SIZE" -gt "$TOTAL_PACKAGE_MAX" ]; then
+  if [ "$DEBUG_BUILD" = "true" ]; then
+    echo "[check-wechat-artifact][WARN] debug 包整包 ${TOTAL_MB}MB 超过 ${TOTAL_MAX_MB}MB 预算，不判失败。"
+    echo "  提审请用 release 构建复量。"
+  else
+    echo "[check-wechat-artifact][FAIL] release 整包 ${TOTAL_MB}MB 超过 ${TOTAL_MAX_MB}MB 预算。"
+    echo "  整包预算来自 PERF_TOTAL_PACKAGE_MAX_BYTES，主包与全部分包均计入。"
     FAIL=1
   fi
 fi

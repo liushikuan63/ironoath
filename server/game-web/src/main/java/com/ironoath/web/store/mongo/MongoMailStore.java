@@ -145,25 +145,30 @@ public final class MongoMailStore implements MailStore {
         }
         long modified = mongo.updateFirst(Query.query(Criteria.where("_id").is(mailId)
                         .and(MailDocument.FIELD_PLAYER_ID).is(playerId)
+                        .and(MailDocument.FIELD_MAIL_EXPIRE_AT).gt(nowMillis)
                         .and(MailDocument.FIELD_READ_AT).is(null)),
                 new Update().set(MailDocument.FIELD_READ_AT, nowMillis),
                 MailDocument.COLLECTION).getModifiedCount();
         if (modified == 1L) {
             return true;
         }
-        // 没改动 ≠ 没命中：已读过的那一封再标一次端口承诺返回 true。
-        // 过期判据在这里刻意不查 —— 过期的一封会在下一次读取/清理时消失，
-        // 而"给一封已经不在列表里的邮件标了已读"没有任何下游后果
-        return findById(playerId, mailId).isPresent();
+        // 仅未过期的已读邮件允许幂等重试，原季送达回执在到期清理后仍可能留存。
+        return findById(playerId, mailId)
+                .filter(mail -> mail.readAt() != null && mail.expireAt() > nowMillis)
+                .isPresent();
     }
 
     @Override
     public int purgeExpired(long nowMillis) {
-        // 边界与内存版同一条：expireAt <= now 算过期
+        // 与 MailRecord.durableGrantReceipt 一致，保留原投递时间、已读和领取事实。
+        Criteria battlePass = Criteria.where("mail.kind").is("BATTLE_PASS")
+                .and("mail.sourceRef").regex("^battlePassRecovery:");
+        Criteria goldOverflow = Criteria.where("mail.kind").is("OVERFLOW")
+                .and("_id").regex(MailRecord.GOLD_OVERFLOW_ID)
+                .and("mail.sourceRef").regex(MailRecord.GOLD_OVERFLOW_SOURCE);
         return (int) mongo.remove(Query.query(
                         Criteria.where(MailDocument.FIELD_EXPIRE_AT).lte(nowMillis)
-                                .and("mail.acceptedPlan").is(null).norOperator(new Criteria().andOperator(Criteria.where("mail.kind").is("BATTLE_PASS"),
-                                        Criteria.where("mail.sourceRef").regex("^battlePassRecovery:")))),
+                                .and("mail.acceptedPlan").is(null).norOperator(battlePass, goldOverflow)),
                 MailDocument.COLLECTION).getDeletedCount();
     }
 

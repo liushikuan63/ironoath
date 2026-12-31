@@ -162,6 +162,38 @@ class TargetSearchTest {
     // ---------- 过滤 ----------
 
     @Test
+    @DisplayName("大额战力闭区间的两个端点均可搜索，比例计算不溢出")
+    void largePowersKeepClosedSearchLimits() {
+        long power = Long.MAX_VALUE / 2;
+        var found = searchNearBounds(power, power / 2 + 1, power * 2, band());
+        assertThat(found).extracting(TargetSearch.Scored::powerRatio)
+                .containsExactlyInAnyOrder(FixedPoint.parse("0.5"), FixedPoint.parse("2.0"));
+    }
+
+    @Test
+    @DisplayName("单人搜索与攻击共用整数闭区间，非默认倍率也不能四舍五入放宽")
+    void configuredSoloLimitsRejectFractionalNeighbors() {
+        var limits = new PowerBandGuard.Rules(FixedPoint.parse("0.3751"), FixedPoint.parse("1.5001"), true);
+        // 11 × [0.3751, 1.5001] = [4.1261, 16.5011]，整数目标仅允许 5 到 16。
+        searchNearBounds(11L, 5L, 16L, limits);
+    }
+
+    private static List<TargetSearch.Scored> searchNearBounds(long power, long lower, long upper,
+                                                              PowerBandGuard.Rules limits) {
+        var self = new TargetSearch.Candidate("self", SELF_COORD, power, false, null, NOW, 0L, 0L);
+        List<TargetSearch.Candidate> pool = new ArrayList<>();
+        for (long target : new long[]{lower - 1, lower, upper, upper + 1}) {
+            pool.add(new TargetSearch.Candidate("p" + target, Coord.of(257 + pool.size(), 256),
+                    target, false, null, NOW, 0L, 0L));
+        }
+        var request = new TargetSearch.Request(128, 50, rules().activeCutoff(NOW));
+        var found = TargetSearch.search(self, pool, request, rules(), limits, Rng.of(1L));
+        assertThat(found).extracting(item -> item.candidate().matchPower())
+                .containsExactlyInAnyOrder(lower, upper);
+        return found;
+    }
+
+    @Test
     @DisplayName("护盾、死号、自己、同盟、半径外的候选一律不进结果")
     void poolFiltersExcludeShieldedInactiveSelfAllianceAndFaraway() {
         TargetSearch.Rules rules = rules();

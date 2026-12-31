@@ -1,0 +1,829 @@
+{
+  "task": "#2843 CITY-ART-05 锚点版客户端 A/B",
+  "scope": "同一中期存档和响应逻辑，Chromium 真实 Cocos 点击，本地 HTTP 与 WS 夹具。旧端取 A16 改版前锚点版。",
+  "checkedUtc": "2026-12-24T15:00:28.026+00:00",
+  "parentAtCapture": "ad7f9813f117754a5e13ae5661abeddb83faab9f",
+  "baseline": "41507d1765248621490b82ccafb9ed99d1994541",
+  "candidateBuildParent": "8481d50af9bc096fc57872487b544aacacc5f63d",
+  "candidateCommit": "ad7f9813f117754a5e13ae5661abeddb83faab9f",
+  "archiveReceipt": "tmp/city-art02-multilayout-overlap-20261217/run18-runtime-north-tech-geometry/report.actual.json",
+  "archiveReceiptSha256": "1a0b331510a7c469e721f8a5e3edd0547a51cf139ad5626bfa26edf84fd33fad",
+  "web": {
+    "before": {
+      "root": "D:/tmp/ironoath-release-20261205/tmp/city-art02-multilayout-overlap-20261217/source-worktree-run06/client/build/web-mobile",
+      "count": 340,
+      "sha256": "3a9c4c32d6547c2dfe5a72c54664891c2fd70fab2859deca23e72323fcbc6f3c",
+      "main": "3c7224c5d24cd5aa2cec99dc7c364922bb7950c99d035bf92810e1154abc9aff"
+    },
+    "after": {
+      "root": "client/build/web-mobile",
+      "count": 340,
+      "sha256": "83fb463213fbdbb6120a5b0d757cd392ce8da449573eac41b87dd7386da9bc66",
+      "main": "57aa598dc04ea84ed7f4a396cfd6f4463ac946c78ca77d7c6a64054aad9b1ccd"
+    }
+  },
+  "runtime": {
+    "node": "v20.13.0",
+    "browser": "Playwright Chromium headless",
+    "playwright": "root package lock 1.63.0",
+    "chromium": "153.0.8010.12"
+  },
+  "fixtureSha256": "eb6f87e4dbd5b549bbe5d66356e51d431621f7e2d06d7c5e75aa76fdf45a5bb5",
+  "sourceHashesBeforeAfter": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": [
+      "9eae6df0988ae9de5f9c54709b817229390dfa506f1c6e6f33af079d9343be4e",
+      "2cd4606f8789b0f67c81491c704b0cc5fda40990145da126f573217416f158df"
+    ],
+    "client/assets/scripts/scene/CityPanelView.ts": [
+      "984919fe15684903f7bc2876b8a658fa1e401b6871fc62539318b0d850ef2df6",
+      "18763787c272d1c1ed2b1f2d3f70769c6e3fda140c86aa061db6ee7cfc4ed8c6"
+    ],
+    "client/assets/scripts/scene/GuideView.ts": [
+      "25ace326709274da4efc3b8a0255dbf35226620956dfe5705a2032a3a2289e3f",
+      "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695"
+    ],
+    "client/assets/scripts/scene/GameBootstrap.ts": [
+      "ea5ca8945e0600ee3014ec70c1b1be67e164041ed90d94f99c5793d176bd27f3",
+      "a466c729dbce368ad9cc315b342a0c4af987b9d06ea3f1c879cfe93f521f2b94"
+    ],
+    "client/assets/scripts/game/ui/GuideLayout.ts": [
+      "79d81d1adbcb62636edae398733c09cccce09fc9ffef9179e3e768eae07a28fc",
+      "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd"
+    ],
+    "client/assets/scripts/scene/ArtCatalog.ts": [
+      "b90350aa65b3f277bb99a67a0d9979a8edd402d9f8e9d685b097e0a49dca327c",
+      "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd"
+    ],
+    "client/assets/scripts/game/city/CityPanel.ts": [
+      "30a5c6f27c951707a139c6697b2dd6e7c1401bc6ac8a1ef59946e7e4663ae2e6",
+      "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82"
+    ],
+    "client/assets/scripts/game/art/ArtFamilies.ts": [
+      "7046e4c7bc311557d4f35e507439abe0028ff777536160e963152c81ef73424a",
+      "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+    ]
+  },
+  "sameInputs": [
+    "contract/config",
+    "contract/proto",
+    "client/assets/scripts/net",
+    "server/*/src/main"
+  ],
+  "comparison": "逐一核客户端城建请求顺序、去请求号的请求体、按本次服务时间折算工期的回包、队列、六种余额、建筑实例和选中态。单独比对占用格集合、取消换行、选地提示和到点标题。旧端短屏从地形内部拖动，旧端量出原字号和金圈净距，候选仍执行原版全部门禁。",
+  "perBuild": {
+    "states": 57,
+    "images": 111,
+    "cityClicks": 75,
+    "dismissals": 15,
+    "drags": 12,
+    "writes": 24,
+    "rejected": 9,
+    "http": 411,
+    "fallbackGets": 180,
+    "clock": 12,
+    "rejectedClockControls": 12
+  },
+  "columns": [
+    "scenario",
+    "responseCode",
+    "queueBefore",
+    "queueAfter",
+    "WOOD",
+    "STONE",
+    "IRON",
+    "GRAIN",
+    "GOLD",
+    "STAMINA"
+  ],
+  "byHeight": [
+    {
+      "height": 360,
+      "cityCalls": 42,
+      "observed": {
+        "states": 19,
+        "images": 37,
+        "cityClicks": 25,
+        "dismissals": 5,
+        "drags": 4,
+        "writes": 8,
+        "rejected": 3,
+        "http": 137,
+        "fallbackGets": 60,
+        "clock": 4,
+        "rejectedClockControls": 4
+      },
+      "changes": [
+        [
+          "build",
+          0,
+          0,
+          1,
+          -700,
+          -300,
+          -300,
+          -200,
+          0,
+          0
+        ],
+        [
+          "cancel-build",
+          0,
+          1,
+          0,
+          420,
+          180,
+          180,
+          120,
+          0,
+          0
+        ],
+        [
+          "upgrade",
+          0,
+          0,
+          1,
+          -800,
+          -400,
+          -200,
+          0,
+          0,
+          0
+        ],
+        [
+          "cancel-upgrade",
+          0,
+          1,
+          0,
+          480,
+          240,
+          120,
+          0,
+          0,
+          0
+        ],
+        [
+          "build-rejected",
+          3006,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "upgrade-rejected",
+          3006,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "collect-rejected",
+          3004,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "collect",
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reports": {
+        "before": "d460e99b466cc8ad64f0d861af24d6a17af18a2c9083f2f8a65632aa1ca9708c",
+        "after": "5585e318e4088efab15c141901e60cd3d9b3ab9f36102fcffda41655a7fe2907"
+      },
+      "before": {
+        "cancelBuildAndUpgradePx": [
+          7,
+          9
+        ],
+        "emptyMarksBelow4": 21,
+        "leastClearance": -98.24,
+        "clickedGrid13Clearance": 31.36
+      },
+      "after": {
+        "cancelBuildAndUpgradePx": [
+          15,
+          15
+        ],
+        "emptyMarksBelow4": 0,
+        "leastClearance": 4,
+        "clickedGrid13Clearance": 80.032
+      }
+    },
+    {
+      "height": 540,
+      "cityCalls": 42,
+      "observed": {
+        "states": 19,
+        "images": 37,
+        "cityClicks": 25,
+        "dismissals": 5,
+        "drags": 4,
+        "writes": 8,
+        "rejected": 3,
+        "http": 137,
+        "fallbackGets": 60,
+        "clock": 4,
+        "rejectedClockControls": 4
+      },
+      "changes": [
+        [
+          "build",
+          0,
+          0,
+          1,
+          -700,
+          -300,
+          -300,
+          -200,
+          0,
+          0
+        ],
+        [
+          "cancel-build",
+          0,
+          1,
+          0,
+          420,
+          180,
+          180,
+          120,
+          0,
+          0
+        ],
+        [
+          "upgrade",
+          0,
+          0,
+          1,
+          -800,
+          -400,
+          -200,
+          0,
+          0,
+          0
+        ],
+        [
+          "cancel-upgrade",
+          0,
+          1,
+          0,
+          480,
+          240,
+          120,
+          0,
+          0,
+          0
+        ],
+        [
+          "build-rejected",
+          3006,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "upgrade-rejected",
+          3006,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "collect-rejected",
+          3004,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "collect",
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reports": {
+        "before": "4b825227cd550a503f865156c403dae5797937a329beb83789d758240f9db6f7",
+        "after": "f8e4d4071f5ce97292248bde3671b2b6d10f726bd395a2033be6a1e330e13e05"
+      },
+      "before": {
+        "cancelBuildAndUpgradePx": [
+          12,
+          15
+        ],
+        "emptyMarksBelow4": 12,
+        "leastClearance": -66.88,
+        "clickedGrid13Clearance": 138.32
+      },
+      "after": {
+        "cancelBuildAndUpgradePx": [
+          15,
+          15
+        ],
+        "emptyMarksBelow4": 0,
+        "leastClearance": 4,
+        "clickedGrid13Clearance": 124.384
+      }
+    },
+    {
+      "height": 600,
+      "cityCalls": 42,
+      "observed": {
+        "states": 19,
+        "images": 37,
+        "cityClicks": 25,
+        "dismissals": 5,
+        "drags": 4,
+        "writes": 8,
+        "rejected": 3,
+        "http": 137,
+        "fallbackGets": 60,
+        "clock": 4,
+        "rejectedClockControls": 4
+      },
+      "changes": [
+        [
+          "build",
+          0,
+          0,
+          1,
+          -700,
+          -300,
+          -300,
+          -200,
+          0,
+          0
+        ],
+        [
+          "cancel-build",
+          0,
+          1,
+          0,
+          420,
+          180,
+          180,
+          120,
+          0,
+          0
+        ],
+        [
+          "upgrade",
+          0,
+          0,
+          1,
+          -800,
+          -400,
+          -200,
+          0,
+          0,
+          0
+        ],
+        [
+          "cancel-upgrade",
+          0,
+          1,
+          0,
+          480,
+          240,
+          120,
+          0,
+          0,
+          0
+        ],
+        [
+          "build-rejected",
+          3006,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "upgrade-rejected",
+          3006,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "collect-rejected",
+          3004,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "collect",
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "reports": {
+        "before": "0bd22f570ad0670ad03dfe9955771fd53836eff4d746eaaeb42ae79fd51ad817",
+        "after": "a0702addb4b4d63ef403da0aff33b8781beee63104ce0e6b454be8adb13b2a21"
+      },
+      "before": {
+        "cancelBuildAndUpgradePx": [
+          12,
+          15
+        ],
+        "emptyMarksBelow4": 12,
+        "leastClearance": -66.88,
+        "clickedGrid13Clearance": 138.32
+      },
+      "after": {
+        "cancelBuildAndUpgradePx": [
+          15,
+          15
+        ],
+        "emptyMarksBelow4": 0,
+        "leastClearance": 4,
+        "clickedGrid13Clearance": 124.384
+      }
+    }
+  ],
+  "rejectedControls": {
+    "plusOneWoodAfterRefund": 3,
+    "plusOneQueueUsed": 3
+  },
+  "historicalInputFailures": [
+    {
+      "root": "economy-pre-a16-01",
+      "height": 360,
+      "dragFrom": {
+        "x": 40,
+        "y": 194.4
+      },
+      "stageTargets": [],
+      "unexpectedApiPaths": [
+        "/tech/list"
+      ],
+      "cityWrites": 0
+    },
+    {
+      "root": "economy-pre-a16-02",
+      "height": 540,
+      "dragFrom": {
+        "x": 730,
+        "y": 227
+      },
+      "stageTargets": [
+        "Grid-4"
+      ],
+      "unexpectedApiPaths": [],
+      "cityWrites": 0
+    }
+  ],
+  "verified": "三档 57 对状态、24 对写请求和结果一致。取消选地与取消弹窗均零提交，撤销进行中建造和升级分别退款。",
+  "limits": [
+    "旧版已采用场景锚点，历史网格版包缺档",
+    "收割成功对应兵营升级完成，模拟回包 output 为空",
+    "未重复执行 #2749 原封样",
+    "未接入生产、玩家库或微信原生",
+    "未做真机验证"
+  ],
+  "images": {
+    "before-build-after-drag.png": {
+      "path": "economy-pre-a16-03/actions/360/build-after-drag.png",
+      "sha256": "fcf8d65e7a8c25d842e665a86e511c530a5269a84b95b8dd1173baa03f40a956"
+    },
+    "before-cancel-build.png": {
+      "path": "economy-pre-a16-03/actions/360/cancel-build.png",
+      "sha256": "baf8583791afbea13e8fe07e473d1e925b0def46f179ece984c96948fbf2d5d4"
+    },
+    "before-cancel-upgrade.png": {
+      "path": "economy-pre-a16-03/actions/360/cancel-upgrade.png",
+      "sha256": "48471d0aacae2d56d31762c0c262dc706940e6e32bc9ad2295616d59348f092b"
+    },
+    "after-build-after-drag.png": {
+      "path": "farm-2841-suites-01/actions/360/build-after-drag.png",
+      "sha256": "1f6fac84c3f013b38098c700c9ba6b85919ee0c5dc76a4d7807dc853d9cb3540"
+    },
+    "after-cancel-build.png": {
+      "path": "farm-2841-suites-01/actions/360/cancel-build.png",
+      "sha256": "1957427f41a9dfade766e16070b1053c52374d4d9a7104230a7bffa9b90c26ec"
+    },
+    "after-cancel-upgrade.png": {
+      "path": "farm-2841-suites-01/actions/360/cancel-upgrade.png",
+      "sha256": "353e972cdc7bd59796189ff36db01f20d3c05ada0eceb25d94069daaf078b01e"
+    }
+  },
+  "localEvidenceRoot": "D:/tmp/iron-oath-run-20261224",
+  "localEvidenceSha256": {
+    "economy-pre-a16-01/actions/360/city-art-05-report.actual.json": "6f1870dca49b13d770396d831b5015c30e13651ff1ae865e0e6152b2f78d1e0d",
+    "economy-pre-a16-01/actions/360/failure.png": "8ef8000646a003ac28d4f8092f1341d444ba7484f09e24824814aec48aec8aef",
+    "economy-pre-a16-01/compare.py": "3cda11235e70ab5a94621c37d7e228f072d1cdfbf5ae930fbe4cd1efa27c84c9",
+    "economy-pre-a16-01/pre-a16.mjs": "798459f3bed7a80bda0260b81b58507809550c9bf55c7f965b95ab68a8ccbe9a",
+    "economy-pre-a16-01/result.json": "f5f67638eb895d71f75e3ef7944d059efe8a8c49f7f000c593e6e6aa84221e56",
+    "economy-pre-a16-02/actions/540/city-art-05-report.actual.json": "f6a1a817c02b829b823bf7c850556f590149e8aad1406ecef227384895f1284d",
+    "economy-pre-a16-02/actions/540/failure.png": "7ea0331c80f948b937b1b521553b596e3f7f5a620903510e8336d84145dd8576",
+    "economy-pre-a16-02/compare.py": "d4f6cc1f4ca614101b041b7a412ad70cc6a84730b461caf7f4629bd5cdc1a5a4",
+    "economy-pre-a16-02/pre-a16.mjs": "6ac0f086daa7e7c07827833e31796b60a89fdf694b74db6d7cf8404c27d325f5",
+    "economy-pre-a16-02/result.json": "2fd3f2a83ba06764eedfad879b3db845692b291c48ceb6ebd9508a2e4f84d06f",
+    "economy-pre-a16-03/actions/360/00-offline-report-01-before-dismiss.png": "a7f3bff04a7c8485c05305e2281f878cb1116e0d049f5bfd5a88ad36dbf0cfcb",
+    "economy-pre-a16-03/actions/360/00-offline-report-01-dismissed.png": "af52e3a1227b5342d1ac7f155bc58ab8187ce39ad4d8642c5f8be592bad77dcf",
+    "economy-pre-a16-03/actions/360/00-offline-report-02-before-dismiss.png": "b40c93077de20ed85bee80955df4cebc51944abb05ba05f08707f4db6bb4d6f8",
+    "economy-pre-a16-03/actions/360/00-offline-report-02-dismissed.png": "504015779ab102b060b34c18c48ab2d4c5bab65afb0dd49b74646e6edbfaa0e3",
+    "economy-pre-a16-03/actions/360/00-offline-report-03-before-dismiss.png": "30dfedf7bfba81eb989411c56ac9873088afea4929467361aaf67fab1aa280d9",
+    "economy-pre-a16-03/actions/360/00-offline-report-03-dismissed.png": "504015779ab102b060b34c18c48ab2d4c5bab65afb0dd49b74646e6edbfaa0e3",
+    "economy-pre-a16-03/actions/360/00-offline-report-04-before-dismiss.png": "7f7bb33790061efb064ee6dc4ff7c23df8dc4967d766f98d048a5fcb9eb9c6b0",
+    "economy-pre-a16-03/actions/360/00-offline-report-04-dismissed.png": "0b91f41b37f1c4785242c520ff43275c594cb83913cb0ca6724a0ae5d3e90d20",
+    "economy-pre-a16-03/actions/360/00-offline-report-05-before-dismiss.png": "7f7bb33790061efb064ee6dc4ff7c23df8dc4967d766f98d048a5fcb9eb9c6b0",
+    "economy-pre-a16-03/actions/360/00-offline-report-05-dismissed.png": "0b91f41b37f1c4785242c520ff43275c594cb83913cb0ca6724a0ae5d3e90d20",
+    "economy-pre-a16-03/actions/360/barracks-selected.png": "a3516f550941c288e848eabca4b3f1d3ddeefc475a904cb18f985e0dcd4295a6",
+    "economy-pre-a16-03/actions/360/build-after-drag.png": "fcf8d65e7a8c25d842e665a86e511c530a5269a84b95b8dd1173baa03f40a956",
+    "economy-pre-a16-03/actions/360/build-rejected-after-drag.png": "5bb0f5d27e921abe2ef670f185faaf542d3ec5ed9bd71da032f894d72712a859",
+    "economy-pre-a16-03/actions/360/build-rejected.png": "a38e4a92ec9b62c5539202c163df6db288ccd9bbe58c2c269be20ecca034b9a9",
+    "economy-pre-a16-03/actions/360/build.png": "22697cf99661c9ce9528aff4625dcda7884adcca159c6d11299dcc1445ffd39e",
+    "economy-pre-a16-03/actions/360/cancel-build.png": "baf8583791afbea13e8fe07e473d1e925b0def46f179ece984c96948fbf2d5d4",
+    "economy-pre-a16-03/actions/360/cancel-upgrade.png": "48471d0aacae2d56d31762c0c262dc706940e6e32bc9ad2295616d59348f092b",
+    "economy-pre-a16-03/actions/360/city-art-05-report.actual.json": "d460e99b466cc8ad64f0d861af24d6a17af18a2c9083f2f8a65632aa1ca9708c",
+    "economy-pre-a16-03/actions/360/clock-barracks-first.png": "5533581ab4688bd606239b8610277550a84277edb5ef7aca0ccfb681dbb5fda6",
+    "economy-pre-a16-03/actions/360/clock-barracks-second.png": "f637563a15b08addf82117b3481f9ee408ce91960ce0f263ca56949f73a89390",
+    "economy-pre-a16-03/actions/360/clock-stable-first.png": "29790dfd9b9a321f438974e35704015a23d4754825aba72fc6140a096771630e",
+    "economy-pre-a16-03/actions/360/clock-stable-second.png": "40504913113c2fc6cb59780177bdeb05b4d6c68e118ca6f8eafe16a19eab11d3",
+    "economy-pre-a16-03/actions/360/collect-rejected-selected.png": "9d0ffd51ef53f62d74b2ef2a262776e515bc0eb657b652cdd65d9fbe82ba8542",
+    "economy-pre-a16-03/actions/360/collect-rejected.png": "cc5f957fa916e9365d3946497dad768ea5bafb4e91aaf32c4892e5773b1e9b61",
+    "economy-pre-a16-03/actions/360/collect-selected.png": "9d0ffd51ef53f62d74b2ef2a262776e515bc0eb657b652cdd65d9fbe82ba8542",
+    "economy-pre-a16-03/actions/360/collect.png": "b56840a39e8641aca86ff42373b72b1348b5259c870e9cf5e4fb9f811609d0c2",
+    "economy-pre-a16-03/actions/360/exit-build.png": "af52e3a1227b5342d1ac7f155bc58ab8187ce39ad4d8642c5f8be592bad77dcf",
+    "economy-pre-a16-03/actions/360/exit-picker-after-drag.png": "fcf8d65e7a8c25d842e665a86e511c530a5269a84b95b8dd1173baa03f40a956",
+    "economy-pre-a16-03/actions/360/exit-picker.png": "af52e3a1227b5342d1ac7f155bc58ab8187ce39ad4d8642c5f8be592bad77dcf",
+    "economy-pre-a16-03/actions/360/initial.png": "af52e3a1227b5342d1ac7f155bc58ab8187ce39ad4d8642c5f8be592bad77dcf",
+    "economy-pre-a16-03/actions/360/picker.png": "d1365f0a774679535565a8b1a29c2c53854891aef8419b80551edcda78afc1bc",
+    "economy-pre-a16-03/actions/360/reselect-after-drag.png": "48765697878eb5e0f53883f2adafbb1a03333b79cd7eaadb4731e110278860a8",
+    "economy-pre-a16-03/actions/360/select-plot.png": "fcf8d65e7a8c25d842e665a86e511c530a5269a84b95b8dd1173baa03f40a956",
+    "economy-pre-a16-03/actions/360/stable-selected.png": "4e005e58e63a324f88a492b1b1ac87cfa6f4ce4cccc35fc020abc7037725864b",
+    "economy-pre-a16-03/actions/360/stable-slot-reopened.png": "03f44f577b28a8c299398a5a1ce0be0eb33ddb0c382312daf3df3df2264dd369",
+    "economy-pre-a16-03/actions/360/upgrade-rejected-selected.png": "1e3dda23ee3932f9b909cc269a84047a44b6c22ff48b12bcfcd1cce1c6bf1be0",
+    "economy-pre-a16-03/actions/360/upgrade-rejected.png": "78f622839e9d2ff099c01410457e90a932504107bc62997d97e422b0865d7339",
+    "economy-pre-a16-03/actions/360/upgrade.png": "d817780e7146de3ae302ece5e22161608a49cea8bc24bb9f9235bca1ff6a0287",
+    "economy-pre-a16-03/actions/540/00-offline-report-01-before-dismiss.png": "e6af491e4976cc7511ef0b3bbec3c540f2b0e093230699686cf9fe28c9767d55",
+    "economy-pre-a16-03/actions/540/00-offline-report-01-dismissed.png": "4dde14ac00347c15d0125dc24be384b6a04b90b02b147204294cd357701722e5",
+    "economy-pre-a16-03/actions/540/00-offline-report-02-before-dismiss.png": "85c66a0a60840fdd0db75765c0d5276bc46f4c0acda58bddbf3a425e420bca00",
+    "economy-pre-a16-03/actions/540/00-offline-report-02-dismissed.png": "928fc44b264f41048f20d1a7e3270aa56619891a4febb824636e8f499532db6e",
+    "economy-pre-a16-03/actions/540/00-offline-report-03-before-dismiss.png": "fa649591061d9bcd25d719bfd3b0c0744c6381bc9d091305ef57b7c9930bd01d",
+    "economy-pre-a16-03/actions/540/00-offline-report-03-dismissed.png": "111ab949f1f54525ed3bbc07f9362c8fc3bd33a2b9ecf0cec0c28caff6951f33",
+    "economy-pre-a16-03/actions/540/00-offline-report-04-before-dismiss.png": "0fb37787119a74a01c45d2919332a973ab6db6db437148c9fdf7729fdb95b4d6",
+    "economy-pre-a16-03/actions/540/00-offline-report-04-dismissed.png": "9ef2f9159ba43d4473370cacb9c71ffacf2c203af3ecaf892d50fc0303c6adb6",
+    "economy-pre-a16-03/actions/540/00-offline-report-05-before-dismiss.png": "f701b770c37b241f4daa4e378d553a02d69a7a4f48ed540c91dcc0f4f89bc5ab",
+    "economy-pre-a16-03/actions/540/00-offline-report-05-dismissed.png": "9ef2f9159ba43d4473370cacb9c71ffacf2c203af3ecaf892d50fc0303c6adb6",
+    "economy-pre-a16-03/actions/540/barracks-selected.png": "e1b848fe6e9bc8b5d96fa9d01f34bf86a5c0c2553ad47d0b5d039fd42d3b5f26",
+    "economy-pre-a16-03/actions/540/build-after-drag.png": "e67dd3b3fdcc67bbdd998d340110db6c8de9c6bcfd0f476a93df413fb19c3f8b",
+    "economy-pre-a16-03/actions/540/build-rejected-after-drag.png": "3828568584f363e05aceb83da8851a44019b2fca1aabc4d74d21edf5f09d1cc3",
+    "economy-pre-a16-03/actions/540/build-rejected.png": "914c5c413785f8296cae530d0c6bd0705992d2860cab11529ecaba250dfdff65",
+    "economy-pre-a16-03/actions/540/build.png": "b2df8868f605e98ea89bb46024706bcf5a5c0f3ad03dff00dfdaf2406772d742",
+    "economy-pre-a16-03/actions/540/cancel-build.png": "3014a085e22b19f67da73559308d5a52c8068df96561a26278932742e85c5d4b",
+    "economy-pre-a16-03/actions/540/cancel-upgrade.png": "92e0771f8d9da6d6d835cbea1b62f8ec0c28f7f56ee8d07d2775d721dd6c1e4d",
+    "economy-pre-a16-03/actions/540/city-art-05-report.actual.json": "4b825227cd550a503f865156c403dae5797937a329beb83789d758240f9db6f7",
+    "economy-pre-a16-03/actions/540/clock-barracks-first.png": "0687f92c9db43dc97c6c4e17bb27954159a46dbcac0642b7fcbc65170719d43a",
+    "economy-pre-a16-03/actions/540/clock-barracks-second.png": "5e29a1a1053ff08ea3b397525099c34e2357f530aa065250f7ea5430632646e5",
+    "economy-pre-a16-03/actions/540/clock-stable-first.png": "3d86a8b3216f25d4d66bcfd40b3c8a1d9fdd4a0626873bf7bc785498fd076d97",
+    "economy-pre-a16-03/actions/540/clock-stable-second.png": "31fec9279407311bb51ee1acff85a4ad8bbcb87b0066fb19662c1b196086ecc9",
+    "economy-pre-a16-03/actions/540/collect-rejected-selected.png": "fed0d19bc662c33a18b4e555c972590a27587f544e2b165a6750eba2c3120def",
+    "economy-pre-a16-03/actions/540/collect-rejected.png": "c7690a6d2cc304b53663943a4376f46c8609128c13dd4a0e7e0b076092432a0a",
+    "economy-pre-a16-03/actions/540/collect-selected.png": "fed0d19bc662c33a18b4e555c972590a27587f544e2b165a6750eba2c3120def",
+    "economy-pre-a16-03/actions/540/collect.png": "2b4fbb64f2905f7f3a52734dde3c326efd85cf57e2514684abae396e6bf47e4a",
+    "economy-pre-a16-03/actions/540/exit-build.png": "4dde14ac00347c15d0125dc24be384b6a04b90b02b147204294cd357701722e5",
+    "economy-pre-a16-03/actions/540/exit-picker-after-drag.png": "e67dd3b3fdcc67bbdd998d340110db6c8de9c6bcfd0f476a93df413fb19c3f8b",
+    "economy-pre-a16-03/actions/540/exit-picker.png": "1ea699048a3c3d90a1895949b2d66fb017e11574b4ced60b7ae8b95715442c5d",
+    "economy-pre-a16-03/actions/540/initial.png": "4dde14ac00347c15d0125dc24be384b6a04b90b02b147204294cd357701722e5",
+    "economy-pre-a16-03/actions/540/picker.png": "fe6b59619d03154194bbc40450386afe6e3ce298ed6bb4b9e9d88960d707afe1",
+    "economy-pre-a16-03/actions/540/reselect-after-drag.png": "00574360e76be87e6191092e64dda6a7f3dc02955476795a02ce31e9974b864f",
+    "economy-pre-a16-03/actions/540/select-plot.png": "f2a172f6f21ed56e494828c2b619186510f25380bb996a871b11fa32523b1069",
+    "economy-pre-a16-03/actions/540/stable-selected.png": "aa76d77ce0b2f9f6dc16dc0942e1ae0015d43823f4e7ca9bda45db64052c40af",
+    "economy-pre-a16-03/actions/540/stable-slot-reopened.png": "8c67b95147694e804cf45a4f1024c9a428e7e7045b50496689937bde74c5f91d",
+    "economy-pre-a16-03/actions/540/upgrade-rejected-selected.png": "46ea27f85889989c810b8bc20f9f8e691a5735a79f9f614775cf0dacfeed76f5",
+    "economy-pre-a16-03/actions/540/upgrade-rejected.png": "dcb7c5062bc04660c1d914ab4f565cba51b34d087f3f9e5cae82eae4e68ad79d",
+    "economy-pre-a16-03/actions/540/upgrade.png": "68899e3c72a7116578bc61f21696899ceea807189a972accd5dee66a476abf4e",
+    "economy-pre-a16-03/actions/600/00-offline-report-01-before-dismiss.png": "b12ed30824ca5ae964769fb0bcb54f3c232b23c218747bee155eb2300dea61ac",
+    "economy-pre-a16-03/actions/600/00-offline-report-01-dismissed.png": "1532d1448b12ec35fa3eeaeb8a33cbd341741e23caf86e0aec278447a5ac2853",
+    "economy-pre-a16-03/actions/600/00-offline-report-02-before-dismiss.png": "73f808689e52d65d99b928afda46a4d1b349d31acb476de14d7f6cd64118c47c",
+    "economy-pre-a16-03/actions/600/00-offline-report-02-dismissed.png": "3faadad91aa2f315682305d239a2f4b7440356b37dfe751205c3c7b31982fee3",
+    "economy-pre-a16-03/actions/600/00-offline-report-03-before-dismiss.png": "73f808689e52d65d99b928afda46a4d1b349d31acb476de14d7f6cd64118c47c",
+    "economy-pre-a16-03/actions/600/00-offline-report-03-dismissed.png": "b3e117f42c056a2b1255ccb6844a37e8efa3094809beff76a3abdc7ce94ae5d4",
+    "economy-pre-a16-03/actions/600/00-offline-report-04-before-dismiss.png": "cad323d3e0eb7f6250b8ee340f7c7e7f8787f1751ee1e13b541a5469cea5dd9e",
+    "economy-pre-a16-03/actions/600/00-offline-report-04-dismissed.png": "4d0992fe531aba75cd9dddf0ea9ad90fd5ccf0fdc4e2a09aa896ed28d896e7f4",
+    "economy-pre-a16-03/actions/600/00-offline-report-05-before-dismiss.png": "cad323d3e0eb7f6250b8ee340f7c7e7f8787f1751ee1e13b541a5469cea5dd9e",
+    "economy-pre-a16-03/actions/600/00-offline-report-05-dismissed.png": "4d0992fe531aba75cd9dddf0ea9ad90fd5ccf0fdc4e2a09aa896ed28d896e7f4",
+    "economy-pre-a16-03/actions/600/barracks-selected.png": "53efec5174ffb9065354e97033e12098d0132e63e9b3f842fecc6aee60fbb412",
+    "economy-pre-a16-03/actions/600/build-after-drag.png": "4b166b22f6ecce88ea035ad2bf501e0380dcfbd77bba20a82de620513208c8cc",
+    "economy-pre-a16-03/actions/600/build-rejected-after-drag.png": "17c5c498c7725ece069d4021b207a7a9cad827c5405a50853691089b7dc3021c",
+    "economy-pre-a16-03/actions/600/build-rejected.png": "f6a9a0da271209477fb01aa00ad579b291ea461f810e58324c1ea4731acdcea2",
+    "economy-pre-a16-03/actions/600/build.png": "9df1b5b96aa42d74903af68069fd7c30e2a0e87e43b9592638e096c67e4eaef9",
+    "economy-pre-a16-03/actions/600/cancel-build.png": "cd087581ac986b9df44b5d6dfbac37c3951c71a729c0c879e978de5d7ddd5cde",
+    "economy-pre-a16-03/actions/600/cancel-upgrade.png": "294bf3df33795e99b0b5ce5effb8b5cb2e1232d4cf76d1b39524eae4382c2267",
+    "economy-pre-a16-03/actions/600/city-art-05-report.actual.json": "0bd22f570ad0670ad03dfe9955771fd53836eff4d746eaaeb42ae79fd51ad817",
+    "economy-pre-a16-03/actions/600/clock-barracks-first.png": "e0b6d877a33942d189b3708af8319376362e6612e774b8cedb18358b0924e821",
+    "economy-pre-a16-03/actions/600/clock-barracks-second.png": "ee768f4e987873c45e62ecd2bac9ab5e66e606fb0b24e8d9f809812551228c2a",
+    "economy-pre-a16-03/actions/600/clock-stable-first.png": "a70f4af865c8183f4291e2e38832bc815a31ef8111e7158a6a3a72573307407c",
+    "economy-pre-a16-03/actions/600/clock-stable-second.png": "fc31af75fa852f4dbcac8201f056a80c337de17a17cb99cd572a70a786a8c3fd",
+    "economy-pre-a16-03/actions/600/collect-rejected-selected.png": "f6ee87c785c0f138d5cfa332b7b00f35e07fa28074756eedfd7d77b77f2b83cd",
+    "economy-pre-a16-03/actions/600/collect-rejected.png": "55156765787479eefeebfcfe100314799de33a004c0fc015574be346ffece71c",
+    "economy-pre-a16-03/actions/600/collect-selected.png": "f6ee87c785c0f138d5cfa332b7b00f35e07fa28074756eedfd7d77b77f2b83cd",
+    "economy-pre-a16-03/actions/600/collect.png": "c29f7943888f0531d621e7e3993b5111593af5244a23302ce7093c0a7e0b056e",
+    "economy-pre-a16-03/actions/600/exit-build.png": "1532d1448b12ec35fa3eeaeb8a33cbd341741e23caf86e0aec278447a5ac2853",
+    "economy-pre-a16-03/actions/600/exit-picker-after-drag.png": "4b166b22f6ecce88ea035ad2bf501e0380dcfbd77bba20a82de620513208c8cc",
+    "economy-pre-a16-03/actions/600/exit-picker.png": "229c15cadc144adddb923a5e28dd12a58c356b40ea91317e9a7c34d24109462b",
+    "economy-pre-a16-03/actions/600/initial.png": "1532d1448b12ec35fa3eeaeb8a33cbd341741e23caf86e0aec278447a5ac2853",
+    "economy-pre-a16-03/actions/600/picker.png": "2b509a79ec6a3be7b9e3d03b8d8c047082d41084bc8d1f42bbee57202ec53956",
+    "economy-pre-a16-03/actions/600/reselect-after-drag.png": "fede8de62491138b871bf867676047916fe03149f289dc0ab97ca9d88445c973",
+    "economy-pre-a16-03/actions/600/select-plot.png": "6194ef56d3dc0ec934f907b0c0b02bec799de306f961cc95988c5699735363e3",
+    "economy-pre-a16-03/actions/600/stable-selected.png": "ba1fc64f97305472f92a89844c27c42a8feef5f2c8113b0428e1f45df88d8ce5",
+    "economy-pre-a16-03/actions/600/stable-slot-reopened.png": "ffc36363d4aeedd70896580edb4e1098e7ef193e91d58713f9e8e77e89e754f3",
+    "economy-pre-a16-03/actions/600/upgrade-rejected-selected.png": "7d3c7bc069d08c14389210cd6f694cb615a1e41895364292b03b2d9a0ddb4154",
+    "economy-pre-a16-03/actions/600/upgrade-rejected.png": "26e6fbdabe26a817dd11d1e6c7364afbba4af2ba00f98cab01967795fd8986de",
+    "economy-pre-a16-03/actions/600/upgrade.png": "750071a89c38b202ad9781b841b10c78ed424f2522c565150172572cd89363ef",
+    "economy-pre-a16-03/audit-legacy.mjs": "265459018ebdc89c3808c7c93e8c072de124022fbebdf41a22f1e6f30b450327",
+    "economy-pre-a16-03/audit.py": "820339e8a4afb957cf1072c907185e9b654f186f6ff7687ff7b0169752543cd4",
+    "economy-pre-a16-03/compare.py": "99089df6a176c470977980c73ca765ec0730207850661f256cb58ec791c96722",
+    "economy-pre-a16-03/observe-clock.mjs": "adb50d7321ba6925d6b147aa256b1f02c5478e08033a757dd4d3ab245b9f10d6",
+    "economy-pre-a16-03/pinned.json": "c01666cf1f8e45cbfbb9952ee3ee94ed26ee801b0fc79f3a2d29b5a5bfe7dc9e",
+    "economy-pre-a16-03/pre-a16.mjs": "c361f87351f7e91141706414894d49ded5917866d59cb92c36fce60ccb05b714",
+    "economy-pre-a16-03/result.json": "699ec82c0700ed4ad40841e7a5bbbbe84ca847c23d6349ee7dd1841e804f231b",
+    "economy-pre-a16-03/verify.py": "be8352f90406d07a68491b0c024c76435ae47970a8777d7c33fedaa115bac339",
+    "farm-2841-suites-01/actions/360/00-offline-report-01-before-dismiss.png": "c28fa0ee496cf5c964d5dd043c311e947a8815ca63f19fcc68247cae81db12f6",
+    "farm-2841-suites-01/actions/360/00-offline-report-01-dismissed.png": "c270b2759777e4657aa13261e2478a35c7fc43c877628e584def9d57d9b12875",
+    "farm-2841-suites-01/actions/360/00-offline-report-02-before-dismiss.png": "62fd04cf20603a4b3d8c98fdb23be231f5240c032ffa73dd408b094379a9a5f9",
+    "farm-2841-suites-01/actions/360/00-offline-report-02-dismissed.png": "dca840973c460e13789767700e51642ff0525c49259826c56d0460fabe7d0f5b",
+    "farm-2841-suites-01/actions/360/00-offline-report-03-before-dismiss.png": "48c96843409d8c3f67537ddd70a5fc8ee0a253e001f7ccfd5b13739a17b148ba",
+    "farm-2841-suites-01/actions/360/00-offline-report-03-dismissed.png": "5cdf343949490e083eab59d6a466c18c4986def868e6622c0dfdcfd9f2d37c3b",
+    "farm-2841-suites-01/actions/360/00-offline-report-04-before-dismiss.png": "14da7e3c6636131c50df8579597b758fb0f44771a068505df591f6eafdcf3c65",
+    "farm-2841-suites-01/actions/360/00-offline-report-04-dismissed.png": "4a5f6f76abfa3c48c4ea998f3e00ff55d75a84c596e4e81afac9bedac5ed6290",
+    "farm-2841-suites-01/actions/360/00-offline-report-05-before-dismiss.png": "ac79957f86766287696ea0607c141bc6c9875aed052b891d63a173e8c326c770",
+    "farm-2841-suites-01/actions/360/00-offline-report-05-dismissed.png": "cec9ff0861b4bd0fcbca46dc197ecbaf7b46b69e302d12705088015975b7e492",
+    "farm-2841-suites-01/actions/360/barracks-selected.png": "275027ab8d9e3dce02f8d4283ddf6431d10cce040185eead08642d97c07428f2",
+    "farm-2841-suites-01/actions/360/build-after-drag.png": "1f6fac84c3f013b38098c700c9ba6b85919ee0c5dc76a4d7807dc853d9cb3540",
+    "farm-2841-suites-01/actions/360/build-rejected-after-drag.png": "944e2285f49c794663719c506e43da303eb62f3773a730f6c85389a4d6e6b210",
+    "farm-2841-suites-01/actions/360/build-rejected.png": "3ef0658e058fb3e9dcbf04893ca95555fe31f0a1d114fbcd1cf45fcc42326b0a",
+    "farm-2841-suites-01/actions/360/build.png": "8a8c1567723baa0e67e62b8facec569eaeeea69ca64fbecaa50d4f06ddfd0778",
+    "farm-2841-suites-01/actions/360/cancel-build.png": "1957427f41a9dfade766e16070b1053c52374d4d9a7104230a7bffa9b90c26ec",
+    "farm-2841-suites-01/actions/360/cancel-upgrade.png": "353e972cdc7bd59796189ff36db01f20d3c05ada0eceb25d94069daaf078b01e",
+    "farm-2841-suites-01/actions/360/city-art-05-report.actual.json": "5585e318e4088efab15c141901e60cd3d9b3ab9f36102fcffda41655a7fe2907",
+    "farm-2841-suites-01/actions/360/clock-barracks-first.png": "ba7ee07a536a385e675850e979a21f7284d944f8040f0e22e38e3cb1555d094d",
+    "farm-2841-suites-01/actions/360/clock-barracks-second.png": "b0f9d93cef31831528fda6229fbee1c1a3972cdc8bd6c2633dad070b6b008388",
+    "farm-2841-suites-01/actions/360/clock-stable-first.png": "7c17191bd1c4c48240a42aa45b0bf75f270c415acf669ef930bf7a1559aa2f54",
+    "farm-2841-suites-01/actions/360/clock-stable-second.png": "52aa7486d23d2f1da47978dfc424f610860c27dc22ff6ea2954c5a8a044afd8f",
+    "farm-2841-suites-01/actions/360/collect-rejected-selected.png": "c66ac84ba0bc245397ca7586df85279c9d6f5a488567d2bdf40af5ab922ec2c3",
+    "farm-2841-suites-01/actions/360/collect-rejected.png": "7142e11f0601905d59bda1336ab96ced15b1e6d54015927f87e4aaec73976776",
+    "farm-2841-suites-01/actions/360/collect-selected.png": "93b133660b6eb13a8678c952e2daa782a4e76f6456545e81c4a97c0d20288170",
+    "farm-2841-suites-01/actions/360/collect.png": "1adf3e25227bc1b093a7f6fc62a1158fbeaf705bca38eb3bdd2272e3bbae4731",
+    "farm-2841-suites-01/actions/360/exit-build.png": "c270b2759777e4657aa13261e2478a35c7fc43c877628e584def9d57d9b12875",
+    "farm-2841-suites-01/actions/360/exit-picker-after-drag.png": "1f6fac84c3f013b38098c700c9ba6b85919ee0c5dc76a4d7807dc853d9cb3540",
+    "farm-2841-suites-01/actions/360/exit-picker.png": "c270b2759777e4657aa13261e2478a35c7fc43c877628e584def9d57d9b12875",
+    "farm-2841-suites-01/actions/360/initial.png": "c270b2759777e4657aa13261e2478a35c7fc43c877628e584def9d57d9b12875",
+    "farm-2841-suites-01/actions/360/picker.png": "1d50347cc5bd1cd7d7070c2daad2fc859df2087552cb87891a1048603ec52bb2",
+    "farm-2841-suites-01/actions/360/reselect-after-drag.png": "148bd1ff819182fe5729283775378d1d7679e64cd6c2a7b6139273ebeada258a",
+    "farm-2841-suites-01/actions/360/select-plot.png": "9cd4504c89c5183755431b54ba1687790da85a5b913364a634159d09758ecd6b",
+    "farm-2841-suites-01/actions/360/stable-selected.png": "197ba6964cfc149ba456a76ff320b443a31c06f6febe54147b52b8104c374201",
+    "farm-2841-suites-01/actions/360/stable-slot-reopened.png": "f282db45b7ae44a50fe7b9cc2a1e06e916a676ff1e53b1d515a89346f1e9db47",
+    "farm-2841-suites-01/actions/360/upgrade-rejected-selected.png": "d7df0e6cb8fc3cfcac12ab3148ad1ecbcada2be68c291c096e276288ee6b0223",
+    "farm-2841-suites-01/actions/360/upgrade-rejected.png": "2f7a1fc8a87c0aa6f6cc6defcdcbe8230d8ac59be2c947b110c2d601ce27b76d",
+    "farm-2841-suites-01/actions/360/upgrade.png": "d6eac84e4a14f9ad069e0a2c3796927fbe51cdfd30bf524d74fa78710767d71d",
+    "farm-2841-suites-01/actions/540/00-offline-report-01-before-dismiss.png": "6e137eabd389ca49e54cc36e749a96611ff52c8b44d5fcc41dfdbb96426b125f",
+    "farm-2841-suites-01/actions/540/00-offline-report-01-dismissed.png": "504456a45e3e902feea6e3332ae2c63080dbf73393d152a8829011275107e3ce",
+    "farm-2841-suites-01/actions/540/00-offline-report-02-before-dismiss.png": "12ce95cf7299982bfd56862e55a13cd27366f14e41464c1851ed8c4af917f25f",
+    "farm-2841-suites-01/actions/540/00-offline-report-02-dismissed.png": "d2a03431cb4c24caf4d9192044603b42fd1109bc75c29e585c6a1ec0eeb70ae8",
+    "farm-2841-suites-01/actions/540/00-offline-report-03-before-dismiss.png": "ac1535d67ae926f99a76b4615e4e2ccde848b1ba98123fb7eaba8180f0452980",
+    "farm-2841-suites-01/actions/540/00-offline-report-03-dismissed.png": "d2a03431cb4c24caf4d9192044603b42fd1109bc75c29e585c6a1ec0eeb70ae8",
+    "farm-2841-suites-01/actions/540/00-offline-report-04-before-dismiss.png": "53c95d992a33399db1789d50e95beb086aece290ec71ff639b8faae9c11febc8",
+    "farm-2841-suites-01/actions/540/00-offline-report-04-dismissed.png": "856b7df74b13c9bf77db661f38a4209ae3945c3c581d1d35a4d5da5c00890bf5",
+    "farm-2841-suites-01/actions/540/00-offline-report-05-before-dismiss.png": "53c95d992a33399db1789d50e95beb086aece290ec71ff639b8faae9c11febc8",
+    "farm-2841-suites-01/actions/540/00-offline-report-05-dismissed.png": "8f37c77c3e551dd3866722952b9ad81b830d8cc0588515f347b51964aecdbd7a",
+    "farm-2841-suites-01/actions/540/barracks-selected.png": "b1b9db8ae59e30159216d80721357d224e693023f770eb348d1f15561d4955b2",
+    "farm-2841-suites-01/actions/540/build-after-drag.png": "6c8dc6adfd57838821f3a73d91a60df049afe8f9d5ffbcc9e45d58fe895af4ed",
+    "farm-2841-suites-01/actions/540/build-rejected-after-drag.png": "02dc59beebeadda620956116b9580c84f2be978b162e684aa2b65495b44573d6",
+    "farm-2841-suites-01/actions/540/build-rejected.png": "8cc17e38fc6db49085de31a10987adf91cc9c0934b9b0724e75021f32e921e59",
+    "farm-2841-suites-01/actions/540/build.png": "4c5ad30fac1c9768494423cec02941bab1d016f571a9fec01dd4c2c760178532",
+    "farm-2841-suites-01/actions/540/cancel-build.png": "c9b9e041b8cd029e88d95ce90290b526fcddb1f71a0170a523f5e205e5c74755",
+    "farm-2841-suites-01/actions/540/cancel-upgrade.png": "4ee359565c0a79f38ff9498e8ce1fd51a52da49a53e5cbbf65359cd248841264",
+    "farm-2841-suites-01/actions/540/city-art-05-report.actual.json": "f8e4d4071f5ce97292248bde3671b2b6d10f726bd395a2033be6a1e330e13e05",
+    "farm-2841-suites-01/actions/540/clock-barracks-first.png": "ef90b172598404fddadacd839611f3f1d4852bc689d0f92801e617afe19bfde9",
+    "farm-2841-suites-01/actions/540/clock-barracks-second.png": "d8129451fa4a77f1a46967e7fe7d40b5a8ff8595de6f1c22a36f6caed1f65cd7",
+    "farm-2841-suites-01/actions/540/clock-stable-first.png": "3a9303ce5e452c5ad14ffa5feb0a9594d680dc11b56fe17c54e5fd6812c672ba",
+    "farm-2841-suites-01/actions/540/clock-stable-second.png": "60f381031d3c82b50eef65177a1871c500b3acce1d35fb71fb0a498e41470bad",
+    "farm-2841-suites-01/actions/540/collect-rejected-selected.png": "da8beba3958d244b1d50432983b06270c3c74d8243b3e7fac2a6e496d89377c3",
+    "farm-2841-suites-01/actions/540/collect-rejected.png": "d1fab78c759390a5567edb28a1a97d71d964ef8ae8d89bdedf90207eb3fca68c",
+    "farm-2841-suites-01/actions/540/collect-selected.png": "7ad0c5d946368ea3fff325aef741d5b6229d2c273bf8162b03ff93b5815db606",
+    "farm-2841-suites-01/actions/540/collect.png": "baa428a0622f1d68ba3ce2d58034eb4f891d8919093918f7c17b67cb7852b3af",
+    "farm-2841-suites-01/actions/540/exit-build.png": "504456a45e3e902feea6e3332ae2c63080dbf73393d152a8829011275107e3ce",
+    "farm-2841-suites-01/actions/540/exit-picker-after-drag.png": "6c8dc6adfd57838821f3a73d91a60df049afe8f9d5ffbcc9e45d58fe895af4ed",
+    "farm-2841-suites-01/actions/540/exit-picker.png": "fe4ac747dea81d67029c57daf20892fda0f7776c170657cd9862815baf722688",
+    "farm-2841-suites-01/actions/540/initial.png": "504456a45e3e902feea6e3332ae2c63080dbf73393d152a8829011275107e3ce",
+    "farm-2841-suites-01/actions/540/picker.png": "e06c9c36d68b7c8f5e30e0061c4dc3b17b4644d52b36752a4b425c8505e36a45",
+    "farm-2841-suites-01/actions/540/reselect-after-drag.png": "b3febedf4f3025b66dc549608b3f0fcd955c941fd161097c0d39c3723b4a8109",
+    "farm-2841-suites-01/actions/540/select-plot.png": "bba47d05ed441a69ae7a0162754349f01cf01dd6ba054e6d53307f17ac58ee25",
+    "farm-2841-suites-01/actions/540/stable-selected.png": "23f9d86aad585d935fc253524ef5dfd2ac45198dc9e749a9d72f68a09f0afdb7",
+    "farm-2841-suites-01/actions/540/stable-slot-reopened.png": "8418e8ce8ba86946cd19437bc06ab2070e9a18752b60afd1a8c085ed2269136f",
+    "farm-2841-suites-01/actions/540/upgrade-rejected-selected.png": "1d34765e06da0c0581f2396303f92208c9dcd1fbfde3aea0a1e479892949e840",
+    "farm-2841-suites-01/actions/540/upgrade-rejected.png": "a3bf8f1f708f43e780f9a07e0b45f948ba6269bf77a364299aef4bc4aec4b64a",
+    "farm-2841-suites-01/actions/540/upgrade.png": "d4c9280baa876cedc9962059c0b7a84604ac332ca24ee89978b2d04113f6d122",
+    "farm-2841-suites-01/actions/600/00-offline-report-01-before-dismiss.png": "e8e9f946fec041249a6c2fe1ed98e910e4b2e7e1e5215b0052d84fbe4a6da9b8",
+    "farm-2841-suites-01/actions/600/00-offline-report-01-dismissed.png": "1e580184e38366fe2683e58dc4a485248c09c0997ae95876c58e7ca15b40b488",
+    "farm-2841-suites-01/actions/600/00-offline-report-02-before-dismiss.png": "1820cd19274408ff51ee79c63eb2e3fd92ae59011ef569fae1451b18c1cccc25",
+    "farm-2841-suites-01/actions/600/00-offline-report-02-dismissed.png": "4cebbef42dfa677ee9943e430926243445baffd75ca3a38c9ce2bbb76016ec5c",
+    "farm-2841-suites-01/actions/600/00-offline-report-03-before-dismiss.png": "608dce3d41c47d20acb8029c213c02871b79c3dfc8fb4052d6ebaf6b60353f29",
+    "farm-2841-suites-01/actions/600/00-offline-report-03-dismissed.png": "4cebbef42dfa677ee9943e430926243445baffd75ca3a38c9ce2bbb76016ec5c",
+    "farm-2841-suites-01/actions/600/00-offline-report-04-before-dismiss.png": "4b68107bf95011bdc5e722688558c1ac2fe8e8a471102ec5924f16f72e784cec",
+    "farm-2841-suites-01/actions/600/00-offline-report-04-dismissed.png": "a3984e0d063697ffedb3f2c2f437c8fef08eadd8ca81b04f2ffd5a34bd3a1465",
+    "farm-2841-suites-01/actions/600/00-offline-report-05-before-dismiss.png": "5e77efae5de0a35ceb1b041650b7ff7f6c34fcbce715cc66de474fee2cf6c72e",
+    "farm-2841-suites-01/actions/600/00-offline-report-05-dismissed.png": "a3984e0d063697ffedb3f2c2f437c8fef08eadd8ca81b04f2ffd5a34bd3a1465",
+    "farm-2841-suites-01/actions/600/barracks-selected.png": "a09444d8766630d256596a8649c6c495143d9a485da312bd4d49b724f25daf2e",
+    "farm-2841-suites-01/actions/600/build-after-drag.png": "7657608b01f3a31e2360da6e64db1409e0b7e594f39be35729a8a3ead299e1d8",
+    "farm-2841-suites-01/actions/600/build-rejected-after-drag.png": "1f1729a31bea5ed1abe9d60309fa0221cf7a5a59bd0b941788e7eea318f4ba73",
+    "farm-2841-suites-01/actions/600/build-rejected.png": "92f3e5de99fd7829cc09e4d45098f954311695920412e58ec8709018e641d7b8",
+    "farm-2841-suites-01/actions/600/build.png": "66786e517b7596c1517ee5b1c04d7ea0471c442cd4051a2e4b29c0545804c705",
+    "farm-2841-suites-01/actions/600/cancel-build.png": "f47e37068c528832ad75b96ff490ceb65fd24462e871b78d6ee01d1936cf5489",
+    "farm-2841-suites-01/actions/600/cancel-upgrade.png": "e333fa7b8bf120d5b36df7682b300ded84fb52053f8edbe7a3c12d73de292d9d",
+    "farm-2841-suites-01/actions/600/city-art-05-report.actual.json": "a0702addb4b4d63ef403da0aff33b8781beee63104ce0e6b454be8adb13b2a21",
+    "farm-2841-suites-01/actions/600/clock-barracks-first.png": "90f6f2d54aaba71b27bf6a0ffcf2d4767edf3469e59163306bb64f8b256caf63",
+    "farm-2841-suites-01/actions/600/clock-barracks-second.png": "03b3ae549007e7c5f99a7eec9589bf0043fc10d1e849954d9a3186f70a7c0780",
+    "farm-2841-suites-01/actions/600/clock-stable-first.png": "f28c33f9b6ede29802682be972645dadba4e077be8e60c8a6c13c020ac3ec621",
+    "farm-2841-suites-01/actions/600/clock-stable-second.png": "93fb6dd14d7670343690ff34da0ce873f6bdffc852b8562b37146ef1a4e371f5",
+    "farm-2841-suites-01/actions/600/collect-rejected-selected.png": "fc2e9340bf8d3af2f311bcd897da009892c6eb1134ff0dc86555d0dd108b96ca",
+    "farm-2841-suites-01/actions/600/collect-rejected.png": "9196807b448f5fe010b1ae2bcbe84c84bbb860665c2bcb6a60c89dd768efdf28",
+    "farm-2841-suites-01/actions/600/collect-selected.png": "fc2e9340bf8d3af2f311bcd897da009892c6eb1134ff0dc86555d0dd108b96ca",
+    "farm-2841-suites-01/actions/600/collect.png": "af9471898e563c5a65e497c825a3bbd79e57123f9cf4e3dee1e050c06ad41070",
+    "farm-2841-suites-01/actions/600/exit-build.png": "1e580184e38366fe2683e58dc4a485248c09c0997ae95876c58e7ca15b40b488",
+    "farm-2841-suites-01/actions/600/exit-picker-after-drag.png": "7657608b01f3a31e2360da6e64db1409e0b7e594f39be35729a8a3ead299e1d8",
+    "farm-2841-suites-01/actions/600/exit-picker.png": "cd8aec40fac74532c63fe3b0d246951df237b07c8febc8a4ff497bc5ae41fc72",
+    "farm-2841-suites-01/actions/600/initial.png": "1e580184e38366fe2683e58dc4a485248c09c0997ae95876c58e7ca15b40b488",
+    "farm-2841-suites-01/actions/600/picker.png": "03c3e40fdf8c9665b4679fc19031e1406a680b3e3631ab679b49328823ef2bbd",
+    "farm-2841-suites-01/actions/600/reselect-after-drag.png": "03af2240fd99158cfdc95dfc054003ee4ad797e7c75ecf8d8590dd92602c7ff0",
+    "farm-2841-suites-01/actions/600/select-plot.png": "a0804b98ba354ef916d07093827a4be509bd4653d7d1b7180a523d14b056494d",
+    "farm-2841-suites-01/actions/600/stable-selected.png": "b8dd0448499fdc3b9bd2f1849caa3ffbdbc66ad636b6312bef94ce4663de508d",
+    "farm-2841-suites-01/actions/600/stable-slot-reopened.png": "b9b91572c82ad2d1e287bb4dc554afda0f45ed5a964824e28e716e7b22c8a524",
+    "farm-2841-suites-01/actions/600/upgrade-rejected-selected.png": "a5e1e9f9aac59b6e2c121e3e0539d5f2a81868e2fa725d7b2ec1eb9dae5dae23",
+    "farm-2841-suites-01/actions/600/upgrade-rejected.png": "bbcf5f1d0c901ac797bbd19e579ee3fb87855a2f6f26888aaba16cb3c8498dd4",
+    "farm-2841-suites-01/actions/600/upgrade.png": "d4bfc5f232991918c176803cd21c9002ed124e97b916169aea1b7a612bf138a2",
+    "farm-2841-suites-01/audit-actions.mjs": "2d4254e4cde1a0a9920196cfb9ad15ca089c1bf96058b79de016d9499c905e77",
+    "farm-2841-suites-01/observe-clock.mjs": "adb50d7321ba6925d6b147aa256b1f02c5478e08033a757dd4d3ab245b9f10d6",
+    "farm-2841-suites-01/verify-actions.mjs": "6f834558da5e73d4018ad0ea585d64d638596e168800b94e0a5d95669c03da1d"
+  }
+}

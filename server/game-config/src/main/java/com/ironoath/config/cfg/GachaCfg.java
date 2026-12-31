@@ -1,4 +1,4 @@
-// 由 tools/config-gen 依据 contract/config/gacha.json（表 version=3） 自动生成，禁止手改。
+// 由 tools/config-gen 依据 contract/config/gacha.json（表 version=4） 自动生成，禁止手改。
 // 要改协议请改 Schema，然后运行 `npm run gen`；CI 会用 scripts/check-contract-sync.sh 校验同步性。
 package com.ironoath.config.cfg;
 
@@ -41,6 +41,9 @@ public record GachaCfg(
         long ssrPity,
         long srPity,
         String upHeroId,   // 外键，指向 hero 表的 id
+        @JsonDeserialize(using = FixedPointDeserializer.class)
+        long upShare,   // 定点数（真实值 ×10000）。配置里写成十进制字符串，生成后是 long，禁止还原成 double
+        long upGuaranteeAfter,
         String disclosureText)
 {
     /** 枚举取值与配置表 fieldTypes 中的 ENUM 声明完全一致（CI 校验）。 */

@@ -1,0 +1,122 @@
+{
+  "issue": 2923,
+  "title": "B09 讨伐次数耗尽提示下一次重置",
+  "parent": "7f9629710e4df168c74a16db189c958ea68b6924",
+  "owner": "01a2b9a0-dde1-7863-baa7-8e321b453072",
+  "turn": "01a2b9a0-de9e-7463-91b8-c73bc102d714",
+  "time": "2026-12-28T06:37:04+08:00",
+  "production": [
+    "MonsterBattleService.precheck",
+    "MonsterBattleService.resolve",
+    "GlobalExceptionHandler.handleBiz",
+    "POST /world/march"
+  ],
+  "sources": {
+    "server/game-web/src/main/java/com/ironoath/web/battle/MonsterBattleService.java": "511aab7b03f0164889d10e3c8122eb2f900e0be3d44287a57dc384fbf84f391b",
+    "server/game-web/src/main/java/com/ironoath/web/service/DailyLimitReachedException.java": "1e35461b33b25644b630da76294cb5fb800e37844f115ae600b05df5099d7447",
+    "server/game-web/src/main/java/com/ironoath/web/web/GlobalExceptionHandler.java": "9d1525f8aee5351d7e46e516b115345f70d68885940a5aac9cf809a8101afb5f",
+    "server/game-web/src/test/java/com/ironoath/web/MonsterHuntEndpointTest.java": "a7bb4c5e12dcbb05e79b5e99e7e93dadc00f84ff6454edbc194943dd4ddebb9f"
+  },
+  "independent": {
+    "proof": "703fa3f036baabe1f31899058986123bde22a4ce2d8e3ba4f863de8d7f5b3a50",
+    "patch": "f3afa3e0a569e79f2dd36df69a312a378d5e404db24255734beb320442487d3e",
+    "adapted": "93e6a898f3537e0ae8b94cf3c15eb9ad9e3558411f6f49b82cea0ac665a86501",
+    "checked": 45,
+    "files": [
+      "server/game-web/src/main/java/com/ironoath/web/battle/MonsterBattleService.java",
+      "server/game-web/src/main/java/com/ironoath/web/service/DailyLimitReachedException.java",
+      "server/game-web/src/main/java/com/ironoath/web/web/GlobalExceptionHandler.java",
+      "server/game-web/src/test/java/com/ironoath/web/MonsterHuntEndpointTest.java"
+    ],
+    "receipt": "bd79582a0d47c776ba82b22f5d989abce873c2838d1033789fc38448c89820f4",
+    "base": "7f6a2cb3c69b558d82c9e92b9fe69da0f1712eb2",
+    "isolatedEvidence": "client/temp/qa-01a2b3f4/time-copy/b09-reset.json",
+    "isolation": {
+      "green-monster": [
+        "[         0 tests skipped         ]",
+        "[         0 tests aborted         ]",
+        "[        25 tests successful      ]",
+        "[         0 tests failed          ]"
+      ],
+      "green-msg": [
+        "[         0 tests skipped         ]",
+        "[         0 tests aborted         ]",
+        "[        26 tests successful      ]",
+        "[         0 tests failed          ]"
+      ]
+    }
+  },
+  "integration": {
+    "parent": "7f9629710e4df168c74a16db189c958ea68b6924",
+    "selected": [
+      "com.ironoath.web.MonsterHuntEndpointTest",
+      "com.ironoath.web.MarchRepeatInvariantsTest"
+    ],
+    "inputs": "1ac8c03453ec2608e81e0bd91603238f7455d21ec2a92cd10a733b0d00492953",
+    "verifiedClasses": 1604,
+    "commandFile": "client/temp/qa-01a2b9a0/2923/green/input.json",
+    "results": {
+      "javac-result": {
+        "exit": 0,
+        "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "time": "2026-12-28T06:36:12+08:00",
+        "summary": []
+      },
+      "junit-result": {
+        "exit": 0,
+        "log": "bbe594d1d5b5e126e0ebd2d7c2db243bfcce1dc6381787d395902e852b28c350",
+        "time": "2026-12-28T06:36:17+08:00",
+        "summary": [
+          "[        33 tests found           ]",
+          "[         0 tests skipped         ]",
+          "[        33 tests started         ]",
+          "[         0 tests aborted         ]",
+          "[        33 tests successful      ]",
+          "[         0 tests failed          ]"
+        ]
+      }
+    },
+    "count": 33,
+    "sources": {
+      "server/game-web/src/main/java/com/ironoath/web/battle/MonsterBattleService.java": "511aab7b03f0164889d10e3c8122eb2f900e0be3d44287a57dc384fbf84f391b",
+      "server/game-web/src/main/java/com/ironoath/web/service/DailyLimitReachedException.java": "1e35461b33b25644b630da76294cb5fb800e37844f115ae600b05df5099d7447",
+      "server/game-web/src/main/java/com/ironoath/web/web/GlobalExceptionHandler.java": "9d1525f8aee5351d7e46e516b115345f70d68885940a5aac9cf809a8101afb5f",
+      "server/game-web/src/test/java/com/ironoath/web/MonsterHuntEndpointTest.java": "a7bb4c5e12dcbb05e79b5e99e7e93dadc00f84ff6454edbc194943dd4ddebb9f"
+    },
+    "red": {
+      "parent": "7f9629710e4df168c74a16db189c958ea68b6924",
+      "selected": [
+        "com.ironoath.web.MonsterHuntEndpointTest#dailyLimitIsAnnouncedAtDispatchTime"
+      ],
+      "inputs": "ef7f0cc1b3d7d3c62b658eb4f78298336cff200cfa2c35f807ad625dfe4eb4c4",
+      "verifiedClasses": 1604,
+      "commandFile": "client/temp/qa-01a2b9a0/2923/red/input.json",
+      "results": {
+        "javac-result": {
+          "exit": 0,
+          "log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "time": "2026-12-28T06:35:49+08:00",
+          "summary": []
+        },
+        "junit-result": {
+          "exit": 1,
+          "log": "a1452c7fc2a9d678a5907bf32da00538da817b0da9c6d602869c228082adc021",
+          "time": "2026-12-28T06:35:53+08:00",
+          "summary": [
+            "[         1 tests found           ]",
+            "[         0 tests skipped         ]",
+            "[         1 tests started         ]",
+            "[         0 tests aborted         ]",
+            "[         0 tests successful      ]",
+            "[         1 tests failed          ]"
+          ]
+        }
+      },
+      "count": 1
+    },
+    "firstFailure": "POST /world/march，1004 的 msg 只有“操作过于频繁，请稍后再试”",
+    "scope": "JDK 17 test profile，合成内存，MockMvc 关闭 expose-detail。服务层按 UTC+8 跨年 03:59:59.999 和 04:00 断言。"
+  },
+  "summary": "原出征响应只有通用限流。预检和抵达按同一个服务端时刻取计数键与下次重置，普通 1004 继续隐藏诊断。内存 MockMvc 与行军联验 33/33，零跳过。",
+  "remaining": "玩家界面待实测。七日 17/30 沿原结论。"
+}

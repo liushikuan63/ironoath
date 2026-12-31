@@ -1,0 +1,118 @@
+{
+  "task": "#2774 evidence capture diagnostics",
+  "environment": {
+    "workspace": "D:/tmp/ironoath-release-20261205",
+    "branch": "codex/actionable-main-20261205",
+    "threadId": "01a267e7-3609-79f1-bc30-9f79fc27f216",
+    "shell": "Windows PowerShell"
+  },
+  "attempts": [
+    {
+      "action": "run01 browser preflight",
+      "path": "tmp/city-art04-hud-20261216-run01/runtime/report.actual.json",
+      "exitCode": 1,
+      "exactError": "Expected values to be strictly equal: actual 'M client/assets/scripts/scene/CityPanelView.ts', expected ' M client/assets/scripts/scene/CityPanelView.ts'",
+      "effect": "browser was not launched; run02 changed the assertion to the trimmed porcelain value and completed"
+    },
+    {
+      "action": "first test log capture attempt",
+      "cwd": "D:/tmp/ironoath-release-20261205/client",
+      "badRelativePath": "tmp/city-art04-hud-20261216-run02/client-tests.log",
+      "exactError": "Could not find a part of the path 'D:\\tmp\\ironoath-release-20261205\\client\\tmp\\city-art04-hud-20261216-run02\\client-tests.log'.",
+      "followOnError": "You cannot call a method on a null-valued expression.",
+      "effect": "test output capture failed; subsequent absolute-path execution was captured in client-tests.log and exited 0 with 102/102 passing"
+    },
+    {
+      "action": "supplementary build hash query",
+      "badPath": "tmp/city-art04-hud-20261216-run02/source-worktree/client/build/web-mobile/index.html",
+      "actualIsolatedWorktree": "tmp/city-art04-hud-20261216-run01/source-worktree",
+      "exitCode": 1,
+      "effect": "query path typo only; correct run01 bundle hashes were later read and match the runtime report"
+    },
+    {
+      "action": "Cocos log keyword search",
+      "search": "rg -n -i 'missing or invalid|构建完成|build success|build complete' tmp/city-art04-hud-20261216-run01/cocos.stdout.log",
+      "exitCode": 1,
+      "cause": "pattern omitted the actual terminal wording 'build task(web-mobile) Finished in (19 s)ms'",
+      "effect": "read-only query only; Creator log tail records the finished build, bundle hashes and successful browser load"
+    },
+    {
+      "action": "first evidence generator syntax validation",
+      "exactError": "SyntaxError: Unexpected identifier 'visible'",
+      "effect": "generator source only; corrected property name, no product files affected"
+    },
+    {
+      "action": "first evidence generator report parse",
+      "exactError": "TypeError: Cannot read properties of undefined (reading 'layout')",
+      "cause": "runtime report stores fixture metadata under fixture, not cityFixture",
+      "effect": "generator source only; corrected report path and then generated evidence successfully"
+    },
+    {
+      "action": "tool directory lookup for collaboration tools through nested tools object",
+      "exactError": "TypeError: tools.collaboration__list_agents is not a function",
+      "effect": "no agent was dispatched; no project state changed"
+    },
+    {
+      "action": "malformed multi-tool wrapper invocation",
+      "exactError": "Script error: SyntaxError: Unexpected token ':'",
+      "effect": "wrapper rejected arguments before nested calls; no project state changed"
+    },
+    {
+      "action": "Handoff pointer lookup with regex metacharacters",
+      "exactError": "The string ^下一项#2773|^[CURRENT #2771 is not a valid regular expression: Invalid pattern at offset 25. Unterminated [] set.",
+      "effect": "read-only query only; repeated with Select-String -SimpleMatch and exact lines were retrieved"
+    },
+    {
+      "action": "first append patch for current queue pointer",
+      "exactError": "apply_patch verification failed because the expected next-pointer sentence differed from the actual queue line",
+      "effect": "no file changed by failed patch; exact line was read and current/prior pointer updates then applied successfully"
+    },
+    {
+      "action": "initial staged whitespace validation",
+      "command": "git diff --cached --check",
+      "exitCode": 1,
+      "exactFinding": "raw tmp/city-art04-hud-20261216-run01/cocos.stdout.log contains trailing whitespace on original Creator output lines and a blank line at EOF",
+      "resolution": "preserved the raw log on disk unchanged, removed only that exact file from the index using git restore --staged, added a SHA-addressed structured build summary, then reran git diff --cached --check with exit 0"
+    },
+    {
+      "action": "first focused test invocation had the Node option after the test file",
+      "exactError": "Could not find 'D:\\tmp\\ironoath-release-20261205\\client\\--test-name-pattern=2774 native topmost'",
+      "effect": "Node treated the option as a file path; reordered options and reran the focused regression successfully"
+    },
+    {
+      "action": "initial one-line evidence-generator creation attempt",
+      "exactError": "Script error: SyntaxError: Unexpected identifier 'r'",
+      "effect": "no file was written by the failed attempt; later record-evidence.mjs was syntax-checked and executed successfully"
+    },
+    {
+      "action": "queue/Handoff pointer discovery with a regex containing unmatched bracket",
+      "exactError": "The string ^下一项#2773|^[CURRENT #2771 is not a valid regular expression: Invalid pattern '^下一项#2773|^[CURRENT #2771' at offset 25. Unterminated [] set.",
+      "effect": "read-only query only; replaced with Select-String -SimpleMatch"
+    },
+    {
+      "action": "first queue prepend patch used an incorrect expected next-pointer line",
+      "exactError": "apply_patch verification failed: Failed to find expected lines in D:\\tmp\\ironoath-release-20261205\\.qoder-work-queue.md",
+      "effect": "failed patch made no changes; exact line was read and corrected follow-up patches applied"
+    },
+    {
+      "action": "malformed nested exec wrapper while batching syntax checks",
+      "exactError": "Script error: SyntaxError: Unexpected token ')'",
+      "effect": "wrapper failed before launching commands; the checks were rerun with a corrected wrapper and passed"
+    },
+    {
+      "action": "first stdout archive metadata read queried the evidence object before it exposed archive fields",
+      "result": "raw log SHA was present, archivePath/archiveBytes/archiveSha returned null",
+      "effect": "no file mutation; added explicit archive metadata to evidence.actual.json and cocos-build-summary.actual.json; content hash verified from the ZIP entry"
+    }
+  ],
+  "productFailures": [
+    {
+      "phase": "pre-fix focused regression",
+      "exitCode": 1,
+      "failure": "a base-center touch routed through the overlapping research button must not open its panel",
+      "expected": false,
+      "actual": true,
+      "source": "pre-fix native execution output; see evidence.actual.json"
+    }
+  ]
+}

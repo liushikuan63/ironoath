@@ -12,7 +12,8 @@ public record SweepResp(
         List<StageReward> totalRewards,   // 按奖励类型聚合后的合计，供「一键领取」的飘字使用
         long staminaCost,
         long staminaCharged,
-        int executed,   // 实际执行次数。体力不够时会少于请求次数 —— **照实返回而不是报错**：已经扫了的几次必须给奖励，整批失败会让玩家损失已扣的体力
+        int executed,   // 实际执行次数，含未通关的场次。提前停止时逐场结算已执行的战斗，奖励以 totalRewards 为准。
+        String stopReason,   // 提前停止原因。INSUFFICIENT_STAMINA 表示体力不足，NO_ELIGIBLE_TROOPS 表示无符合关卡要求的可出战兵力。足次为 null，旧响应可缺省。
         StageProgressView progress,
         long serverNow)
 {

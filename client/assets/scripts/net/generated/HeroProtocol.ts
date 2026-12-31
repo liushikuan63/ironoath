@@ -147,6 +147,8 @@ export interface HeroListResp {
   troopCap: number
   /** 已占用的兵力。B05 第二步落地训练系统前恒为 0 */
   troopsInUse: number
+  /** 本次随军英雄名单最大长度，来自服务端 HeroRules.lineupSize（LINEUP_HERO_COUNT）。旧响应可缺省或为 null，客户端应视为上限尚未就绪。 */
+  marchHeroLimit: number | null
   serverNow: number
 }
 
@@ -364,7 +366,7 @@ export interface PityRule {
   /** 累计多少抽未出 SSR 则必出 */
   ssrPity: number
   srPity: number
-  /** 限定池专用：连续多少次 SSR 非 UP 后，下一次 SSR 必为 UP。0 表示该池无 UP 保底（标准池） */
+  /** 命中UP武将所属档位的强保阈值，支持SR或SSR。n>0时连续n-1次命中该档但非UP，则下一次命中该档必为UP；1表示每次该档均为UP，0表示关闭。字段名保留兼容。逐武将rateFixed包含此强保的综合影响 */
   ssrUpGuarantee: number
 }
 

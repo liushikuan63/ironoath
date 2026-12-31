@@ -58,8 +58,18 @@ public interface MailStore {
             return hasAttachment() && claimedAt == null && now < expireAt;
         }
 
-        /** Permanent delivery evidence prevents replay after this stable grant's visible retention ends. */
-        public boolean durableGrantReceipt() { return "BATTLE_PASS".equals(kind)&&sourceRef.startsWith("battlePassRecovery:"); }
+        // StoreMailbox 的稳定投递用完整 UUID，普通随机邮件只取 16 位。
+        public static final java.util.regex.Pattern GOLD_OVERFLOW_ID =
+                java.util.regex.Pattern.compile("^mail_[0-9a-f]{32}$");
+        public static final java.util.regex.Pattern GOLD_OVERFLOW_SOURCE =
+                java.util.regex.Pattern.compile("^(?:season|free_gold|paid_gold):");
+
+        /** 首封邮件也是投递回执。到期后只供恢复识别，不能再次领取。 */
+        public boolean durableGrantReceipt() {
+            if ("BATTLE_PASS".equals(kind)) return sourceRef.startsWith("battlePassRecovery:");
+            return "OVERFLOW".equals(kind) && GOLD_OVERFLOW_ID.matcher(mailId).matches()
+                    && GOLD_OVERFLOW_SOURCE.matcher(sourceRef).find();
+        }
 
         private static void require(String value, String field) {
             if (value == null || value.isBlank()) {

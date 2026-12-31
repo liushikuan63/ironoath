@@ -1,0 +1,109 @@
+{
+  "at": "2026-12-29T06:40:18+08:00",
+  "owner": "01a2bec5-c17d-76e0-8c28-0025416800d4",
+  "parent": "e4189575dd0322d6c1e8765052ba683a9b6622af",
+  "branch": "codex/actionable-main-20261205",
+  "scope": "Isolated loopback memory, synthetic users, local only",
+  "summary": "普通 1 倍新号。36 次预读覆盖地图内 256 块，含边缘共 289 个版本键，迁城前后同版本均零重发，旧块 4→5、新块 2→3。画布首点确认自然过期，二次点击仅发一单，冷却点击无新增请求，刷新保留落点与冷却，页面错误为零。",
+  "limits": "原批在外部队接口三阶段拒绝与归队后成功另有 6 条通过。旧驱动未留下 away-01 启动回执，在外部队界面未运行，未重开。未验真机及截图目视。",
+  "source": {
+    "baseline": "e4189575dd0322d6c1e8765052ba683a9b6622af",
+    "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+    "jar": "fb82f80b5b32502c68214f5699855b27c6a1076e4a497b6fc0f1cfbf7d55606a",
+    "inputs": "ac931e52ab22eb00cc05dbcca39dfc24718663e39df124388d9b5688a734e643",
+    "batch": "4f5d5b147af23eee1eb26ce45caa1676c009ca304f12603550bc3a721c149fb4"
+  },
+  "original": [
+    "PREREQ verify-world-exile-ui-runtime.mjs (BACKEND_ORIGIN, port 37697)",
+    "PREREQ verify-world-exile-viewport-runtime.mjs (BACKEND_ORIGIN, port 37698)"
+  ],
+  "results": [
+    {
+      "folder": "client/temp/qa-01a2beb8/2927/view-01",
+      "probe": "verify-world-exile-viewport-runtime.mjs",
+      "source": "22fa7de00a6df31bc264c7c4289ed5cbe9886f7c8eebffa2649fe1bf093c4ebd",
+      "city": 1,
+      "speed": 1,
+      "start": "2026-12-29T06:19:28+08:00",
+      "end": "2026-12-29T06:19:28+08:00",
+      "exit": 0,
+      "probeLog": "6f15e8683ecbba5e7737872820bce5ef0f7dee3f56ee4b3bce7c0519b152171c",
+      "evidence": "4f6413a0ad8f1e5e986438fca9af2b4c57f2c0cb2d23d6be84776c2ea78be57b",
+      "config": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "ports": [
+        39712,
+        39713
+      ],
+      "released": [
+        true,
+        true
+      ]
+    },
+    {
+      "folder": "client/temp/qa-01a2beb8/2927/exile-01",
+      "probe": "verify-world-exile-ui-runtime.mjs",
+      "source": "9bc93b1b28bd3f6abb791621fb4f9cb9a242346b26e7578b9c8286a18cb58ae2",
+      "city": 1,
+      "speed": 1,
+      "start": "2026-12-29T06:20:52+08:00",
+      "end": "2026-12-29T06:21:05+08:00",
+      "exit": 0,
+      "probeLog": "49c99b10a797445ac3f58860981c69b4bb83d5ef495e0912acb752156290f4be",
+      "evidence": {
+        "exile-after-second.png": "212fee37c616f06f83711a2d3d72c0450d8f3d63ca6f686df7cc905d9eff9230",
+        "exile-confirm.png": "27c1ac6c2b8473011d8d677697b88ab5270b162bf5b561517f5c363b9d44a0a6",
+        "exile-cooling.png": "212fee37c616f06f83711a2d3d72c0450d8f3d63ca6f686df7cc905d9eff9230",
+        "exile-ready.png": "c1927045c0d203136e405f456e282dbd56ae2b9fe0c14fbbb633f10f5f083c5b",
+        "exile-reloaded.png": "212fee37c616f06f83711a2d3d72c0450d8f3d63ca6f686df7cc905d9eff9230",
+        "readout.json": "76d603edd10a065f8c999d36cc60427a6feb3087f0ab4256dc0c4cdff68c0e6e"
+      },
+      "config": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+      "ports": [
+        39710,
+        39711
+      ],
+      "released": [
+        true,
+        true
+      ]
+    }
+  ],
+  "review": {
+    "view": {
+      "baselineViews": 36,
+      "baselineBlocks": 256,
+      "inclEdge": 289,
+      "unchangedRetransmissions": [
+        0,
+        0
+      ],
+      "fogChecks": 355,
+      "beforeAfter": [
+        [
+          4,
+          5
+        ],
+        [
+          2,
+          3
+        ]
+      ]
+    },
+    "ui": {
+      "clicks": 5,
+      "requests": 1,
+      "errors": 0,
+      "externalRequests": 0,
+      "reloaded": true
+    },
+    "away": {
+      "originalApiLog": "c633c5aa68f1290638dae1a3d5f742796a873cf287c49420c5fbd7c5aa0bc80b",
+      "apiOnly": true,
+      "originalApiPassLines": 6,
+      "ui": "NO-RUN",
+      "driver": 32180,
+      "priorCleanup": "2026-12-29T06:31:36+08:00",
+      "note": "旧驱动逐项检查双队首首行。接权时间早于前项清理，未取到驱动 stderr。无目录、启动或结束回执，禁止重开。"
+    }
+  }
+}

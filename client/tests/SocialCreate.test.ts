@@ -71,6 +71,6 @@ test('客户端不发明服务端没有的规则：服务端只判非空，四�
 
 test('资源中文名走 `ui/ResourceNames` 那唯一一份：换个资源类型，字跟着换', () => {
   assert.equal(costText(policy({ costResource: 'WOOD' }), 900), '消耗 500 木材 · 我有 900')
-  // 表里没有的取值退回原文（不显示空串，也不崩）
-  assert.equal(costText(policy({ costResource: 'NOT_A_RESOURCE' }), null), '消耗 500 NOT_A_RESOURCE')
+  // 未知资源保留消耗金额，并使用公共中文回退。
+  assert.equal(costText(policy({ costResource: 'NOT_A_RESOURCE' }), null), '消耗 500 未知资源')
 })

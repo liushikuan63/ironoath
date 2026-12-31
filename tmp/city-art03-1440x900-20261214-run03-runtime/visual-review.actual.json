@@ -1,0 +1,25 @@
+{
+  "task": "#2762 CITY-ART-03 current-source untouched 1440x900 opening view",
+  "reviewedOriginal": "tmp/city-art03-1440x900-20261214-run03-runtime/city-art03-default-overview-1440x900.png",
+  "sha256": "72a463a8ed54e4a61f6e06296674a8de60fb58237c9b718d55eeda743e64a3e8",
+  "viewport": "1440x900, deviceScaleFactor=1",
+  "camera": "untouched initial view; Cocos logical content 960x600; default zoom=0.95; no building selected",
+  "buildings": {
+    "main_city": "castle and label visible; central landmark is identifiable",
+    "barracks": "building and 兵营 label visible; identifiable",
+    "warehouse": "building and 仓库 label visible; identifiable",
+    "academy": "building and 学院 label visible; identifiable; separate from 资源教学 button",
+    "farm": "building and 农田 label visible; identifiable; above bottom navigation"
+  },
+  "interface": {
+    "resourceHud": "all resource labels visible at upper left",
+    "queue": "队列0/2 and 详情 visible at top",
+    "topControls": "收起资源 and 回主堡 visible",
+    "zoomControls": "plus/minus visible on right",
+    "bottomNavigation": "all eight entries visible; no building nameplate is obscured"
+  },
+  "scene": "terrain relief, grounded building shadows/bases, and the main road remain visible; no grid-card rectangles are visible",
+  "verdict": "PASS for the bounded current-source 1440x900 default-view legibility subcondition. This does not by itself close every CITY-ART-03 requirement or overall visual acceptance.",
+  "reviewMethod": "Manual inspection of the original full-size Cocos Chromium PNG; no crop or resized copy was used for the verdict.",
+  "historicalContext": "The #2756 failure belongs to the older e833f0d6 source/bundle and is retained unchanged. This result is a separate build of current commit 613e57e1."
+}

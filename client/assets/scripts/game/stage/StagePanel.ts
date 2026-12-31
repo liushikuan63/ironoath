@@ -34,7 +34,7 @@ export interface StageRow {
   readonly title: string
   /** 星级文本：未挑战 / 0 星 / N 星。三态必须可区分 */
   readonly starText: string
-  /** 星数与回合记录的补充说明。逐条达成情况只在挑战结算里有，理由见 conditionText */
+  /** 服务端历史条件、总星数与回合记录的补充说明。旧响应缺条件时保留总星说明 */
   readonly conditionText: string
   /** 入场门槛（兵种限制）文本；无限制时为 null */
   readonly restrictionText: string | null
@@ -77,6 +77,8 @@ export interface SweepSummary {
   /** 「实际扫荡 7 / 10 次」。少于请求次数时必须说明，否则玩家无法解释少了的奖励 */
   readonly executedText: string
   readonly shortfallText: string | null
+  readonly outcomeText: string | null
+  readonly allWon: boolean
   readonly rewardLines: readonly string[]
   readonly staminaText: string
   /** 每次扫荡都是一场独立战斗，各自的战报都要能点开 */
@@ -140,18 +142,9 @@ export function starText(entry: StageEntry): string {
 /**
  * 关卡行上的补充说明。
  *
- * <p><b>这里刻意不列出「三条里达成了哪几条」</b>：三星是三个<b>互相独立</b>的条件之和，
- * 从总数反推是会错的 —— 2 星完全可能是「通关 + 限时」而没有无损，
- * 若按 stars>=2 就断言「无损达成」，面板会告诉玩家一个假消息，比不显示更糟。
- * 而 {@code StageProgressView} 只带 stars 总数与 bestRounds，
- * 三个布尔值（StageStars）只出现在单次战斗的响应里，历史最好成绩没带。
- *
- * <p>所以列表页只显示能确证的事实：已得星数、历史最少回合、回合上限。
- * 「差的是哪一条」在挑战结算页显示（那里有本次的三个布尔值）。
- *
- * <p>TODO(B09 缺口): 协议应在 StageProgressView 里补上历史最好成绩的三个布尔值。
- * 协议注释自己写了「玩家看到 2/3 时需要知道差的是哪一条，否则他只能反复试」——
- * 而列表页恰恰是最需要这条信息的地方（玩家是在列表页决定要不要重试的）。
+ * <p>三个历史条件由服务端分别累计，不能从总星数反推。仅在三个字段都为 boolean 时
+ * 展示勾叉，兼容旧服务端或不完整响应时整组回退到总星与回合记录。
+ * 总星数始终使用服务端的 {@code progress.stars}，不在客户端重新相加。
  */
 export function conditionText(entry: StageEntry): string {
   const progress = entry.progress
@@ -161,7 +154,12 @@ export function conditionText(entry: StageEntry): string {
   const rounds = progress.bestRounds > 0
     ? `历史最少 ${progress.bestRounds} 回合`
     : '尚无回合记录'
-  return `已得 ${progress.stars}/3 星 · ${rounds} · 上限 ${entry.roundLimit} 回合`
+  const conditions = typeof progress.cleared === 'boolean'
+    && typeof progress.noLoss === 'boolean'
+    && typeof progress.withinRounds === 'boolean'
+    ? `${starConditionText(progress.cleared, progress.noLoss, progress.withinRounds)} · `
+    : ''
+  return `已得 ${progress.stars}/3 星 · ${conditions}${rounds} · 上限 ${entry.roundLimit} 回合`
 }
 
 /**
@@ -178,7 +176,7 @@ export function restrictionText(restriction: UnitRestriction): string | null {
     case 'NO_SIEGE': return '禁带攻城器'
     case 'CAVALRY_ONLY': return '仅限骑兵'
     case 'RANGED_ONLY': return '仅限远程'
-    default: return restriction
+    default: return '未知出战限制'
   }
 }
 
@@ -195,7 +193,7 @@ export function mechanicText(mechanic: BossMechanic): string | null {
     case 'REINFORCEMENT': return 'BOSS 机制：增援'
     case 'SHIELD_PHASE': return 'BOSS 机制：护盾阶段'
     case 'COUNTER_STRIKE': return 'BOSS 机制：反击'
-    default: return mechanic
+    default: return 'BOSS 机制：未知机制'
   }
 }
 
@@ -219,14 +217,15 @@ export function buildChallengeSummary(resp: ChallengeStageResp): ChallengeSummar
   }
 }
 
-/**
- * 组装一次批量扫荡的结算摘要。
- *
- * @param requested 客户端请求的次数。<b>必须由调用方给</b>：SweepResp 里没有这个字段，
- *                  而没有它就无法说明「为什么只扫了 7 次」—— 服务端在体力不足时
- *                  照实返回 executed 而不是报错（已经扫了的几次必须给奖励），
- *                  解释的责任就落在客户端
- */
+function sweepStopText(reason: SweepResp['stopReason']): string {
+  switch (reason) {
+    case 'INSUFFICIENT_STAMINA': return '体力不足'
+    case 'NO_ELIGIBLE_TROOPS': return '没有符合关卡要求的可出战兵力'
+    default: return '请检查体力和可出战兵力'
+  }
+}
+
+/** 请求次数由调用方保留，扫荡响应只返回实际执行次数。 */
 export function buildSweepSummary(resp: SweepResp, requested: number): SweepSummary {
   if (resp === undefined || resp === null) {
     throw new Error('resp 不得为空')
@@ -237,18 +236,22 @@ export function buildSweepSummary(resp: SweepResp, requested: number): SweepSumm
     throw new Error(`requested 必须是正整数，实际=${requested}`)
   }
   const short = requested - resp.executed
+  // progress 记录历史最佳。只有本批逐场战果齐全时才能显示胜场和全胜状态。
+  const hasResults = resp.executed > 0 && resp.results.length === resp.executed
+    && resp.results.every(result => typeof result.stars?.cleared === 'boolean')
+  const wins = hasResults ? resp.results.filter(result => result.stars.cleared).length : 0
   return {
     executedText: `实际扫荡 ${resp.executed} / ${requested} 次`,
-    shortfallText: short > 0
-      ? `少扫 ${short} 次：体力不足。已执行的 ${resp.executed} 次奖励照常发放`
-      : null,
+    shortfallText: short > 0 ? `少扫 ${short} 次：${sweepStopText(resp.stopReason)}` : null,
+    outcomeText: hasResults ? `胜利 ${wins} 次 · 未通关 ${resp.executed - wins} 次` : null,
+    allWon: hasResults && short === 0 && wins === resp.executed,
     rewardLines: resp.totalRewards.map((reward) => `${reward.name} ×${reward.count}`),
     staminaText: `体力 应扣 ${resp.staminaCost} / 实扣 ${resp.staminaCharged}`,
     reportIds: resp.results.map((result) => result.reportId),
   }
 }
 
-/** 三星条件的逐条文案（用于挑战结算，此时三个布尔值来自本次战斗而非历史最好）。 */
+/** 展示调用方提供的三个条件。列表传历史条件，挑战结算传本次战斗条件。 */
 export function starConditionText(cleared: boolean, noLoss: boolean, withinRounds: boolean): string {
   return [
     cleared ? '✓通关' : '✗通关',

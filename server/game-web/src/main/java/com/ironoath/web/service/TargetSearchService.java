@@ -24,6 +24,7 @@ import com.ironoath.web.dto.generated.SearchTargetsResp;
 import com.ironoath.web.dto.generated.TargetBrief;
 import com.ironoath.web.power.MatchPool;
 import com.ironoath.web.reward.ServerSeedSource;
+import com.ironoath.web.social.SocialStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -48,9 +49,8 @@ import java.util.Map;
  *   <li>候选有上千个，逐个重算等于一次搜索打出几千次存储读。存档里的战力由
  *       {@code PowerRefreshInterceptor} 在每次写操作后刷新，因此它是新鲜的。</li>
  * </ul>
- * 刻意<b>不读 {@link MatchPool} 的缓存值</b>：池是进程内的，多实例部署时会滞后，
- * 而滞后的后果是「本该能搜到的人搜不到」—— 玩家会把它理解成圈层坏了，
- * 这比多读一次存档严重得多。池的用途是排行榜与联盟列表（B08 §1 的另外两个订阅方）。
+ * 批量读已经取得候选战力。{@link MatchPool} 只用于记录本进程的池大小，
+ * 其他实例的战力事件不会更新本地缓存。
  *
  * <p><b>响应里没有精确距离、没有精确资源量、没有 isBot</b>（验收 12、B07 禁止项、B11 合规）。
  * 距离与富度在 {@link TargetSearch} 里就已经被压成三档，本类拿到的就是档位 ——
@@ -70,12 +70,14 @@ public class TargetSearchService {
     private final MatchPool matchPool;
     private final ServerSeedSource seeds;
     private final TimeService timeService;
+    private final SocialStore social;
 
     public TargetSearchService(ConfigRegistry configs, WorldRepository world,
                                PlayerRepository players, PowerService powerService,
                                PowerRefreshService powerRefreshService,
                                WorldAppService worldAppService, MatchPool matchPool,
-                               ServerSeedSource seeds, TimeService timeService) {
+                               ServerSeedSource seeds, TimeService timeService,
+                               SocialStore social) {
         this.configs = configs;
         this.world = world;
         this.players = players;
@@ -85,6 +87,7 @@ public class TargetSearchService {
         this.matchPool = matchPool;
         this.seeds = seeds;
         this.timeService = timeService;
+        this.social = social;
     }
 
     /**
@@ -118,8 +121,9 @@ public class TargetSearchService {
         PlayerSave self = players.findByPlayerId(playerId)
                 .orElseThrow(() -> new BizException(ErrorCode.PLAYER_NOT_FOUND,
                         "存档不存在：" + playerId));
+        String selfAllianceId = social.allianceOf(playerId).map(com.ironoath.core.social.Alliance::id).orElse(null);
         TargetSearch.Candidate selfCandidate = candidateOf(
-                self, selfCoord, selfPower.matchPower(), protectionRules, now);
+                self, selfCoord, selfPower.matchPower(), protectionRules, now, selfAllianceId);
 
         Pool pool = candidatePool(selfCoord, radius, protectionRules, now);
         List<TargetSearch.Scored> scored = TargetSearch.search(selfCandidate, pool.candidates(),
@@ -149,29 +153,15 @@ public class TargetSearchService {
     private record Pool(List<TargetSearch.Candidate> candidates, Map<String, String> names) {
     }
 
-    /**
-     * 组装候选池：全世界已落位的城 → 半径内 → 批量读存档 → 转成 {@link TargetSearch.Candidate}。
-     *
-     * <p><b>先用坐标做半径过滤，再批量读存档</b>。反过来做（先读全部存档再过滤）
-     * 会让一次搜索读入全服玩家 —— 而半径本身就能砍掉绝大部分候选，
-     * 这个顺序差别在 1000 人的服上是「读 1000 份」和「读几十份」的区别。
-     *
-     * <p>TODO(B16)：半径过滤应当下推到存储层（空间索引），
-     * 见 {@link WorldRepository#allCities()} 的注释。
-     */
+    /** 先取半径内的城，再批量读存档和联盟，全部候选交由 TargetSearch 排序、截断。 */
     private Pool candidatePool(Coord selfCoord, int radius, Protection.Rules protectionRules,
                                long now) {
-        Map<String, Coord> cities = world.allCities();
-        List<String> nearby = new ArrayList<>();
-        cities.forEach((candidateId, coord) -> {
-            if (coord != null && selfCoord.distanceTo(coord) <= radius) {
-                nearby.add(candidateId);
-            }
-        });
-        if (nearby.isEmpty()) {
+        Map<String, Coord> cities = world.citiesWithin(selfCoord, radius);
+        if (cities.isEmpty()) {
             return new Pool(List.of(), Map.of());
         }
-        Map<String, PlayerSave> saves = players.findByPlayerIds(nearby);
+        Map<String, PlayerSave> saves = players.findByPlayerIds(cities.keySet());
+        Map<String, com.ironoath.core.social.Alliance> alliances = social.alliancesOf(saves.keySet());
         List<TargetSearch.Candidate> candidates = new ArrayList<>(saves.size());
         Map<String, String> names = new java.util.LinkedHashMap<>(saves.size());
         saves.forEach((candidateId, save) -> {
@@ -179,10 +169,9 @@ public class TargetSearchService {
             if (coord == null) {
                 return;
             }
-            // 存档里的战力由 PowerRefreshInterceptor 在每次写操作后刷新，所以是新鲜的。
-            // 池里没有这个玩家（例如从未发生过写操作）时，回落到存档值 —— 两者本就同源
-            long matchPower = matchPool.matchPowerOr(candidateId, save.power().matchPower());
-            candidates.add(candidateOf(save, coord, matchPower, protectionRules, now));
+            long matchPower = save.power().matchPower();
+            String allianceId = alliances.containsKey(candidateId) ? alliances.get(candidateId).id() : null;
+            candidates.add(candidateOf(save, coord, matchPower, protectionRules, now, allianceId));
             names.put(candidateId, save.nickName());
         });
         return new Pool(List.copyOf(candidates), names);
@@ -190,7 +179,8 @@ public class TargetSearchService {
 
     /** 把一份存档转成搜索用的候选。所有过滤都在 game-core 里做，这里只负责取数。 */
     private TargetSearch.Candidate candidateOf(PlayerSave save, Coord coord, long matchPower,
-                                               Protection.Rules protectionRules, long now) {
+                                               Protection.Rules protectionRules, long now,
+                                               String allianceId) {
         Protection.Status status = Protection.statusOf(now, save.cityLevel(),
                 save.protectUntil(), save.pvp().victimShieldUntil(),
                 save.pvp().peaceUntil(), protectionRules);
@@ -200,10 +190,9 @@ public class TargetSearchService {
                 powerService.tyrannyRules());
         return new TargetSearch.Candidate(save.playerId(), coord, matchPower,
                 status.isProtected(),
-                // 联盟数据在 B10 才落到存档上。传 null 而不是空串：
-                // TargetSearch 的「非同盟」过滤只在两边都非 null 时生效，
-                // 空串会让所有无联盟玩家被判成「同盟」，于是谁都搜不到谁
-                null,
+                // null 表示无联盟。TargetSearch 只排除两边都属于同一联盟的候选，
+                // 因此无联盟玩家仍可互相搜到。
+                allianceId,
                 save.lastLoginAt(),
                 resourceFill(save),
                 tyranny);

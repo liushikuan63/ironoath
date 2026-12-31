@@ -59,7 +59,7 @@ public final class PlayerWallet implements RewardPorts.Wallet {
             if (previous != null) {
                 if (!previous.source().equals(ctx.source()) || !previous.sourceRef().equals(ctx.sourceRef()))
                     throw new IllegalStateException("金币业务键不能复用于不同奖励来源");
-                accepted.add(new RewardPorts.Wallet.GoldGrant(previous, 0));
+                accepted.add(new RewardPorts.Wallet.GoldGrant(previous, 0, true));
                 continue;
             }
             long credited = Math.min(request.amount(), state.cap() - current);
@@ -118,6 +118,12 @@ public final class PlayerWallet implements RewardPorts.Wallet {
             com.ironoath.core.reward.RewardContext ctx,long now) {
         if(ctx==null||!ctx.durableBattlePass()||!ctx.overflowToMail()||"GOLD".equals(reward.id()))throw new IllegalArgumentException("战令资源计划无效");
         return acceptResourceOnce(playerId,reward,ctx,now);
+    }
+    @Override public ResourceGrant grantPaidResourceOnce(String playerId, com.ironoath.core.reward.RewardItem reward,
+            com.ironoath.core.reward.RewardContext ctx, long now) {
+        if (ctx == null || !ctx.durablePaid() || !ctx.ownsFrozenAssets() || !ctx.overflowToMail() || "GOLD".equals(reward.id()))
+            throw new IllegalArgumentException("付费资源计划无效");
+        return acceptResourceOnce(playerId, reward, ctx, now);
     }
     private ResourceGrant acceptResourceOnce(String playerId, com.ironoath.core.reward.RewardItem reward,
             com.ironoath.core.reward.RewardContext ctx, long now) {

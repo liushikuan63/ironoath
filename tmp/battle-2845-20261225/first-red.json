@@ -1,0 +1,120 @@
+{
+  "head": "58704ed7fcbdcabd62dd91d8e5ee9b5a649025c5",
+  "web": "4d29c292edad73f17a6fd40d62078a769512b41ac5ad0d07f68c954a2b1e308d",
+  "source": "D:/tmp/iron-oath-run-20261225/battle-2845-02",
+  "owner": "01a2a906-eea2-7dc1-b1fb-b91ce6426456",
+  "scope": "Spring dev memory, 100x, new accounts, level 16, hero mail fixture, 20 trained troops, no marched heroes, real server PVE",
+  "runs": {
+    "battle-red01": {
+      "probe": "8b49d47cdf2bf73cf125fd583c81b55cbb2e4d6012ec1f90f57584e36ee0fa9a",
+      "runner": "5df9e6a8b2ece45ce251476b873c457fdcf6af775b758a3b338fd4c828ed86fd",
+      "summary": "0abcffb65712114f08bb17f1954bf9d4008464218199084599663e58706a3253",
+      "failure": {
+        "label": "实点更多后战报列表绘制",
+        "passed": false
+      },
+      "dead": 10,
+      "rounds": 8,
+      "observedSpeed": 100.024,
+      "cleaned": true
+    },
+    "replay-red02": {
+      "probe": "a08398acb9b388c7f55808d4c9697638bfe5a5581fbe96055ae669ea746f3ac0",
+      "runner": "fa5ce631979a24895726831a061d958be4b39e3fff69177ebfb6bcb6fe928b43",
+      "summary": "375db9777996981774f753a00f3685117e591f9d272eea6b478079582b77acd3",
+      "failure": {
+        "label": "逐字段核战报快照",
+        "passed": false
+      },
+      "dead": 6,
+      "rounds": 8,
+      "observedSpeed": 99.955,
+      "cleaned": true
+    },
+    "review-red03": {
+      "probe": "040398b00fc77540accd43163716fd45f79b7911eb513fdc728f2f5b908a7a3b",
+      "runner": "1d54022476e6783dd51f3393a05c388b20603d06ba62c678949fc7231e571083",
+      "summary": "47edd2a0f1428a4a6d678b8d4ebe4d3d676f4f57032ea3b172c1b79717970688",
+      "failure": {
+        "label": "第二次点击同一战报仍显示回放",
+        "passed": false
+      },
+      "dead": 11,
+      "rounds": 8,
+      "observedSpeed": 100.007,
+      "cleaned": true
+    }
+  },
+  "shots": {
+    "red-live-list.png": "c32e7a74a10dc5b77c8f188c75977938e8d0070b3eae1cc891ce482bd9c694fa",
+    "red-list.png": "40bd975b2357986709eb8022a434b9d94c56bcbd150da6a42ecbedcadee32953",
+    "red-round.png": "dc9094ef60b932bc86b98bfde4c865c42556238db3077cdcbebcb12812edbf1e",
+    "red-end.png": "9a3ea2c2e592f5b42408b56cf71d5fb752d170651ca05b33947b7ca22931822c",
+    "red-again.png": "26b62610bf61e1b83454781efb47d57fd74b2afd2441e3a4932167b57b3abb16"
+  },
+  "notes": [
+    "red02 compared two request times as immutable data. red03 checked both increasing serverNow fields separately and compared all other fields with a mutation control.",
+    "red03: no list reads on opening after battle. Same login after reload shows the existing report. Two details matched, only the first activated Playback.",
+    "1440x900: controls y=34..78, nav y=8..60 (design units); opaque Playback is above Back and Share. ReportRow remains active outside List."
+  ],
+  "endChildren": [
+    [
+      "Background",
+      true
+    ],
+    [
+      "List",
+      false
+    ],
+    [
+      "Status",
+      true
+    ],
+    [
+      "Back",
+      true
+    ],
+    [
+      "Share",
+      true
+    ],
+    [
+      "ReportRow",
+      true
+    ],
+    [
+      "Playback",
+      true
+    ]
+  ],
+  "reentryChildren": [
+    [
+      "Background",
+      true
+    ],
+    [
+      "List",
+      false
+    ],
+    [
+      "Status",
+      true
+    ],
+    [
+      "Back",
+      true
+    ],
+    [
+      "Share",
+      true
+    ],
+    [
+      "ReportRow",
+      true
+    ],
+    [
+      "Playback",
+      false
+    ]
+  ]
+}

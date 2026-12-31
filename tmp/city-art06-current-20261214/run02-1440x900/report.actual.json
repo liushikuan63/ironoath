@@ -1,0 +1,1066 @@
+{
+  "task": "CITY-ART-06 current-source selected-building detail/HUD review (#2763) 1440x900",
+  "sourceHead": "112341acb726827449afd9f239f5f3901574fe7b",
+  "builtHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+  "productSourceDiffFromBuildHeadExit": 0,
+  "bundle": {
+    "indexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "applicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2",
+    "cityPanelViewSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c"
+  },
+  "fixture": {
+    "id": "city-art06-current-1440x900-fixture",
+    "playerId": "fixture-city-art06-current-1440x900",
+    "deviceId": "fixture-device-city-art06-current-1440x900",
+    "realBackendReached": false,
+    "registeredMainCity": {
+      "id": "fixture-main-city",
+      "configId": "main_city",
+      "gridX": 3,
+      "gridY": 3
+    }
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "dpr": 1
+  },
+  "selectionInput": {
+    "node": "Grid-21",
+    "engineHitVerified": true,
+    "clicked": true,
+    "detail": "Cocos hit-tested mouse input; no direct component mutation"
+  },
+  "before": {
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "selectedId": null,
+    "selectedTitle": "点击建筑查看详情",
+    "selectedStatus": "点建筑查看详情，或点「建造」放置新建筑",
+    "resourceLabels": [
+      {
+        "text": "木材 50000/100000",
+        "active": true,
+        "rect": {
+          "left": 32.999999999999964,
+          "right": 183,
+          "top": 57,
+          "bottom": 97.5
+        }
+      },
+      {
+        "text": "石料 50000/100000",
+        "active": true,
+        "rect": {
+          "left": 198.00000000000003,
+          "right": 348.00000000000006,
+          "top": 57,
+          "bottom": 97.5
+        }
+      },
+      {
+        "text": "铁矿 50000/100000",
+        "active": true,
+        "rect": {
+          "left": 363,
+          "right": 513,
+          "top": 57,
+          "bottom": 97.5
+        }
+      },
+      {
+        "text": "粮食 50000/100000",
+        "active": true,
+        "rect": {
+          "left": 32.999999999999964,
+          "right": 183,
+          "top": 100.5,
+          "bottom": 141.0000000000001
+        }
+      },
+      {
+        "text": "金币 50000/100000",
+        "active": true,
+        "rect": {
+          "left": 198.00000000000003,
+          "right": 348.00000000000006,
+          "top": 100.5,
+          "bottom": 141.0000000000001
+        }
+      },
+      {
+        "text": "体力 100/100000",
+        "active": true,
+        "rect": {
+          "left": 363,
+          "right": 513,
+          "top": 100.5,
+          "bottom": 141.0000000000001
+        }
+      }
+    ],
+    "queueText": "队列0/2 详情",
+    "headerText": "内城 · 建筑 5/36",
+    "selectionBarActive": true,
+    "selectionBarRect": {
+      "left": 0,
+      "right": 1440,
+      "top": 672,
+      "bottom": 786
+    },
+    "selectedTitleRect": {
+      "left": 18.000000000000014,
+      "right": 468,
+      "top": 678,
+      "bottom": 718.5
+    },
+    "selectedStatusRect": {
+      "left": 18.000000000000014,
+      "right": 468,
+      "top": 724.5,
+      "bottom": 765
+    },
+    "resourcePlate": {
+      "name": "ResourcePlate",
+      "active": true,
+      "labels": [],
+      "rect": {
+        "left": 21.000000000000007,
+        "right": 534,
+        "top": 51.000000000000114,
+        "bottom": 147.0000000000001
+      }
+    },
+    "queue": {
+      "name": "Queue",
+      "active": true,
+      "labels": [
+        "队列0/2 详情"
+      ],
+      "rect": {
+        "left": 254.16000000000005,
+        "right": 516,
+        "top": 6.75,
+        "bottom": 47.250000000000114
+      }
+    },
+    "header": {
+      "name": "Header",
+      "active": true,
+      "labels": [
+        "内城 · 建筑 5/36"
+      ],
+      "rect": {
+        "left": 32.999999999999964,
+        "right": 242.16000000000003,
+        "top": 6,
+        "bottom": 48
+      }
+    },
+    "actionControls": [
+      {
+        "name": "DetailBuildButton",
+        "active": false,
+        "labels": [
+          "建造"
+        ],
+        "rect": {
+          "left": 267,
+          "right": 465,
+          "top": 621,
+          "bottom": 672
+        }
+      },
+      {
+        "name": "DetailUpgradeButton",
+        "active": false,
+        "labels": [
+          "升级"
+        ],
+        "rect": {
+          "left": 660,
+          "right": 782.9999999999999,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "DetailCollectButton",
+        "active": false,
+        "labels": [
+          "收割"
+        ],
+        "rect": {
+          "left": 660,
+          "right": 782.9999999999999,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "DetailSpeedAdButton",
+        "active": false,
+        "labels": [
+          "广告加速"
+        ],
+        "rect": {
+          "left": 795,
+          "right": 917.9999999999999,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "DetailSpeedGoldButton",
+        "active": false,
+        "labels": [
+          "金币加速"
+        ],
+        "rect": {
+          "left": 930,
+          "right": 1053,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "DetailPauseButton",
+        "active": false,
+        "labels": [
+          "暂停"
+        ],
+        "rect": {
+          "left": 1065,
+          "right": 1188,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "DetailResumeButton",
+        "active": false,
+        "labels": [
+          "恢复"
+        ],
+        "rect": {
+          "left": 1065,
+          "right": 1188,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "DetailCancelButton",
+        "active": false,
+        "labels": [
+          "取消"
+        ],
+        "rect": {
+          "left": 1200,
+          "right": 1323,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "TechOpenButton",
+        "active": true,
+        "labels": [
+          "学院 · 研究"
+        ],
+        "rect": {
+          "left": 50.99999999999998,
+          "right": 249,
+          "top": 621,
+          "bottom": 672
+        }
+      },
+      {
+        "name": "CollectAllButton",
+        "active": true,
+        "labels": [
+          "资源教学"
+        ],
+        "rect": {
+          "left": 1191,
+          "right": 1389,
+          "top": 255,
+          "bottom": 306
+        }
+      }
+    ],
+    "navBar": {
+      "active": true,
+      "rect": {
+        "left": 45,
+        "right": 1395,
+        "top": 810,
+        "bottom": 888
+      },
+      "items": [
+        {
+          "name": "Nav-city",
+          "active": true,
+          "labels": [
+            "内城"
+          ],
+          "rect": {
+            "left": 49.499999999999986,
+            "right": 209.25000000000003,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-army",
+          "active": true,
+          "labels": [
+            "军队"
+          ],
+          "rect": {
+            "left": 218.24999999999997,
+            "right": 378,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-hero",
+          "active": true,
+          "labels": [
+            "武将"
+          ],
+          "rect": {
+            "left": 387,
+            "right": 546.75,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-quest",
+          "active": true,
+          "labels": [
+            "任务"
+          ],
+          "rect": {
+            "left": 555.75,
+            "right": 715.5,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-mail",
+          "active": true,
+          "labels": [
+            "邮件"
+          ],
+          "rect": {
+            "left": 724.5000000000001,
+            "right": 884.2499999999999,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-world",
+          "active": true,
+          "labels": [
+            "地图"
+          ],
+          "rect": {
+            "left": 893.2500000000001,
+            "right": 1053,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-settings",
+          "active": true,
+          "labels": [
+            "设置"
+          ],
+          "rect": {
+            "left": 1062,
+            "right": 1221.75,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-more",
+          "active": true,
+          "labels": [
+            "更多"
+          ],
+          "rect": {
+            "left": 1230.75,
+            "right": 1390.5,
+            "top": 816,
+            "bottom": 882
+          }
+        }
+      ]
+    },
+    "mainBuilding": {
+      "id": "fixture-main-city",
+      "configId": "main_city",
+      "gridX": 3,
+      "gridY": 3,
+      "tile": "Grid-21"
+    },
+    "canvasRect": {
+      "left": 0,
+      "top": 0,
+      "right": 1440,
+      "bottom": 900
+    }
+  },
+  "after": {
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 1
+    },
+    "selectedId": "fixture-main-city",
+    "selectedTitle": "主城 Lv3",
+    "selectedStatus": "空闲",
+    "resourceLabels": [
+      {
+        "text": "木材 50000/100000",
+        "active": true,
+        "rect": {
+          "left": 32.999999999999964,
+          "right": 183,
+          "top": 57,
+          "bottom": 97.5
+        }
+      },
+      {
+        "text": "石料 50000/100000",
+        "active": true,
+        "rect": {
+          "left": 198.00000000000003,
+          "right": 348.00000000000006,
+          "top": 57,
+          "bottom": 97.5
+        }
+      },
+      {
+        "text": "铁矿 50000/100000",
+        "active": true,
+        "rect": {
+          "left": 363,
+          "right": 513,
+          "top": 57,
+          "bottom": 97.5
+        }
+      },
+      {
+        "text": "粮食 50000/100000",
+        "active": true,
+        "rect": {
+          "left": 32.999999999999964,
+          "right": 183,
+          "top": 100.5,
+          "bottom": 141.0000000000001
+        }
+      },
+      {
+        "text": "金币 50000/100000",
+        "active": true,
+        "rect": {
+          "left": 198.00000000000003,
+          "right": 348.00000000000006,
+          "top": 100.5,
+          "bottom": 141.0000000000001
+        }
+      },
+      {
+        "text": "体力 100/100000",
+        "active": true,
+        "rect": {
+          "left": 363,
+          "right": 513,
+          "top": 100.5,
+          "bottom": 141.0000000000001
+        }
+      }
+    ],
+    "queueText": "队列0/2 详情",
+    "headerText": "内城 · 建筑 5/36",
+    "selectionBarActive": true,
+    "selectionBarRect": {
+      "left": 0,
+      "right": 1440,
+      "top": 672,
+      "bottom": 786
+    },
+    "selectedTitleRect": {
+      "left": 18.000000000000014,
+      "right": 468,
+      "top": 678,
+      "bottom": 718.5
+    },
+    "selectedStatusRect": {
+      "left": 18.000000000000014,
+      "right": 468,
+      "top": 724.5,
+      "bottom": 765
+    },
+    "resourcePlate": {
+      "name": "ResourcePlate",
+      "active": true,
+      "labels": [],
+      "rect": {
+        "left": 21.000000000000007,
+        "right": 534,
+        "top": 51.000000000000114,
+        "bottom": 147.0000000000001
+      }
+    },
+    "queue": {
+      "name": "Queue",
+      "active": true,
+      "labels": [
+        "队列0/2 详情"
+      ],
+      "rect": {
+        "left": 254.16000000000005,
+        "right": 516,
+        "top": 6.75,
+        "bottom": 47.250000000000114
+      }
+    },
+    "header": {
+      "name": "Header",
+      "active": true,
+      "labels": [
+        "内城 · 建筑 5/36"
+      ],
+      "rect": {
+        "left": 32.999999999999964,
+        "right": 242.16000000000003,
+        "top": 6,
+        "bottom": 48
+      }
+    },
+    "actionControls": [
+      {
+        "name": "DetailBuildButton",
+        "active": false,
+        "labels": [
+          "建造"
+        ],
+        "rect": {
+          "left": 267,
+          "right": 465,
+          "top": 621,
+          "bottom": 672
+        }
+      },
+      {
+        "name": "DetailUpgradeButton",
+        "active": true,
+        "labels": [
+          "升级"
+        ],
+        "rect": {
+          "left": 660,
+          "right": 782.9999999999999,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "DetailCollectButton",
+        "active": false,
+        "labels": [
+          "收割"
+        ],
+        "rect": {
+          "left": 660,
+          "right": 782.9999999999999,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "DetailSpeedAdButton",
+        "active": false,
+        "labels": [
+          "广告加速"
+        ],
+        "rect": {
+          "left": 795,
+          "right": 917.9999999999999,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "DetailSpeedGoldButton",
+        "active": false,
+        "labels": [
+          "金币加速"
+        ],
+        "rect": {
+          "left": 930,
+          "right": 1053,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "DetailPauseButton",
+        "active": false,
+        "labels": [
+          "暂停"
+        ],
+        "rect": {
+          "left": 1065,
+          "right": 1188,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "DetailResumeButton",
+        "active": false,
+        "labels": [
+          "恢复"
+        ],
+        "rect": {
+          "left": 1065,
+          "right": 1188,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "DetailCancelButton",
+        "active": false,
+        "labels": [
+          "取消"
+        ],
+        "rect": {
+          "left": 1200,
+          "right": 1323,
+          "top": 735,
+          "bottom": 783
+        }
+      },
+      {
+        "name": "TechOpenButton",
+        "active": true,
+        "labels": [
+          "学院 · 研究"
+        ],
+        "rect": {
+          "left": 50.99999999999998,
+          "right": 249,
+          "top": 621,
+          "bottom": 672
+        }
+      },
+      {
+        "name": "CollectAllButton",
+        "active": true,
+        "labels": [
+          "资源教学"
+        ],
+        "rect": {
+          "left": 1191,
+          "right": 1389,
+          "top": 255,
+          "bottom": 306
+        }
+      }
+    ],
+    "navBar": {
+      "active": true,
+      "rect": {
+        "left": 45,
+        "right": 1395,
+        "top": 810,
+        "bottom": 888
+      },
+      "items": [
+        {
+          "name": "Nav-city",
+          "active": true,
+          "labels": [
+            "内城"
+          ],
+          "rect": {
+            "left": 49.499999999999986,
+            "right": 209.25000000000003,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-army",
+          "active": true,
+          "labels": [
+            "军队"
+          ],
+          "rect": {
+            "left": 218.24999999999997,
+            "right": 378,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-hero",
+          "active": true,
+          "labels": [
+            "武将"
+          ],
+          "rect": {
+            "left": 387,
+            "right": 546.75,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-quest",
+          "active": true,
+          "labels": [
+            "任务"
+          ],
+          "rect": {
+            "left": 555.75,
+            "right": 715.5,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-mail",
+          "active": true,
+          "labels": [
+            "邮件"
+          ],
+          "rect": {
+            "left": 724.5000000000001,
+            "right": 884.2499999999999,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-world",
+          "active": true,
+          "labels": [
+            "地图"
+          ],
+          "rect": {
+            "left": 893.2500000000001,
+            "right": 1053,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-settings",
+          "active": true,
+          "labels": [
+            "设置"
+          ],
+          "rect": {
+            "left": 1062,
+            "right": 1221.75,
+            "top": 816,
+            "bottom": 882
+          }
+        },
+        {
+          "name": "Nav-more",
+          "active": true,
+          "labels": [
+            "更多"
+          ],
+          "rect": {
+            "left": 1230.75,
+            "right": 1390.5,
+            "top": 816,
+            "bottom": 882
+          }
+        }
+      ]
+    },
+    "mainBuilding": {
+      "id": "fixture-main-city",
+      "configId": "main_city",
+      "gridX": 3,
+      "gridY": 3,
+      "tile": "Grid-21"
+    },
+    "canvasRect": {
+      "left": 0,
+      "top": 0,
+      "right": 1440,
+      "bottom": 900
+    }
+  },
+  "click": {
+    "clicked": true,
+    "verified": true,
+    "reason": null,
+    "node": "Grid-21",
+    "x": 713.16,
+    "y": 397.85999999999996,
+    "engine": {
+      "x": 713.16,
+      "y": 502.14000000000004
+    },
+    "dpr": 1,
+    "camera": "Camera",
+    "attempts": [
+      {
+        "camera": "Camera",
+        "engine": {
+          "x": 713.16,
+          "y": 502.14000000000004
+        },
+        "css": {
+          "x": 713.16,
+          "y": 397.85999999999996
+        },
+        "roundTripDrift": 0,
+        "roundTripOk": true,
+        "hitTest": true,
+        "insideCanvas": true
+      }
+    ],
+    "compare": []
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/ops/app/version",
+      "body": {
+        "clientVersion": "1.0.0",
+        "playerId": null
+      },
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "POST",
+      "path": "/player/init",
+      "body": {
+        "requestId": "req-1797240209093-2",
+        "deviceId": "fixture-device-city-art06-current-1440x900",
+        "nickName": "无名君主",
+        "clientTime": 1797240209093,
+        "wxCode": ""
+      },
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/army/list",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/social/helpRequests",
+      "body": null,
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/gift/popup",
+      "body": null,
+      "phase": "select:main_city"
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports",
+      "body": null,
+      "phase": "select:main_city"
+    },
+    {
+      "method": "GET",
+      "path": "/world/reports",
+      "body": null,
+      "phase": "select:main_city"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list",
+      "body": null,
+      "phase": "select:main_city"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning",
+      "body": null,
+      "phase": "select:main_city"
+    }
+  ],
+  "fallbacks": [
+    {
+      "method": "GET",
+      "path": "/army/list",
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list",
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list",
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail",
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list",
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina",
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary",
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list",
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot",
+      "phase": "load:1440x900"
+    },
+    {
+      "method": "POST",
+      "path": "/alliance/sync",
+      "phase": "load:1440x900",
+      "reason": "fixture denied write"
+    },
+    {
+      "method": "GET",
+      "path": "/social/helpRequests",
+      "phase": "load:1440x900"
+    }
+  ],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": {
+    "path": "tmp/city-art06-current-20261214/run02-1440x900/city-art06-selected-1440x900-main-city.png",
+    "bytes": 2118174,
+    "sha256": "77a7321352df9930463331efb8788a235d6a842ffd71d7750aefaa56ea3cfbf7"
+  },
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": null,
+  "exit": 0,
+  "finishedAtUtc": "2026-12-14T09:23:29.684Z",
+  "boundaries": {
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "productSourceChanged": false,
+    "complete": false
+  }
+}

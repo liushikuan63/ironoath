@@ -9,7 +9,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  exileAvailability, exileCanRequest, exileConfirmText, exileHint, exileLabel, formatRemaining,
+  exileAvailability, exileCanRequest, exileConfirmText, exileHint, exileLabel, formatRemaining, validExileConfirmation,
 } from '../assets/scripts/game/world/ExileAction'
 import type { ExileFacts } from '../assets/scripts/game/world/ExileAction'
 
@@ -82,4 +82,20 @@ test('剩余时长的折叠：分钟 → 小时 → 天，且一律向上取整�
   assert.equal(formatRemaining(60 * 60_000), '1 小时')
   assert.equal(formatRemaining(75 * 60_000), '1 小时 15 分')
   assert.equal(formatRemaining(25 * HOUR), '1 天 1 小时')
+})
+
+test('迁城确认遇到在外队伍立即失效，窗口内归队也须重新确认', () => {
+  const armed = validExileConfirmation(facts(), 6000, 1001)
+  assert.equal(armed, 6000)
+  const blocked = validExileConfirmation(facts({ troopsAway: 1 }), armed, 1300)
+  assert.equal(blocked, 0)
+  assert.equal(validExileConfirmation(facts(), blocked, 1900), 0)
+})
+
+test('迁城确认在截止毫秒、冷却与发单期间失效', () => {
+  assert.equal(validExileConfirmation(facts(), 6000, 5999), 6000)
+  assert.equal(validExileConfirmation(facts(), 6000, 6000), 0)
+  assert.equal(validExileConfirmation(facts(), 6000, 6001), 0)
+  assert.equal(validExileConfirmation(facts({ requesting: true }), 6000, 1001), 0)
+  assert.equal(validExileConfirmation(facts({ nextExileAt: facts().serverNow + 1 }), 6000, 1001), 0)
 })

@@ -14,6 +14,8 @@ import com.ironoath.core.hero.HeroCalculator;
 import com.ironoath.core.hero.HeroInstance;
 import com.ironoath.core.hero.HeroRoster;
 import com.ironoath.core.hero.HeroRepository;
+import com.ironoath.core.hero.HeroRules;
+import com.ironoath.core.hero.Lineup;
 import com.ironoath.core.social.Rally;
 import com.ironoath.core.march.March;
 import com.ironoath.web.social.SocialStore;
@@ -101,13 +103,48 @@ public class HeroBattleMapper {
             throw new IllegalStateException("合并行军武将名单与持久集结不一致");
         }
         List<HeroSnapshot> out = new ArrayList<>();
+        HeroRules rules = heroStats.rules();
         for (var slot : selected) {
             var roster = heroes.findByPlayerId(slot.playerId()).orElseGet(HeroRoster::new);
-            var own = snapshots(slot.playerId(), List.of(slot.heroId()), roster).get(0);
-            out.add(new HeroSnapshot(own.heroId(), slot.playerId(), out.size(), own.heroBonusFixed(),
-                    own.defBonusFixed(), own.skills()));
+            // 站位由出发时选中的整个队列决定，养成和装备仍取自报名成员。
+            out.add(snapshot(slot.playerId(), out.size(), roster.hero(slot.heroId()),
+                    equipLedgers.of(slot.playerId()), rules));
         }
+        // 集结跨成员缘分的贡献归属待裁决，保留各成员独立的属性权重。
         return List.copyOf(out);
+    }
+
+    /** 同一份装备账本生成的武将快照和独立攻击套装增量。 */
+    public record TeamSnapshot(List<HeroSnapshot> heroes, long equipSetAtkBonusFixed) {
+        public TeamSnapshot {
+            heroes = List.copyOf(heroes);
+        }
+
+        /** 战报只列参战者。技能站位由每名武将的快照保留。 */
+        public List<String> participantIds() {
+            return heroes.stream().map(HeroSnapshot::heroId).toList();
+        }
+    }
+
+    /** 普通队伍按本次出战名单计套装，未出战武将的装备不会贡献件数。 */
+    public TeamSnapshot teamSnapshot(String playerId, List<String> heroIds, HeroRoster roster) {
+        if (roster == null) {
+            throw new IllegalArgumentException("roster 不得为 null");
+        }
+        EquipLedger equips = equipLedgers.of(playerId);
+        List<HeroSnapshot> snapshots = snapshots(playerId, heroIds, roster, equips);
+        List<String> selected = snapshots.stream().map(HeroSnapshot::heroId).toList();
+        long attackSet = selected.isEmpty() ? 0L : heroStats.equipSetBonuses(equips,
+                new Lineup(0, selected.get(0), selected.subList(1, selected.size())), roster)[0];
+        return new TeamSnapshot(snapshots, attackSet);
+    }
+
+    /** 集结成员如何共享套装尚无裁决，沿用其原武将输入并保留套装攻击为 0。 */
+    public TeamSnapshot teamSnapshotForMarch(March march) {
+        if (march.heroes().isEmpty()) return new TeamSnapshot(List.of(), 0L);
+        if (march.isRallyMarch()) return new TeamSnapshot(snapshotsForMarch(march), 0L);
+        return teamSnapshot(march.playerId(), march.heroes(),
+                heroes.findByPlayerId(march.playerId()).orElseGet(HeroRoster::new));
     }
 
     /**
@@ -121,29 +158,68 @@ public class HeroBattleMapper {
         if (roster == null) {
             throw new IllegalArgumentException("roster 不得为 null");
         }
-        // 一份快照服务整支队伍（最多 3 人 × 4 槽）：读一次背包，而不是每个武将各读一次
-        EquipLedger equips = equipLedgers.of(playerId);
+        return snapshots(playerId, heroIds, roster, equipLedgers.of(playerId));
+    }
+
+    private List<HeroSnapshot> snapshots(String playerId, List<String> heroIds,
+                                         HeroRoster roster, EquipLedger equips) {
+        // 同一份装备账本供整支队伍的固定属性和套装件数使用。
         List<HeroSnapshot> out = new ArrayList<>();
         if (heroIds == null) {
             return out;
         }
+        HeroRules rules = heroStats.rules();
         for (int slot = 0; slot < heroIds.size(); slot++) {
             String heroId = heroIds.get(slot);
             if (heroId == null || heroId.isBlank()) {
                 continue;   // 副将位可以为空（B06 的 Lineup 允许 null 占位）
             }
-            HeroInstance instance = roster.hero(heroId);
-            HeroAttrs attrs = heroStats.finalAttrs(equips, instance);
-            HeroCfg cfg = heroStats.heroCfg(heroId);
-            List<SkillSnapshot> skills = new ArrayList<>(2);
-            addSkill(skills, cfg.mainSkill(), instance.mainSkillLevel(), heroId);
-            addSkill(skills, cfg.subSkill(), instance.subSkillLevel(), heroId);
-            out.add(new HeroSnapshot(heroId, playerId, slot,
-                    HeroCalculator.attrToBonus(attrs.might(), heroStats.rules()),
-                    HeroCalculator.attrToBonus(attrs.command(), heroStats.rules()),
-                    skills));
+            out.add(snapshot(playerId, slot, roster.hero(heroId), equips, rules));
+        }
+        if (!out.isEmpty()) {
+            applyTeamBonuses(out, roster, rules);
         }
         return out;
+    }
+
+    /** 同一玩家的快照由内核相加。缘分只记一次，攻防各自按武将乘区封顶，套装独立。 */
+    private void applyTeamBonuses(List<HeroSnapshot> heroes, HeroRoster roster, HeroRules rules) {
+        long bond = 0L;
+        if (heroes.size() > 1) {
+            List<String> members = heroes.stream().map(HeroSnapshot::heroId).toList();
+            Lineup lineup = new Lineup(0, members.get(0), members.subList(1, members.size()));
+            bond = HeroCalculator.bondBonus(roster.activeBonds(lineup, heroStats.bondLookup()), rules);
+        }
+        long attackLeft = rules.zoneCapFixed();
+        long defenseLeft = rules.zoneCapFixed();
+        for (int i = 0; i < heroes.size(); i++) {
+            HeroSnapshot hero = heroes.get(i);
+            long extra = i == 0 ? bond : 0L;
+            long attack = Math.min(attackLeft, Math.addExact(hero.heroBonusFixed(), extra));
+            long defense = Math.min(defenseLeft, Math.addExact(hero.defBonusFixed(), extra));
+            if (attack != hero.heroBonusFixed() || defense != hero.defBonusFixed()) {
+                heroes.set(i, new HeroSnapshot(hero.heroId(), hero.playerId(), hero.slot(),
+                        attack, defense, hero.skills()));
+            }
+            attackLeft -= attack;
+            defenseLeft -= defense;
+        }
+    }
+
+    private HeroSnapshot snapshot(String playerId, int slot, HeroInstance instance, EquipLedger equips,
+                                  HeroRules rules) {
+        String heroId = instance.heroId();
+        HeroAttrs attrs = heroStats.finalAttrs(equips, instance);
+        HeroCfg cfg = heroStats.heroCfg(heroId);
+        List<SkillSnapshot> skills = new ArrayList<>(1);
+        if (slot == 0) {
+            addSkill(skills, cfg.mainSkill(), instance.mainSkillLevel(), heroId);
+        } else {
+            addSkill(skills, cfg.subSkill(), instance.subSkillLevel(), heroId);
+        }
+        return new HeroSnapshot(heroId, playerId, slot,
+                HeroCalculator.slotBonus(attrs.might(), slot != 0, rules),
+                HeroCalculator.slotBonus(attrs.command(), slot != 0, rules), skills);
     }
 
     /**

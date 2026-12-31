@@ -1,0 +1,134 @@
+[
+  {
+    "folder": "360-north-art",
+    "expected": 4.5,
+    "median": 5,
+    "minimum": 4.581,
+    "rows": 26,
+    "breaks": 0,
+    "changed": 158,
+    "outside": 0,
+    "peakOutside": 0
+  },
+  {
+    "folder": "360-starter-art",
+    "expected": 4.5,
+    "median": 5,
+    "minimum": 4.581,
+    "rows": 26,
+    "breaks": 0,
+    "changed": 158,
+    "outside": 0,
+    "peakOutside": 0
+  },
+  {
+    "folder": "360-mixed-wing",
+    "expected": 4.5,
+    "median": 5,
+    "minimum": 4.581,
+    "rows": 26,
+    "breaks": 0,
+    "changed": 158,
+    "outside": 0,
+    "peakOutside": 0
+  },
+  {
+    "folder": "360-south-wing",
+    "expected": 4.5,
+    "median": 5,
+    "minimum": 4.581,
+    "rows": 26,
+    "breaks": 0,
+    "changed": 158,
+    "outside": 0,
+    "peakOutside": 0
+  },
+  {
+    "folder": "540-north-art",
+    "expected": 7.125,
+    "median": 7.822,
+    "minimum": 6.814,
+    "rows": 43,
+    "breaks": 0,
+    "changed": 371,
+    "outside": 0,
+    "peakOutside": 0
+  },
+  {
+    "folder": "540-starter-art",
+    "expected": 7.125,
+    "median": 7.822,
+    "minimum": 6.814,
+    "rows": 43,
+    "breaks": 0,
+    "changed": 371,
+    "outside": 0,
+    "peakOutside": 0
+  },
+  {
+    "folder": "540-mixed-wing",
+    "expected": 7.125,
+    "median": 7.822,
+    "minimum": 6.814,
+    "rows": 43,
+    "breaks": 0,
+    "changed": 371,
+    "outside": 0,
+    "peakOutside": 0
+  },
+  {
+    "folder": "540-south-wing",
+    "expected": 7.125,
+    "median": 7.822,
+    "minimum": 6.814,
+    "rows": 43,
+    "breaks": 0,
+    "changed": 371,
+    "outside": 0,
+    "peakOutside": 0
+  },
+  {
+    "folder": "600-north-art",
+    "expected": 7.125,
+    "median": 7.822,
+    "minimum": 6.814,
+    "rows": 43,
+    "breaks": 0,
+    "changed": 371,
+    "outside": 0,
+    "peakOutside": 0
+  },
+  {
+    "folder": "600-starter-art",
+    "expected": 7.125,
+    "median": 7.822,
+    "minimum": 6.814,
+    "rows": 43,
+    "breaks": 0,
+    "changed": 371,
+    "outside": 0,
+    "peakOutside": 0
+  },
+  {
+    "folder": "600-mixed-wing",
+    "expected": 7.125,
+    "median": 7.822,
+    "minimum": 6.814,
+    "rows": 43,
+    "breaks": 0,
+    "changed": 371,
+    "outside": 0,
+    "peakOutside": 0
+  },
+  {
+    "folder": "600-south-wing",
+    "expected": 7.125,
+    "median": 7.822,
+    "minimum": 6.814,
+    "rows": 43,
+    "breaks": 0,
+    "changed": 371,
+    "outside": 0,
+    "peakOutside": 0
+  }
+]

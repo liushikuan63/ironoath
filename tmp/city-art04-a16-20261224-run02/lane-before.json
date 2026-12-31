@@ -1,0 +1,450 @@
+{
+  "passed": 0,
+  "total": 12,
+  "results": [
+    {
+      "folder": "360-starter-art",
+      "passed": false,
+      "before": "7ccf91c0e1be1dd90b15cb1ee65b92050f02309602863c427d8784c64d846397",
+      "after": "7ccf91c0e1be1dd90b15cb1ee65b92050f02309602863c427d8784c64d846397",
+      "expected": 4.5,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "changed": 0,
+      "largest": 0,
+      "connected": false,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": null,
+      "labels": 1,
+      "route": [
+        [
+          672.375,
+          161.26360103626948
+        ],
+        [
+          675,
+          157.12500000000006
+        ],
+        [
+          678,
+          154.87500000000006
+        ],
+        [
+          679.5,
+          152.25000000000006
+        ]
+      ]
+    },
+    {
+      "folder": "360-north-art",
+      "passed": false,
+      "before": "8732c51aafc04b871fc71a53a7eae4ee366a0e11ddd7e21fe758bf9cac22ed8c",
+      "after": "8732c51aafc04b871fc71a53a7eae4ee366a0e11ddd7e21fe758bf9cac22ed8c",
+      "expected": 4.5,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "changed": 0,
+      "largest": 0,
+      "connected": false,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": null,
+      "labels": 15,
+      "route": [
+        [
+          672.375,
+          161.26360103626948
+        ],
+        [
+          675,
+          157.12500000000006
+        ],
+        [
+          678,
+          154.87500000000006
+        ],
+        [
+          679.5,
+          152.25000000000006
+        ]
+      ]
+    },
+    {
+      "folder": "360-south-wing",
+      "passed": false,
+      "before": "aaa7297a8d07ac23443212e5d2469412936f64b936e1b8f8860868952d5655f3",
+      "after": "aaa7297a8d07ac23443212e5d2469412936f64b936e1b8f8860868952d5655f3",
+      "expected": 4.5,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "changed": 0,
+      "largest": 0,
+      "connected": false,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": null,
+      "labels": 15,
+      "route": [
+        [
+          672.375,
+          161.26360103626948
+        ],
+        [
+          675,
+          157.12500000000006
+        ],
+        [
+          678,
+          154.87500000000006
+        ],
+        [
+          679.5,
+          152.25000000000006
+        ]
+      ]
+    },
+    {
+      "folder": "360-mixed-wing",
+      "passed": false,
+      "before": "5215d59159e42af0bd859c0a4594ecf073f551a3a7c7de63712dbbd28929faa6",
+      "after": "5215d59159e42af0bd859c0a4594ecf073f551a3a7c7de63712dbbd28929faa6",
+      "expected": 4.5,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "changed": 0,
+      "largest": 0,
+      "connected": false,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": null,
+      "labels": 15,
+      "route": [
+        [
+          672.375,
+          161.26360103626948
+        ],
+        [
+          675,
+          157.12500000000006
+        ],
+        [
+          678,
+          154.87500000000006
+        ],
+        [
+          679.5,
+          152.25000000000006
+        ]
+      ]
+    },
+    {
+      "folder": "540-starter-art",
+      "passed": false,
+      "before": "3708e51eaa8b4cda2f74fe28a0f7f6ed6a57aea819a80a2b899bf11ab953845b",
+      "after": "3708e51eaa8b4cda2f74fe28a0f7f6ed6a57aea819a80a2b899bf11ab953845b",
+      "expected": 7.125,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "changed": 0,
+      "largest": 0,
+      "connected": false,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": null,
+      "labels": 1,
+      "route": [
+        [
+          784.59375,
+          246.33403497409319
+        ],
+        [
+          788.75,
+          239.78124999999994
+        ],
+        [
+          793.5,
+          236.21874999999994
+        ],
+        [
+          795.875,
+          232.06249999999994
+        ]
+      ]
+    },
+    {
+      "folder": "540-north-art",
+      "passed": false,
+      "before": "896e6ae358eb9a2eab9f97513d2cb854255e23595c0fd5f6021cbcca04798993",
+      "after": "896e6ae358eb9a2eab9f97513d2cb854255e23595c0fd5f6021cbcca04798993",
+      "expected": 7.125,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "changed": 0,
+      "largest": 0,
+      "connected": false,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": null,
+      "labels": 15,
+      "route": [
+        [
+          784.59375,
+          246.33403497409319
+        ],
+        [
+          788.75,
+          239.78124999999994
+        ],
+        [
+          793.5,
+          236.21874999999994
+        ],
+        [
+          795.875,
+          232.06249999999994
+        ]
+      ]
+    },
+    {
+      "folder": "540-south-wing",
+      "passed": false,
+      "before": "c3ed90f257df97da6796f8b8cf9f9aec6169d6d0ccf691185223b146a359f321",
+      "after": "c3ed90f257df97da6796f8b8cf9f9aec6169d6d0ccf691185223b146a359f321",
+      "expected": 7.125,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "changed": 0,
+      "largest": 0,
+      "connected": false,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": null,
+      "labels": 15,
+      "route": [
+        [
+          784.59375,
+          246.33403497409319
+        ],
+        [
+          788.75,
+          239.78124999999994
+        ],
+        [
+          793.5,
+          236.21874999999994
+        ],
+        [
+          795.875,
+          232.06249999999994
+        ]
+      ]
+    },
+    {
+      "folder": "540-mixed-wing",
+      "passed": false,
+      "before": "6d8beaf2dd14ea5fe0445998421806aff5bfc742eae25c4f09d75c07fb5a4866",
+      "after": "6d8beaf2dd14ea5fe0445998421806aff5bfc742eae25c4f09d75c07fb5a4866",
+      "expected": 7.125,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "changed": 0,
+      "largest": 0,
+      "connected": false,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": null,
+      "labels": 15,
+      "route": [
+        [
+          784.59375,
+          246.33403497409319
+        ],
+        [
+          788.75,
+          239.78124999999994
+        ],
+        [
+          793.5,
+          236.21874999999994
+        ],
+        [
+          795.875,
+          232.06249999999994
+        ]
+      ]
+    },
+    {
+      "folder": "600-starter-art",
+      "passed": false,
+      "before": "40fcda1c507e6b0d245a479d48741768bb4960d98740e5438b8a145babcb0c81",
+      "after": "40fcda1c507e6b0d245a479d48741768bb4960d98740e5438b8a145babcb0c81",
+      "expected": 7.125,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "changed": 0,
+      "largest": 0,
+      "connected": false,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": null,
+      "labels": 1,
+      "route": [
+        [
+          784.59375,
+          289.3340349740932
+        ],
+        [
+          788.75,
+          282.78124999999994
+        ],
+        [
+          793.5,
+          279.21874999999994
+        ],
+        [
+          795.875,
+          275.06249999999994
+        ]
+      ]
+    },
+    {
+      "folder": "600-north-art",
+      "passed": false,
+      "before": "bd12478290f2894511e3d97d72aacc9b686900a5c11b24b9b2f426693cea40f0",
+      "after": "bd12478290f2894511e3d97d72aacc9b686900a5c11b24b9b2f426693cea40f0",
+      "expected": 7.125,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "changed": 0,
+      "largest": 0,
+      "connected": false,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": null,
+      "labels": 15,
+      "route": [
+        [
+          784.59375,
+          289.3340349740932
+        ],
+        [
+          788.75,
+          282.78124999999994
+        ],
+        [
+          793.5,
+          279.21874999999994
+        ],
+        [
+          795.875,
+          275.06249999999994
+        ]
+      ]
+    },
+    {
+      "folder": "600-south-wing",
+      "passed": false,
+      "before": "43dab0f833f1cf106101e77afd4fa1fd1a15c62e1f61829e9046f7185ed81252",
+      "after": "43dab0f833f1cf106101e77afd4fa1fd1a15c62e1f61829e9046f7185ed81252",
+      "expected": 7.125,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "changed": 0,
+      "largest": 0,
+      "connected": false,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": null,
+      "labels": 15,
+      "route": [
+        [
+          784.59375,
+          289.3340349740932
+        ],
+        [
+          788.75,
+          282.78124999999994
+        ],
+        [
+          793.5,
+          279.21874999999994
+        ],
+        [
+          795.875,
+          275.06249999999994
+        ]
+      ]
+    },
+    {
+      "folder": "600-mixed-wing",
+      "passed": false,
+      "before": "1cdbf6741d211e0b430a34502d0337737d71d87620dc750f5a4bdfa7ac4a5976",
+      "after": "1cdbf6741d211e0b430a34502d0337737d71d87620dc750f5a4bdfa7ac4a5976",
+      "expected": 7.125,
+      "widths": [
+        0,
+        0,
+        0
+      ],
+      "changed": 0,
+      "largest": 0,
+      "connected": false,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": null,
+      "labels": 15,
+      "route": [
+        [
+          784.59375,
+          289.3340349740932
+        ],
+        [
+          788.75,
+          282.78124999999994
+        ],
+        [
+          793.5,
+          279.21874999999994
+        ],
+        [
+          795.875,
+          275.06249999999994
+        ]
+      ]
+    }
+  ]
+}

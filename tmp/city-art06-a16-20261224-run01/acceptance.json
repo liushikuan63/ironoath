@@ -1,0 +1,351 @@
+{
+  "scope": "#2836 CITY-ART-06 public city result hint clearance",
+  "sourceParent": "9418deb2ec7cd6b2dde6c549d72c06127a01b7a7",
+  "sourceInputs": [
+    {
+      "path": "client/assets/scripts/game/city/CitySceneAnchors.ts",
+      "sha256": "19de83b85eee3beec64e5a39a53be9d14deb6a34f9d7e04e33ecee011d9252b0"
+    },
+    {
+      "path": "client/assets/scripts/scene/CityPanelView.ts",
+      "sha256": "eeb113252126c52df0493a87b96a50615cdcbb29352ef8ea6c20a2c473752a3c"
+    },
+    {
+      "path": "client/assets/scripts/scene/GuideView.ts",
+      "sha256": "77490e557326348c0078ee8e28937df02942f8f0c62146379180f14f03c24695"
+    },
+    {
+      "path": "client/assets/scripts/scene/GameBootstrap.ts",
+      "sha256": "a466c729dbce368ad9cc315b342a0c4af987b9d06ea3f1c879cfe93f521f2b94"
+    },
+    {
+      "path": "client/assets/scripts/game/ui/GuideLayout.ts",
+      "sha256": "cfb459c3f946b1a97ac48d4b5adc79c9566a7fe8e6fe6045ae6658cad8f0e9dd"
+    },
+    {
+      "path": "client/assets/scripts/scene/ArtCatalog.ts",
+      "sha256": "50409033d9ff3467a11b8114a800075fee447394d5d84856e7c63e9cf0c972fd"
+    },
+    {
+      "path": "client/assets/scripts/game/city/CityPanel.ts",
+      "sha256": "2cb1a7ab46bea2fc99b90953723b4fbc64ae203da40a9a5a6b46b4f19beeec82"
+    },
+    {
+      "path": "client/assets/scripts/game/art/ArtFamilies.ts",
+      "sha256": "deca13a1f8494d68fe1d91ef5b33cce0c67e2eb0b20b8e8980d3f58f15f70dc4"
+    }
+  ],
+  "isolatedBuild": {
+    "sourceHead": "37015cd8bb06da1cdd3454f90cc987f57afff97d",
+    "mainSha256": "830FA6D237D152F6458D3B5CE2B2682EF6409639E4124C8F74BC315F14729B1A",
+    "wrapperExit": 0,
+    "cocosRawExit": 36,
+    "missingOrInvalid": 0,
+    "bundle": [
+      {
+        "Path": "index.html",
+        "Hash": "6AAF5A4EB7F3F2849E9247C102B8D1216618A8631CD9CBA023ECFE9DB75701CC"
+      },
+      {
+        "Path": "application.js",
+        "Hash": "359F85DD922E2568AA991AF95A5C356A0102042C8918252987BFBD37F2153EB2"
+      },
+      {
+        "Path": "assets/main/index.js",
+        "Hash": "830FA6D237D152F6458D3B5CE2B2682EF6409639E4124C8F74BC315F14729B1A"
+      },
+      {
+        "Path": "assets/main/config.json",
+        "Hash": "2056597CA3397EA841EAE37084BA5465DAC8587251B19C0EA2700AB477ADB85A"
+      },
+      {
+        "Path": "assets/resources/config.json",
+        "Hash": "10F583F83EE8B0FC962DC1F2FF463249AE9E4CF31DA7E397B042B8A6C741A202"
+      },
+      {
+        "Path": "assets/internal/config.json",
+        "Hash": "ED5FE4286AC7CCC8BC08188296502480F98CF956E74DC04780AFA9B58FC60385"
+      }
+    ],
+    "creatorLog": {
+      "sourcePath": "D:/tmp/ironoath-layout-01a28c8e/c220/creator.log",
+      "byteLength": 143754,
+      "sha256": "C3D7163F7684AFCC90519F619AB8D8B82880E35186DF6F1CED512B6A9315A3DB",
+      "sourceArchiveNote": "Archive copy normalizes line endings and removes one trailing space. Exact source log remains external at sourcePath.",
+      "archiveCopyPath": "build-c220/creator.log",
+      "archiveCopyByteLength": 143027,
+      "archiveCopySha256": "18374CE153EEDA8B6AA24F894B7F256A8F870BD260325F7619DBA70511FE3539",
+      "archiveCopyNormalization": "CRLF and stray CR line endings normalized to LF; one trailing space removed from original line 10; duplicate terminal blank line removed."
+    }
+  },
+  "runtime": [
+    {
+      "height": 360,
+      "reportSha256": "7de7f54fadab068f97f0e2228a9800a13dcaee82f7423cbb22f66f79371f5065",
+      "screenshots": {
+        "00-offline-report-01-before-dismiss.png": "e2aef03a2f5d971b7e822bf428749b391b12b25bbd1cca829db648b229117045",
+        "00-offline-report-01-dismissed.png": "4fa216f515c9605e0d72f92be673adfd9eba0274099db284e8cee27530018bce",
+        "00-offline-report-02-before-dismiss.png": "7deb812690591bbd0d3ebf678198b15dca54558f177e8d512c59afd7f2c6be40",
+        "00-offline-report-02-dismissed.png": "c2446250bb0bfc580741130aa783117e41bb8eaf3831811d40a60a7503a323eb",
+        "00-offline-report-03-before-dismiss.png": "7deb812690591bbd0d3ebf678198b15dca54558f177e8d512c59afd7f2c6be40",
+        "00-offline-report-03-dismissed.png": "c2446250bb0bfc580741130aa783117e41bb8eaf3831811d40a60a7503a323eb",
+        "all-closed-expired.png": "6f8cf28e4acad4b6f01822c7cdc1d643ea9029809c71f149036c206ab29f4087",
+        "all-closed.png": "fdc2dbcbd43854e527fc4b1ffd06b379034159d937204d892eef7cd26829ed52",
+        "all-selected-expired.png": "239ef5fe8157aa037782963cf60e5b3bffeac7f2c2c4b49cef1b44afaf89293f",
+        "all-selected.png": "3e702e79557ca4b4478c90e9b0348770a0e55152cb0248e1d31cd065eed757e9",
+        "collect-selected.png": "f96a5a1c63bbdc4a81c110fc03404b8cebf8fc61dbcfab99f94e53f212f8b4ee",
+        "collect.png": "89200ddf3f265dcecb7a1d2b6659078f64b1dbaa167a30b0127637e1e10ad9ca",
+        "upgrade-visible.png": "b18844b7b8ffbe80cbbfee555db05c2aaf5e9643b7a70863aaca203a9900497c"
+      },
+      "states": [
+        "collect-selected",
+        "collect",
+        "upgrade-visible",
+        "all-closed",
+        "all-closed-expired",
+        "all-selected",
+        "all-selected-expired"
+      ],
+      "actions": 9,
+      "fixtureWrites": 4,
+      "requests": 83,
+      "fixtureGETFallbacks": 38,
+      "hints": [
+        {
+          "scenario": "collect",
+          "fontSize": 16,
+          "captionLineWidths": [
+            130.6015625
+          ],
+          "minControlGap": 8
+        },
+        {
+          "scenario": "all-closed",
+          "fontSize": 16,
+          "captionLineWidths": [
+            80,
+            185.5859375,
+            194.96875
+          ],
+          "minControlGap": 8
+        },
+        {
+          "scenario": "all-selected",
+          "fontSize": 16,
+          "captionLineWidths": [
+            80,
+            185.5859375,
+            194.96875
+          ],
+          "minControlGap": 8
+        }
+      ],
+      "upgradeTouch": {
+        "frame": 57,
+        "key": "Node.1570",
+        "active": true,
+        "present": true,
+        "text": "升级完成 兵营 Lv2"
+      },
+      "cleanup": {
+        "pageClosed": true,
+        "contextClosed": true,
+        "browserClosed": true,
+        "previewClosed": true
+      }
+    },
+    {
+      "height": 540,
+      "reportSha256": "1732fdd9b7c2ee0dfc7b54bf761dae6900a2fc6e4390bcc57166011e95a4f627",
+      "screenshots": {
+        "00-offline-report-01-before-dismiss.png": "4c2cc457aa6324daa4afb19d1be37b3140ea78d9960f04b558c32c42fda5452a",
+        "00-offline-report-01-dismissed.png": "f0a5415ebdef4df452f66d5ad4e9dacb3c3b9920400770a549a2b512df6a01a8",
+        "00-offline-report-02-before-dismiss.png": "b714fd7b1b6556edf5362a054732844d856a73eff2414454cd73899621723b2f",
+        "00-offline-report-02-dismissed.png": "209050ceec6232bb09c52bd5b4460010756019b49fe78914d00517a7a97af1ec",
+        "00-offline-report-03-before-dismiss.png": "b714fd7b1b6556edf5362a054732844d856a73eff2414454cd73899621723b2f",
+        "00-offline-report-03-dismissed.png": "209050ceec6232bb09c52bd5b4460010756019b49fe78914d00517a7a97af1ec",
+        "all-closed-expired.png": "ae4a91c02b81de797360004358d33e1af7eb58673f901e599f22681d80a089b9",
+        "all-closed.png": "93b43690f9c1a9f502b51937fd28ae559ba402340f3e001339363de931c8b9aa",
+        "all-selected-expired.png": "4cab0019dee147edd8bf0072bcf57ef09806af1652bf48bc1fa99c508cbd315e",
+        "all-selected.png": "0fe98b1b217b510d102705242625654c478e2fe127b772aaffb51743859e524b",
+        "collect-selected.png": "cd751fa5b3ac6d10cfe5f0cb3a3c736a93dc6537ec851ac91fd10d5af996d7a7",
+        "collect.png": "f975d42d0a1114fbc9688c7fd5d2a100e6bbe0b31c9d878c878a67d9c550d82a",
+        "upgrade-visible.png": "9872ee9ea7384eea8f1567263d52a705edfcd96cdbcf7b74ffe8d746b29ae8ea"
+      },
+      "states": [
+        "collect-selected",
+        "collect",
+        "upgrade-visible",
+        "all-closed",
+        "all-closed-expired",
+        "all-selected",
+        "all-selected-expired"
+      ],
+      "actions": 9,
+      "fixtureWrites": 4,
+      "requests": 83,
+      "fixtureGETFallbacks": 38,
+      "hints": [
+        {
+          "scenario": "collect",
+          "fontSize": 16,
+          "captionLineWidths": [
+            130.6015625
+          ],
+          "minControlGap": 8
+        },
+        {
+          "scenario": "all-closed",
+          "fontSize": 16,
+          "captionLineWidths": [
+            80,
+            185.5859375,
+            194.96875
+          ],
+          "minControlGap": 8
+        },
+        {
+          "scenario": "all-selected",
+          "fontSize": 16,
+          "captionLineWidths": [
+            80,
+            185.5859375,
+            194.96875
+          ],
+          "minControlGap": 8
+        }
+      ],
+      "upgradeTouch": {
+        "frame": 67,
+        "key": "Node.1637",
+        "active": true,
+        "present": true,
+        "text": "升级完成 兵营 Lv2"
+      },
+      "cleanup": {
+        "pageClosed": true,
+        "contextClosed": true,
+        "browserClosed": true,
+        "previewClosed": true
+      }
+    },
+    {
+      "height": 600,
+      "reportSha256": "dc0f4a790435c74d99751923af06dd2c805b79b283729c981b1d277c04481692",
+      "screenshots": {
+        "00-offline-report-01-before-dismiss.png": "4a308d37424ffcab3d2c9411d1e4cb83ffd9a5a297a2aa56b27aacefc51868b1",
+        "00-offline-report-01-dismissed.png": "136826eaa960f410b18e18fe77814ff377db946f6068c05fda7ab1a6eecee04b",
+        "00-offline-report-02-before-dismiss.png": "01b68b33001027a322aa9636d3a28eb73f02ad2c59b27b6a2e6bb7d3a0734659",
+        "00-offline-report-02-dismissed.png": "8d5a0bbbc38faacd72403690c6f648865a391bc425667be176f9a41c491644fe",
+        "00-offline-report-03-before-dismiss.png": "01b68b33001027a322aa9636d3a28eb73f02ad2c59b27b6a2e6bb7d3a0734659",
+        "00-offline-report-03-dismissed.png": "8d5a0bbbc38faacd72403690c6f648865a391bc425667be176f9a41c491644fe",
+        "all-closed-expired.png": "751478fb87d0c66989a6d84eb634d3a9fc537e937688ee4c0d2a418c2f0bd3f3",
+        "all-closed.png": "6c9ce86c17cd60524783fb27cd33a639218eed42195f99fa297c59a0a0b0594a",
+        "all-selected-expired.png": "d4b8a82bafea358de3b93bbcacf2dec73e1ad766e6d48913ea2e5603ce71634f",
+        "all-selected.png": "b0dc80f9c5d1350db7b8fff8dea0aa31c022b38abd0c260eb3f22f82091b96a5",
+        "collect-selected.png": "a1b04a51af2c27e1637330cee8e49892257ad746eab9f50f49cbdc5d611cf03d",
+        "collect.png": "a0736cd8f22927134639e7e9766bdf7eb9de6782f7cb74197be6553b9de0982d",
+        "upgrade-visible.png": "ed0d151517a0e4de3b7efe092f1b22eeea7ebf57bd6a2b4e11d56c91257c7c8a"
+      },
+      "states": [
+        "collect-selected",
+        "collect",
+        "upgrade-visible",
+        "all-closed",
+        "all-closed-expired",
+        "all-selected",
+        "all-selected-expired"
+      ],
+      "actions": 9,
+      "fixtureWrites": 4,
+      "requests": 83,
+      "fixtureGETFallbacks": 38,
+      "hints": [
+        {
+          "scenario": "collect",
+          "fontSize": 16,
+          "captionLineWidths": [
+            130.6015625
+          ],
+          "minControlGap": 8
+        },
+        {
+          "scenario": "all-closed",
+          "fontSize": 16,
+          "captionLineWidths": [
+            80,
+            185.5859375,
+            194.96875
+          ],
+          "minControlGap": 8
+        },
+        {
+          "scenario": "all-selected",
+          "fontSize": 16,
+          "captionLineWidths": [
+            80,
+            185.5859375,
+            194.96875
+          ],
+          "minControlGap": 8
+        }
+      ],
+      "upgradeTouch": {
+        "frame": 64,
+        "key": "Node.1079",
+        "active": true,
+        "present": true,
+        "text": "升级完成 兵营 Lv2"
+      },
+      "cleanup": {
+        "pageClosed": true,
+        "contextClosed": true,
+        "browserClosed": true,
+        "previewClosed": true
+      }
+    }
+  ],
+  "suites": {
+    "fullCityPanel": {
+      "tests": 214,
+      "pass": 214,
+      "fail": 0,
+      "skipped": 0,
+      "log": "logs/city-panel-all.log"
+    },
+    "appRootCollect": {
+      "tests": 362,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 361,
+      "pattern": "一键收割四资源正产出进入公共结果提示",
+      "log": "logs/app-root-collect-targeted.log"
+    },
+    "hintQueue": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0,
+      "log": "logs/hint-queue-all.log"
+    }
+  },
+  "staticCheck": {
+    "status": "PASS",
+    "log": "logs/static-check.log",
+    "gates": 59,
+    "sha256": "27d9041e91ab4d92ee5292bc38abe580ee890c90e350d62922ca5c05eafb626f"
+  },
+  "limits": {
+    "backend": "local HTTP/WebSocket fixture only",
+    "realBackendReached": false,
+    "realPlayerDatabase": false,
+    "wechatNative": "NO_RUN",
+    "ci": "NO_RUN",
+    "push": "NO_RUN",
+    "fees": "NO_RUN"
+  },
+  "notes": [
+    "The original C215 collect screenshots remain historical failure evidence.",
+    "C220 browser evidence uses the frozen C220 build. The test-only change to CityPanelViewBuildEntry.test.ts was applied afterward."
+  ]
+}

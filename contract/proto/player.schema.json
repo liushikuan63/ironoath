@@ -393,6 +393,9 @@
         "traceId",
         "serverNow"
       ],
+      "if": { "properties": { "code": { "const": 0 } } },
+      "then": { "properties": { "success": { "const": true } } },
+      "else": { "properties": { "success": { "const": false } } },
       "properties": {
         "code": {
           "type": "integer",
@@ -418,6 +421,11 @@
             "null"
           ],
           "description": "排查用详情，生产环境会剥离为 null；玩家必须看到的内容放在 msg。"
+        },
+        "success": {
+          "type": "boolean",
+          "x-ts-optional": true,
+          "description": "由 Result.isSuccess() 派生，存在时等于 code === 0。兼容省略该字段的回包。"
         }
       }
     },

@@ -1,0 +1,22 @@
+{
+  "startedAtUtc": "2026-12-16T20:28:25.452Z",
+  "sourceHead": "2bffb6ba682b64735d616d49b598dbd1a7f70298",
+  "sourceInputs": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "9eae6df0988ae9de5f9c54709b817229390dfa506f1c6e6f33af079d9343be4e",
+    "client/assets/scripts/scene/CityPanelView.ts": "ac74324c74f76ffb6c73041f5c2ccc4eee0b08b2e45353afc4ce6fb98e1d41ea",
+    "client/assets/resources/ui/generated/city/city-base-v2.png": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf"
+  },
+  "build": {
+    "receipt": "tmp/city-art04-tall-20261216-run08/runtime/report.actual.json",
+    "wrapperExit": 0,
+    "cocosRawExit": 36,
+    "missingOrInvalid": 0,
+    "inputDrift": false
+  },
+  "web": {
+    "root": "tmp/city-art04-hud-20261216-run01/source-worktree/client/build/web-mobile",
+    "fileCount": 340,
+    "manifestSha256": "af2087d5f7cd9d932665a0d27bc477dd04d4fb0e1822af0bfacb897194d69597"
+  },
+  "sourceWorkspaceState": "isolated build worktree at 2bffb6ba with one dirty CityPanelView file; all three scoped runtime input hashes match current HEAD"
+}

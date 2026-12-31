@@ -6,11 +6,12 @@
  */
 
 /**
- * 邮件来源类别。只有两类是现在真有生产者的：SYSTEM=运营/客服补发（`POST /ops/mail/send`），OVERFLOW=发奖溢出转补发（`RewardPorts.Mailbox`，B04 验收 2）。战报邮件属 B12 §3 那一档，等战报入口落地再加第三种取值 —— 先声明一个没人发的类型就是「有名字没读者」那一族缺口。
+ * 邮件来源类别。SYSTEM 为运营或客服补发，OVERFLOW 为发奖溢出，BATTLE_PASS 为赛季结算或迟到积分恢复时补发的战令奖励。
  */
 export type MailKind =
   | 'SYSTEM'
   | 'OVERFLOW'
+  | 'BATTLE_PASS'
 
 /**
  * 一封邮件的一条附件。与 bag 协议的 `RewardItemView`、quest 协议的 `QuestReward`、stage 协议的 `StageReward` 形状相同，但生成器只支持同文件 `$ref`，所以这里又有一份。**四份的字段与枚举取值必须一致**，由 `StageContractParityTest` 一族的反射比对钉住 —— 复制而不校验才是危险：漂移的症状是服务端下发的字符串在客户端解析成 undefined，而 TS 侧不会报错，UI 只会空白。
@@ -46,9 +47,9 @@ export interface MailView {
   read: boolean
   /** 生成时刻（毫秒）。排序按它倒序。 */
   createdAt: number
-  /** 过期时刻（毫秒）= createdAt + `global.MAIL_RETENTION_DAYS`。**下发到期时刻而不是剩余天数**：时钟以服务端为准（铁律 5），而「还剩几天」要玩家自己减。 */
+  /** 过期时刻（毫秒）。以服务端下发的时间为准。战令计划保留受理时的保留期，从首封实际投递时起算。 */
   expireAt: number
-  /** 归因引用：OVERFLOW 那类写的是发奖来源（quest id、战报 id…），SYSTEM 写操作者。`RewardContext.sourceRef` 的同一条理由 —— 「玩家东西多了/少了」唯一可追的路径就是这个字段。 */
+  /** 归因引用。SYSTEM 记录操作者，OVERFLOW 记录发奖来源，BATTLE_PASS 记录原赛季及奖励线。 */
   sourceRef: string
 }
 
@@ -154,11 +155,11 @@ export interface OpsMailRow {
   mailId: string
   /** 收件人。 */
   playerId: string
-  /** 哪一类（SYSTEM=人工补发，OVERFLOW=发奖溢出）。 */
+  /** 来源类别与玩家收件箱一致。 */
   kind: MailKind
   /** 标题。正文刻意**不**进列表：一封溢出邮件的正文把所有附件又列了一遍，列表要的是一屏能扫完的索引；要看正文按 mailId 走玩家侧那条端点。 */
   title: string
-  /** 操作者（工单号或运维账号），从 `sourceRef` 的 `ops:` 前缀剥出来。**OVERFLOW 那类是空串** —— 没有人工操作者，与"没查这条字段"是两件事，所以回空串而不是省略。 */
+  /** 人工补发从 sourceRef 的 ops: 前缀后取操作者，溢出和战令补发返回空串。 */
   actor: string
   /** 归因原文（`ops:工单-6` / `battle:report-77`）。`RewardContext.sourceRef` 同一条理由：事后追查只认这个字段。 */
   sourceRef: string
@@ -170,7 +171,7 @@ export interface OpsMailRow {
   read: boolean
   /** 发出时刻（毫秒）。 */
   createdAt: number
-  /** 过期时刻（毫秒）。**读侧只看得到还没过期的那批**：过期即被清，而本端点扫的就是这份存储 —— 超出保留期的补发历史今天不存在，这是设计的事实，不是查询失败。 */
+  /** 过期时刻（毫秒）。查询仅返回有效邮件，留作防重依据的过期战令回执也会被过滤。 */
   expireAt: number
 }
 

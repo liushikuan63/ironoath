@@ -1,0 +1,229 @@
+{
+  "task": "#2762 CITY-ART-03 1440x900 untouched default-view review",
+  "sourceHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+  "baseHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+  "sourceAudit": {
+    "baseHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+    "primarySourceSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c",
+    "isolatedSourceSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c",
+    "isolatedClientDiff": []
+  },
+  "build": {
+    "wrapperExitCode": 0,
+    "cocosRawExitCode": 36,
+    "missingOrInvalidCount": 0,
+    "profilerDisabled": true,
+    "indexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "applicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2"
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fixture": {
+    "id": "city-art03-1440x900-fixture",
+    "realBackendReached": false,
+    "anchors": [
+      {
+        "configId": "main_city",
+        "gridX": 3,
+        "gridY": 3
+      },
+      {
+        "configId": "barracks",
+        "gridX": 0,
+        "gridY": 2
+      },
+      {
+        "configId": "warehouse",
+        "gridX": 4,
+        "gridY": 0
+      },
+      {
+        "configId": "academy",
+        "gridX": 3,
+        "gridY": 1
+      },
+      {
+        "configId": "farm",
+        "gridX": 0,
+        "gridY": 5
+      }
+    ]
+  },
+  "controls": {
+    "before": {
+      "zoom": 0.95,
+      "focusX": 0,
+      "focusY": 4.210526315789414,
+      "selectedId": null,
+      "contentWidth": 960,
+      "contentHeight": 600,
+      "stage": {
+        "x": 0,
+        "y": -3.999999999999943,
+        "z": 0
+      }
+    },
+    "zoomActions": [],
+    "after": null,
+    "dragPerformed": false,
+    "buildingSelected": false
+  },
+  "projectedAnchors": null,
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/ops/app/version"
+    },
+    {
+      "method": "POST",
+      "path": "/player/init"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power"
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    },
+    {
+      "method": "GET",
+      "path": "/social/helpRequests"
+    },
+    {
+      "method": "GET",
+      "path": "/gift/popup"
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/world/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    }
+  ],
+  "fallbacks": [
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "GET",
+      "path": "/social/helpRequests"
+    }
+  ],
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": null,
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n\n0.95 !== 1.5\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0.95 !== 1.5\n\n    at file:///D:/tmp/ironoath-release-20261205/tmp/city-art03-1440x900-20261214-run02-runtime/verify-city-art03-1440x900-default.mjs:220:10"
+  },
+  "exit": 1,
+  "finishedAtUtc": "2026-12-14T07:19:21.518Z",
+  "boundaries": {
+    "localFixtureOnly": true,
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "complete": false
+  }
+}

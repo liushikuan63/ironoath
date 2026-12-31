@@ -1,12 +1,18 @@
 package com.ironoath.web.battle;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.ironoath.battle.BattleResult;
 import com.ironoath.battle.BattleType;
+import com.ironoath.battle.BossMechanic;
 import com.ironoath.battle.RoundSnapshot;
 import com.ironoath.battle.SkillTrigger;
 import com.ironoath.battle.UnitType;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
+import com.ironoath.common.Result;
+import com.ironoath.common.json.JsonUtils;
+import com.ironoath.common.log.TraceContext;
+import com.ironoath.common.num.FixedPoint;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.ConfigException;
@@ -14,6 +20,7 @@ import com.ironoath.config.cfg.SkillCfg;
 import com.ironoath.web.dto.generated.BattlePlaybackParams;
 import com.ironoath.web.dto.generated.BattleReportBrief;
 import com.ironoath.web.dto.generated.BattleReportListResp;
+import com.ironoath.web.dto.generated.BattleReportPageResp;
 import com.ironoath.web.dto.generated.BattleReportResp;
 import com.ironoath.web.dto.generated.BattleResultView;
 import com.ironoath.web.dto.generated.BattleSide;
@@ -25,10 +32,12 @@ import com.ironoath.web.dto.generated.RoundView;
 import com.ironoath.web.dto.generated.SkillTriggerView;
 import com.ironoath.web.dto.generated.UnitStack;
 import com.ironoath.web.service.SocialAppService;
+import com.ironoath.web.social.SocialStore.PendingShare;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -49,15 +58,16 @@ import java.util.UUID;
  * 回放需要的是「发生了什么」，不是「对方有多强」—— 后者是侦查的职责（B07 §3），
  * 白送会让情报系统失去意义。
  *
- * <p><b>技能触发方靠武将归属推断</b>：内核的 {@link SkillTrigger} 不带 side 字段
- * （它只关心技能效果，不关心是谁的），所以这里用「heroId 在哪一方的上阵名单里」判定。
- * 推断不出来时<b>当场抛异常</b>而不是默认算攻方：默认值会让战报把守方的治疗
- * 显示成攻方的技能，而那种错误在回放里看起来完全合理，没人会发现。
+ * <p>新战果在内核记录技能触发方。旧战报缺少该字段时才用「heroId 在哪一方的上阵名单里」
+ * 兼容读取。同将旧档无法还原施放方，沿用原版攻方优先的显示顺序。
  */
 @Service
 public class BattleReportService {
 
     private static final Logger LOG = LoggerFactory.getLogger(BattleReportService.class);
+
+    // 每次最多读 64 份完整战果和一条前瞻记录，实际出页仍以序列化后的响应预算为准。
+    private static final int PAGE_LIMIT = 64;
 
     private final ConfigRegistry configs;
     private final BattleReportStore store;
@@ -176,26 +186,59 @@ public class BattleReportService {
         requirePlayer(playerId);
         long now = timeService.serverNow();
         purgeExpired(now);
-        List<BattleReportBrief> briefs = new ArrayList<>();
-        for (BattleReport report : store.reportsOf(playerId)) {
-            BattleResult result = report.result();
-            briefs.add(new BattleReportBrief(report.reportId(),
-                    com.ironoath.web.dto.generated.BattleType.valueOf(report.battleType().name()),
-                    report.opponentId(), report.opponentName(),
-                    BattleSide.valueOf(result.winner().name()),
-                    report.won(),
-                    result.totalRounds(),
-                    result.atkDead() + result.atkWounded(),
-                    result.defDead() + result.defWounded(),
-                    report.createdAt(), report.expiresAt()));
+        return new BattleReportListResp(store.reportsOf(playerId).stream().map(this::brief).toList(), now);
+    }
+
+    public BattleReportPageResp page(String playerId, Long afterCreatedAt, String afterReportId) {
+        requirePlayer(playerId);
+        if ((afterCreatedAt == null) != (afterReportId == null)
+                || (afterCreatedAt != null && (afterCreatedAt < 0 || afterReportId.isBlank()))) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "战报分页需要上一条的生成时间和编号");
         }
-        return new BattleReportListResp(briefs, now);
+        long now = timeService.serverNow();
+        purgeExpired(now);
+        List<BattleReport> candidates = store.reportsAfter(playerId, afterCreatedAt, afterReportId, PAGE_LIMIT + 1);
+        // 与 ResultBodyAdvice 的完整信封对齐。外层时钟在回写时才取，用最长有效值留足空间。
+        // false 比 true 多一字节。数组括号已计入空页，每多一行只再算该行和分隔逗号。
+        var empty = new BattleReportPageResp(List.of(), now, false);
+        long remaining = configs.longParam("PERF_PAYLOAD_MAX_BYTES")
+                - wireBytes(Result.ok(empty).withTraceId(TraceContext.traceId()).withServerNow(Long.MAX_VALUE));
+        List<BattleReportBrief> rows = new ArrayList<>();
+        for (BattleReport report : candidates) {
+            if (rows.size() == PAGE_LIMIT) break;
+            BattleReportBrief row = brief(report);
+            remaining -= wireBytes(row) + (rows.isEmpty() ? 0 : 1);
+            if (remaining < 0) break;
+            rows.add(row);
+        }
+        if (rows.isEmpty() && remaining < 0) {
+            throw new BizException(ErrorCode.SYSTEM_ERROR, "战报摘要超过单次响应上限");
+        }
+        return new BattleReportPageResp(rows, now, rows.size() < candidates.size());
+    }
+
+    private static int wireBytes(Object value) {
+        try {
+            return JsonUtils.mapper().writeValueAsBytes(value).length;
+        } catch (JsonProcessingException e) {
+            throw new UncheckedIOException("战报摘要序列化失败", e);
+        }
+    }
+
+    private BattleReportBrief brief(BattleReport report) {
+        BattleResult result = report.result();
+        return new BattleReportBrief(report.reportId(),
+                com.ironoath.web.dto.generated.BattleType.valueOf(report.battleType().name()),
+                report.opponentId(), report.opponentName(),
+                BattleSide.valueOf(result.winner().name()), report.won(), result.totalRounds(),
+                result.atkDead() + result.atkWounded(), result.defDead() + result.defWounded(),
+                report.createdAt(), report.expiresAt());
     }
 
     /**
      * 打开一份战报的完整回放数据。
      *
-     * <p><b>不是自己的战报一律回「不存在」</b>，与 {@code MarchAppService.requireOwnMarch}
+     * <p><b>非本人且无当前频道分享权限的战报一律回「不存在」</b>，与 {@code MarchAppService.requireOwnMarch}
      * 同一条口径：回「不属于你」等于给了一个探测别人战报 id 的接口 ——
      * 而 PVP 战报里含对方的兵力构成，那是侦查才能拿到的情报。
      */
@@ -206,7 +249,7 @@ public class BattleReportService {
         }
         long now = timeService.serverNow();
         BattleReport report = store.findById(reportId).orElse(null);
-        if (report == null || !visibleTo(playerId, report)) {
+        if (report == null || !visibleTo(playerId, report, now)) {
             // 不是你的、又没有分享给你 ⇒ 一律按"不存在"回。分开说"存在但不是你的"
             // 等于给了一条探测别人战报 id 的通道，而玩家从中得不到任何可操作的信息
             throw new BizException(ErrorCode.BATTLE_REPORT_NOT_FOUND, "战报不存在: " + reportId);
@@ -237,7 +280,8 @@ public class BattleReportService {
      * <p><b>分享不发奖励</b>（B15 禁止诱导分享）：这里没有、也不该有任何 reward 逻辑。
      * 分享本身只是"把这一场贴给战友看"。
      *
-     * <p>落地顺序：先写频道（可能因资格/限流/送检失败），成功之后才记账 ——
+     * <p>消息和待确认凭据一同写进频道，原请求重试或成员打开时可据此恢复中断的记账。
+     * 先写频道（可能因资格/限流/送检失败），成功之后才记账 ——
      * 反过来的话，一次被限流拒绝的分享也会让这份战报对频道成员可见，
      * 而那件事没有任何人看得见（消息根本没发出去）。
      */
@@ -262,12 +306,26 @@ public class BattleReportService {
                             + " 小时），不能分享");
         }
         ChatChannel channel = ChatChannel.valueOf(req.channel().name());
-        SocialAppService.SharedPost post =
-                social.postSharedReport(playerId, channel, shareText(report), now);
-        store.markShared(report.reportId(), post.channelKey());
+        SocialAppService.SharedPost post;
+        try {
+            post = social.postSharedReport(playerId, channel, shareText(report), req.requestId(),
+                    report.reportId(), report.expiresAt(), now);
+        } catch (BizException e) {
+            if (e.errorCode() == ErrorCode.REQUEST_DUPLICATED) {
+                // 只补原频道内同一次投递。换队、换盟后绝不能把旧消息的权限带到新组织。
+                for (String key : social.channelKeysOf(playerId)) {
+                    if (key.startsWith(channel.name() + ":")) {
+                        repairShares(key, report, req.requestId(), now);
+                    }
+                }
+            }
+            throw e;
+        }
+        recordShare(post.channelKey(), post.share());
+        String messageId = post.share().messageId();
         LOG.info("战报已分享 reportId={} 分享人={} 频道={} 消息={}",
-                report.reportId(), playerId, channel, post.messageId());
-        return new ReportShareResp(report.reportId(), req.channel(), post.messageId(), now);
+                report.reportId(), playerId, channel, messageId);
+        return new ReportShareResp(report.reportId(), req.channel(), messageId, now);
     }
 
     /**
@@ -283,20 +341,44 @@ public class BattleReportService {
     }
 
     /** 这份战报对这名玩家是否可见：本人的，或分享到了他此刻所在的某个频道。 */
-    private boolean visibleTo(String playerId, BattleReport report) {
+    private boolean visibleTo(String playerId, BattleReport report, long now) {
         if (report.ownerId().equals(playerId)) {
             return true;
         }
-        List<String> shared = store.sharedChannels(report.reportId());
-        if (shared.isEmpty()) {
-            return false;
+        List<String> keys = social.channelKeysOf(playerId);
+        if (keys.isEmpty()) return false;
+        // 同时在小队和联盟时，一个频道已有授权，另一个频道仍可能需要补账。
+        for (String key : keys) {
+            repairShares(key, report, null, now);
         }
-        for (String key : social.channelKeysOf(playerId)) {
-            if (shared.contains(key)) {
-                return true;
+        // 另一请求可能已在两次查询间补账并移除凭据。以最新的正式账和成员资格为准。
+        List<String> confirmed = store.sharedChannels(report.reportId());
+        return social.channelKeysOf(playerId).stream().anyMatch(confirmed::contains);
+    }
+
+    /** 重试只修复原请求。成员打开时，依据服务端凭据修复该频道，消息正文不参与授权。 */
+    private void repairShares(String key, BattleReport report, String requestId, long now) {
+        for (PendingShare share : social.pendingShares(key, report.reportId(), now)) {
+            if (report.ownerId().equals(share.ownerId()) && report.expiresAt() == share.expiresAt()
+                    && (requestId == null || requestId.equals(share.requestId()))) {
+                recordShare(key, share);
             }
         }
-        return false;
+    }
+
+    private void recordShare(String key, PendingShare share) {
+        store.markShared(share.reportId(), key);
+        // markShared 在战报已清理时会静默返回。正式账可读后才能删除这一条消息的凭据。
+        if (!store.sharedChannels(share.reportId()).contains(key)) {
+            throw new IllegalStateException("战报分享记账未生效：" + share.reportId());
+        }
+        try {
+            social.confirmShare(key, share);
+        } catch (RuntimeException e) {
+            // 正式账已读回。保留凭据，原请求重试或成员再次打开时继续清理。
+            LOG.warn("战报分享凭据清理失败 reportId={} 频道={} 消息={}",
+                    share.reportId(), key, share.messageId(), e);
+        }
     }
 
     /** 清理过期战报。惰性调用（列表与详情入口都会触发），不跑定时器。 */
@@ -315,16 +397,7 @@ public class BattleReportService {
         for (RoundSnapshot round : result.rounds()) {
             List<SkillTriggerView> skills = new ArrayList<>(round.skills().size());
             for (SkillTrigger trigger : round.skills()) {
-                skills.add(new SkillTriggerView(
-                        com.ironoath.web.dto.generated.SkillPhase.valueOf(trigger.phase().name()),
-                        trigger.skillId(),
-                        skillName(trigger.skillId()),
-                        sideOf(trigger, report),
-                        trigger.heroId(),
-                        // 用 appliedFixed 而不是 valueFixed：HEAL 的实际回复量受「已损失兵力」上限约束，
-                        // DEBUFF 也可能被乘区上限截断。回放要显示的是「实际发生了什么」，
-                        // 显示名义值会让玩家算不出血量变化，进而怀疑回放是假的
-                        trigger.appliedFixed()));
+                skills.add(triggerView(trigger, report));
             }
             rounds.add(new RoundView(round.round(),
                     stacks(round.atkUnits()), stacks(round.defUnits()),
@@ -347,10 +420,37 @@ public class BattleReportService {
                 now);
     }
 
-    /** 技能是哪一方触发的：靠 heroId 在哪一方的上阵名单里判定。 */
+    private SkillTriggerView triggerView(SkillTrigger trigger, BattleReport report) {
+        String side = sideOf(trigger, report);
+        String id = trigger.skillId();
+        // 治疗量和减益可能受上限截断，回放只投影实际生效值。
+        long applied = trigger.appliedFixed();
+        String mechanism = null;
+        if (BattleSide.DEFENDER.name().equals(side) && BossMechanic.TRIGGER_SOURCE.equals(trigger.heroId())) {
+            // 内核的增援、反击存人数，护盾存定点防御增量。只在输出时统一为协议定点值。
+            switch (id) {
+                case "boss_reinforcement" -> {
+                    mechanism = "增援";
+                    applied = FixedPoint.of(applied);
+                }
+                case "boss_shield_phase" -> mechanism = "护盾阶段";
+                case "boss_counter_strike" -> {
+                    mechanism = "反击";
+                    applied = FixedPoint.of(applied);
+                }
+            }
+        }
+        return new SkillTriggerView(com.ironoath.web.dto.generated.SkillPhase.valueOf(trigger.phase().name()),
+                id, mechanism != null ? mechanism : skillName(id), side, trigger.heroId(), applied);
+    }
+
+    /** 技能是哪一方触发的。新记录使用内核固化的 side，旧记录才走名单回退。 */
     private static String sideOf(SkillTrigger trigger, BattleReport report) {
+        if (trigger.side() != null) {
+            return trigger.side().name();
+        }
         String heroId = trigger.heroId();
-        if (com.ironoath.battle.BossMechanic.TRIGGER_SOURCE.equals(heroId)) {
+        if (BossMechanic.TRIGGER_SOURCE.equals(heroId)) {
             // BOSS 机制不是武将发出的，它永远属于守方。
             // 必须在「查上阵名单」之前拦下来，否则会掉进下面那个 IllegalStateException ——
             // 而这个异常会在玩家点开 BOSS 战报的那一刻抛出，战斗其实早就打完了
@@ -374,7 +474,7 @@ public class BattleReportService {
         try {
             return configs.get(SkillCfg.class, skillId).name();
         } catch (ConfigException e) {
-            // 内核能触发这个技能，说明它是从 skill 表来的；读不到只可能是表被热更删掉了。
+            // 历史技能可能已从配置移除，旧版本也可能遇到未知机制。
             // 回退成 id 而不是抛异常：战报是历史记录，不该因为今天的表变了就打不开
             LOG.warn("技能 {} 在 skill 表里已不存在，战报里用 id 代替中文名", skillId);
             return skillId;

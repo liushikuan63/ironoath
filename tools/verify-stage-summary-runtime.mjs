@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 /**
- * 职责：关卡面板两件事的运行判据 —— ①「结算摘要与行标签的版式不再靠默认 100×100 盒子」；
- *       ②「体力那一条真的画得出来，点「买体力」真的发一次带幂等键的请求」。
+ * 职责：检查关卡行与结算版式、体力购买、挑战回执，以及 960×360 下扫荡奖励的首屏可见性。
+ * 短屏在当前页切换真实视口，通过 attachChallenge 和 attachSweep 展示固定战果，布局夹具与 HTTP 回执分别留证。
  * 依赖：node、playwright、**已启动的后端**、已构建的 `client/build/web-mobile`。
  *
  * 用法：
  * 必填：BACKEND_ORIGIN=http://localhost:8199 —— 不给会立刻退 2 并点名这个变量：静默回落到别的后端，读数错得像产品缺陷（台账 #371/#372）；端口 STAGE_PORT（默认 8195，同机并发时换一个）
  *   BACKEND_ORIGIN=http://localhost:8199 STAGE_PORT=8195 node tools/verify-stage-summary-runtime.mjs
+ *
+ * STAGE_SUMMARY_DEVICE 指向已通过公共接口上阵、训练、解锁首关的合成号。加 STAGE_SUMMARY_REQUIRE_FULL=1 强制 A。
+ * 默认空号走 B。仅无外部账号的 B 版式检查允许解锁首行，证据中单列。
  *
  * <p><b>为什么单独跑这一份</b>：#316 与 #319 各修过一处「SHRINK 标签没盒子」（弹层行、战报行），
  * 本仓库里同族还剩这一处：`StagePanelView.buildSummary` 的 `SummaryText` 走本地 `addLabel`，
@@ -23,6 +26,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
 import { startPreviewServer } from './lib/preview-server.mjs'
+import { clickNodeViaCocos } from './lib/cocos-click.mjs'
 import { hideGuideOverlay } from './lib/guide-overlay.mjs'
 
 // 必须显式给后端：静默回落到 http://localhost:8080 等于"打到另一台机器上读数"，
@@ -98,14 +102,15 @@ const CHALLENGE_RECEIPTS = []
 async function forwardChallengeReceipt(route) {
   if (await passthrough(route)) return
   const request = route.request()
-  const posted = JSON.parse(request.postData() ?? '{}')
+  const rawRequest = request.postData()
+  const posted = JSON.parse(rawRequest ?? '{}')
   CHALLENGE_CALLS.push(posted)
-  const receipt = { method: request.method(), playerId: request.headers()['x-player-id'] ?? null,
+  const receipt = { rawRequest, method: request.method(), playerId: request.headers()['x-player-id'] ?? null,
     requestId: posted.requestId ?? null,
     stageId: posted.stageId ?? null, status: null, rawBody: null, code: null, data: null, error: null }
   CHALLENGE_RECEIPTS.push(receipt)
   try {
-    const upstream = await route.fetch()
+    const upstream = await route.fetch({ maxRedirects: 0 })
     receipt.status = upstream.status()
     const body = await upstream.body()
     receipt.rawBody = body.toString('utf8')
@@ -131,7 +136,7 @@ function challengeReceiptIssues(receipts, requests) {
   }
   const receipt = receipts[0], request = requests[0], data = receipt.data
   if (receipt.method !== 'POST' || typeof receipt.playerId !== 'string' || !receipt.playerId
-      || typeof request.requestId !== 'string' || !request.requestId
+      || typeof request.requestId !== 'string' || !request.requestId.trim()
       || typeof request.stageId !== 'string' || !request.stageId
       || receipt.requestId !== request.requestId || receipt.stageId !== request.stageId) {
     issues.push('Upstream receipt must match this POST requestId and stageId')
@@ -159,44 +164,25 @@ function stageFullBranchIssues(required, executed) {
   return required && executed !== true ? ['Required full A branch with all eight original assertions did not execute'] : []
 }
 
-/** 夹具到底改没改到第一关 —— 没改到的话后面那几条"结算亮着"就都是在读一个没发生过的状态 */
-const stageFlip = { attempted: false, done: false }
-await context.route('**/stage/list*', async (route) => {
-  if (await passthrough(route)) return
-  const upstream = await route.fetch()
-  const envelope = await upstream.json()
-  stageFlip.attempted = true
-  const data = envelope.data ?? envelope
-  if (Array.isArray(data.stages) && data.stages.length > 0) {
-    // 只把第一关翻成"可挑战"，其余照真数据原样回：手写整份 StageListResp
-    // 会造出一个现实中不存在的形状（#347 的教训），而这一相要问的正是真数据到位后画不画得出来
-    data.stages[0] = { ...data.stages[0], unlocked: true, lockedReason: null }
-    stageFlip.done = true
-  }
-  await reply(route, data)
-})
-// 挑战要先有编好的阵容才会弹三选一（`buildLineupChoices` 只认 `lineup.main !== null`）。
-// dev 新号可能一个编队都没设主将，所以这里同样**抓真响应改最小一处**：有编队就把第一支的主将补上，
-// 一个都没有时不硬造（造出来的 `bonus` 是现实中不存在的形状，#347 的教训），下面那一相改走"被挡下"的分支。
-const heroFlip = { lineups: 0, mainSet: false }
-/** A 支（完整挑战路径）本次到底跑没跑 —— 汇总行要带着这句话，通过数不能单独被引用 */
+// 固定挑战前最后一次真实读数。提交后自动刷新的阵容和兵力不能用作选阵依据。
+const reads = {}
 let branchAExecuted = false
-await context.route('**/hero/list*', async (route) => {
-  if (await passthrough(route)) return
-  const upstream = await route.fetch()
-  const envelope = await upstream.json()
-  const data = envelope.data ?? envelope
-  const lineups = Array.isArray(data.lineups) ? data.lineups : []
-  heroFlip.lineups = lineups.length
-  if (lineups.length > 0) {
-    const firstHero = (Array.isArray(data.heroes) ? data.heroes : [])[0]
-    if (typeof firstHero?.heroId === 'string' && firstHero.heroId.length > 0) {
-      lineups[0] = { ...lineups[0], main: lineups[0].main ?? firstHero.heroId }
-      heroFlip.mainSet = lineups[0].main !== null && lineups[0].main !== undefined
+let unlockFixture = false
+for (const endpoint of ['stage', 'hero', 'army']) {
+  await context.route('**/' + endpoint + '/list*', async route => {
+    if (await passthrough(route)) return
+    const upstream = await route.fetch()
+    const { code, data } = await upstream.json()
+    reads[endpoint] = { player: route.request().headers()['x-player-id'], status: upstream.status(), code, data }
+    const first = data?.stages?.[0]
+    if (endpoint === 'stage' && !process.env.STAGE_SUMMARY_DEVICE && !REQUIRE_FULL && first?.unlocked === false) {
+      // 保留未满 5 级的新号对照。外部准备的 A、B 号都不进入这条路径。
+      unlockFixture = true
+      return reply(route, { ...data, stages: [{ ...first, unlocked: true, lockedReason: null }, ...data.stages.slice(1)] })
     }
-  }
-  await reply(route, data)
-})
+    await route.fulfill({ response: upstream })
+  })
+}
 // 挑战**不打桩**：把请求记下来、把服务端的真响应原样转回去。这一相要验的正是
 // 「真结算到手后摘要带亮不亮」，用夹具替掉它等于把要验的那一段抽走。
 await context.route('**/stage/challenge*', forwardChallengeReceipt)
@@ -254,9 +240,11 @@ const BOX = `(() => {
   const panel = game?.getChildByName('stage')
   if (panel === undefined || panel === null) return { found: false }
   let label = null
+  let title = null
   let summaryPanel = null
   const walk = (node) => {
     if (node.name === 'SummaryText') label = node
+    if (node.name === 'SummaryTitle') title = node
     if (node.name === 'SummaryPanel') summaryPanel = node
     for (const child of node.children) walk(child)
   }
@@ -285,6 +273,7 @@ const BOX = `(() => {
     found: true, hasLabel: true, hasPanel: true,
     w: box.width, h: box.height, panelW: frame.width, panelH: frame.height,
     active: summaryPanel.active, rows, rowsOver,
+    title: title?.getComponent('cc.Label')?.string,
     text: label.getComponent('cc.Label').string,
   }
 })()`
@@ -296,6 +285,55 @@ for (let i = 0; i < 40; i += 1) {
   if (box?.hasLabel === true && box?.hasPanel === true) break
 }
 check('关卡面板里有摘要标签与摘要面板', box?.hasLabel === true && box?.hasPanel === true, true)
+// 公共API备号后会再次登录。离线汇总关闭后还可能展示礼包，按真实关闭键
+// 逐层处理并查回，否则节点几何读数可通过而鼠标与截图仍被覆盖层挡住。
+for (let attempt = 0; attempt < 4; attempt += 1) {
+  await hideGuideOverlay(page)
+  const modalClose = await page.evaluate(() => {
+    const c = window.cc, scene = c.director.getScene()
+    const modals = []
+    let button = null
+    const findButton = (node, name) => {
+      if (!node.activeInHierarchy || button) return
+      if (node.name === name) { button = node; return }
+      for (const child of node.children) findButton(child, name)
+    }
+    const walk = node => {
+      if (!node.activeInHierarchy) return
+      if (node.name === 'OfflineReport' || node.name === 'giftPopup') {
+        button = null
+        findButton(node, node.name === 'OfflineReport' ? '离线汇总知道了' : 'close')
+        if (button) {
+          const world = button.getComponent('cc.UITransform').convertToWorldSpaceAR(new c.Vec3())
+          const size = c.view.getVisibleSize(), rect = document.querySelector('canvas').getBoundingClientRect()
+          modals.push({ modal: node.name, x: rect.left + world.x / size.width * rect.width,
+            y: rect.top + (1 - world.y / size.height) * rect.height })
+        }
+      }
+      for (const child of node.children) walk(child)
+    }
+    walk(scene)
+    // 同级后绘制的模态拥有输入优先权，不能先点遍历到的下层关闭键。
+    return modals.at(-1) ?? null
+  })
+  if (!modalClose) continue
+  console.log('  启动覆盖层真实关闭 ' + JSON.stringify(modalClose))
+  await page.screenshot({ path: path.join(OUT, `stage-startup-${attempt}.png`) })
+  await page.mouse.click(modalClose.x, modalClose.y)
+  try {
+    await page.waitForFunction(name => {
+      const scene = window.cc.director.getScene()
+      const visible = node => node.activeInHierarchy
+        && (node.name === name || node.children.some(visible))
+      return !visible(scene)
+    }, modalClose.modal, { timeout: 3000 })
+  } catch (error) {
+    await page.screenshot({ path: path.join(OUT, 'stage-startup-blocked.png') })
+    throw error
+  }
+  checkTrue(`启动覆盖层通过真实关闭键退出（${modalClose.modal}）`, true)
+}
+await hideGuideOverlay(page)
 // 对照组：不设尺寸时 UITransform 的默认宽就是 100 —— 没有这条，"`w > 400` 说明修过了"
 // 只是我的断言，不是证据（默认值万一不是 100，这条判据就永远为真）。
 const control = await page.evaluate(`(() => {
@@ -315,14 +353,14 @@ const shown = await page.evaluate(`(() => {
   const panel = game?.getChildByName('stage')
   const view = panel?.getComponent('StagePanelView')
   if (view === undefined || view === null) return false
-  view.showSummary([
-    '扫荡 10 次 · 全部通关',
-    '体力 -120（每次 12）',
-    '本次未通关，体力已退回',
+  view.showBlocked([
+    '本次无法出战',
+    '请在军营检查可用兵力',
+    '上次出战记录',
     '获得 木材 ×12,400 · 石料 ×8,600 · 金币 ×2,300 · 经验 ×41,000 · 加速道具（1 小时） ×2',
     '损失 T1 重步 ×1,240 · T2 弓手 ×380 · T3 骑兵 ×55（按阶级列，只给总数看不出掉的是哪档）',
     ...Array.from({ length: 15 }, (_, i) => '附加明细第' + (i + 1) + '行：金币与战损来源分别列示'),
-  ], new window.cc.Color(226, 214, 190, 255))
+  ].join('\\n'))
   return true
 })()`)
 checkTrue('摘要能画出来（真实组件喂入二十段长文案）', shown)
@@ -333,21 +371,35 @@ check('喂进去的摘要有二十段（无截断）',
 check('摘要面板显示中', after?.active, true)
 check('摘要独立展示时关卡行全部收起', after?.rows, 0)
 check('没有一行压在摘要面板上（两层半透明文字叠在一起就是这坨）', after?.rowsOver, 0)
-const dialog = await page.evaluate(() => {
+// getBoundingBoxToWorld 会把滚动内容和子节点算进遮罩。只转换各节点自身的四角，保持世界坐标口径一致。
+function readSummaryDialog() {
   const c = window.cc, game = c.director.getScene().getChildByName('Canvas').getChildByName('Game')
   const panel = game.getChildByName('stage').getChildByName('SummaryPanel'), card = panel.getChildByName('SummaryCard')
-  const mask = panel.getChildByName('DialogContent'), scroll = mask?.getComponent('cc.ScrollView')
+  const mask = panel.getChildByName('DialogContent'), scroll = mask.getComponent('cc.ScrollView')
   const close = panel.getChildByName('SummaryCloseButton'), nav = game.getChildByName('NavBar')
-  const box = card.getComponent('cc.UITransform').getBoundingBoxToWorld(), navBox = nav.getComponent('cc.UITransform').getBoundingBoxToWorld()
-  const u = close.getComponent('cc.UITransform'), world = u.convertToWorldSpaceAR(new c.Vec3()), size = c.view.getVisibleSize()
-  const rect = document.querySelector('canvas').getBoundingClientRect()
-  return { cardBottom: box.y, cardTop: box.y + box.height, navTop: navBox.y + navBox.height, viewportTop: size.height,
-    bodyHeight: scroll.content.getComponent('cc.UITransform').height, maskHeight: mask.getComponent('cc.UITransform').height,
-    close: close.hasEventListener('touch-start'), x: rect.left + world.x / size.width * rect.width,
-    y: rect.top + (1 - world.y / size.height) * rect.height }
-})
-checkTrue('结算卡片位于真实可视区并让开导航', dialog.cardBottom >= dialog.navTop && dialog.cardTop <= dialog.viewportTop)
-checkTrue('长结算正文保留完整高度，可通过ScrollView读取', dialog.bodyHeight > dialog.maskHeight)
+  const bounds = node => {
+    const t = node.getComponent('cc.UITransform')
+    const corners = [0, 1].flatMap(x => [0, 1].map(y => t.convertToWorldSpaceAR(
+      new c.Vec3((x - t.anchorX) * t.width, (y - t.anchorY) * t.height, 0))))
+    const xs = corners.map(p => p.x), ys = corners.map(p => p.y)
+    return { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) }
+  }
+  const labels = ['SummaryTitle', 'SummaryText', 'SummaryReward', 'SummaryNote'].map(name => {
+    const node = scroll.content.getChildByName(name)
+    const label = node.getComponent('cc.Label')
+    const { r, g, b, a } = label.color
+    return { name, active: node.activeInHierarchy && label.enabled, text: label.string,
+      font: label.fontSize, color: [r, g, b, a], box: bounds(node) }
+  })
+  const { width, height } = c.view.getVisibleSize()
+  return { width, height, card: bounds(card), mask: bounds(mask), nav: bounds(nav), back: bounds(close), labels,
+    bodyHeight: scroll.content.getComponent('cc.UITransform').height,
+    masked: mask.activeInHierarchy && mask.getComponent('cc.Mask')?.enabled && scroll.enabled,
+    close: close.activeInHierarchy && close.hasEventListener('touch-start') }
+}
+const dialog = await page.evaluate(readSummaryDialog)
+checkTrue('结算卡片位于真实可视区并让开导航', dialog.card.bottom >= dialog.nav.top && dialog.card.top <= dialog.height)
+checkTrue('长结算正文保留完整高度，可通过ScrollView读取', dialog.masked && dialog.bodyHeight > dialog.mask.top - dialog.mask.bottom)
 checkTrue('返回关卡按钮有生产触摸监听', dialog.close)
 await hideGuideOverlay(page)
 await page.screenshot({ path: path.join(OUT, 'stage-summary.png') })
@@ -557,6 +609,7 @@ checkTrue('买完那一条按重读到的响应更新（104/120、今日已购 3
   after2 !== null && after2.staminaText.includes('104/120')
     && after2.buyText.includes('今日已购 3 次') && after2.buyText.includes('40 金币'))
 const receipt = await page.evaluate(BOX)
+check('买体力回执标题', receipt?.title, '体力已到账')
 checkTrue('回执写在摘要带上：到账与扣币都照服务端说的念',
   (receipt?.text ?? '').includes('到账 20 体力 · 扣 20 金币'))
 // 反空转的另一半：**字在 ≠ 看得见**。`attach()` 里那句 hideSummary() 只把面板关掉、不清字，
@@ -567,29 +620,33 @@ await page.screenshot({ path: path.join(OUT, 'stage-stamina-bought.png') })
 console.log(`  截图：${path.join(OUT, 'stage-stamina-bought.png')}`)
 
 // ---------- 真点一次「挑战」：结算要走到摘要带上（#354 只钉到"送到了"，这一相钉"看得见"） ----------
-// 反空转前置：夹具没真的把第一关翻成可挑战，下面每一条读的都是一个从没发生过的状态。
-checkTrue('夹具确实把第一关翻成可挑战（`/stage/list` 真回过、真改到了一行）',
-  stageFlip.attempted === true && stageFlip.done === true)
-
-// 摘要带是**跨相复用的同一块**：上一相买体力那两行字还留在里面。
-// 不先快照，下一相"读到字"就可能读到旧内容（#356 撤掉的那条假绿正是这个形状）。
 checkTrue('读完买体力回执后正常返回关卡', await closeStageSummary())
+await hideGuideOverlay(page)
+const navigation = []
+// 重新实点关卡入口，等这次关卡刷新完成再读首行，避免触碰过期的阵容快照。
+if (!await page.evaluate(() => {
+  const active = n => n.activeInHierarchy && (n.name === 'Nav-stage' || n.children.some(active))
+  return active(window.cc.director.getScene())
+})) navigation.push(await clickNodeViaCocos(page, { name: 'Nav-more' }))
+const refreshed = page.waitForResponse(r => r.request().method() === 'GET'
+  && new URL(r.url()).pathname === '/stage/list', { timeout: 8000 }).catch(() => null)
+navigation.push(await clickNodeViaCocos(page, { name: 'Nav-stage' }))
+checkTrue('关卡入口实点后重新取得列表', navigation.every(t => t.clicked) && (await refreshed)?.status() === 200)
+await page.waitForLoadState('networkidle')
+await hideGuideOverlay(page)
+const { stage, hero, army } = reads
+const first = stage?.data?.stages?.[0]
+const lineup = hero?.data?.lineups?.find(row => row.main)
+const main = hero?.data?.heroes?.find(h => h.heroId === lineup?.main)
+checkTrue('同一玩家的关卡、阵容、军队均读到成功回执', !!stage?.player && [stage, hero, army]
+  .every(read => read?.status === 200 && read.code === 0 && read.player === stage.player))
+checkTrue('首关真实解锁，只有默认空号 B 允许解锁夹具',
+  first?.unlocked === true || (unlockFixture && !lineup && !REQUIRE_FULL))
 const bandBefore = await page.evaluate(BOX)
-const tappedChallenge = await page.evaluate(`(() => {
-  const game = window.cc.director.getScene().getChildByName('Canvas')?.getChildByName('Game')
-  const panel = game?.getChildByName('stage')
-  if (!panel) return false
-  let hit = null
-  const walk = (node) => {
-    if (hit === null && node.name === 'ChallengeButton' && node.activeInHierarchy) hit = node
-    for (const c of node.children) walk(c)
-  }
-  walk(panel)
-  if (hit === null) return false
-  hit.emit(hit.hasEventListener('touch-end') ? 'touch-end' : 'touch-start')
-  return true
-})()`)
-checkTrue('按得到某一关那颗「挑战」', tappedChallenge)
+const clicks = []
+await page.screenshot({ path: path.join(OUT, 'stage-challenge-ready.png') })
+clicks.push(await clickNodeViaCocos(page, { name: 'ChallengeButton', within: 'stage' }))
+checkTrue('实点第一关的挑战按钮', clicks[0].clicked)
 await page.waitForTimeout(600)
 
 const picker = await page.evaluate(`(() => {
@@ -608,26 +665,18 @@ const picker = await page.evaluate(`(() => {
   }
 })()`)
 
-if (heroFlip.mainSet) {
+if (lineup) {
   // ---- 分支 A：dev 号有编队 ⇒ 走完整路径（弹窗 → 选 → 一个请求 → 真结算看得见）----
   branchAExecuted = true
   checkTrue('点挑战弹出的是阵容三选一（ChoiceOverlay 亮着且有候选行）',
     picker !== null && picker.rowCount > 0)
   checkTrue('候选那一行有字（空行等于弹层没数据也判绿）', (picker?.firstRowText ?? '').length > 0)
 
-  const pickedLineup = await page.evaluate(`(() => {
-    let overlay = null
-    const walk = (node) => {
-      if (overlay === null && node.name === 'ChoiceOverlay' && node.activeInHierarchy) overlay = node
-      for (const c of node.children) walk(c)
-    }
-    walk(window.cc.director.getScene())
-    const row = (overlay?.getChildByName('DialogContent')?.getChildByName('DialogContentContent')?.getChildByName('Choice-0') ?? overlay?.getChildByName('Choice-0'))
-    if (!row) return false
-    row.emit(row.hasEventListener('touch-end') ? 'touch-end' : 'touch-start')
-    return true
-  })()`)
-  checkTrue('按得到候选那一行', pickedLineup)
+  checkTrue('候选显示已上阵主将且选定前零请求', !!main?.name && picker?.firstRowText.includes(main.name)
+    && CHALLENGE_CALLS.length === 0 && !unlockFixture)
+  await page.screenshot({ path: path.join(OUT, 'stage-challenge-choice.png') })
+  clicks.push(await clickNodeViaCocos(page, { name: 'Choice-0', within: 'ChoiceOverlay' }))
+  checkTrue('按得到候选那一行', clicks[1].clicked)
   await page.waitForTimeout(1500)
 
   check('选完阵容只发一个 `/stage/challenge`（拆成多个请求会在弱网下只成一半）',
@@ -637,7 +686,16 @@ if (heroFlip.mainSet) {
   checkTrue('请求带上了刚选的那个阵容（heroes 或 units 至少一样非空）',
     (CHALLENGE_CALLS[0]?.units?.length ?? 0) > 0 || (CHALLENGE_CALLS[0]?.heroes?.length ?? 0) > 0)
 
+  const posted = CHALLENGE_CALLS[0]
+  const heroes = [lineup.main, lineup.sub1 ?? '', lineup.sub2 ?? '']
+  while (heroes.at(-1) === '') heroes.pop()
+  const units = army?.data?.units?.filter(unit => unit.count > 0).map(({ unitId, count }) => ({ unitId, count }))
+  checkTrue('首关、玩家、将位、兵种数量均匹配选阵前快照',
+    posted?.stageId === first?.stageId && CHALLENGE_RECEIPTS[0]?.playerId === stage?.player
+      && JSON.stringify(posted?.heroes) === JSON.stringify(heroes) && units?.length > 0
+      && JSON.stringify(posted?.units) === JSON.stringify(units))
   const settled = await page.evaluate(BOX)
+  check('挑战标题对应本次战果', settled?.title, CHALLENGE_RECEIPTS[0]?.data?.stars?.cleared ? '挑战成功' : '挑战未通关')
   checkTrue('结算摘要**亮着**（不是字留在树里而面板已 hide —— #354 那条假绿的教训）',
     settled?.active === true)
   checkTrue('摘要里念的是这次结算（星级与体力都在服务端那份响应里）',
@@ -646,17 +704,16 @@ if (heroFlip.mainSet) {
   console.log('  真实挑战上游回执：' + JSON.stringify({ receipts: CHALLENGE_RECEIPTS, issues: receiptIssues }))
   checkTrue('真实挑战上游恰一HTTP200/code0完整回执且对应本次关卡请求', receiptIssues.length === 0)
 } else {
-  // ---- 分支 B：dev 号连一支编队都没有 ⇒ 走不到弹窗，但**被挡下这件事本身要说得出、看得见**----
+  // 分支 B 走未设置主将的提示。
   // 这一支不是降级凑数：`rejectNeeds('stage', ...)` 走的就是 #354 修的那条摘要带，
   // 挡下的话没画出来，玩家按「挑战」就会得到"没反应"——正是这一族最坏的样子。
-  console.log(`  注：dev 号 lineups=${heroFlip.lineups}、heroes=0，走「被挡下」分支。`)
-  console.log('  ⚠ **A 支那八条判据本次没有执行、历史上也从没执行过**（要跑它得给这个号一个真武将，'
-    + '或凭空造一份 23 字段的 HeroView —— 那是 #347 警告过的"现实中不存在的形状"）。'
-    + '所以本文件的通过数**不等于**挑战完整路径验过了。')
+  console.log('  本次执行 B 支（无已上阵主将），A 支未执行。')
+  checkTrue('未编队时没有阵容弹窗', picker === null)
   check('这一支不该发出挑战请求', CHALLENGE_CALLS.length, 0)
   // #356 撤掉的那两条断言现在**还回来了**，而且是带防假绿形状的：先快照、再断"变了"，
   // 因为摘要带是跨相复用的同一块（上一相买体力的字会一直留在那儿）。
   const blocked = await page.evaluate(BOX)
+  check('未能发起挑战时显示受阻标题', blocked?.title, '暂时无法操作')
   const reason = blocked?.text ?? ''
   console.log(`  被挡下时带上写的字：${reason.slice(0, 60)}`)
   checkTrue('带上那句话**变了**（不是读到上一相残留的字）',
@@ -671,25 +728,115 @@ console.log(`  截图：${path.join(OUT, 'stage-challenge-settled.png')}`)
 if (REQUIRE_FULL) {
   checkTrue('指定完整模式必须实际执行A支全部八条原判据', stageFullBranchIssues(REQUIRE_FULL, branchAExecuted).length === 0)
 }
+const actualDialog = await page.evaluate(readSummaryDialog)
+const visible = actualDialog.labels.filter(label => label.text)
+checkTrue('当前结算或受阻说明在首屏遮罩内完整可见', actualDialog.masked && actualDialog.close
+  && actualDialog.card.top <= actualDialog.height && actualDialog.card.bottom >= actualDialog.nav.top
+  && visible.length >= 2 && visible.every(label => label.active && insideMask(label.box, actualDialog.mask)))
+if (branchAExecuted) {
+  const data = CHALLENGE_RECEIPTS[0]?.data
+  const text = actualDialog.labels[1].text
+  checkTrue('可见星级、应扣与实扣体力及退回提示逐项对应本次回执', !!data
+    && text.includes(`${data.progress?.stars} 星（历史最好）`)
+    && text.includes(`体力 应扣 ${data.staminaCost} / 实扣 ${data.staminaCharged}`)
+    && text.includes('本次未通关，体力已退回') === (data.staminaCharged === 0 && data.staminaCost > 0))
+}
 const challengeEvidence = {
+  branch: branchAExecuted ? 'A' : 'B', unlockFixture, navigation, clicks, picker, dialog: actualDialog,
   deviceId: DEVICE, backend: BACKEND, requireFull: REQUIRE_FULL, branchAExecuted,
   aChecksExecuted: branchAExecuted ? 8 : 0,
   calls: CHALLENGE_CALLS, receipts: CHALLENGE_RECEIPTS,
   receiptIssues: branchAExecuted ? challengeReceiptIssues(CHALLENGE_RECEIPTS, CHALLENGE_CALLS) : [],
   fullBranchIssues: stageFullBranchIssues(REQUIRE_FULL, branchAExecuted),
-  fixtureBoundary: 'stamina/read/buy and resource display are fixtures; stage/list unlock and hero/list main are read-response edits; challenge HTTP/status/code/body are real upstream',
+  fixtureBoundary: 'stamina/read/buy and resource display are fixtures; only default B can use unlockFixture; lineup, army, challenge request and HTTP/status/code/body are real',
 }
 writeFileSync(path.join(OUT, 'stage-challenge-receipt-evidence.json'), JSON.stringify(challengeEvidence, null, 2))
 console.log('STAGE_A8_RECEIPT=' + JSON.stringify(challengeEvidence))
+
+// 先收完真实挑战回执，再复用当前场景检查短屏。新纪录的奖励、十连全胜的战报说明都曾在首屏被裁。
+checkTrue('挑战结算或受阻提示能正常返回', await closeStageSummary())
+await page.setViewportSize({ width: 1152, height: 432 })
+await page.waitForFunction(() => Math.abs(window.cc.view.getVisibleSize().height - 360) < 1)
+function showShortResult(kind) {
+  const game = window.cc.director.getScene().getChildByName('Canvas').getChildByName('Game')
+  const view = game.getChildByName('stage').getComponent('StagePanelView')
+  const reward = { type: 'RESOURCE', id: 'GOLD', name: '金币', count: 4 }
+  const stars = { cleared: true, noLoss: true, withinRounds: true, total: 3 }
+  const progress = { stageId: 'stage_01_01', stars: 3, cleared: true, noLoss: true, withinRounds: true,
+    bestRounds: 1, clearedAt: 1, sweepCount: 0 }
+  if (kind === 'challenge') {
+    view.attachChallenge({
+      reportId: 'fixture-best', stars, starsEarned: 3, newBest: true, losses: [],
+      rewards: [{ ...reward, count: 40 }, { type: 'RESOURCE', id: 'WOOD', name: '木材', count: 220 }],
+      staminaCost: 6, staminaCharged: 6, serverNow: 1, progress,
+    })
+    return
+  }
+  view.attachSweep({
+    results: Array.from({ length: 10 }, (_, i) => ({ reportId: 'fixture-' + i, stars, rewards: [reward] })),
+    totalRewards: [{ ...reward, count: 40 }], executed: 10, stopReason: null,
+    staminaCost: 10, staminaCharged: 10, serverNow: 1,
+    progress: { ...progress, sweepCount: 10 },
+  }, 10)
+}
+const expectedChallenge = [
+  ['挑战成功', 22, [218, 179, 107, 255]],
+  ['3 星（历史最好） · 本次新得 3 星\n✓通关 ✓无损 ✓限时\n体力 应扣 6 / 实扣 6\n★ 新纪录', 18, [226, 214, 190, 255]],
+  ['获得 金币 ×40 · 木材 ×220', 19, [218, 179, 107, 255]],
+]
+const expectedSweep = [
+  ['扫荡全胜', 22, [171, 218, 164, 255]],
+  ['实际扫荡 10 / 10 次\n胜利 10 次 · 未通关 0 次\n体力 应扣 10 / 实扣 10', 18, [226, 214, 190, 255]],
+  ['合计 金币 ×40', 19, [218, 179, 107, 255]],
+  ['战报 10 份 · 每场独立结算', 15, [185, 174, 151, 255]],
+]
+function insideMask(box, mask) {
+  // 容差只吸收坐标变换的小数误差，裁切一整像素也要报错。
+  return box.left < box.right && box.bottom < box.top
+    && box.left >= mask.left - 0.1 && box.right <= mask.right + 0.1
+    && box.bottom >= mask.bottom - 0.1 && box.top <= mask.top + 0.1
+}
+function checkShortResult(short, expected) {
+  checkTrue('夹具命中 960×360 逻辑短屏', Math.abs(short.width - 960) < 1 && Math.abs(short.height - 360) < 1)
+  checkTrue('短屏卡片、遮罩和返回键在导航上方依次分开', short.masked && short.close
+    && short.card.left >= 0 && short.card.right <= short.width && short.card.top <= short.height
+    && short.card.bottom >= short.nav.top && insideMask(short.back, short.card) && short.back.top <= short.mask.bottom
+    && insideMask(short.mask, short.card))
+  const labels = short.labels.filter(label => label.text.length > 0)
+  check('结算各段非空且没有上次残留', labels.length, expected.length)
+  if (labels.length !== expected.length) return
+  for (const [i, label] of labels.entries()) {
+    const [text, font, color] = expected[i]
+    check(label.name + ' 短屏内容', label.text, text)
+    checkTrue(label.name + ' 字号与颜色', label.font === font && color.every((value, index) => label.color[index] === value))
+    checkTrue(label.name + ' 首屏完整可见且与上一段分离', label.active && insideMask(label.box, short.mask)
+      && (i === 0 || label.box.top < labels[i - 1].box.bottom - 1))
+  }
+  const topGap = short.mask.top - labels[0].box.top
+  const bottomGap = labels.at(-1).box.bottom - short.mask.bottom
+  checkTrue('短屏正文组在遮罩内垂直居中', Math.abs(topGap - bottomGap) < 2)
+}
+for (const [kind, expected] of [['challenge', expectedChallenge], ['sweep', expectedSweep]]) {
+  await page.evaluate(showShortResult, kind)
+  await hideGuideOverlay(page)
+  await page.waitForTimeout(400)
+  const short = await page.evaluate(readSummaryDialog)
+  const shot = path.join(OUT, `stage-${kind}-short`)
+  await page.screenshot({ path: shot + '.png' })
+  writeFileSync(shot + '.json', JSON.stringify({ fixture: kind, ...short }, null, 2))
+  checkShortResult(short, expected)
+  checkTrue('短屏正常点击返回关卡并恢复行', await closeStageSummary() && (await page.evaluate(BOX)).rows > 0)
+}
 check('运行期零 error（页面级报错）', errors.length, 0)
 if (errors.length > 0) {
   for (const message of errors.slice(0, 3)) console.log(`    error: ${message.slice(0, 160)}`)
 }
 
 await browser.close()
+check('直到页面关闭仍只有本支预期的挑战请求', CHALLENGE_CALLS.length, branchAExecuted ? 1 : 0)
 preview.close?.()
 console.log(`\n=== 通过 ${pass} 项，失败 ${fail} 项 ===`)
 if (!branchAExecuted) {
-  console.log('=== 其中「完整挑战路径」那一支（A 支八条）**未执行**：dev 号没有武将，补不出主将 ===')
+  console.log('=== 其中「完整挑战路径」那一支（A 支八条）**未执行**：本次没有已上阵主将 ===')
 }
 process.exit(fail === 0 ? 0 : 1)

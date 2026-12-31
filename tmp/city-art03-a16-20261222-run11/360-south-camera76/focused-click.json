@@ -1,0 +1,46 @@
+{
+  "menu": {
+    "start": "main_city",
+    "end": "stable",
+    "zoom": 1.8,
+    "focus": [
+      150,
+      65
+    ]
+  },
+  "part": "base",
+  "point": [
+    271,
+    161
+  ],
+  "observed": [
+    271,
+    161
+  ],
+  "preflight": {
+    "clear": true,
+    "frame": 85
+  },
+  "event": {
+    "targets": [
+      {
+        "node": "Grid-19",
+        "ui": [
+          271,
+          199
+        ]
+      }
+    ],
+    "frame": 87
+  },
+  "selected": "bld_main_city",
+  "expected": "bld_e5a85d2e_stable",
+  "after": {
+    "selectedId": "bld_e5a85d2e_stable",
+    "title": "马厩 Lv1",
+    "visible": true,
+    "zoom": 1.8,
+    "buildMode": false,
+    "viewAdjusted": true
+  }
+}

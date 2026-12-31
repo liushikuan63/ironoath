@@ -5,6 +5,8 @@ import com.ironoath.config.ConfigRegistry;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -76,13 +78,39 @@ class F2pStagesProvenanceTest {
             assertThat(child.exitValue()).as("existing usage exit contract is preserved").isEqualTo(2);
             String usage = Files.readString(output, StandardCharsets.UTF_8);
             assertThat(usage).contains("诊断用显式纯步兵数量", "省略时沿用 #564 历史固定参考 6833",
-                    "不代表当前七天画像");
+                    "不代表当前七天画像", "--tier 仅指定攻方，守方取关卡 enemyTier");
+            assertThat(usage.lines().filter(s -> s.contains("--f2p-stages --")).findFirst().orElseThrow())
+                    .doesNotContain("--terrain", "--cases");
             assertThat(usage).doesNotContain("**只**喂「零氪第 7 天能造多少」");
         } finally {
             if (child.isAlive()) {
                 child.destroyForcibly();
                 child.waitFor(5, TimeUnit.SECONDS);
             }
+        }
+    }
+
+    // With seed 20261001, shared and independent tiers give opposite outcomes for T1 and T3.
+    // The adjacent T2 counts bracket the same-tier win threshold on each stage.
+    @ParameterizedTest(name = "{0} against T{1} x {2}")
+    @CsvSource({
+            "stage_03_01, 1, 100, 0.0%",
+            "stage_03_01, 3,  95, 100.0%",
+            "stage_03_01, 2,  99, 0.0%",
+            "stage_03_01, 2, 100, 100.0%",
+            "stage_03_10, 1, 320, 0.0%",
+            "stage_03_10, 3, 300, 100.0%",
+            "stage_03_10, 2, 313, 0.0%",
+            "stage_03_10, 2, 314, 100.0%"
+    })
+    void attackerTierDoesNotReplaceTheStagesT2Defenders(String stage, int tier, int troops, String rate)
+            throws Exception {
+        Snapshot result = capture("--f2p-stages", "--runs=1", "--seed=20261001",
+                "--tier=" + tier, "--troops=" + troops);
+        String row = result.text().lines().filter(line -> line.startsWith(stage)).findFirst().orElseThrow();
+        assertThat(row.substring(row.lastIndexOf(' ') + 1)).isEqualTo(rate);
+        if (stage.equals("stage_03_10")) {
+            assertThat(result.text()).containsPattern("机制 stage_03_10：COUNTER_STRIKE，实际触发 [1-9][0-9]* 次");
         }
     }
 
@@ -94,8 +122,9 @@ class F2pStagesProvenanceTest {
         PrintStream stream = new PrintStream(buffer, true, StandardCharsets.UTF_8);
         try {
             System.setOut(stream);
+            int tier = Integer.parseInt(options.getOrDefault("tier", "1"));
             boolean completed = (Boolean) print.invoke(null, configs, resolver, resolver.rules(),
-                    resolver.unitStats(1), options, 1);
+                    resolver.unitStats(tier), options, tier);
             return new Snapshot(completed, buffer.toString(StandardCharsets.UTF_8));
         } finally {
             System.setOut(previous);

@@ -1,0 +1,1553 @@
+{
+  "task" : "#2772 CITY-ART-04 real HTTP wall overlap fixture",
+  "profile" : "test",
+  "backingStore" : "in-memory repositories",
+  "initialFixedClockEpochMs" : 1797250000000,
+  "fixedClockEpochMs" : 1797250177000,
+  "expectedAndAssertedHttpStatus" : 200,
+  "layout" : "wall-overlap",
+  "playerId" : "P61c215a128614a6cb4ea18d68ede8b39",
+  "deviceId" : "wall-device-be584427-f4f1-4575-abeb-ecc322b5afcd",
+  "playerInitResponse" : {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "playerId" : "P61c215a128614a6cb4ea18d68ede8b39",
+      "authToken" : null,
+      "serverNow" : 1797250177000,
+      "profile" : {
+        "playerId" : "P61c215a128614a6cb4ea18d68ede8b39",
+        "nickName" : "城墙遮挡点击合同",
+        "avatarId" : 1,
+        "createdAt" : 1797250000000,
+        "lastLoginAt" : 1797250177000
+      },
+      "cityLevel" : 4,
+      "resources" : {
+        "WOOD" : {
+          "current" : 601,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250162000
+        },
+        "STONE" : {
+          "current" : 101,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 320,
+          "lastSettle" : 1797250167625
+        },
+        "IRON" : {
+          "current" : 1904,
+          "cap" : 10000,
+          "protectedAmount" : 2000,
+          "perHour" : 100,
+          "lastSettle" : 1797250144000
+        },
+        "GRAIN" : {
+          "current" : 8019,
+          "cap" : 30000,
+          "protectedAmount" : 6000,
+          "perHour" : 400,
+          "lastSettle" : 1797250171000
+        },
+        "GOLD" : {
+          "current" : 200,
+          "cap" : 1000000,
+          "protectedAmount" : 0,
+          "perHour" : 0,
+          "lastSettle" : 1797250177000
+        },
+        "STAMINA" : {
+          "current" : 100,
+          "cap" : 106,
+          "protectedAmount" : 0,
+          "perHour" : 10,
+          "lastSettle" : 1797250030000
+        }
+      },
+      "power" : {
+        "displayPower" : 105,
+        "matchPower" : 80,
+        "peakPower" : 100
+      },
+      "protectUntil" : 1797509200000,
+      "offlineReport" : {
+        "previousLoginAt" : 1797250000000,
+        "minIdleMinutes" : 10,
+        "minItems" : 1
+      },
+      "resourceNames" : [ {
+        "type" : "GOLD",
+        "name" : "金币"
+      }, {
+        "type" : "GRAIN",
+        "name" : "粮草"
+      }, {
+        "type" : "IRON",
+        "name" : "铁矿"
+      }, {
+        "type" : "STAMINA",
+        "name" : "体力"
+      }, {
+        "type" : "STONE",
+        "name" : "石料"
+      }, {
+        "type" : "WOOD",
+        "name" : "木材"
+      } ],
+      "autoTrainDefaultBatches" : 3,
+      "toast" : {
+        "gapMs" : 120,
+        "maxQueued" : 12,
+        "stuckTimeoutMs" : 5000
+      }
+    },
+    "traceId" : "de7de8c4f77e488285a7d09509141ad7",
+    "serverNow" : 1797250177000,
+    "detail" : null,
+    "success" : true
+  },
+  "initialPlayerInitResponse" : {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "playerId" : "P61c215a128614a6cb4ea18d68ede8b39",
+      "authToken" : null,
+      "serverNow" : 1797250000000,
+      "profile" : {
+        "playerId" : "P61c215a128614a6cb4ea18d68ede8b39",
+        "nickName" : "城墙遮挡点击合同",
+        "avatarId" : 1,
+        "createdAt" : 1797250000000,
+        "lastLoginAt" : 1797250000000
+      },
+      "cityLevel" : 1,
+      "resources" : {
+        "WOOD" : {
+          "current" : 5000,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250000000
+        },
+        "STONE" : {
+          "current" : 5000,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250000000
+        },
+        "IRON" : {
+          "current" : 2000,
+          "cap" : 10000,
+          "protectedAmount" : 2000,
+          "perHour" : 100,
+          "lastSettle" : 1797250000000
+        },
+        "GRAIN" : {
+          "current" : 8000,
+          "cap" : 30000,
+          "protectedAmount" : 6000,
+          "perHour" : 400,
+          "lastSettle" : 1797250000000
+        },
+        "GOLD" : {
+          "current" : 200,
+          "cap" : 1000000,
+          "protectedAmount" : 0,
+          "perHour" : 0,
+          "lastSettle" : 1797250000000
+        },
+        "STAMINA" : {
+          "current" : 100,
+          "cap" : 100,
+          "protectedAmount" : 0,
+          "perHour" : 10,
+          "lastSettle" : 1797250000000
+        }
+      },
+      "power" : {
+        "displayPower" : 100,
+        "matchPower" : 100,
+        "peakPower" : 100
+      },
+      "protectUntil" : 1797509200000,
+      "offlineReport" : {
+        "previousLoginAt" : null,
+        "minIdleMinutes" : 10,
+        "minItems" : 1
+      },
+      "resourceNames" : [ {
+        "type" : "GOLD",
+        "name" : "金币"
+      }, {
+        "type" : "GRAIN",
+        "name" : "粮草"
+      }, {
+        "type" : "IRON",
+        "name" : "铁矿"
+      }, {
+        "type" : "STAMINA",
+        "name" : "体力"
+      }, {
+        "type" : "STONE",
+        "name" : "石料"
+      }, {
+        "type" : "WOOD",
+        "name" : "木材"
+      } ],
+      "autoTrainDefaultBatches" : 3,
+      "toast" : {
+        "gapMs" : 120,
+        "maxQueued" : 12,
+        "stuckTimeoutMs" : 5000
+      }
+    },
+    "traceId" : "35d0e1d0c0274d359615bb9aed799537",
+    "serverNow" : 1797250000000,
+    "detail" : null,
+    "success" : true
+  },
+  "reloginRequest" : {
+    "requestId" : "city-art04-relogin-0672e3a3-6b6e-4862-9065-22155d4d2137",
+    "deviceId" : "wall-device-be584427-f4f1-4575-abeb-ecc322b5afcd",
+    "nickName" : "同设备回城点击合同",
+    "clientTime" : 1797250177000,
+    "wxCode" : ""
+  },
+  "beforeRelogin" : {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildings" : [ {
+        "id" : "bld_main_city",
+        "configId" : "main_city",
+        "name" : "主城",
+        "level" : 4,
+        "gridX" : 3,
+        "gridY" : 3,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_8ede8b39_wall",
+        "configId" : "wall",
+        "name" : "城墙",
+        "level" : 1,
+        "gridX" : 0,
+        "gridY" : 2,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_8ede8b39_quarry",
+        "configId" : "quarry",
+        "name" : "采石场",
+        "level" : 1,
+        "gridX" : 2,
+        "gridY" : 2,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      } ],
+      "buildOptions" : [ {
+        "configId" : "lumber_camp",
+        "name" : "伐木场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 1,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "farm",
+        "name" : "农田",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 2,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "iron_mine",
+        "name" : "铁矿场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 3,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "warehouse",
+        "name" : "仓库",
+        "type" : "UTILITY",
+        "requireMainLevel" : 2,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "barracks",
+        "name" : "兵营",
+        "type" : "MILITARY",
+        "requireMainLevel" : 3,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "stable",
+        "name" : "马厩",
+        "type" : "MILITARY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "archery_range",
+        "name" : "箭场",
+        "type" : "MILITARY",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "siege_workshop",
+        "name" : "攻城工坊",
+        "type" : "MILITARY",
+        "requireMainLevel" : 8,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "drill_ground",
+        "name" : "校场",
+        "type" : "MILITARY",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "hospital",
+        "name" : "医院",
+        "type" : "UTILITY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "academy",
+        "name" : "学院",
+        "type" : "SCIENCE",
+        "requireMainLevel" : 6,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "embassy",
+        "name" : "使馆",
+        "type" : "UTILITY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      } ],
+      "queues" : {
+        "used" : 0,
+        "available" : 2,
+        "max" : 3
+      },
+      "resources" : {
+        "WOOD" : {
+          "current" : 601,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250162000
+        },
+        "STONE" : {
+          "current" : 101,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 320,
+          "lastSettle" : 1797250167625
+        },
+        "IRON" : {
+          "current" : 1904,
+          "cap" : 10000,
+          "protectedAmount" : 2000,
+          "perHour" : 100,
+          "lastSettle" : 1797250144000
+        },
+        "GRAIN" : {
+          "current" : 8019,
+          "cap" : 30000,
+          "protectedAmount" : 6000,
+          "perHour" : 400,
+          "lastSettle" : 1797250171000
+        },
+        "GOLD" : {
+          "current" : 200,
+          "cap" : 1000000,
+          "protectedAmount" : 0,
+          "perHour" : 0,
+          "lastSettle" : 1797250177000
+        },
+        "STAMINA" : {
+          "current" : 100,
+          "cap" : 106,
+          "protectedAmount" : 0,
+          "perHour" : 10,
+          "lastSettle" : 1797250030000
+        }
+      },
+      "gridSize" : 6,
+      "serverNow" : 1797250177000
+    },
+    "traceId" : "1ebd8d61458a43b4b00ac61468446609",
+    "serverNow" : 1797250177000,
+    "detail" : null,
+    "success" : true
+  },
+  "history" : [ {
+    "requestId" : "city-art04-main_city-928346d7-def2-4948-a0e2-41788465063d",
+    "configId" : "main_city",
+    "gridX" : 3,
+    "gridY" : 3
+  }, {
+    "requestId" : "city-art04-main_city-ad8bcde0-265d-4fef-8381-751fdd6018aa",
+    "configId" : "main_city",
+    "gridX" : 3,
+    "gridY" : 3
+  }, {
+    "requestId" : "city-art04-main_city-325841aa-3a2d-4fe7-8b4f-dac9a4956017",
+    "configId" : "main_city",
+    "gridX" : 3,
+    "gridY" : 3
+  }, {
+    "requestId" : "city-art04-wall-507ba2cc-d0f6-4580-8105-d0447502353d",
+    "configId" : "wall",
+    "gridX" : 0,
+    "gridY" : 2
+  }, {
+    "requestId" : "city-art04-quarry-200eb509-d0ca-476b-8971-8e474926e41d",
+    "configId" : "quarry",
+    "gridX" : 2,
+    "gridY" : 2
+  } ],
+  "mainCityUpgradeRequests" : [ {
+    "requestId" : "city-art04-main_city-928346d7-def2-4948-a0e2-41788465063d",
+    "configId" : "main_city",
+    "gridX" : 3,
+    "gridY" : 3
+  }, {
+    "requestId" : "city-art04-main_city-ad8bcde0-265d-4fef-8381-751fdd6018aa",
+    "configId" : "main_city",
+    "gridX" : 3,
+    "gridY" : 3
+  }, {
+    "requestId" : "city-art04-main_city-325841aa-3a2d-4fe7-8b4f-dac9a4956017",
+    "configId" : "main_city",
+    "gridX" : 3,
+    "gridY" : 3
+  } ],
+  "mainCityUpgradeResponses" : [ {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildingId" : "bld_main_city",
+      "level" : 2,
+      "finishAt" : 1797250030000,
+      "cost" : [ {
+        "type" : "WOOD",
+        "amount" : 1000
+      }, {
+        "type" : "STONE",
+        "amount" : 1000
+      } ],
+      "powerDelta" : 24
+    },
+    "traceId" : "6f493aba94cf4904825c7843cbfadf91",
+    "serverNow" : 1797250000000,
+    "detail" : null,
+    "success" : true
+  }, {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildingId" : "bld_main_city",
+      "level" : 3,
+      "finishAt" : 1797250065000,
+      "cost" : [ {
+        "type" : "WOOD",
+        "amount" : 1220
+      }, {
+        "type" : "STONE",
+        "amount" : 1220
+      } ],
+      "powerDelta" : 26
+    },
+    "traceId" : "2edcefeb2c5043cd8df33e8b7e8205bb",
+    "serverNow" : 1797250030000,
+    "detail" : null,
+    "success" : true
+  }, {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildingId" : "bld_main_city",
+      "level" : 4,
+      "finishAt" : 1797250107000,
+      "cost" : [ {
+        "type" : "WOOD",
+        "amount" : 1488
+      }, {
+        "type" : "STONE",
+        "amount" : 1488
+      } ],
+      "powerDelta" : 28
+    },
+    "traceId" : "0ad317b9c66044cc938c2db2df45b0c2",
+    "serverNow" : 1797250065000,
+    "detail" : null,
+    "success" : true
+  } ],
+  "mainCityUpgradeSettlements" : [ {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildings" : [ {
+        "id" : "bld_main_city",
+        "configId" : "main_city",
+        "name" : "主城",
+        "level" : 2,
+        "gridX" : 3,
+        "gridY" : 3,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      } ],
+      "buildOptions" : [ {
+        "configId" : "lumber_camp",
+        "name" : "伐木场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 1,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "quarry",
+        "name" : "采石场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 1,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "farm",
+        "name" : "农田",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 2,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "iron_mine",
+        "name" : "铁矿场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 3,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "warehouse",
+        "name" : "仓库",
+        "type" : "UTILITY",
+        "requireMainLevel" : 2,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "barracks",
+        "name" : "兵营",
+        "type" : "MILITARY",
+        "requireMainLevel" : 3,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "stable",
+        "name" : "马厩",
+        "type" : "MILITARY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "archery_range",
+        "name" : "箭场",
+        "type" : "MILITARY",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "siege_workshop",
+        "name" : "攻城工坊",
+        "type" : "MILITARY",
+        "requireMainLevel" : 8,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "drill_ground",
+        "name" : "校场",
+        "type" : "MILITARY",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "hospital",
+        "name" : "医院",
+        "type" : "UTILITY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "wall",
+        "name" : "城墙",
+        "type" : "DEFENSE",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "academy",
+        "name" : "学院",
+        "type" : "SCIENCE",
+        "requireMainLevel" : 6,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "embassy",
+        "name" : "使馆",
+        "type" : "UTILITY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      } ],
+      "queues" : {
+        "used" : 0,
+        "available" : 2,
+        "max" : 3
+      },
+      "resources" : {
+        "WOOD" : {
+          "current" : 4001,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250018000
+        },
+        "STONE" : {
+          "current" : 4001,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250018000
+        },
+        "IRON" : {
+          "current" : 2000,
+          "cap" : 10000,
+          "protectedAmount" : 2000,
+          "perHour" : 100,
+          "lastSettle" : 1797250000000
+        },
+        "GRAIN" : {
+          "current" : 8003,
+          "cap" : 30000,
+          "protectedAmount" : 6000,
+          "perHour" : 400,
+          "lastSettle" : 1797250027000
+        },
+        "GOLD" : {
+          "current" : 200,
+          "cap" : 1000000,
+          "protectedAmount" : 0,
+          "perHour" : 0,
+          "lastSettle" : 1797250030000
+        },
+        "STAMINA" : {
+          "current" : 100,
+          "cap" : 102,
+          "protectedAmount" : 0,
+          "perHour" : 10,
+          "lastSettle" : 1797250030000
+        }
+      },
+      "gridSize" : 6,
+      "serverNow" : 1797250030000
+    },
+    "traceId" : "8a44225168cf41bab86e13a4928fc374",
+    "serverNow" : 1797250030000,
+    "detail" : null,
+    "success" : true
+  }, {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildings" : [ {
+        "id" : "bld_main_city",
+        "configId" : "main_city",
+        "name" : "主城",
+        "level" : 3,
+        "gridX" : 3,
+        "gridY" : 3,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      } ],
+      "buildOptions" : [ {
+        "configId" : "lumber_camp",
+        "name" : "伐木场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 1,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "quarry",
+        "name" : "采石场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 1,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "farm",
+        "name" : "农田",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 2,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "iron_mine",
+        "name" : "铁矿场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 3,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "warehouse",
+        "name" : "仓库",
+        "type" : "UTILITY",
+        "requireMainLevel" : 2,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "barracks",
+        "name" : "兵营",
+        "type" : "MILITARY",
+        "requireMainLevel" : 3,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "stable",
+        "name" : "马厩",
+        "type" : "MILITARY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "archery_range",
+        "name" : "箭场",
+        "type" : "MILITARY",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "siege_workshop",
+        "name" : "攻城工坊",
+        "type" : "MILITARY",
+        "requireMainLevel" : 8,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "drill_ground",
+        "name" : "校场",
+        "type" : "MILITARY",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "hospital",
+        "name" : "医院",
+        "type" : "UTILITY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "wall",
+        "name" : "城墙",
+        "type" : "DEFENSE",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "academy",
+        "name" : "学院",
+        "type" : "SCIENCE",
+        "requireMainLevel" : 6,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "embassy",
+        "name" : "使馆",
+        "type" : "UTILITY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      } ],
+      "queues" : {
+        "used" : 0,
+        "available" : 2,
+        "max" : 3
+      },
+      "resources" : {
+        "WOOD" : {
+          "current" : 2783,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250054000
+        },
+        "STONE" : {
+          "current" : 2783,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250054000
+        },
+        "IRON" : {
+          "current" : 2001,
+          "cap" : 10000,
+          "protectedAmount" : 2000,
+          "perHour" : 100,
+          "lastSettle" : 1797250036000
+        },
+        "GRAIN" : {
+          "current" : 8007,
+          "cap" : 30000,
+          "protectedAmount" : 6000,
+          "perHour" : 400,
+          "lastSettle" : 1797250063000
+        },
+        "GOLD" : {
+          "current" : 200,
+          "cap" : 1000000,
+          "protectedAmount" : 0,
+          "perHour" : 0,
+          "lastSettle" : 1797250065000
+        },
+        "STAMINA" : {
+          "current" : 100,
+          "cap" : 104,
+          "protectedAmount" : 0,
+          "perHour" : 10,
+          "lastSettle" : 1797250030000
+        }
+      },
+      "gridSize" : 6,
+      "serverNow" : 1797250065000
+    },
+    "traceId" : "4f770176d60f4910b3b270efeb2e831a",
+    "serverNow" : 1797250065000,
+    "detail" : null,
+    "success" : true
+  }, {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildings" : [ {
+        "id" : "bld_main_city",
+        "configId" : "main_city",
+        "name" : "主城",
+        "level" : 4,
+        "gridX" : 3,
+        "gridY" : 3,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      } ],
+      "buildOptions" : [ {
+        "configId" : "lumber_camp",
+        "name" : "伐木场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 1,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "quarry",
+        "name" : "采石场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 1,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "farm",
+        "name" : "农田",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 2,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "iron_mine",
+        "name" : "铁矿场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 3,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "warehouse",
+        "name" : "仓库",
+        "type" : "UTILITY",
+        "requireMainLevel" : 2,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "barracks",
+        "name" : "兵营",
+        "type" : "MILITARY",
+        "requireMainLevel" : 3,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "stable",
+        "name" : "马厩",
+        "type" : "MILITARY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "archery_range",
+        "name" : "箭场",
+        "type" : "MILITARY",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "siege_workshop",
+        "name" : "攻城工坊",
+        "type" : "MILITARY",
+        "requireMainLevel" : 8,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "drill_ground",
+        "name" : "校场",
+        "type" : "MILITARY",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "hospital",
+        "name" : "医院",
+        "type" : "UTILITY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "wall",
+        "name" : "城墙",
+        "type" : "DEFENSE",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "academy",
+        "name" : "学院",
+        "type" : "SCIENCE",
+        "requireMainLevel" : 6,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "embassy",
+        "name" : "使馆",
+        "type" : "UTILITY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      } ],
+      "queues" : {
+        "used" : 0,
+        "available" : 2,
+        "max" : 3
+      },
+      "resources" : {
+        "WOOD" : {
+          "current" : 1297,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250090000
+        },
+        "STONE" : {
+          "current" : 1297,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250090000
+        },
+        "IRON" : {
+          "current" : 2002,
+          "cap" : 10000,
+          "protectedAmount" : 2000,
+          "perHour" : 100,
+          "lastSettle" : 1797250072000
+        },
+        "GRAIN" : {
+          "current" : 8011,
+          "cap" : 30000,
+          "protectedAmount" : 6000,
+          "perHour" : 400,
+          "lastSettle" : 1797250099000
+        },
+        "GOLD" : {
+          "current" : 200,
+          "cap" : 1000000,
+          "protectedAmount" : 0,
+          "perHour" : 0,
+          "lastSettle" : 1797250107000
+        },
+        "STAMINA" : {
+          "current" : 100,
+          "cap" : 106,
+          "protectedAmount" : 0,
+          "perHour" : 10,
+          "lastSettle" : 1797250030000
+        }
+      },
+      "gridSize" : 6,
+      "serverNow" : 1797250107000
+    },
+    "traceId" : "1348083d6714463483c729a514b3f936",
+    "serverNow" : 1797250107000,
+    "detail" : null,
+    "success" : true
+  } ],
+  "buildRequests" : [ {
+    "requestId" : "city-art04-wall-507ba2cc-d0f6-4580-8105-d0447502353d",
+    "configId" : "wall",
+    "gridX" : 0,
+    "gridY" : 2
+  }, {
+    "requestId" : "city-art04-quarry-200eb509-d0ca-476b-8971-8e474926e41d",
+    "configId" : "quarry",
+    "gridX" : 2,
+    "gridY" : 2
+  } ],
+  "buildHttpStatuses" : [ 200, 200 ],
+  "buildResponses" : [ {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildingId" : "bld_8ede8b39_wall",
+      "level" : 1,
+      "finishAt" : 1797250157000,
+      "cost" : [ {
+        "type" : "WOOD",
+        "amount" : 300
+      }, {
+        "type" : "STONE",
+        "amount" : 1200
+      }, {
+        "type" : "IRON",
+        "amount" : 100
+      } ],
+      "powerDelta" : 7
+    },
+    "traceId" : "719169a75c9f4b76b276d6a6c72f64f6",
+    "serverNow" : 1797250107000,
+    "detail" : null,
+    "success" : true
+  }, {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildingId" : "bld_8ede8b39_quarry",
+      "level" : 1,
+      "finishAt" : 1797250177000,
+      "cost" : [ {
+        "type" : "WOOD",
+        "amount" : 400
+      } ],
+      "powerDelta" : 4
+    },
+    "traceId" : "7b57bb410e6047d48baf5f375e6cf3f6",
+    "serverNow" : 1797250157000,
+    "detail" : null,
+    "success" : true
+  } ],
+  "settlementReadbacks" : [ {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildings" : [ {
+        "id" : "bld_main_city",
+        "configId" : "main_city",
+        "name" : "主城",
+        "level" : 4,
+        "gridX" : 3,
+        "gridY" : 3,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_8ede8b39_wall",
+        "configId" : "wall",
+        "name" : "城墙",
+        "level" : 1,
+        "gridX" : 0,
+        "gridY" : 2,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      } ],
+      "buildOptions" : [ {
+        "configId" : "lumber_camp",
+        "name" : "伐木场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 1,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "quarry",
+        "name" : "采石场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 1,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "farm",
+        "name" : "农田",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 2,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "iron_mine",
+        "name" : "铁矿场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 3,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "warehouse",
+        "name" : "仓库",
+        "type" : "UTILITY",
+        "requireMainLevel" : 2,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "barracks",
+        "name" : "兵营",
+        "type" : "MILITARY",
+        "requireMainLevel" : 3,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "stable",
+        "name" : "马厩",
+        "type" : "MILITARY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "archery_range",
+        "name" : "箭场",
+        "type" : "MILITARY",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "siege_workshop",
+        "name" : "攻城工坊",
+        "type" : "MILITARY",
+        "requireMainLevel" : 8,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "drill_ground",
+        "name" : "校场",
+        "type" : "MILITARY",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "hospital",
+        "name" : "医院",
+        "type" : "UTILITY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "academy",
+        "name" : "学院",
+        "type" : "SCIENCE",
+        "requireMainLevel" : 6,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "embassy",
+        "name" : "使馆",
+        "type" : "UTILITY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      } ],
+      "queues" : {
+        "used" : 0,
+        "available" : 2,
+        "max" : 3
+      },
+      "resources" : {
+        "WOOD" : {
+          "current" : 1000,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250144000
+        },
+        "STONE" : {
+          "current" : 100,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250144000
+        },
+        "IRON" : {
+          "current" : 1904,
+          "cap" : 10000,
+          "protectedAmount" : 2000,
+          "perHour" : 100,
+          "lastSettle" : 1797250144000
+        },
+        "GRAIN" : {
+          "current" : 8017,
+          "cap" : 30000,
+          "protectedAmount" : 6000,
+          "perHour" : 400,
+          "lastSettle" : 1797250153000
+        },
+        "GOLD" : {
+          "current" : 200,
+          "cap" : 1000000,
+          "protectedAmount" : 0,
+          "perHour" : 0,
+          "lastSettle" : 1797250157000
+        },
+        "STAMINA" : {
+          "current" : 100,
+          "cap" : 106,
+          "protectedAmount" : 0,
+          "perHour" : 10,
+          "lastSettle" : 1797250030000
+        }
+      },
+      "gridSize" : 6,
+      "serverNow" : 1797250157000
+    },
+    "traceId" : "17fd6bc133c34839bf72c79eb637b1e6",
+    "serverNow" : 1797250157000,
+    "detail" : null,
+    "success" : true
+  } ],
+  "finalCityListHttpStatus" : 200,
+  "cityListResponse" : {
+    "code" : 0,
+    "msg" : "成功",
+    "data" : {
+      "buildings" : [ {
+        "id" : "bld_main_city",
+        "configId" : "main_city",
+        "name" : "主城",
+        "level" : 4,
+        "gridX" : 3,
+        "gridY" : 3,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_8ede8b39_wall",
+        "configId" : "wall",
+        "name" : "城墙",
+        "level" : 1,
+        "gridX" : 0,
+        "gridY" : 2,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      }, {
+        "id" : "bld_8ede8b39_quarry",
+        "configId" : "quarry",
+        "name" : "采石场",
+        "level" : 1,
+        "gridX" : 2,
+        "gridY" : 2,
+        "status" : "IDLE",
+        "finishAt" : null,
+        "remainingSeconds" : 0,
+        "progress" : 10000,
+        "startedAt" : 0,
+        "totalSeconds" : 0,
+        "helpCount" : 0
+      } ],
+      "buildOptions" : [ {
+        "configId" : "lumber_camp",
+        "name" : "伐木场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 1,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "farm",
+        "name" : "农田",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 2,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "iron_mine",
+        "name" : "铁矿场",
+        "type" : "RESOURCE",
+        "requireMainLevel" : 3,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "warehouse",
+        "name" : "仓库",
+        "type" : "UTILITY",
+        "requireMainLevel" : 2,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "barracks",
+        "name" : "兵营",
+        "type" : "MILITARY",
+        "requireMainLevel" : 3,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "stable",
+        "name" : "马厩",
+        "type" : "MILITARY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "archery_range",
+        "name" : "箭场",
+        "type" : "MILITARY",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "siege_workshop",
+        "name" : "攻城工坊",
+        "type" : "MILITARY",
+        "requireMainLevel" : 8,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "drill_ground",
+        "name" : "校场",
+        "type" : "MILITARY",
+        "requireMainLevel" : 4,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "hospital",
+        "name" : "医院",
+        "type" : "UTILITY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "academy",
+        "name" : "学院",
+        "type" : "SCIENCE",
+        "requireMainLevel" : 6,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      }, {
+        "configId" : "embassy",
+        "name" : "使馆",
+        "type" : "UTILITY",
+        "requireMainLevel" : 5,
+        "requireBuilding" : null,
+        "requireBuildingName" : null
+      } ],
+      "queues" : {
+        "used" : 0,
+        "available" : 2,
+        "max" : 3
+      },
+      "resources" : {
+        "WOOD" : {
+          "current" : 601,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 200,
+          "lastSettle" : 1797250162000
+        },
+        "STONE" : {
+          "current" : 101,
+          "cap" : 20000,
+          "protectedAmount" : 4000,
+          "perHour" : 320,
+          "lastSettle" : 1797250167625
+        },
+        "IRON" : {
+          "current" : 1904,
+          "cap" : 10000,
+          "protectedAmount" : 2000,
+          "perHour" : 100,
+          "lastSettle" : 1797250144000
+        },
+        "GRAIN" : {
+          "current" : 8019,
+          "cap" : 30000,
+          "protectedAmount" : 6000,
+          "perHour" : 400,
+          "lastSettle" : 1797250171000
+        },
+        "GOLD" : {
+          "current" : 200,
+          "cap" : 1000000,
+          "protectedAmount" : 0,
+          "perHour" : 0,
+          "lastSettle" : 1797250177000
+        },
+        "STAMINA" : {
+          "current" : 100,
+          "cap" : 106,
+          "protectedAmount" : 0,
+          "perHour" : 10,
+          "lastSettle" : 1797250030000
+        }
+      },
+      "gridSize" : 6,
+      "serverNow" : 1797250177000
+    },
+    "traceId" : "1659087cc9424d6faf3d9dd9f5e13d46",
+    "serverNow" : 1797250177000,
+    "detail" : null,
+    "success" : true
+  },
+  "storedCity" : {
+    "buildings" : [ {
+      "instanceId" : "bld_main_city",
+      "configId" : "main_city",
+      "level" : 4,
+      "gridX" : 3,
+      "gridY" : 3,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 1797250000000,
+      "lastFinishedAt" : 1797250107000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_8ede8b39_wall",
+      "configId" : "wall",
+      "level" : 1,
+      "gridX" : 0,
+      "gridY" : 2,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1797250157000,
+      "pausedAt" : 0
+    }, {
+      "instanceId" : "bld_8ede8b39_quarry",
+      "configId" : "quarry",
+      "level" : 1,
+      "gridX" : 2,
+      "gridY" : 2,
+      "status" : "IDLE",
+      "upgradeFinishAt" : null,
+      "upgradeStartedAt" : 0,
+      "upgradeTotalSeconds" : 0,
+      "upgradeOriginalSeconds" : 0,
+      "helpCount" : 0,
+      "lastMovedAt" : 0,
+      "lastFinishedAt" : 1797250177000,
+      "pausedAt" : 0
+    } ],
+    "extraQueues" : 0
+  },
+  "storedPlayerResources" : {
+    "WOOD" : {
+      "current" : 601,
+      "cap" : 20000,
+      "protectedAmount" : 4000,
+      "perHour" : 200,
+      "lastSettle" : 1797250162000
+    },
+    "STONE" : {
+      "current" : 101,
+      "cap" : 20000,
+      "protectedAmount" : 4000,
+      "perHour" : 320,
+      "lastSettle" : 1797250167625
+    },
+    "IRON" : {
+      "current" : 1904,
+      "cap" : 10000,
+      "protectedAmount" : 2000,
+      "perHour" : 100,
+      "lastSettle" : 1797250144000
+    },
+    "GRAIN" : {
+      "current" : 8019,
+      "cap" : 30000,
+      "protectedAmount" : 6000,
+      "perHour" : 400,
+      "lastSettle" : 1797250171000
+    },
+    "GOLD" : {
+      "current" : 200,
+      "cap" : 1000000,
+      "protectedAmount" : 0,
+      "perHour" : 0,
+      "lastSettle" : 1797250177000
+    },
+    "STAMINA" : {
+      "current" : 100,
+      "cap" : 106,
+      "protectedAmount" : 0,
+      "perHour" : 10,
+      "lastSettle" : 1797250030000
+    }
+  }
+}

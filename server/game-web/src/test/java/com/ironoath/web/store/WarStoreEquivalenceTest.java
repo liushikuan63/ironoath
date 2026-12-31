@@ -345,6 +345,84 @@ class WarStoreEquivalenceTest {
         }
     }
 
+    @Test
+    @DisplayName("两份 Mongo 仓储都查到空档后再竞争，筹备和围城共用一个名额")
+    void differentMongoInstancesCannotBothDeclareAfterEmptyReads() throws Exception {
+        requireMongo();
+        CountDownLatch checked = new CountDownLatch(2);
+        MongoTemplate simultaneous = spy(db.template());
+        doAnswer(invocation -> {
+            boolean occupied = (boolean) invocation.callRealMethod();
+            assertThat(occupied).isFalse();
+            checked.countDown();
+            assertThat(checked.await(10, TimeUnit.SECONDS)).isTrue();
+            return occupied;
+        }).when(simultaneous).exists(any(Query.class), eq(WarDocument.COLLECTION));
+        MongoWarStore first = new MongoWarStore(simultaneous, rules);
+        MongoWarStore second = new MongoWarStore(simultaneous, rules);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<Boolean> prep = pool.submit(() -> first.insertIfNoneActive(pair(T0, "n1", "n2")));
+            Future<Boolean> siege = pool.submit(() -> second.insertIfNoneActive(siegePair(T0 + 1L, "n3", "n4")));
+            boolean wonPrep = prep.get(15, TimeUnit.SECONDS);
+            boolean wonSiege = siege.get(15, TimeUnit.SECONDS);
+            assertThat(checked.getCount()).isZero();
+            assertThat(List.of(wonPrep, wonSiege)).containsExactlyInAnyOrder(true, false);
+            assertThat(db.template().getCollection(WarDocument.COLLECTION).countDocuments()).isOne();
+            assertThat(newMongoStore().findLatest().orElseThrow().startedAt()).isEqualTo(wonPrep ? T0 : T0 + 1L);
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("战斗预留阻止围城释放名额，结算提交后旧副本无法改写历史或重占名额")
+    void pendingBattleKeepsMongoAdmissionUntilSettlementCommits() {
+        MongoWarStore first = newMongoStore();
+        MongoWarStore second = newMongoStore();
+        assertThat(first.insertIfNoneActive(siegePair(T0, "n1", "n2"))).isTrue();
+        var stale = first.findLatest().orElseThrow();
+        var reservation = first.reserveBattle("capital_center", 1, "battle-admission", T0 + MINUTE,
+                List.of(new WarScoreBoard.BattleMember("P1", "n1", 7L))).orElseThrow();
+        long end = T0 + rules.rules().durationMillis();
+        var next = pair(end + 1L, "n3", "n4");
+        assertThat(second.settleIfExpired(end).orElseThrow().settledNow()).isFalse();
+        assertThat(second.insertIfNoneActive(next)).isFalse();
+        var event = first.findByStartedAt(T0).orElseThrow()
+                .freezeReservedBattleEvent(reservation.operationId(), java.util.Map.of("P1", 0L));
+        assertThat(first.recordBattleEvent(event)).isEqualTo(event);
+        assertThat(first.completeBattleOperation(T0, reservation.operationId())).isTrue();
+        assertThat(second.settleIfExpired(end).orElseThrow().settledNow()).isTrue();
+        assertThat(first.insertIfNoneActive(next)).isTrue();
+        assertThatThrownBy(() -> second.save(stale)).isInstanceOf(IllegalStateException.class);
+        assertThat(second.findByStartedAt(T0).orElseThrow().phase()).isEqualTo(WarScoreBoard.Phase.SETTLED);
+        assertThat(newMongoStore().findLatest().orElseThrow().startedAt()).isEqualTo(end + 1L);
+    }
+
+    @Test
+    @DisplayName("按主键导入多份历史，缺版本旧战事仍阻挡宣战，作废后新开场不受影响")
+    void oldActiveWarWithoutVersionStillBlocksMongoDeclaration() {
+        MongoWarStore first = newMongoStore();
+        long end = T0 + rules.rules().durationMillis();
+        for (int i = 3; i > 0; i--) {
+            var history = new WarScoreBoard(rules.rules(), T0 - i, "n1", "n2", end);
+            history.expirePreparation(end);
+            assertThat(first.insertIfAbsent(history)).isTrue();
+        }
+        var legacy = new WarScoreBoard(rules.rules(), T0, "n1", "n2", null);
+        assertThat(first.insertIfAbsent(legacy)).isTrue();
+        var collection = db.template().getCollection(WarDocument.COLLECTION);
+        var id = new Document("_id", WarStore.documentIdOf(legacy));
+        assertThat(collection.updateOne(id, new Document("$unset", new Document("version", 1)))
+                .getModifiedCount()).isOne();
+        var next = pair(end + 1L, "n1", "n3");
+        assertThat(newMongoStore().insertIfNoneActive(next)).isFalse();
+        assertThat(first.settleIfExpired(end).orElseThrow().abandonedNow()).isTrue();
+        assertThat(first.findByStartedAt(T0).orElseThrow().repositoryVersion()).isOne();
+        assertThat(newMongoStore().insertIfNoneActive(next)).isTrue();
+        assertThat(collection.countDocuments()).isEqualTo(5L);
+    }
+
     // ---------- 惰性结算（切片 2c：「到点结束」终于有了执行者，而服务端不许常驻定时器）----------
 
     @Test
@@ -410,6 +488,92 @@ class WarStoreEquivalenceTest {
             assertThat(store.insertIfNoneActive(pair(windowEnd + 1L, "n1", "n3")))
                     .as("%s 作废后释放全服单场名额", label).isTrue();
         }
+    }
+
+    @Test
+    @DisplayName("Mongo 首次结算迟两小时，筹备不抵扣围城时长，截止后的时间不计占领分")
+    void firstLateMongoSettlementUsesSiegeClock() {
+        WarScoreBoard board = pair(T0, "n1", "n2");
+        long siegeAt = T0 + 30 * MINUTE;
+        for (int i = 1; i <= board.rules().gateCount(); i++) {
+            board.captureGate("n1", "gate_" + i);
+        }
+        board.beginSiege(siegeAt);
+        board.captureCapital("n1", siegeAt + 7 * MINUTE);
+        assertThat(newMongoStore().insertIfNoneActive(board)).isTrue();
+
+        long readAt = siegeAt + 90 * MINUTE + 120 * MINUTE;
+        WarScoreBoard.Result result = settleAndReopen(readAt);
+        assertThat(result.winnerId()).isEqualTo("n1");
+        assertThat(result.scores().get("n1").buildingScore()).isEqualTo(250L);
+        assertThat(result.scores().get("n1").occupyScore()).isEqualTo(830L);
+    }
+
+    @Test
+    @DisplayName("Mongo 截止前 59999 毫秒易手，首次结算迟 1 毫秒也不能补足一分钟")
+    void firstLateMongoSettlementAfterTransferKeepsPartialMinute() {
+        WarScoreBoard board = siegePair(T0, "n1", "n2");
+        board.captureCapital("n1", T0);
+        long deadline = T0 + 90 * MINUTE;
+        for (int i = 1; i <= board.rules().gateCount(); i++) {
+            board.captureGate("n2", "gate_" + i);
+        }
+        board.captureCapital("n2", deadline - MINUTE + 1L);
+        assertThat(newMongoStore().insertIfNoneActive(board)).isTrue();
+
+        WarScoreBoard.Result result = settleAndReopen(deadline + 1L);
+        assertThat(result.winnerId()).isEqualTo("n2");
+        assertThat(result.scores().get("n1").occupyScore()).isEqualTo(890L);
+        assertThat(result.scores().get("n2").occupyScore()).isZero();
+    }
+
+    @Test
+    @DisplayName("Mongo 旧档缺围城时钟和版本，首次迟读沿宣战截止计分且只写回一次")
+    void firstLateMongoSettlementUsesLegacyClock() {
+        WarScoreBoard board = pair(T0, "n1", "n2");
+        for (int i = 1; i <= board.rules().gateCount(); i++) {
+            board.captureGate("n1", "gate_" + i);
+        }
+        board.beginSiege(T0 + 30 * MINUTE);
+        board.captureCapital("n1", T0 + 37 * MINUTE);
+        assertThat(newMongoStore().insertIfNoneActive(board)).isTrue();
+        var wars = db.template().getCollection(WarDocument.COLLECTION);
+        var key = new Document("_id", WarStore.documentIdOf(board));
+        var removed = new Document("state.siegeStartedAt", 1)
+                .append("state.preparationExpiresAt", 1)
+                .append("state.abandonedWithoutSiege", 1)
+                .append("version", 1);
+        assertThat(wars.updateOne(key, new Document("$unset", removed)).getModifiedCount()).isOne();
+        Document saved = wars.find(key).first();
+        assertThat(saved).doesNotContainKey("version");
+        assertThat(saved.get("state", Document.class)).doesNotContainKey("siegeStartedAt");
+
+        WarScoreBoard.Result result = settleAndReopen(T0 + 90 * MINUTE + 120 * MINUTE);
+        assertThat(result.winnerId()).isEqualTo("n1");
+        assertThat(result.scores().get("n1").occupyScore()).isEqualTo(530L);
+    }
+
+    private static WarScoreBoard.Result settleAndReopen(long readAt) {
+        // 不在截止时预读。第一次结算要靠真实 Mongo 文档恢复时钟与持有方。
+        var first = newMongoStore().settleIfExpired(readAt).orElseThrow();
+        assertThat(first.settledNow()).isTrue();
+        assertThat(first.board().settledAt()).isEqualTo(readAt);
+        assertThat(first.board().repositoryVersion()).isOne();
+
+        var reopened = newMongoStore();
+        var saved = reopened.findByStartedAt(T0).orElseThrow();
+        assertThat(saved.phase()).isEqualTo(WarScoreBoard.Phase.SETTLED);
+        assertThat(saved.settledAt()).isEqualTo(readAt);
+        assertThat(saved.repositoryVersion()).isOne();
+        assertThat(saved.settledResult()).isEqualTo(first.result());
+        var replay = reopened.settleIfExpired(readAt + 240 * MINUTE).orElseThrow();
+        assertThat(replay.settledNow()).isFalse();
+        assertThat(replay.board().settledResult()).isEqualTo(first.result());
+        var durable = newMongoStore().findLatest().orElseThrow();
+        assertThat(durable.repositoryVersion()).isOne();
+        assertThat(durable.settledAt()).isEqualTo(readAt);
+        assertThat(durable.settledResult()).isEqualTo(first.result());
+        return first.result();
     }
 
     @Test

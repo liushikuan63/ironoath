@@ -1,0 +1,10 @@
+Task #2759: CITY-ART-03 simultaneous five-building overview at minimum zoom; isolated Web bundle fixture only.
+Source HEAD: captured by verifier when run; expected current HEAD 9d78ebf313abf86fe471234091c2a628db62788c.
+Built source HEAD: e833f0d6fde2d992ada487a64a595cc8bf38e1bd.
+Bundle: tmp/city-art03-runtime-20261213-e833f0d6/source-worktree/client/build/web-mobile.
+Fixture anchors: main_city(3,3), barracks(0,2), warehouse(4,0), academy(3,1), farm(0,5); existing registered layout only.
+Input: load at 960x360, verify documented default zoom 1.5 and no selection; click ZoomOutButton twice via Cocos hit-test to 1.2 then 1.0; do not drag or select a building; capture one screenshot for manual simultaneous-visibility review.
+Runtime command: node tmp/city-art03-overview-20261214-run01/verify-city-art03-overview.mjs
+Environment: CITYART09_WEB_ROOT points to the isolated web-mobile bundle; CITYART09_OUT points to this run directory.
+The verifier writes only this run's report, screenshot, and optional failure-state diagnostic; all page requests are confined to local fixture, non-init writes are denied, no product source is changed.
+No real backend/player database/WeChat, no push/new CI. Probe does not replace CITY-ART-03 default-view failure or overall acceptance.

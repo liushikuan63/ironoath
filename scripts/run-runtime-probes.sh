@@ -139,9 +139,24 @@ probe_env_names() {
   local source_file="$1"
   # 自起后端的 *_BACKEND_PORT 是数字，不能接收后端 URL，也不能占用预览端口。
   backend_env="$(grep -oE 'process\.env\.[A-Z0-9_]*BACKEND[A-Z0-9_]*' "$source_file" | sed 's/process\.env\.//' | grep -vE '(^|_)PORT($|_)' | head -1 || true)"
-  port_env="$(grep -oE 'process\.env\.[A-Z0-9_]*PORT[A-Z0-9_]*' "$source_file" | sed 's/process\.env\.//' | grep -vE '(^|_)BACKEND($|_)' | head -1 || true)"
+  port_env="$(grep -oE 'process\.env\.[A-Z0-9_]*PORT[A-Z0-9_]*' "$source_file" | sed 's/process\.env\.//' | grep -E '(^|_)PORT($|_)' | grep -vE '(^|_)BACKEND($|_)' | head -1 || true)"
   [ -n "$backend_env" ] || backend_env="BACKEND_ORIGIN"
   [ -n "$port_env" ] || port_env="PROBE_PORT"
+}
+
+probe_token_env() {
+  local source_file="$1"
+  # 缩放入口的补发在 city-hud-edge-evidence.mjs。把非空别名也写到主变量，
+  # 避免空的主变量遮住别名。其他探针不能沿用这对变量。
+  if [ "${source_file##*/}" = verify-city-zoom-runtime.mjs ]; then
+    tok_env=ART_VERIFY_OPS_TOKEN
+    tok_value="${ART_VERIFY_OPS_TOKEN:-${IRONOATH_OPS_TOKEN:-}}"
+  else
+    tok_env="$(grep -oE 'process\.env\.[A-Z0-9_]*TOKEN[A-Z0-9_]*' "$source_file" | head -1 | sed 's/process\.env\.//' || true)"
+    tok_value=""
+    if [ -n "$tok_env" ]; then tok_value="${!tok_env:-}"; fi
+  fi
+  if [ -n "$tok_env" ] && [ -z "$tok_value" ]; then tok_value="${OPS_TOKEN_VALUE:-}"; fi
 }
 
 if [ "${1:-}" = "--self-test-env-routing" ]; then
@@ -164,6 +179,10 @@ process.env.NATION_BACKEND_PORT; process.env.NATION_BACKEND; process.env.NATION_
 process.env.NATION_PORT; process.env.NATION_BACKEND	NATION_BACKEND	NATION_PORT
 process.env.PORT; process.env.BACKEND_ORIGIN	BACKEND_ORIGIN	PORT
 const unused = true	BACKEND_ORIGIN	PROBE_PORT
+process.env.GIFT_SUPPORT_OUT; process.env.GIFT_SUPPORT_PORT	BACKEND_ORIGIN	GIFT_SUPPORT_PORT
+process.env.SUPPORT; process.env.PORTAL; process.env.TRANSPORT	BACKEND_ORIGIN	PROBE_PORT
+process.env.AUDIT_SUPPORT_OUT; process.env.PORTAL_URL; process.env.TRANSPORT_MODE; process.env.NATION_PORT_V2	BACKEND_ORIGIN	NATION_PORT_V2
+process.env.AUDIT_BACKEND_PORT; process.env.GIFT_SUPPORT_OUT	BACKEND_ORIGIN	PROBE_PORT
 ENV_ROUTING_CASES
   probe_env_names tools/verify-notice-hotupdate.mjs
   [ "$backend_env" = "BACKEND_ORIGIN" ] && [ "$port_env" = "NOTICE_HOTUPDATE_PORT" ] || {
@@ -173,7 +192,22 @@ ENV_ROUTING_CASES
   [ "$backend_env" = "BACKEND_ORIGIN" ] && [ "$port_env" = "NATION_S2_PORT" ] || {
     echo "[runtime-probes][FAIL] nation-s2 env=$backend_env / $port_env" >&2; exit 1;
   }
-  echo "[runtime-probes] env-routing self-test passed ($env_checks fixtures / 2 probes)."
+  probe_env_names tools/verify-gift-support-runtime.mjs
+  [ "$backend_env" = "BACKEND_ORIGIN" ] && [ "$port_env" = "GIFT_SUPPORT_PORT" ] || {
+    echo "[runtime-probes][FAIL] gift-support env=$backend_env / $port_env" >&2; exit 1;
+  }
+  assert_zoom_token() {
+    ART_VERIFY_OPS_TOKEN="$1" IRONOATH_OPS_TOKEN="$2" OPS_TOKEN_VALUE="$3" \
+      probe_token_env tools/verify-city-zoom-runtime.mjs
+    [ "$tok_env" = ART_VERIFY_OPS_TOKEN ] && [ "$tok_value" = "$4" ] || {
+      echo "[runtime-probes][FAIL] zoom token routing" >&2; exit 1;
+    }
+  }
+  assert_zoom_token primary alias batch primary
+  assert_zoom_token '' alias batch alias
+  assert_zoom_token '' '' batch batch
+  assert_zoom_token '' '' '' ''
+  echo "[runtime-probes] env-routing self-test passed ($env_checks fixtures / 3 probes / 4 zoom token cases)."
   exit 0
 fi
 
@@ -273,11 +307,9 @@ while IFS= read -r f || [ -n "$f" ]; do
   # ⚠️ ③ 里"探针自带 `?? 'art-verify-local'` 默认值"**不作为放行的理由**：单后端入口的 `BACKEND`
   #    可以指向任何一台后端（包括别人起的、令牌不是那个串的后端），照跑得到的是一片 1009 假红。
   #    默认值只在"这批的后端是本脚本起的、令牌是脚本 mint 的"这一条路上才成立 —— 那条路由 ② 覆盖。
-  tok_env="$(grep -oE 'process\.env\.[A-Z0-9_]*TOKEN[A-Z0-9_]*' "$f" | head -1 | sed 's/process\.env\.//')"
+  probe_token_env "$f"
   tok_assign=""
   if [ -n "$tok_env" ]; then
-    tok_value="${!tok_env:-}"
-    [ -z "$tok_value" ] && tok_value="${OPS_TOKEN_VALUE:-}"
     if [ -z "$tok_value" ]; then
       echo "NO-RUN $base 缺凭据 $tok_env（探针要的令牌没有来源：既没设 $tok_env，本轮批跑也没 mint ⇒ 这一份没跑成，不是红）" | tee -a "$OUT"
       continue
@@ -294,6 +326,10 @@ while IFS= read -r f || [ -n "$f" ]; do
   mkdir -p "$logdir"
   log="$logdir/probe-$base.log"
   run_probe() {   # $1=端口 $2=日志文件；**把退出码 echo 到 stdout**（调用方用 $(…) 取），超时 echo 124
+    # 状态图拒绝覆盖旧证据。未指定目录时，按批次和首跑/复跑端口分开存放。
+    if [ "$base" = verify-city-states.mjs ] && [ -z "${STATE_PROBE_OUT:-}" ]; then
+      export STATE_PROBE_OUT="$logdir/city-states-$$-$1"
+    fi
     # 令牌用数组传，不用裸字符串：token 里只要有一个空格，未加引号的展开就会被拆成两个 `env` 参数，
     # 第二个会被当成**另一个变量赋值**塞进子进程环境 —— 那是自己给自己开的一条注入面（bash 5.3 下空数组安全）
     env "$backend_env=$target_backend" "$port_env=$1" "${tok_args[@]}" node "$f" > "$2" 2>&1 &

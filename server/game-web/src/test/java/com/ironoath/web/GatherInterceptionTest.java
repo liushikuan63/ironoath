@@ -79,6 +79,9 @@ class GatherInterceptionTest {
     @Autowired private CityRepository cities;
     @Autowired private com.ironoath.core.bag.InventoryRepository inventories;
     @Autowired private ArmyRepository armies;
+    @Autowired private com.ironoath.web.social.SocialStore social;
+    @Autowired private com.ironoath.web.service.ArmyAppService armyAppService;
+    @Autowired private com.ironoath.web.battle.BattleRulesAssembler battleRules;
     @Autowired private com.ironoath.core.hero.HeroRepository heroes;
     @Autowired private WorldRepository world;
     @org.springframework.boot.test.mock.mockito.SpyBean private MarchRepository marches;
@@ -92,6 +95,7 @@ class GatherInterceptionTest {
 
     @BeforeEach
     void resetStores() {
+        social.clear();
         org.mockito.Mockito.reset(marches,dueQueue,battle);
         ((InMemoryPlayerStore) players).clear();
         ((InMemoryCityStore) cities).clear();
@@ -239,6 +243,28 @@ class GatherInterceptionTest {
     }
 
     @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(longs = {0, 1})
+    @DisplayName("满院与余一床拦采：双方用自己的空床，返程兵力和两份战报一致")
+    void occupiedHospitalInterception(long vacant) {
+        Pair p = pairWithGatherer(1_200L, 1_200L, 300L, 400L);
+        var attack = BattleHospitalFixture.prepare(p.attacker, vacant, cities, armies, armyAppService);
+        var gather = BattleHospitalFixture.prepare(p.gatherer, 1 - vacant, cities, armies, armyAppService);
+        arriveAndProcess(p.attackerMarchId);
+
+        long attackLoss = 1_200L - marches.findById(p.attackerMarchId).orElseThrow().totalUnits();
+        long gatherLoss = 1_200L - marches.findById(p.gathererMarchId).orElseThrow().totalUnits();
+        assertThat(armies.findByPlayerId(p.attacker).orElseThrow().totalTroops()).isEqualTo(300L);
+        assertThat(armies.findByPlayerId(p.gatherer).orElseThrow().totalTroops()).isEqualTo(400L);
+        attack.checkAdmission(armies);
+        gather.checkAdmission(armies);
+        for (String owner : List.of(p.attacker, p.gatherer)) {
+            var type = com.ironoath.battle.BattleType.PVP_SOLO;
+            attack.checkReport(battleReportService, owner, true, attackLoss, type, battleRules);
+            gather.checkReport(battleReportService, owner, false, gatherLoss, type, battleRules);
+        }
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(booleans={false,true})
     @DisplayName("拦截双方在途兵承担损失：城内未参战余兵不变，医院及归队守恒")
     void interceptionNeverDeductsEitherPlayersUnsentReserve(boolean hospital) {
@@ -383,5 +409,29 @@ class GatherInterceptionTest {
 
     private static String newRequestId() {
         return "req-" + UUID.randomUUID();
+    }
+
+    @Test
+    @DisplayName("拦采双方未打开军队页时，到期治疗仍归队并腾出床位")
+    void dueTreatmentAtInterception() {
+        Pair p = pairWithGatherer(1_200L, 1_200L, 300L, 400L);
+        var attack = BattleHospitalFixture.prepare(p.attacker, 0L, cities, armies, armyAppService);
+        var gather = BattleHospitalFixture.prepare(p.gatherer, 0L, cities, armies, armyAppService);
+        String attackHelp = attack.dueTreatmentWithHelp(players, armies, armyAppService, social);
+        String gatherHelp = gather.dueTreatmentWithHelp(players, armies, armyAppService, social);
+        arriveAndProcess(p.attackerMarchId);
+
+        var brief = battleReportService.list(p.attacker).reports().get(0);
+        var result = battleReportService.open(p.attacker, brief.reportId()).result();
+        assertThat(result.attackerWounded()).isEqualTo(attack.occupied());
+        assertThat(result.defenderWounded()).isEqualTo(gather.occupied());
+        var attacker = armies.findByPlayerId(p.attacker).orElseThrow();
+        var defender = armies.findByPlayerId(p.gatherer).orElseThrow();
+        assertThat(attacker.totalTroops()).isEqualTo(300L + attack.occupied());
+        assertThat(defender.totalTroops()).isEqualTo(400L + gather.occupied());
+        assertThat(attacker.totalWounded()).isEqualTo(result.attackerWounded());
+        assertThat(defender.totalWounded()).isEqualTo(result.defenderWounded());
+        assertThat(social.helpRequest(attackHelp)).as("归队后应撤回本批求助").isEmpty();
+        assertThat(social.helpRequest(gatherHelp)).as("归队后应撤回本批求助").isEmpty();
     }
 }

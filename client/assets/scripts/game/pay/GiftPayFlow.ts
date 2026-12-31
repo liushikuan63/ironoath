@@ -20,7 +20,7 @@
  */
 import type { NetOutcome } from '../../net/NetModule'
 import type { CreateOrderResp, OrderStatusResp, PayParams } from '../../net/generated/PayProtocol'
-import { TRACK_EVENTS } from '../track/TrackEvents'
+import { TRACK_EVENTS, trackParam } from '../track/TrackEvents'
 // 结局类型住在支付桥里（net 层），流程只消费它 —— 反过来让 net 依赖 game 就把分层搞倒了
 import type { PaymentOutcome } from '../../net/MidasPayment'
 export type { PaymentOutcome }
@@ -52,6 +52,8 @@ export interface PayView {
 }
 
 export interface PayFlowDeps {
+  /** 登录切换即终止旧订单链路。单流程调用方可省略。 */
+  isCurrent?(): boolean
   createOrder(productId: string, requestId?: string): Promise<NetOutcome<CreateOrderResp>>
   orderStatus(orderId: string): Promise<NetOutcome<OrderStatusResp>>
   invokePayment(params: PayParams): Promise<PaymentOutcome>
@@ -92,6 +94,7 @@ export class GiftPayFlow {
       // 只沿用这次网络结果里的原键重投一次：第一枪可能已落库但回执丢了。
       // 旧后端可能回「重复请求」；此时仍保持未知，不能把它说成已下单或已扣款。
       await this.deps.delay(this.config.pollIntervalMs)
+      if (this.deps.isCurrent?.() === false) return processingUnconfirmed(null)
       const replay = await this.deps.createOrder(productId, order.requestId)
       if (replay.kind === 'ok' || replay.kind === 'network') {
         order = replay
@@ -109,9 +112,11 @@ export class GiftPayFlow {
 
     // 下单成功才有这一列：它说的是"本月还剩多少"，与后面的支付结果无关（超限也照常下单），
     // 所以取一次、带到底，四种结局都把它捎上 —— 而不是只在"成功"那一支显示。
-    const minorNotice = order.data.minorNotice
+    const { minorNotice, orderId } = order.data
 
+    if (this.deps.isCurrent?.() === false) return processingUnconfirmed(null)
     const paid = await this.deps.invokePayment(order.data.payParams)
+    if (this.deps.isCurrent?.() === false) return processingUnconfirmed(null)
     if (paid === 'unsupported') {
       // 浏览器/编辑器：不给死按钮，明确说清这一步在开发环境里做不了
       return failed('当前环境不支持支付', '请在微信小游戏里打开本游戏；浏览器仅供开发调试', minorNotice)
@@ -119,10 +124,10 @@ export class GiftPayFlow {
     if (paid === 'failed') {
       // 渠道 fail 回调不是订单终态：先向本人订单查一次，避免已经到账却显示失败。
       // PENDING 或查不到仍保持未知，不延长这次失败回执的等待时间。
-      const status = await this.deps.orderStatus(order.data.orderId)
+      const status = await this.deps.orderStatus(orderId)
       if (status.kind === 'ok') {
         if (status.data.status === 'SUCCESS') {
-          return this.successView(status.data, minorNotice)
+          return this.successView(status.data, minorNotice, orderId, productId)
         }
         if (status.data.status === 'FAILED') {
           return failed('支付未成功',
@@ -135,10 +140,10 @@ export class GiftPayFlow {
     if (paid === 'cancelled') {
       // 桥的取消回调不等于后端订单 CANCELLED；目前服务端也没有该回调的取消写口。
       // 先查本人订单，迟到的成功回调若已入账就不能再画「取消」。
-      const status = await this.deps.orderStatus(order.data.orderId)
+      const status = await this.deps.orderStatus(orderId)
       if (status.kind === 'ok') {
         if (status.data.status === 'SUCCESS') {
-          return this.successView(status.data, minorNotice)
+          return this.successView(status.data, minorNotice, orderId, productId)
         }
         if (status.data.status === 'FAILED') {
           return failed('支付未成功',
@@ -155,16 +160,18 @@ export class GiftPayFlow {
       }
     }
 
-    return this.poll(order.data.orderId, minorNotice)
+    return this.poll(orderId, productId, minorNotice)
   }
 
   /** 轮询订单状态，直到拿到确定结果或用完次数（用完**不报失败**，见类注释第 2 条）。 */
-  private async poll(orderId: string, minorNotice: string | null): Promise<PayView> {
+  private async poll(orderId: string, productId: string, minorNotice: string | null): Promise<PayView> {
     for (let attempt = 0; attempt < this.config.maxPolls; attempt += 1) {
       if (attempt > 0) {
         await this.deps.delay(this.config.pollIntervalMs)
       }
+      if (this.deps.isCurrent?.() === false) return processingUnconfirmed(null)
       const status = await this.deps.orderStatus(orderId)
+      if (this.deps.isCurrent?.() === false) return processingUnconfirmed(null)
       if (status.kind === 'network') {
         continue // 弱网：下一轮再问，绝不因为"问不到"就下结论
       }
@@ -180,15 +187,22 @@ export class GiftPayFlow {
           minorNotice, true)
       }
       if (data.status === 'SUCCESS') {
-        return this.successView(data, minorNotice)
+        return this.successView(data, minorNotice, orderId, productId)
       }
       // PENDING：继续问
     }
     return processingUnconfirmed(minorNotice)
   }
 
-  private successView(data: OrderStatusResp, minorNotice: string | null): PayView {
-    if (data.rewards.length > 0) {
+  private successView(data: OrderStatusResp, minorNotice: string | null,
+                      orderId: string, productId: string): PayView {
+    if (this.deps.isCurrent?.() === false) return processingUnconfirmed(null)
+    if (!data.retryQueued && data.rewards.length > 0) {
+      // 仅在确认发货后上报。旧服缺少冻结总价时仍展示奖励，不用商品现价或奖励数量估算。
+      const cents = data.deliveredCents
+      if (cents != null && Number.isSafeInteger(cents) && cents >= 0) {
+        this.deps.track(TRACK_EVENTS.paySuccess, { orderId, productId, cents: trackParam(cents) })
+      }
       return {
         phase: 'delivered',
         title: '已到账',

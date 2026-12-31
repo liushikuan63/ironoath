@@ -1,0 +1,448 @@
+{
+  "before": {
+    "side": 57.76,
+    "id": "../city-art03-a16-20261221-run06/before-600",
+    "anchor": "p12",
+    "type": "embassy",
+    "name": "使馆",
+    "lanes": [
+      3
+    ],
+    "covered": 2729,
+    "area": 30709,
+    "sourceArea": 394.07,
+    "screenArea": 138.92,
+    "pct": 8.89,
+    "depth": 6.997,
+    "error": 0.26870057685088805
+  },
+  "after": {
+    "side": 52.225,
+    "id": "600-north-swap",
+    "anchor": "p12",
+    "type": "embassy",
+    "name": "使馆",
+    "lanes": [],
+    "covered": 0,
+    "area": 30709,
+    "sourceArea": 0,
+    "screenArea": 0,
+    "pct": 0,
+    "depth": 0,
+    "error": 0.24295165557544374
+  },
+  "priorHits": [
+    {
+      "height": 360,
+      "name": "CityWallWest",
+      "samples": 158889,
+      "closest": "siege_workshop p41.plate",
+      "screenGap": -5.4999,
+      "hits": 51943,
+      "halfDiagonal": 0.0552
+    },
+    {
+      "height": 360,
+      "name": "CityWallWest",
+      "samples": 158889,
+      "closest": "siege_workshop p52.plate",
+      "screenGap": -5.4999,
+      "hits": 77483,
+      "halfDiagonal": 0.0552
+    },
+    {
+      "height": 360,
+      "name": "CityWallWest",
+      "samples": 158889,
+      "closest": "siege_workshop p30.plate",
+      "screenGap": -5.4999,
+      "hits": 87502,
+      "halfDiagonal": 0.0552
+    },
+    {
+      "height": 361,
+      "name": "CityWallWest",
+      "samples": 158889,
+      "closest": "siege_workshop p41.plate",
+      "screenGap": -5.5177,
+      "hits": 51943,
+      "halfDiagonal": 0.0554
+    },
+    {
+      "height": 361,
+      "name": "CityWallWest",
+      "samples": 158889,
+      "closest": "siege_workshop p52.plate",
+      "screenGap": -5.5177,
+      "hits": 77483,
+      "halfDiagonal": 0.0554
+    },
+    {
+      "height": 361,
+      "name": "CityWallWest",
+      "samples": 158889,
+      "closest": "siege_workshop p30.plate",
+      "screenGap": -5.5177,
+      "hits": 87502,
+      "halfDiagonal": 0.0554
+    },
+    {
+      "height": 390,
+      "name": "CityWallWest",
+      "samples": 158889,
+      "closest": "lumber_camp p30.plate",
+      "screenGap": -6.0346,
+      "hits": 49208,
+      "halfDiagonal": 0.0606
+    },
+    {
+      "height": 390,
+      "name": "CityWallWest",
+      "samples": 158889,
+      "closest": "siege_workshop p30.plate",
+      "screenGap": -6.0346,
+      "hits": 87502,
+      "halfDiagonal": 0.0606
+    },
+    {
+      "height": 444,
+      "name": "CityWallWest",
+      "samples": 158889,
+      "closest": "lumber_camp p30.plate",
+      "screenGap": -6.9971,
+      "hits": 49208,
+      "halfDiagonal": 0.0702
+    },
+    {
+      "height": 444,
+      "name": "CityWallWest",
+      "samples": 158889,
+      "closest": "siege_workshop p30.plate",
+      "screenGap": -6.997,
+      "hits": 87502,
+      "halfDiagonal": 0.0702
+    },
+    {
+      "height": 462,
+      "name": "CityWallWest",
+      "samples": 158889,
+      "closest": "lumber_camp p30.plate",
+      "screenGap": -7.3179,
+      "hits": 49208,
+      "halfDiagonal": 0.0735
+    },
+    {
+      "height": 462,
+      "name": "CityWallWest",
+      "samples": 158889,
+      "closest": "siege_workshop p30.plate",
+      "screenGap": -7.3179,
+      "hits": 87502,
+      "halfDiagonal": 0.0735
+    }
+  ],
+  "placements": 5700,
+  "batches": [
+    {
+      "height": 360,
+      "gate": [
+        {
+          "name": "CityWallWest",
+          "lip": 8,
+          "nearestPlate": "quarry p30.plate",
+          "minGap": 2.772,
+          "unsafe": []
+        },
+        {
+          "name": "CityWallEast",
+          "lip": 8,
+          "nearestPlate": "siege_workshop p53.plate",
+          "minGap": 13.8361,
+          "unsafe": []
+        }
+      ],
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 24.92965,
+      "minPlate": 1.0014,
+      "sha256": "c26bca460eedb61a2cec6dd589c8c6415d98dabb81007ff3bafb667987109a9a"
+    },
+    {
+      "height": 361,
+      "gate": [
+        {
+          "name": "CityWallWest",
+          "lip": 8,
+          "nearestPlate": "quarry p30.plate",
+          "minGap": 2.781,
+          "unsafe": []
+        },
+        {
+          "name": "CityWallEast",
+          "lip": 8,
+          "nearestPlate": "siege_workshop p53.plate",
+          "minGap": 13.8809,
+          "unsafe": []
+        }
+      ],
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 25.01044,
+      "minPlate": 1.0014,
+      "sha256": "717c03b07fab849d584d7fe4da9e26821c05d9f491c77e9a84485c383672b5a5"
+    },
+    {
+      "height": 390,
+      "gate": [
+        {
+          "name": "CityWallWest",
+          "lip": 8,
+          "nearestPlate": "quarry p30.plate",
+          "minGap": 3.0415,
+          "unsafe": []
+        },
+        {
+          "name": "CityWallEast",
+          "lip": 8,
+          "nearestPlate": "siege_workshop p53.plate",
+          "minGap": 15.1813,
+          "unsafe": []
+        }
+      ],
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 27.35336,
+      "minPlate": 1.0014,
+      "sha256": "03c543356ffcaf5c7d3060f3bb71661e0d930ddb3b99ade80aef693917659f66"
+    },
+    {
+      "height": 444,
+      "gate": [
+        {
+          "name": "CityWallWest",
+          "lip": 8,
+          "nearestPlate": "quarry p30.plate",
+          "minGap": 3.5266,
+          "unsafe": []
+        },
+        {
+          "name": "CityWallEast",
+          "lip": 8,
+          "nearestPlate": "siege_workshop p53.plate",
+          "minGap": 17.6026,
+          "unsafe": []
+        }
+      ],
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 31.71605,
+      "minPlate": 1.0014,
+      "sha256": "9483c2aba53b14d416a7f84077b9a0fc4ca78c27f8cff13451e8db8ba607a31e"
+    },
+    {
+      "height": 462,
+      "gate": [
+        {
+          "name": "CityWallWest",
+          "lip": 8,
+          "nearestPlate": "drill_ground p30.plate",
+          "minGap": 3.6883,
+          "unsafe": []
+        },
+        {
+          "name": "CityWallEast",
+          "lip": 8,
+          "nearestPlate": "siege_workshop p53.plate",
+          "minGap": 18.4097,
+          "unsafe": []
+        }
+      ],
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 33.17028,
+      "minPlate": 1.0014,
+      "sha256": "988a4711c930d3a6bb3e471cba7eae3851cd905e9ff0315433ad1ecd6432614b"
+    },
+    {
+      "height": 463,
+      "gate": [
+        {
+          "name": "CityWallWest",
+          "lip": 8,
+          "nearestPlate": "quarry p30.plate",
+          "minGap": 3.6973,
+          "unsafe": []
+        },
+        {
+          "name": "CityWallEast",
+          "lip": 8,
+          "nearestPlate": "siege_workshop p53.plate",
+          "minGap": 24.1232,
+          "unsafe": []
+        }
+      ],
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 33.25107,
+      "minPlate": 1.0023,
+      "sha256": "30a50d7f1584ee6682361fbdfe582ae58ce53e5c7c73e324f0966c2aa1e368d7"
+    },
+    {
+      "height": 480,
+      "gate": [
+        {
+          "name": "CityWallWest",
+          "lip": 8,
+          "nearestPlate": "quarry p30.plate",
+          "minGap": 3.85,
+          "unsafe": []
+        },
+        {
+          "name": "CityWallEast",
+          "lip": 8,
+          "nearestPlate": "siege_workshop p53.plate",
+          "minGap": 25.1196,
+          "unsafe": []
+        }
+      ],
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 34.62451,
+      "minPlate": 1.0023,
+      "sha256": "101a136b087b56e0a9df6546eeb30572a0b33d4ba6860863658e827c28bc408f"
+    },
+    {
+      "height": 483,
+      "gate": [
+        {
+          "name": "CityWallWest",
+          "lip": 8,
+          "nearestPlate": "quarry p30.plate",
+          "minGap": 3.8769,
+          "unsafe": []
+        },
+        {
+          "name": "CityWallEast",
+          "lip": 8,
+          "nearestPlate": "siege_workshop p53.plate",
+          "minGap": 25.2954,
+          "unsafe": []
+        }
+      ],
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 34.86688,
+      "minPlate": 1.0023,
+      "sha256": "168b0f4355645d0d4484c4e8f832374ff7f64d3c3cd0b2dd71b490be61b0a0fe"
+    },
+    {
+      "height": 484,
+      "gate": [
+        {
+          "name": "CityWallWest",
+          "lip": 8,
+          "nearestPlate": "quarry p30.plate",
+          "minGap": 3.8859,
+          "unsafe": []
+        },
+        {
+          "name": "CityWallEast",
+          "lip": 8,
+          "nearestPlate": "siege_workshop p53.plate",
+          "minGap": 25.354,
+          "unsafe": []
+        }
+      ],
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 34.94767,
+      "minPlate": 1.0023,
+      "sha256": "dab48c7ae42947c3a64cfb6c979908f7b59ee66fd58f30ce4cea5f8df3695128"
+    },
+    {
+      "height": 540,
+      "gate": [
+        {
+          "name": "CityWallWest",
+          "lip": 8,
+          "nearestPlate": "quarry p30.plate",
+          "minGap": 4.389,
+          "unsafe": []
+        },
+        {
+          "name": "CityWallEast",
+          "lip": 8,
+          "nearestPlate": "siege_workshop p53.plate",
+          "minGap": 28.6363,
+          "unsafe": []
+        }
+      ],
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 39.47194,
+      "minPlate": 1.0023,
+      "sha256": "52f3ce5f2363b7989249370f14ec1a803d067a3e957b5ac5c3299ee7980726b3"
+    },
+    {
+      "height": 600,
+      "gate": [
+        {
+          "name": "CityWallWest",
+          "lip": 8,
+          "nearestPlate": "quarry p30.plate",
+          "minGap": 4.389,
+          "unsafe": []
+        },
+        {
+          "name": "CityWallEast",
+          "lip": 8,
+          "nearestPlate": "siege_workshop p53.plate",
+          "minGap": 28.6363,
+          "unsafe": []
+        }
+      ],
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 39.47194,
+      "minPlate": 1.0023,
+      "sha256": "204e8cfa90efe85ccb8bdcb5ba46ec39658c87537ba5983b796e5716f2668d94"
+    },
+    {
+      "height": 641,
+      "gate": [
+        {
+          "name": "CityWallWest",
+          "lip": 8,
+          "nearestPlate": "quarry p52.plate",
+          "minGap": 2.4468,
+          "unsafe": []
+        },
+        {
+          "name": "CityWallEast",
+          "lip": 8,
+          "nearestPlate": "siege_workshop p53.plate",
+          "minGap": 33.1898,
+          "unsafe": []
+        }
+      ],
+      "rounds": 35,
+      "count": 475,
+      "sampled": 11336160,
+      "minSide": 42.16919,
+      "minPlate": 1.0045,
+      "sha256": "698965c01dd07ebc6ba00837e6d9dd584b7bcf4637885bff91707fdda64012d8"
+    }
+  ],
+  "conflicts": []
+}

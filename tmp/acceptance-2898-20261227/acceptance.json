@@ -1,0 +1,212 @@
+{
+  "item": 2898,
+  "title": "B12 重登时清理战报详情和侦察",
+  "branch": "codex/actionable-main-20261205",
+  "parent": "c6b6ff2dd35343d7fc2572cd74010e32f7691db3",
+  "time": "2026-12-27T20:21:02+08:00",
+  "owner": "01a2b728-1b60-7a73-8124-c8aaebe727ff",
+  "source": "client/temp/qa-01a2b5ff/delivery/reports-after-paging.patch",
+  "sha256": "70f2fe487b9478761ab933f464095a820ebd017810a3c2cff100ffbbb9ba7be9",
+  "before": {
+    "client/assets/scripts/game/session/AppRoot.ts": "c8d1abc08aab9880902f8d128fd5e674b2894e422fc2ecedcd2e9b8bf4cc21f4",
+    "client/assets/scripts/game/session/GameApi.ts": "1912b05c0b54b776f66a6dcd4fe30408fccf910ce68ddfb330a9ed0cab301fc8",
+    "client/assets/scripts/scene/BattleReportPanelView.ts": "0747588462cfdedccd4cdf07b7a4745246b7edf51e517e73802307c522e7d9f1",
+    "client/assets/scripts/scene/GameBootstrap.ts": "f10d69723500db55d378e096703b7144c53b6b3b6f4dce785820fc4f0cecbee9",
+    "client/tests/AppRoot.test.ts": "66a4aa853a4679487839e156e407b5320fb63d841d8e344607666e3faa999142"
+  },
+  "patchAfter": {
+    "client/assets/scripts/game/session/AppRoot.ts": "d58b415b27ee7e36b796a445b17ddc46c0073150ee685ba008c179b75dc73e7d",
+    "client/assets/scripts/game/session/GameApi.ts": "d90692181dc387e1fef9086d502b8ff9e37eca5d5915afb85765a5a730a63ca3",
+    "client/assets/scripts/scene/BattleReportPanelView.ts": "7a0d73badbf62472d12f02e7d96c1f1826ab4a4fdaaf8b3701842d1c6621d24c",
+    "client/assets/scripts/scene/GameBootstrap.ts": "a9607462d67d17a19000c45619a30a1513c9044185d6798865372fddae46ac4c",
+    "client/tests/AppRoot.test.ts": "dd0932ed0c3f2ba46c8a1125ea3f9044562e5f8d42d96d82261b16a100b74506"
+  },
+  "after": {
+    "client/assets/scripts/game/session/AppRoot.ts": "d58b415b27ee7e36b796a445b17ddc46c0073150ee685ba008c179b75dc73e7d",
+    "client/assets/scripts/game/session/GameApi.ts": "d90692181dc387e1fef9086d502b8ff9e37eca5d5915afb85765a5a730a63ca3",
+    "client/assets/scripts/scene/BattleReportPanelView.ts": "7a0d73badbf62472d12f02e7d96c1f1826ab4a4fdaaf8b3701842d1c6621d24c",
+    "client/assets/scripts/scene/GameBootstrap.ts": "a9607462d67d17a19000c45619a30a1513c9044185d6798865372fddae46ac4c",
+    "client/tests/AppRoot.test.ts": "dd0932ed0c3f2ba46c8a1125ea3f9044562e5f8d42d96d82261b16a100b74506"
+  },
+  "result": "重登后旧战报仍显示四行，旧详情或失败提示也能送达。登录开始清掉缓存和行交互，成功后才开放。独验首轮 9 项中 7 红，修后 9 过，含分享的组合 510 过、零跳，三项编译通过。同号和换号各实点 7 次，旧请求迟到后均 0 行，侦察新取 1 行。当前五路 SHA 一致。",
+  "pending": "复用本地 Cocos 和预录战报、模拟侦察与登录。最终浏览器已含后续分享客户端。真实在线、真机另验。",
+  "proof": {
+    "manifest": "client/temp/qa-01a2b5ff/delivery/acceptance.json",
+    "filesVerified": {
+      "detail": 189,
+      "share": 100
+    },
+    "combinedNonDocPaths": 20,
+    "orderedPatchIndex": 4,
+    "manifests": {
+      "client/temp/qa-01a2b5ff/delivery/acceptance.json": "7867af131a9f8e82bc6c2c9645151648b1200895d5e9840ff049f7bc7dd1f15e",
+      "client/temp/qa-01a2b605-f091/delivery/acceptance.json": "d19cfcb37b887756449a788973751d92c1e698c8353e90003a1b573b24fd9f92"
+    },
+    "docNote": "B12 分页正文与独验一致，剔除后增留档并还原详情快照说明至补丁版本后验证 SHA。",
+    "tests": {
+      "baseline-app": {
+        "exit": 1,
+        "summary": {
+          "tests": 420,
+          "pass": 2,
+          "fail": 7,
+          "cancelled": 0,
+          "skipped": 411,
+          "todo": 0
+        },
+        "receipt": "logs/baseline-app.json",
+        "newRegression": {
+          "passed": 2,
+          "failed": 7
+        }
+      },
+      "final-tsc-headless": {
+        "exit": 0,
+        "summary": null,
+        "receipt": "logs/final-tsc-headless.json"
+      },
+      "final-tsc-test": {
+        "exit": 0,
+        "summary": null,
+        "receipt": "logs/final-tsc-test.json"
+      },
+      "final-tsc-testcheck": {
+        "exit": 0,
+        "summary": null,
+        "receipt": "logs/final-tsc-testcheck.json"
+      },
+      "fix-app": {
+        "exit": 0,
+        "summary": {
+          "tests": 420,
+          "pass": 25,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 395,
+          "todo": 0
+        },
+        "receipt": "logs/fix-app.json",
+        "newRegression": {
+          "passed": 9,
+          "failed": 0
+        }
+      },
+      "integrated": {
+        "exit": 0,
+        "summary": {
+          "tests": 510,
+          "pass": 510,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "receipt": "logs/integrated.json",
+        "newRegression": {
+          "passed": 9,
+          "failed": 0
+        }
+      }
+    },
+    "browser": {
+      "before/switch01": {
+        "receipt": "before/switch01/run.json",
+        "browser": "153.0.8010.12",
+        "panels": 18,
+        "verifiedClicks": 4,
+        "rows": {
+          "pending": 4,
+          "changed": 4,
+          "returned": 4
+        },
+        "requests": 1,
+        "blocked": null,
+        "cold": null,
+        "rebind": null,
+        "errors": 0,
+        "readPixelsWarnings": 4,
+        "otherWarnings": 2,
+        "closed": "ECONNREFUSED"
+      },
+      "final/same01": {
+        "receipt": "final/same01/run.json",
+        "browser": "153.0.8010.12",
+        "panels": 18,
+        "verifiedClicks": 7,
+        "rows": {
+          "pending": 4,
+          "blocked": 0,
+          "changed": 0,
+          "returned": 0,
+          "fresh-scout": 1,
+          "rebound": 4,
+          "replay": 4,
+          "reset-replay": 0
+        },
+        "requests": 2,
+        "blocked": {
+          "before": 16,
+          "after": 16
+        },
+        "cold": {
+          "pending": true,
+          "empty": true
+        },
+        "rebind": {
+          "node": "Node.1116",
+          "old": "battle_58debc6025ed4085",
+          "next": "battle_3a1ca3b5c59e4887",
+          "slot": 3
+        },
+        "errors": 0,
+        "readPixelsWarnings": 4,
+        "otherWarnings": 0,
+        "closed": "ECONNREFUSED"
+      },
+      "final/switch01": {
+        "receipt": "final/switch01/run.json",
+        "browser": "153.0.8010.12",
+        "panels": 18,
+        "verifiedClicks": 7,
+        "rows": {
+          "pending": 4,
+          "blocked": 0,
+          "changed": 0,
+          "returned": 0,
+          "fresh-scout": 1,
+          "rebound": 4,
+          "replay": 4,
+          "reset-replay": 0
+        },
+        "requests": 2,
+        "blocked": {
+          "before": 16,
+          "after": 16
+        },
+        "cold": {
+          "pending": true,
+          "empty": true
+        },
+        "rebind": {
+          "node": "Node.1851",
+          "old": "battle_58debc6025ed4085",
+          "next": "battle_3a1ca3b5c59e4887",
+          "slot": 3
+        },
+        "errors": 0,
+        "readPixelsWarnings": 4,
+        "otherWarnings": 0,
+        "closed": "ECONNREFUSED"
+      }
+    },
+    "reviewed": [
+      "final/switch01/returned.png",
+      "final/switch01/rebound.png"
+    ],
+    "observation": "旧行与按钮清空，下一次刷新显示 22 场、胜 16 平 2 败 4，首屏 4 行。",
+    "scope": [
+      "本地隔离客户端，预录合成 PVE 报文，侦察、分页、登录夹具，AppRoot.start 触发重登",
+      "joint 使用中间分享补丁，final 使用 share-after-detail.patch"
+    ]
+  }
+}

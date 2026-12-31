@@ -105,7 +105,7 @@ public class PowerRefreshService {
             save.setPvp(pvp.withPeakTouchedAt(anchor));
 
             // 事件在锁内发布、在 save 落库之前：MatchPool 可能短暂持有一个最终没写成功的值。
-            // 这是可接受的 —— 池只是缓存，搜索读不到就回落到存档，下一次 refresh 会纠正它。
+            // 因此搜索始终以批量读取的存档战力为准，不用本地事件覆盖存档。
             // 换成「落库后再发」需要把发布挪出 withSettledCity，那会失去「变更与快照同源」的保证
             events.publishEvent(new PowerChangedEvent(playerId, next.displayPower(),
                     next.matchPower(), next.peakPower(), result.breakdown(),

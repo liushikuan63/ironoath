@@ -1,0 +1,806 @@
+{
+  "main_city": [
+    {
+      "part": "face",
+      "point": [
+        495,
+        70
+      ],
+      "pixel": [
+        270,
+        147
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        552,
+        42
+      ],
+      "pixel": [
+        22,
+        26
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "body",
+      "point": [
+        498,
+        70
+      ],
+      "pixel": [
+        257,
+        147
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "turret",
+      "point": [
+        542,
+        90
+      ],
+      "pixel": [
+        65,
+        234
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "battlement",
+      "point": [
+        454,
+        105
+      ],
+      "pixel": [
+        448,
+        299
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "sky",
+      "point": [
+        522,
+        63
+      ],
+      "pixel": [
+        152,
+        117
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "mirror-face",
+      "point": [
+        482,
+        67
+      ],
+      "pixel": [
+        326,
+        134
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon",
+      "unmirrored": {
+        "pixel": [
+          185,
+          134
+        ],
+        "alpha": 0
+      }
+    },
+    {
+      "part": "mirror-air",
+      "point": [
+        515,
+        67
+      ],
+      "pixel": [
+        183,
+        134
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "frame": "BuildingIcon",
+      "unmirrored": {
+        "pixel": [
+          328,
+          134
+        ],
+        "alpha": 252
+      }
+    }
+  ],
+  "barracks": [
+    {
+      "part": "face",
+      "point": [
+        357,
+        154
+      ],
+      "pixel": [
+        103,
+        98
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        333,
+        132
+      ],
+      "pixel": [
+        11,
+        13
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ],
+  "warehouse": [
+    {
+      "part": "face",
+      "point": [
+        764,
+        157
+      ],
+      "pixel": [
+        152,
+        109
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        725,
+        130
+      ],
+      "pixel": [
+        12,
+        12
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ],
+  "farm": [
+    {
+      "part": "face",
+      "point": [
+        133,
+        158
+      ],
+      "pixel": [
+        139,
+        111
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        96,
+        130
+      ],
+      "pixel": [
+        9,
+        13
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ],
+  "lumber_camp": [
+    {
+      "part": "face",
+      "point": [
+        260,
+        179
+      ],
+      "pixel": [
+        116,
+        114
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        234,
+        154
+      ],
+      "pixel": [
+        13,
+        15
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ],
+  "archery_range": [
+    {
+      "part": "face",
+      "point": [
+        830,
+        193
+      ],
+      "pixel": [
+        115,
+        94
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        797,
+        167
+      ],
+      "pixel": [
+        11,
+        12
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ],
+  "quarry": [
+    {
+      "part": "face",
+      "point": [
+        694,
+        251
+      ],
+      "pixel": [
+        145,
+        125
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        661,
+        223
+      ],
+      "pixel": [
+        11,
+        12
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ],
+  "stable": [
+    {
+      "part": "face",
+      "point": [
+        281,
+        245
+      ],
+      "pixel": [
+        121,
+        100
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        247,
+        221
+      ],
+      "pixel": [
+        12,
+        23
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ],
+  "iron_mine": [
+    {
+      "part": "face",
+      "point": [
+        169,
+        279
+      ],
+      "pixel": [
+        115,
+        108
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        145,
+        258
+      ],
+      "pixel": [
+        9,
+        15
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ],
+  "academy": [
+    {
+      "part": "face",
+      "point": [
+        445,
+        273
+      ],
+      "pixel": [
+        157,
+        111
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        402,
+        244
+      ],
+      "pixel": [
+        12,
+        14
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ],
+  "hospital": [
+    {
+      "part": "face",
+      "point": [
+        613,
+        287
+      ],
+      "pixel": [
+        141,
+        107
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        579,
+        263
+      ],
+      "pixel": [
+        10,
+        15
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ],
+  "drill_ground": [
+    {
+      "part": "face",
+      "point": [
+        769,
+        292
+      ],
+      "pixel": [
+        137,
+        115
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        732,
+        262
+      ],
+      "pixel": [
+        10,
+        12
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ],
+  "siege_workshop": [
+    {
+      "part": "face",
+      "point": [
+        269,
+        327
+      ],
+      "pixel": [
+        116,
+        101
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        241,
+        303
+      ],
+      "pixel": [
+        12,
+        12
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ],
+  "wall": [
+    {
+      "part": "west-face",
+      "point": [
+        261,
+        402
+      ],
+      "pixel": [
+        73,
+        106
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        20,
+        37,
+        84,
+        149
+      ],
+      "frame": "GateTowerWest"
+    },
+    {
+      "part": "west-air",
+      "point": [
+        251,
+        388
+      ],
+      "pixel": [
+        33,
+        49
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        20,
+        37,
+        84,
+        149
+      ],
+      "frame": "GateTowerWest"
+    },
+    {
+      "part": "east-face",
+      "point": [
+        375,
+        440
+      ],
+      "pixel": [
+        181,
+        128
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        138,
+        55,
+        112,
+        161
+      ],
+      "frame": "GateTowerEast"
+    },
+    {
+      "part": "east-air",
+      "point": [
+        387,
+        427
+      ],
+      "pixel": [
+        234,
+        71
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        138,
+        55,
+        112,
+        161
+      ],
+      "frame": "GateTowerEast"
+    }
+  ],
+  "embassy": [
+    {
+      "part": "face",
+      "point": [
+        578,
+        405
+      ],
+      "pixel": [
+        107,
+        104
+      ],
+      "alpha": 252,
+      "clear": false,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    },
+    {
+      "part": "air",
+      "point": [
+        550,
+        379
+      ],
+      "pixel": [
+        10,
+        14
+      ],
+      "alpha": 0,
+      "clear": true,
+      "crop": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "frame": "BuildingIcon"
+    }
+  ]
+}

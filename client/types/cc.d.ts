@@ -31,10 +31,12 @@ declare module 'cc' {
   }
 
   /**
-   * 触摸事件的最小面。地图拖动只用 getDelta，点击只用 getUILocation。
-   * 双指缩放需要 getAllTouches，桩里刻意不声明 —— 手势识别应在编辑器里接，见 WorldMap 的说明。
+   * 触摸事件的最小面，覆盖点击、地图拖动与双指缩放。
    */
   export class EventTouch {
+    readonly target: Node | null
+    /** 继承自真实 Event；HUD 实底用它阻止触摸继续传到城景。 */
+    propagationStopped: boolean
     getUILocation(): Vec2
     getDelta(): Vec2
     /** 当前仍在屏幕上的全部触点；用于区分单指拖动与双指缩放。 */
@@ -98,9 +100,12 @@ declare module 'cc' {
   }
 
   export class Node {
+    readonly isValid: boolean
     constructor(name?: string)
     name: string
     active: boolean
+    /** 引擎只读状态，包含祖先节点的激活条件。 */
+    readonly activeInHierarchy: boolean
     /** 2D 节点绕 Z 轴旋转角度；城墙上沿需要轻微斜置。 */
     angle: number
     parent: Node | null
@@ -114,6 +119,8 @@ declare module 'cc' {
     layer: number
     /** 局部坐标。地图命中测试要读它，只给 setPosition 不给读是半个 API。 */
     position: Vec3
+    /** 与 Creator 3.8.7 Node.scale 一致，读取局部缩放以换算城门的屏幕净空。 */
+    scale: Readonly<Vec3>
     addChild(child: Node): void
     /**
      * 改兄弟序号（越大越靠后、画得越上面）。真实引擎有，桩里此前漏了它 ——
@@ -153,10 +160,23 @@ declare module 'cc' {
     setAnchorPoint(x: number, y: number): void
     /** 世界（UI 屏幕）坐标折到本节点局部系：地图点选命中用的就是它。 */
     convertToNodeSpaceAR(worldPoint: Vec3): Vec3
+    /** 本地锚点相对坐标转世界坐标；Guide避让用它将镜头子节点四角转入Guide局部系。 */
+    convertToWorldSpaceAR(localPoint: Vec3): Vec3
+  }
+
+  /** 主堡立面使用 3.8.7 内置图形效果，单独指定混色规则。 */
+  export class Material {
+    initialize(info: {
+      effectName: string
+      states: { blendState: { targets: { blend: boolean; blendSrc: number; blendDst: number }[] } }
+    }): void
+    destroy(): boolean
   }
 
   /** 矢量绘图组件。占位美术用它在运行时画纯色块，不需要任何图片资源。 */
   export class Graphics extends Component {
+    static BlendState: { SRC_COLOR: number; DST_COLOR: number }
+    customMaterial: Material | null
     fillColor: Color
     strokeColor: Color
     lineWidth: number

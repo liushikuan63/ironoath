@@ -1,0 +1,499 @@
+{
+  "task": "#2846",
+  "status": "PASS_FOCUSED",
+  "parent": "7b8cbd92a5dd7466ad309f03694966ed28a9a7c4",
+  "branch": "codex/actionable-main-20261205",
+  "writer": "01a2af7e-d31f-7180-9f8b-847195d7d907",
+  "turn": "01a2af7e-d3c3-7fb1-8e37-b620d6ebf328",
+  "checkpoint": "唯一 writer 01a2af7e-d31f-7180-9f8b-847195d7d907，本轮 01a2af7e-d3c3-7fb1-8e37-b620d6ebf328，auto/gpt-6.3-astra / ultra。2026-12-25T23:45:20+00:00 压缩 0、连续失败 0，主子合计 56。",
+  "scope": "只补本机失败与缺项。102 项沿用历史分母，原批和复判分别计数。",
+  "candidate": {
+    "parent": "7b8cbd92a5dd7466ad309f03694966ed28a9a7c4",
+    "exit": 0,
+    "cmd": [
+      "C:/Program Files/Git/bin/bash.exe",
+      "scripts/build-webmobile.sh"
+    ],
+    "served": "4211777b4ef6446af6e9f5ae688daebbf246c653b183d73b6b1ff933eac0edc3",
+    "files": 340,
+    "main": "af6ca2b32fa6b914a5f24dd881ecfd934e654bc206bacbcd4631de531db05c6a",
+    "inputs": "0d761df15ac5f383a75d061dd59770c0f8ec8a3338a6280bd71c1ae38206e859",
+    "changed": [
+      "client/assets/scripts/scene/BagPanelView.ts",
+      "client/assets/scripts/scene/CityPanelView.ts",
+      "client/assets/scripts/scene/QuestPanelView.ts"
+    ],
+    "drift": []
+  },
+  "sources": {
+    "client/assets/scripts/scene/BagPanelView.ts": "b30f47e7c861ecf4a1805245f9916b9925e2ed24df45610259ce70dd6812464a",
+    "client/assets/scripts/scene/CityPanelView.ts": "ff9903bf964a582d0353c7e81503c36a185b84a9b2c17c2a4f93b84b8aa2b2f9",
+    "client/assets/scripts/scene/QuestPanelView.ts": "79b37b7b29a1bc21feabdd77397bcda3fd7d56efa042b0659c90499006b9b6a6",
+    "client/tests/CityPanelViewBuildEntry.test.ts": "5c1d28925273587558d571cfa06aa5a5a3a0fda1befe1edeb3959cd33737d315",
+    "tools/verify-supplement-receipts.py": "ff0226b5de9037584a5a0f9a7744d6dc88fb33af7e46f911492b4ed257349d04"
+  },
+  "unit": {
+    "red/test": {
+      "exit": 1,
+      "tests": 267,
+      "pass": 0,
+      "fail": 3,
+      "skipped": 264
+    },
+    "green/test": {
+      "exit": 0,
+      "tests": 267,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 263
+    },
+    "additional/foot": {
+      "exit": 0,
+      "tests": 267,
+      "pass": 32,
+      "fail": 0,
+      "skipped": 235
+    },
+    "additional/typecheck": {
+      "exit": 0
+    }
+  },
+  "browser": {
+    "mode": "Playwright Chromium, Cocos Web, HTTP fixture, 960 CSS px, DPR 1",
+    "scenes": {
+      "strict-01": {
+        "exit": 1,
+        "results": [
+          {
+            "job": "candidate-east-479-base",
+            "taps": [
+              {
+                "x": 779,
+                "y": 271,
+                "node": "Grid-27",
+                "actual": "Grid-27",
+                "selected": true,
+                "inside": false,
+                "ok": true
+              },
+              {
+                "x": 806,
+                "y": 302,
+                "node": "Grid-28",
+                "actual": "Grid-28",
+                "selected": true,
+                "inside": false,
+                "ok": true
+              },
+              {
+                "x": 806,
+                "y": 309,
+                "node": "LabelAnchor-28",
+                "actual": "Grid-28",
+                "selected": true,
+                "inside": false,
+                "ok": false
+              }
+            ],
+            "warnings": 14,
+            "errors": 0,
+            "writes": 0
+          },
+          {
+            "job": "candidate-south-540-base",
+            "taps": [
+              {
+                "x": 737,
+                "y": 213,
+                "node": "Grid-9",
+                "actual": "Grid-9",
+                "selected": true,
+                "inside": false,
+                "ok": true
+              },
+              {
+                "x": 745,
+                "y": 222,
+                "node": "LabelAnchor-9",
+                "actual": "LabelAnchor-9",
+                "selected": true,
+                "inside": true,
+                "ok": true
+              }
+            ],
+            "warnings": 10,
+            "errors": 0,
+            "writes": 0
+          },
+          {
+            "job": "candidate-south-600-base",
+            "taps": [
+              {
+                "x": 737,
+                "y": 256,
+                "node": "Grid-9",
+                "actual": "Grid-9",
+                "selected": true,
+                "inside": false,
+                "ok": true
+              },
+              {
+                "x": 745,
+                "y": 265,
+                "node": "LabelAnchor-9",
+                "actual": "LabelAnchor-9",
+                "selected": true,
+                "inside": true,
+                "ok": true
+              }
+            ],
+            "warnings": 10,
+            "errors": 0,
+            "writes": 0
+          }
+        ]
+      },
+      "east-02": {
+        "exit": 0,
+        "results": [
+          {
+            "job": "candidate-east-479-base",
+            "taps": [
+              {
+                "x": 779,
+                "y": 271,
+                "node": "Grid-27",
+                "actual": "Grid-27",
+                "selected": true,
+                "inside": false,
+                "ok": true
+              },
+              {
+                "x": 806,
+                "y": 302,
+                "node": "Grid-28",
+                "actual": "Grid-28",
+                "selected": true,
+                "inside": false,
+                "ok": true
+              },
+              {
+                "x": 759,
+                "y": 298,
+                "node": "LabelAnchor-28",
+                "actual": "LabelAnchor-28",
+                "selected": true,
+                "inside": true,
+                "ok": true
+              }
+            ],
+            "warnings": 14,
+            "errors": 0,
+            "writes": 0
+          }
+        ]
+      }
+    },
+    "review": "东侧点兵营后镜头上移 8 px，铭牌在左下方，旧相位坐标 (806,309) 已在牌外，保留失败。实绘牌心 (759,298) 命中，南学院两档楼脚和旧牌心均命中。"
+  },
+  "labelFit": {
+    "outside102": true,
+    "original": {
+      "probe": "58932378be745ca36a54ef47ce413f46cc14d6af6689c9e277b8b70f30f34cc1",
+      "receipt": "e6470dbdeb42f17f19efc0086ab9504a56188f3d4d7049f678c203a6ebc05e1e",
+      "passed": 47,
+      "failed": 1,
+      "failure": "被压小的行**恰好**等于基线（新增会红；修好没删基线行也会红）：期望 true，实际 false"
+    },
+    "mode": "1x dev memory, localhost, bag 读夹具，1440×900，3 个受影响页",
+    "ports": [
+      21970,
+      21971,
+      21972
+    ],
+    "released": true,
+    "exit": 0,
+    "passed": 9,
+    "failed": 0,
+    "shrink": 33,
+    "changed": 10,
+    "boxHeight": 27,
+    "actualFontSize": {
+      "city": [
+        18
+      ],
+      "bag": [
+        18
+      ],
+      "quest": [
+        28,
+        22,
+        28,
+        22,
+        28,
+        22,
+        28,
+        22
+      ]
+    },
+    "negativeHeight": 8,
+    "negativeCount": 10,
+    "review": "已逐屏查看内城建造字、背包满仓提示和 4 行任务标题状态，未见文字裁断或相碰。两帧读数与还原一致，字盒升高前后字号读数相同。"
+  },
+  "runtime": {
+    "previous": "8a9d9868d057562afbdfab16fb9121f45a3ad42168cf40023fdaf0774a0166c9",
+    "previousLedger": "da648711e83f10569e2d6d5ff0250f9bfca88c8016e5898107ee0ab410e64801",
+    "previousFilesChecked": 309,
+    "previousEvidenceChecked": 29,
+    "originalExit": {
+      "0": 100,
+      "1": 2
+    },
+    "verifiedExit": {
+      "0": 102
+    },
+    "methods": {
+      "d2Original": 96,
+      "previousCandidate": 4,
+      "archivedRecheck": 2
+    },
+    "entry": "tools/verify-supplement-receipts.py",
+    "archive": "D:/tmp/iron-oath-run-20261225",
+    "commands": [
+      [
+        "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "tools\\verify-supplement-receipts.py",
+        "D:\\tmp\\iron-oath-run-20261225",
+        "war"
+      ],
+      [
+        "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "-B",
+        "-X",
+        "utf8",
+        "tools\\verify-supplement-receipts.py",
+        "D:\\tmp\\iron-oath-run-20261225",
+        "heroes"
+      ]
+    ],
+    "recheck": {
+      "war-real-battle": {
+        "artifactHead": "d2a04e175650e1acbc23db80aa4fcea20525a999",
+        "mode": "archived-inputs",
+        "exit": 0,
+        "case": "war",
+        "originalExit": 1,
+        "originalErrors": [
+          "war label missing 战后全服击杀入账（0 → 93"
+        ],
+        "receipt": "dc0ba8ff46bd286f9932d97b64096040327c506329099d954a11d96cca6a8c08",
+        "runnerExit": 0,
+        "probeExit": 0,
+        "files": 6,
+        "screenshots": 0,
+        "details": {
+          "passed": 48,
+          "troops": 175895,
+          "players": 50,
+          "gates": 4,
+          "applied": [
+            46,
+            32
+          ],
+          "credited": 51,
+          "reportList": true,
+          "playbackVerified": false,
+          "before": 0,
+          "after": 78,
+          "delta": 78,
+          "minimum": 10,
+          "rank": 1,
+          "score": 13030
+        }
+      },
+      "manual-heroes-runtime": {
+        "artifactHead": "d2a04e175650e1acbc23db80aa4fcea20525a999",
+        "mode": "archived-inputs",
+        "exit": 0,
+        "case": "heroes",
+        "originalExit": 1,
+        "originalErrors": [
+          "manual hero check count"
+        ],
+        "receipt": "4689718d64694d2bd57bde2051be132b63e0780a46cad94c4d6d4d6da7933083",
+        "runnerExit": 0,
+        "probeExit": 0,
+        "files": 19,
+        "screenshots": 9,
+        "details": {
+          "passed": 362,
+          "ordered": 326,
+          "polls": {
+            "unlock": 2,
+            "train": 34,
+            "inventory": 6,
+            "http": 58
+          },
+          "referencePolls": {
+            "unlock": 3,
+            "train": 35,
+            "inventory": 6,
+            "http": 60
+          },
+          "required": 50,
+          "dispatches": 2,
+          "releaseMs": 9120,
+          "rejected": {
+            "missing": 362,
+            "duplicate": 362,
+            "false": 362,
+            "sameLengthSubstitution": 50,
+            "deduction": 1,
+            "repeatOrder": 1,
+            "prematureUnlock": 1
+          }
+        }
+      }
+    },
+    "warControls": {
+      "script": "ff0226b5de9037584a5a0f9a7744d6dc88fb33af7e46f911492b4ed257349d04",
+      "rejected": [
+        "missing",
+        "duplicate",
+        "sum",
+        "threshold",
+        "bad-suffix",
+        "no-rank",
+        "zero",
+        "excess",
+        "low-score",
+        "invalid-score",
+        "board",
+        "ledger",
+        "insufficient",
+        "outdated-constant"
+      ],
+      "positive": {
+        "before": 4,
+        "after": 14,
+        "delta": 10,
+        "minimum": 10,
+        "rank": 2,
+        "score": 10
+      }
+    },
+    "ledger": "client/temp/qa-2846-01a2af7e/verified-ledger.json",
+    "historicalGaps": {
+      "city-zoom-runtime": [
+        "log-skip"
+      ],
+      "equip-runtime": [
+        "log-skip"
+      ],
+      "gacha-history": [
+        "log-skip",
+        "draw-omitted"
+      ],
+      "mail-read-runtime": [
+        "log-skip"
+      ],
+      "nation-live": [
+        "no-ui"
+      ],
+      "nation-policy-ui": [
+        "log-skip",
+        "vote-omitted"
+      ]
+    },
+    "ledgerSha256": "00ec75320f286444e091049fcca5d27456b066186a2d7b15312069b0fb9015ad"
+  },
+  "limits": [
+    "未重放已通过和已启动的批次。102 项为多版历史回执加两项归档复判，保留原 100 过 2 红及六项内部跳过或缺口。",
+    "国战仅验战报列表，未重算成员分数或验回放。武将复用原九图与业务校验，依赖本机冻结验收目录。",
+    "label-fit 原 17 屏首红保留。分母外其他六项未验。微信原生、真机及旧版 C208、413、#2749 沿用原边界。"
+  ],
+  "evidenceRoot": "client/temp/qa-2846-01a2af7e",
+  "evidence": {
+    "war-01.json": "baaf778f1379fcfb12a7b2bc586d679c4feb2263b2f239080962d341d48d377a",
+    "heroes-01.json": "b9d56f28db1d313bcac7177f81a478cd4cac18f532e19e8257e707439ed9a727",
+    "red/test.json": "660969109a956e0ddf97bddb8f28d1d2a925ae3f3b5369abdc4e3cbb76783e2b",
+    "red/test.log": "cb67d8ddfca995d222d51897756a0a67a2561f94edd31d558918a034410f1f9d",
+    "green/test.json": "8b04a04a2e0ddf88c23928ff442d104574e36673d0124490e2de722ccea0441f",
+    "green/test.log": "7606d8b20340d8f75c4ae874de3292331a939c9a106cfab4472adf20c206ccde",
+    "additional/foot.json": "dec537d5a90052a26c2424eaf2bce012624c4c90f6c15b2f6a858884dbe5a058",
+    "additional/foot.log": "0927318d399916175ef11bb4a894790446415f1257b7ff1ac191ad176a45385c",
+    "additional/typecheck.json": "eca0f09b3b04dc64bec729e2eb6092bd2de90f146430ed2fe264994ddd49b30c",
+    "additional/typecheck.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "strict-01/session.json": "19178daa78e6b7139ba2efba7fe5cbb7c7260d1c4a06928789402b5235c3f0d9",
+    "strict-01.json": "a0aa9d95f17b6d43550d1e26b9bd67d683c931246282a12b674a2bce3b25e6f7",
+    "strict-01/candidate-east-479-base/run.json": "96ade2146dc3d76c3f26803ad2c224c5c2fb19139778ffeb68b198578125ef11",
+    "strict-01/candidate-east-479-base/initial.png": "7591fab81e9cfc1f1aeaf9af3705fb371b862de7325a00ce1dc2543cc7bafb3e",
+    "strict-01/candidate-east-479-base/after-Grid-27.png": "18410d07402239f17951b6f6c2c4415da7f00d4be9733979aedca2f4786ba020",
+    "strict-01/candidate-east-479-base/after-Grid-28.png": "e251e39d4907c4786eb85f229528003a8992f2e198666fe88598efa5ed2bbc15",
+    "strict-01/candidate-east-479-base/after-LabelAnchor-28.png": "e251e39d4907c4786eb85f229528003a8992f2e198666fe88598efa5ed2bbc15",
+    "strict-01/candidate-south-540-base/run.json": "717c4dbc374118530ee3c7a417d24a39ccb2215caa33cf402eebd3ce70425bf1",
+    "strict-01/candidate-south-540-base/initial.png": "d23a5294391d6b5a7f4c0bb34fc0e92197dcd3926a63847f498c9c72af075b26",
+    "strict-01/candidate-south-540-base/after-Grid-9.png": "e540bd35beb3e34e40b11683e66e12be2f045cad95c06583e3382f8cd50f174c",
+    "strict-01/candidate-south-540-base/after-LabelAnchor-9.png": "e540bd35beb3e34e40b11683e66e12be2f045cad95c06583e3382f8cd50f174c",
+    "strict-01/candidate-south-600-base/run.json": "1eb15dc4d62ee9409e661cb89c164b722a974e2c2cc497feaa62f24bbf9797bd",
+    "strict-01/candidate-south-600-base/initial.png": "b6ad1aa33679e85c62384335b3353301ec67078ba9b7c2991693c1b4139adbd2",
+    "strict-01/candidate-south-600-base/after-Grid-9.png": "5dbf8e89fc0332da0c87f3d8632e8d7aaee37c942e4fad14d00be7ac3b7180eb",
+    "strict-01/candidate-south-600-base/after-LabelAnchor-9.png": "5dbf8e89fc0332da0c87f3d8632e8d7aaee37c942e4fad14d00be7ac3b7180eb",
+    "east-02/session.json": "539a1eb4c4f82a82eb0289f32b9df472ea56c906dea5272f1744e5e5d62962bd",
+    "east-02.json": "00a25deedf3ad5c21da2932423aeb58460a3fcc06308fced0835cca30268dc79",
+    "east-02/candidate-east-479-base/run.json": "6b499c75b4aa6de3ae5e5c73c14a89a6fa6f507a7978765fa2086773ed0841d5",
+    "east-02/candidate-east-479-base/initial.png": "7591fab81e9cfc1f1aeaf9af3705fb371b862de7325a00ce1dc2543cc7bafb3e",
+    "east-02/candidate-east-479-base/after-Grid-27.png": "18410d07402239f17951b6f6c2c4415da7f00d4be9733979aedca2f4786ba020",
+    "east-02/candidate-east-479-base/after-Grid-28.png": "e251e39d4907c4786eb85f229528003a8992f2e198666fe88598efa5ed2bbc15",
+    "east-02/candidate-east-479-base/after-LabelAnchor-28.png": "e251e39d4907c4786eb85f229528003a8992f2e198666fe88598efa5ed2bbc15",
+    "label-01/work/client/build/label-fit-verify/draw-city.json": "c9d91b22116bf28312c198f5b5c9fab95c294705b2e6c1790ff294de233e43ab",
+    "label-01/work/client/build/label-fit-verify/city.png": "4c74562cc26f7679db2f4f7c7bde178a3ab9ddef16d3a7770d3edf0f4698593b",
+    "label-01/work/client/build/label-fit-verify/draw-bag.json": "a6dcfb33c119d801f69468faf3a42590b3c1796cfe397d2a67ea84343fe85257",
+    "label-01/work/client/build/label-fit-verify/bag.png": "aa66322c942ef1884f39093522d815b1fbf18fc7f308a2a807bb1a180c859ecf",
+    "label-01/work/client/build/label-fit-verify/draw-quest.json": "54e6cbf3528bcb7963f375c1d71897771715e2aa0552fdc86a5ed0f04787a5a2",
+    "label-01/work/client/build/label-fit-verify/quest.png": "c2e8f0666c0d0476e748da9c7559c9a111241c25137d9e502a25ac44ae755e15",
+    "war-controls.json": "8a7221e899a661bf41fff89e45e9c520053f1d4c7a07a24f5b3898be181548bd",
+    "candidate/build.json": "1e9d02780c5ae7fa816e04009e79562c4b8721f6c5e5bb191205efbac452b7e9",
+    "candidate/sources.json": "0d761df15ac5f383a75d061dd59770c0f8ec8a3338a6280bd71c1ae38206e859",
+    "candidate/served.json": "4211777b4ef6446af6e9f5ae688daebbf246c653b183d73b6b1ff933eac0edc3",
+    "label.py": "030259767d1ba5b64ab4d2fcd3ef0956b38469ff799b2460de76ec3ee655323f",
+    "label-check.mjs": "cb72c434ccfbfbffeecdeeac0925ffb732c5f8926331248f4762fefb3eae1c71",
+    "focus.mjs": "fb087580976ac5ed9ac23bdcb7b19653d7becbd957714f4a0b3c91c788ce5dec",
+    "east.mjs": "f25143b9bc8344e8f3047377aae678cabe43a089149e18315ae60feba00082ef",
+    "geometry.mjs": "9b3bdd8596b86ccf37d8d04ff94535b107dbc32a60773654982d64b4cf9d378e",
+    "fixture.mjs": "8fbcb10718a72dfaddfe68e217598d848e24718f9722b2618234c51a420cb8f5",
+    "label-01/receipt.json": "da2292383951b9721618bcbda5e8ed538e7fb2806f8a227af9771504b4fd48e4",
+    "label-01/01-label-fit-runtime/probe.log": "4933bf6fc4c8017662e124c6dd04f153d2a0f93f3052eddc84e487eb477ec03d",
+    "label-01/01-label-fit-runtime/result.json": "0a0740c5865e5c44831cde5dafd59acc81a4eef7a49bac76e5745a6bdf6df9d1"
+  },
+  "postChecks": {
+    "table": {
+      "exit": 0,
+      "sha256": "01f49909bc6b41801e0910d0fa4635fa2f64fccd6c7ecb81398aa14d5e4883a5",
+      "command": [
+        "C:/Program Files/Git/bin/bash.exe",
+        "scripts/check-checklist-table.sh"
+      ]
+    },
+    "append": {
+      "exit": 0,
+      "sha256": "4775d8e41f83465e3cc04043929de1c32f07bf5ad447043ceb0b549af36c36be",
+      "command": [
+        "C:/Program Files/Git/bin/bash.exe",
+        "scripts/check-checklist-append-only.sh"
+      ]
+    },
+    "diff": {
+      "exit": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ]
+    }
+  }
+}

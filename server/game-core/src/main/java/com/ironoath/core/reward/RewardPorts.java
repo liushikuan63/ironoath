@@ -37,12 +37,20 @@ public final class RewardPorts {
         default ResourceGrant grantBattlePassResourceOnce(String playerId,RewardItem reward,RewardContext ctx,long now) {
             throw new UnsupportedOperationException("钱包未实现战令资源收据");
         }
+        default ResourceGrant grantPaidResourceOnce(String playerId, RewardItem reward, RewardContext ctx, long now) {
+            throw new UnsupportedOperationException("钱包未实现付费资源收据");
+        }
         default void completeResourceOverflow(String playerId, String key, String mailId) {
             throw new UnsupportedOperationException("钱包未实现任务溢出确认");
         }
 
 
-        record GoldGrant(GoldClaimReceipt receipt, long creditedNow) {}
+        /** 首次受理但全部转信时，creditedNow 也为零。是否命中已有收据由钱包判定。 */
+        record GoldGrant(GoldClaimReceipt receipt, long creditedNow, boolean reusedReceipt) {
+            public GoldGrant(GoldClaimReceipt receipt, long creditedNow) {
+                this(receipt, creditedNow, false);
+            }
+        }
         record GoldRequest(long amount, RewardContext context) {}
 
         /** 当日签到与已达标的周/月组成必须在一次余额/收据更新中接受。 */
@@ -96,6 +104,9 @@ public final class RewardPorts {
         }
         default com.ironoath.core.bag.Inventory.MailBagClaim grantBattlePassBagOnce(String playerId,List<FrozenMailReward> items,RewardContext ctx,long now) {
             throw new UnsupportedOperationException("背包未实现战令冻结收据");
+        }
+        default com.ironoath.core.bag.Inventory.MailBagClaim grantPaidBagOnce(String playerId, List<FrozenMailReward> items, RewardContext ctx, long now) {
+            throw new UnsupportedOperationException("背包未实现付费冻结收据");
         }
         default void completeEquipmentOverflow(String playerId,String key,String mailId) { throw new UnsupportedOperationException("背包未实现装备溢出确认"); }
         default ItemGrant grantQuestItemsOnce(String playerId, java.util.Map<String,Long> items,
@@ -160,6 +171,13 @@ public final class RewardPorts {
     /** 特权与碎片等非资源非道具的奖励落地口。 */
     public interface Extras {
         record HeroGrant(HeroClaimReceipt receipt, boolean acceptedNow) {}
+        default HeroGrant grantPaidOrderHeroOnce(String playerId, FrozenQuestReward reward, RewardContext ctx, long now) {
+            throw new UnsupportedOperationException("武将未实现普通付费订单收据");
+        }
+        default long grantPaidOrderPrivilegeOnce(String playerId, com.ironoath.core.pay.PaidOrderPlan.Entry reward,
+                RewardContext ctx, long now) {
+            throw new UnsupportedOperationException("权益未实现普通付费订单收据");
+        }
         default HeroGrant grantQuestHeroOnce(String playerId, FrozenQuestReward reward, RewardContext ctx, long now) {
             throw new UnsupportedOperationException("武将未实现任务收据");
         }

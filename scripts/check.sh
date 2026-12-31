@@ -32,6 +32,7 @@ bash scripts/check-no-scattered-reddot.sh
 bash scripts/check-no-payment-bypass.sh
 bash scripts/check-package-size.sh
 bash scripts/check-track-coverage.sh
+node --test scripts/test-endpoint-paths.mjs scripts/test-verify-devtools-runtime.mjs
 bash scripts/check-endpoint-paths.sh
 bash scripts/check-permission-bits.sh
 bash scripts/check-config-refs.sh
@@ -116,7 +117,7 @@ echo "[check] 探针脚本语法：$(ls tools/verify-*.mjs | wc -l) 份全部通
 # 探针里手算，三次返工（#610/#616/#624）都是因为把 CSS 像素当成了那个点。
 # 这里把它连同「往返自检 + 引擎自命中 + 出画布」三道门一起钉住：改动 dpr、y 翻转或
 # `worldToScreen` 参数顺序，**任一处都会变红**（已用三个变异实测过）。
-node --test tools/lib/calibrate-tech-time.test.mjs tools/lib/cocos-click.test.mjs tools/lib/purchase-evidence.test.mjs tools/lib/march-evidence.test.mjs tools/lib/resource-debit-evidence.test.mjs tools/lib/runtime-response-wait.test.mjs tools/lib/auto-refill-confirmation-evidence.test.mjs tools/lib/runtime-probe-status.test.mjs tools/lib/war-probe-preconditions.test.mjs tools/lib/runtime-probe-parent.test.mjs tools/lib/rank-board-evidence.test.mjs tools/lib/rank-row-layout.test.mjs tools/lib/wechat-adapter-patch.test.mjs tools/lib/hero-grow-backend.test.mjs tools/lib/capital-ui-origin.test.mjs tools/lib/node-pool-ab.test.mjs tools/lib/node-pool-consumers.test.mjs tools/lib/response-body-metrics.test.mjs tools/lib/playwright-response-body-metrics.test.mjs tools/lib/war-gate-fixture.test.mjs tools/lib/preview-server.test.mjs
+node --test tools/lib/calibrate-tech-time.test.mjs tools/lib/cocos-click.test.mjs tools/lib/purchase-evidence.test.mjs tools/lib/march-evidence.test.mjs tools/lib/resource-debit-evidence.test.mjs tools/lib/runtime-response-wait.test.mjs tools/lib/auto-refill-confirmation-evidence.test.mjs tools/lib/runtime-probe-status.test.mjs tools/lib/war-probe-preconditions.test.mjs tools/lib/runtime-probe-parent.test.mjs tools/lib/rank-board-evidence.test.mjs tools/lib/rank-row-layout.test.mjs tools/lib/wechat-adapter-patch.test.mjs tools/lib/hero-grow-backend.test.mjs tools/lib/capital-ui-origin.test.mjs tools/lib/node-pool-ab.test.mjs tools/lib/node-pool-consumers.test.mjs tools/lib/response-body-metrics.test.mjs tools/lib/playwright-response-body-metrics.test.mjs tools/lib/war-gate-fixture.test.mjs tools/lib/preview-server.test.mjs tools/lib/city-state-evidence.test.mjs tools/lib/city-phone-layout.test.mjs
 # B11 量具资源归属：创建/删除回执丢失、容器改名与外部owner不能被当成已清理。
 python -X utf8 -m unittest discover -s scripts/tools -p 'test_bench*.py'
 python -X utf8 -m unittest discover -s scripts/tools -p 'test_config_snapshot.py'
@@ -156,6 +157,7 @@ bash scripts/check-prod-config-secrets.sh
 # 文档里「收口清单 #N」的引用必须真落在 收口清单.md 里（2026-11-13 开）：
 # 台账是唯一活得过会话的载体，引用一旦指向不存在的编号，下一轮要么找不到依据、要么把同一件事
 # 重新发现一遍。现跑当场抓到一处真实笔误（开发包引 #767，清单里那条是 #759）。
+node --test scripts/check-ledger-refs.test.mjs
 bash scripts/check-ledger-refs.sh
 # 客户端绑定的每一条路径都得有人驱动，且这个数不许变多（2026-11-13 开，收口清单 #2519）：
 # #2518 现跑数出 147 条绑定路径里 33 条没有任何探针驱动。缺口只会单向变多 —— 新加一个发送口

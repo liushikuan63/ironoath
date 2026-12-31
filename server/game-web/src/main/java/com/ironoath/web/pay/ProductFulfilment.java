@@ -32,13 +32,10 @@ import com.ironoath.web.service.PayAppService;
  *
  * <p><b>幂等键是 orderId，不是 productId</b>：同一笔订单的重复回调与补单必须只发一份；
  * 而"这个账号第二次买月卡"是合法的续期（§五②c），不能按 productId 挡。
- * 判重记在玩家存档的 {@code fulfilledOrderIds} 里，与权益变更同一条写档路径。
+ * 普通订单用永久权益和资产收据判重，{@code fulfilledOrderIds} 只保留近期完成投影。
  *
- * <p><b>残留的失败方向</b>（写清楚而不是藏起来）：台账是在奖励发出去<em>之后</em>才记的。
- * 若进程正好死在「奖已发、账未记」中间，补单会再发一遍。
- * 反过来先记账再发货，死在中间就是「钱收了、货永远没发、而系统认为发过了」——
- * 那一种是查不出来的。<b>两害相权取可被玩家与客服看见的那一种</b>：
- * 重复发放会在账本上留下两份痕迹，静默丢失什么都不会留。
+ * <p>普通订单先保存接受包络，再完整冻结奖励后触资。资产、英雄与权益各自用稳定订单收据恢复，
+ * 订单历史按冻结计划和英雄持久决策重建累计交付。旧 paid 且无计划的订单需人工核验历史部分发放。
  */
 public final class ProductFulfilment implements PayAppService.ProductFulfiller {
 
@@ -47,66 +44,127 @@ public final class ProductFulfilment implements PayAppService.ProductFulfiller {
     private final PaidProducts catalog;
     private final RewardService rewardService;
     private final PlayerRepository players;
+    private final com.ironoath.core.pay.PayOrderStore orders;
+    private final com.ironoath.config.ConfigRegistry configs;
+    private final com.ironoath.web.battlepass.BattlePassRules battlePassRules;
 
-    public ProductFulfilment(PaidProducts catalog, RewardService rewardService,
-                             PlayerRepository players) {
-        if (catalog == null || rewardService == null || players == null) {
-            throw new IllegalArgumentException("PaidProducts / RewardService / PlayerRepository 都不得为 null");
-        }
+    public ProductFulfilment(PaidProducts catalog, RewardService rewardService, PlayerRepository players,
+            com.ironoath.core.pay.PayOrderStore orders, com.ironoath.config.ConfigRegistry configs,
+            com.ironoath.web.battlepass.BattlePassRules battlePassRules) {
+        if (catalog == null || rewardService == null || players == null || orders == null
+                || configs == null || battlePassRules == null)
+            throw new IllegalArgumentException("普通付费订单发货依赖不得为空");
         this.catalog = catalog;
         this.rewardService = rewardService;
         this.players = players;
+        this.orders = orders;
+        this.configs = configs;
+        this.battlePassRules = battlePassRules;
     }
 
+    /** Read-only preparation runs before paid status and the acceptance envelope are saved together. */
+    @Override
+    public void prepareAcceptance(PayOrder order, long now) {
+        if (order.line().cardTerms() != null || order.deliveryPlan().frozen()) return;
+        var plan = order.deliveryPlan();
+        var product = catalog.require(order.line().productId());
+        if (product.kind() == PayProductCfg.Kind.MONTHLY_MATERIAL_CARD || product.kind() == PayProductCfg.Kind.MONTHLY_GOLD_CARD)
+            throw new IllegalStateException("新月卡订单缺少购买时条款快照，请恢复原订单后补发");
+        var kind = com.ironoath.core.pay.PaidOrderPlan.Kind.valueOf(product.kind().name());
+        plan = plan.withContext(kind, plan.battlePass());
+        order.updateDeliveryPlan(plan);
+        if (kind == com.ironoath.core.pay.PaidOrderPlan.Kind.BATTLE_PASS && plan.battlePass() == null) {
+            String seasonId = battlePassRules.seasonId();
+            var season = configs.all(com.ironoath.config.cfg.BattlePassSeasonCfg.class).stream()
+                    .filter(row -> seasonId.equals(row.id())).findFirst().orElse(null);
+            String frameId = season == null ? null : season.frameId();
+            order.updateDeliveryPlan(plan.withContext(kind,
+                    new com.ironoath.core.pay.PaidOrderPlan.BattlePassTerms(seasonId, frameId)));
+        }
+    }
+
+    /** Four-argument wrappers retain their old entry point and recover the persisted acceptance identity. */
     @Override
     public Result deliver(String playerId, String orderId, PayOrder.Line line, long now) {
         if (line.cardTerms() != null) return deliverMonthlyPurchase(playerId, orderId, line, now);
-        PayProductCfg product = catalog.require(line.productId());
-        if (product.kind() == PayProductCfg.Kind.MONTHLY_MATERIAL_CARD || product.kind() == PayProductCfg.Kind.MONTHLY_GOLD_CARD)
-            return Result.failure("新月卡订单缺少购买时条款快照，请恢复原订单后补发。");
-        PlayerSave save = players.findByPlayerId(playerId)
-                .orElseThrow(() -> new IllegalStateException(
-                        "发货时玩家存档不存在：playerId=" + playerId + " orderId=" + orderId
-                                + "。这单必须留在补单队列里等人处理，不能在这里判定为已发货"));
-        if (save.paid().fulfilled(orderId)) {
-            List<RewardItem> replay = plannedRewards(product, line);
-            LOG.info("订单已发过货，幂等回放 orderId={} playerId={} 商品={} 奖励={} 项",
-                    orderId, playerId, product.id(), replay.size());
-            return new Result(true, replay, null);
-        }
-        // 一次性商品被买第二次（下单处已拦，这里是补单/并发下的第二道）：
-        // 返回失败让订单留在 PAID_UNFULFILLED —— 钱收了但这份权益本账号已经用掉了，
-        // 那是客服要看得见的一笔，不是一个可以静默吞掉的边角
-        String alreadyOwned = catalog.alreadyOwned(playerId, save.paid(), product);
-        if (alreadyOwned != null) {
-            return Result.failure(alreadyOwned);
-        }
-
-        List<RewardItem> plan = plannedRewards(product, line);
-        if (plan.isEmpty()) {
-            return Result.failure("商品 " + product.id() + " 没有配任何可发的内容："
-                    + "pay_product / product_reward 两张表缺一行，宁可判发货失败进补单，"
-                    + "也不能给玩家一个「已到账」而什么都没发");
-        }
-        // sourceRef 用 orderId：溢出转邮件时邮件上带的就是这个订单号，
-        // 玩家拿着截图来问"我那次充值的背包里没有"，客服能从邮件倒查到订单
-        var result = rewardService.grant(playerId, plan,
-                new RewardContext("pay", orderId, orderId, true));
-        markFulfilled(playerId, orderId);
-        List<RewardItem> granted = new ArrayList<>(result.granted());
-        if (result.hasCompensation()) {
-            LOG.error("付费发货部分未入账，已进补偿队列 orderId={} playerId={} compensationId={}"
-                    + "：玩家的这一单需要人工看一眼", orderId, playerId, result.compensationId());
-        }
-        return new Result(true, granted, null);
+        PayOrder order = orders.get(orderId);
+        if (order == null || !playerId.equals(order.playerId()) || !line.equals(order.line()))
+            return Result.failure("普通付费订单身份不存在或不一致，需人工核验");
+        return deliver(order, now);
     }
 
-    /** 这一单<b>应该</b>发什么。第一次发货与幂等回放都问它，两条路径因此不会给出两套答案。 */
+    @Override
+    public Result deliver(PayOrder order, long now) {
+        String playerId = order.playerId();
+        String orderId = order.orderId();
+        if (!order.rewards().isEmpty()) return new Result(true, PaidProducts.fromProtocolRows(order.rewards()), null);
+        if (order.line().cardTerms() != null) return deliverMonthlyPurchase(playerId, orderId, order.line(), now);
+        if (order.deliveryPlan() == null) {
+            var save = players.findByPlayerId(playerId).orElseThrow();
+            if (save.paid().fulfilled(orderId))
+                return new Result(true, plannedRewards(catalog.require(order.line().productId()), order.line()), null);
+            return Result.failure("旧已付款订单缺少发货接受计划，历史部分发放状态未知，需人工核验后补发");
+        }
+        if (!order.deliveryPlan().frozen()) {
+            var previous = order.deliveryPlan();
+            prepareAcceptance(order, now);
+            var plan = order.deliveryPlan();
+            // A four-argument wrapper cannot prepare the outer callback instance. Keep the
+            // original kind and season even if reading the reward rows fails before freezing.
+            if (!plan.equals(previous)) orders.save(order);
+            List<com.ironoath.core.pay.PaidOrderPlan.Entry> entries = plannedRewards(
+                    catalog.require(order.line().productId()), order.line()).stream().map(item -> freeze(item, plan)).toList();
+            long expires = Math.addExact(plan.acceptedAt(),
+                    Math.multiplyExact(configs.longParam("MAIL_RETENTION_DAYS"), 86_400_000L));
+            order.updateDeliveryPlan(plan.freeze(entries, expires));
+            // The complete decision must be durable before privileges, heroes, wallet or bag can change.
+            orders.save(order);
+        }
+        var plan = order.deliveryPlan();
+        var facts = java.util.Set.of("paid-plan-owned", "paid-overflow-created:" + plan.acceptedAt(),
+                "paid-overflow-expires:" + plan.mailExpireAt());
+        var result = rewardService.grantPaidOrder(playerId, plan,
+                new RewardContext("paid_order", plan.businessKey(), plan.businessKey(), true, facts));
+        markFulfilled(playerId, orderId);
+        return new Result(true, result.granted(), null);
+    }
+
+    private com.ironoath.core.pay.PaidOrderPlan.Entry freeze(RewardItem reward,
+            com.ironoath.core.pay.PaidOrderPlan plan) {
+        if (reward.type() == RewardType.PRIVILEGE)
+            return new com.ironoath.core.pay.PaidOrderPlan.Entry(reward, null, null,
+                    new com.ironoath.core.pay.PaidOrderPlan.Privilege(plan.kind(), plan.battlePass()));
+        if (reward.type() == RewardType.HERO || reward.type() == RewardType.HERO_FRAGMENT) {
+            var hero = configs.get(com.ironoath.config.cfg.HeroCfg.class, reward.id());
+            long count = reward.type() == RewardType.HERO_FRAGMENT ? reward.count()
+                    : configs.get(com.ironoath.config.cfg.HeroRarityCfg.class, hero.rarity().name()).dupFragment();
+            com.ironoath.core.reward.FrozenQuestReward.ItemConversion conversion = null;
+            if (count > 0) {
+                String id = "item_mat_hero_frag_" + hero.rarity().name().toLowerCase(java.util.Locale.ROOT);
+                var item = configs.get(com.ironoath.config.cfg.ItemCfg.class, id);
+                if (item.type() == com.ironoath.config.cfg.ItemCfg.Type.EQUIP)
+                    throw new IllegalStateException("付费武将重复折算必须是堆叠碎片材料");
+                conversion = new com.ironoath.core.reward.FrozenQuestReward.ItemConversion(id, count, item.stackMax());
+            }
+            return new com.ironoath.core.pay.PaidOrderPlan.Entry(reward, null,
+                    new com.ironoath.core.reward.FrozenQuestReward(reward, conversion), null);
+        }
+        boolean equipment = false;
+        long stackMax = 0;
+        if (reward.type() == RewardType.ITEM) {
+            var item = configs.get(com.ironoath.config.cfg.ItemCfg.class, reward.id());
+            equipment = item.type() == com.ironoath.config.cfg.ItemCfg.Type.EQUIP;
+            stackMax = item.stackMax();
+        }
+        return new com.ironoath.core.pay.PaidOrderPlan.Entry(reward,
+                new com.ironoath.core.reward.FrozenMailReward(reward, equipment, stackMax), null, null);
+    }
+
+    /** 完整计划保存前读取这一单的奖励，旧 fulfilled 兼容回放也沿用原有读表行为。 */
     private List<RewardItem> plannedRewards(PayProductCfg product, PayOrder.Line line) {
         List<RewardItem> out = new ArrayList<>();
         switch (product.grantOccasion()) {
-            // 登记位排在最前：万一后面的发放中途崩掉，"这个账号已经用掉首充"这件事已经落下，
-            // 补单重放时不会把金币再送一遍
+            // 登记位与资产都属于同一份冻结计划，各自用稳定订单回执恢复。
             case ON_PURCHASE -> {
                 // 首充/基金这一类要落一个"账号级登记位"，礼包不在此列：它没有任何永久语义，
                 // 每天可以重买一次同样的内容。给它登记一条 PRIVILEGE 的后果不是多一个字段，
@@ -153,7 +211,7 @@ public final class ProductFulfilment implements PayAppService.ProductFulfiller {
         return new RewardItem(RewardType.HERO, picked, 1L);
     }
 
-    /** 把 orderId 记进玩家的发货台账。单独一次写档，见类注释里那条失败方向的取舍。 */
+    /** Bounded history is a projection. Permanent asset and privilege receipts own recovery identity. */
     private void markFulfilled(String playerId, String orderId) {
         PlayerSave save = players.findByPlayerId(playerId)
                 .orElseThrow(() -> new IllegalStateException("回读存档失败：playerId=" + playerId));

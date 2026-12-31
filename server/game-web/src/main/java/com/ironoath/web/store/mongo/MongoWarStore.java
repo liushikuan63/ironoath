@@ -17,7 +17,7 @@ import org.springframework.data.mongodb.core.query.Update;
 /**
  * 国战战事的 Mongo 实现。读返回绑定仓储版本的副本，同一档的更新均做 CAS。
  * 疲劳、March 回执与其余业务状态在同一次整档更新中保存，不在数据库层计算积分。
- * 开战的「没有活跃场再插入」仍只受本实例锁保护，跨实例开出不同场的限制另行处理。
+ * 本地锁串行本实例操作。跨实例宣战由 Mongo 部分唯一索引裁定，终局随同一次状态写入释放名额。
  */
 public final class MongoWarStore implements WarStore {
 
@@ -29,13 +29,19 @@ public final class MongoWarStore implements WarStore {
     public MongoWarStore(MongoTemplate mongo, WarRulesAssembler rules) {
         this.mongo = Objects.requireNonNull(mongo, "mongo 不得为 null");
         this.rules = Objects.requireNonNull(rules, "rules 不得为 null");
+        // ApplicationRunner 晚于服务端口开放。仓储可用前先保证并发宣战依赖的唯一约束。
+        MongoIndexes.ensureWarAdmission(mongo);
     }
 
     @Override
     public boolean insertIfAbsent(WarScoreBoard board) {
-        String warId = WarStore.documentIdOf(requireBoard(board));
+        return insert(requireBoard(board), false);
+    }
+
+    private boolean insert(WarScoreBoard board, boolean declaration) {
+        String warId = WarStore.documentIdOf(board);
         try {
-            mongo.insert(WarDocument.fromDomain(warId, board), WarDocument.COLLECTION);
+            mongo.insert(WarDocument.fromDomain(warId, board, declaration), WarDocument.COLLECTION);
             board.bindRepositoryVersion(0L);
             return true;
         } catch (DuplicateKeyException e) {
@@ -51,7 +57,8 @@ public final class MongoWarStore implements WarStore {
                     .ne(WarScoreBoard.Phase.SETTLED.name())), WarDocument.COLLECTION)) {
                 return false;
             }
-            return insertIfAbsent(board);
+            // 预查兼容早期缺列战事和按主键导入的档。两方都读到空档时，由唯一索引裁决。
+            return insert(board, true);
         }
     }
 

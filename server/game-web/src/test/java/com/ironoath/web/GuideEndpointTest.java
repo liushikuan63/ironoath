@@ -131,6 +131,22 @@ class GuideEndpointTest {
                 .isEqualTo(PlayerGuide.empty());
     }
 
+    @Test
+    @DisplayName("新号第一次拉脚本：服务端下发第 1 步并标记适用，不写入进度")
+    void firstScriptForNewAccountStartsAtFirstStep() throws Exception {
+        String playerId = newPlayer();
+        JsonNode script = dataOf(request(get("/guide/script").header(PLAYER_HEADER, playerId)));
+        List<GuideCfg> rows = configs.all(GuideCfg.class);
+
+        assertThat(script.get("applies").asBoolean()).as("新号应进入引导闸门").isTrue();
+        assertThat(script.get("steps")).hasSize(rows.size());
+        assertThat(script.get("steps").get(0).get("id").asText())
+                .as("第 1 步应来自配置表首行").isEqualTo(rows.get(0).id());
+        assertThat(script.get("nextStepIndex").asLong())
+                .as("首次拉取应续传到配置表第 1 步").isEqualTo(rows.get(0).stepIndex());
+        assertThat(guideOf(playerId)).as("只读脚本请求不能预写引导进度").isEqualTo(PlayerGuide.empty());
+    }
+
     // ---------- 验收 5：完成判定在服务端 ----------
 
     @Test

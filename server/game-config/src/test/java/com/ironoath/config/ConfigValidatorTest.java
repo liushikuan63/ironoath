@@ -1,5 +1,6 @@
 package com.ironoath.config;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ironoath.common.json.JsonUtils;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,16 @@ class ConfigValidatorTest {
                 { "id": "ROW_2", "name": "第二行", "level": 5, "ratio": "0.95", "kind": "B", "enabled": false, "note": "可选字段" }
               ]
             }
+            """;
+
+    private static final String VALID_GACHA = """
+            { "table": "gacha", "version": 4,
+              "fieldTypes": {
+                "id": "STRING_KEY", "upHeroId": "?REF:hero",
+                "upShare": "DECIMAL_NONNEG", "upGuaranteeAfter": "LONG_NONNEG"
+              },
+              "rows": [ { "id": "POOL", "upHeroId": "hero_up",
+                "upShare": "0.50", "upGuaranteeAfter": 3 } ] }
             """;
 
     private static List<ConfigValidator.Issue> validate(String json) {
@@ -209,5 +220,89 @@ class ConfigValidatorTest {
         var node = ConfigValidator.parseOrCollect("broken", "{ 这不是 JSON", issues);
         assertThat(node).isNull();
         assertThat(messages(issues)).anyMatch(s -> s.contains("broken") && s.contains("JSON 解析失败"));
+    }
+
+    @Test
+    @DisplayName("UP 份额上界与强保 0、1 均合法，无 UP 时必须显式配置 0/0")
+    void gachaUpBoundaryValuesPass() {
+        for (String share : List.of("0.0001", "0.25", "1")) {
+            for (long guarantee : new long[]{0L, 1L, 4L}) {
+                ObjectNode table = (ObjectNode) JsonUtils.readTree(VALID_GACHA);
+                ObjectNode row = (ObjectNode) table.path("rows").get(0);
+                row.put("upShare", share);
+                row.put("upGuaranteeAfter", guarantee);
+                assertThat(ConfigValidator.validateTable("gacha", table))
+                        .as("share=%s, guarantee=%s", share, guarantee).isEmpty();
+            }
+        }
+        ObjectNode table = (ObjectNode) JsonUtils.readTree(VALID_GACHA);
+        ObjectNode row = (ObjectNode) table.path("rows").get(0);
+        row.remove("upHeroId");
+        row.put("upShare", "0");
+        row.put("upGuaranteeAfter", 0L);
+        assertThat(ConfigValidator.validateTable("gacha", table)).isEmpty();
+        row.putNull("upHeroId");
+        assertThat(ConfigValidator.validateTable("gacha", table)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("UP 份额越界和无 UP 的残留参数在原始 JSON 层拒绝")
+    void gachaUpCrossColumnErrorsAreRejected() {
+        for (String share : List.of("0", "-0.1", "1.0001")) {
+            ObjectNode table = (ObjectNode) JsonUtils.readTree(VALID_GACHA);
+            ((ObjectNode) table.path("rows").get(0)).put("upShare", share);
+            assertThat(messages(ConfigValidator.validateTable("gacha", table)))
+                    .as("有 UP 时 share=%s", share)
+                    .anyMatch(s -> s.contains("gacha#POOL.upShare") && s.contains("(0, 1]"));
+        }
+        ObjectNode table = (ObjectNode) JsonUtils.readTree(VALID_GACHA);
+        ((ObjectNode) table.path("rows").get(0)).remove("upHeroId");
+        List<String> errors = messages(ConfigValidator.validateTable("gacha", table));
+        assertThat(errors).anyMatch(s -> s.contains("gacha#POOL.upShare") && s.contains("必须为 0"));
+        assertThat(errors).anyMatch(s -> s.contains("gacha#POOL.upGuaranteeAfter") && s.contains("必须为 0"));
+    }
+
+    @Test
+    @DisplayName("UP 新列必填，缺失、null、负数和 JSON 浮点都拒绝")
+    void gachaUpRequiredTypesAreEnforced() {
+        for (String field : List.of("upShare", "upGuaranteeAfter")) {
+            ObjectNode table = (ObjectNode) JsonUtils.readTree(VALID_GACHA);
+            ObjectNode row = (ObjectNode) table.path("rows").get(0);
+            row.remove(field);
+            assertThat(messages(ConfigValidator.validateTable("gacha", table)))
+                    .anyMatch(s -> s.contains("gacha#POOL." + field) && s.contains("缺失"));
+            row.putNull(field);
+            assertThat(messages(ConfigValidator.validateTable("gacha", table)))
+                    .anyMatch(s -> s.contains("gacha#POOL." + field) && s.contains("缺失"));
+        }
+        ObjectNode table = (ObjectNode) JsonUtils.readTree(VALID_GACHA);
+        ObjectNode row = (ObjectNode) table.path("rows").get(0);
+        row.put("upShare", 0.25);
+        row.put("upGuaranteeAfter", 1.5);
+        List<String> errors = messages(ConfigValidator.validateTable("gacha", table));
+        assertThat(errors).anyMatch(s -> s.contains("upShare") && s.contains("十进制字符串"));
+        assertThat(errors).anyMatch(s -> s.contains("upGuaranteeAfter") && s.contains("整数字段不得写成小数"));
+        row.put("upShare", "-0.25");
+        row.put("upGuaranteeAfter", -1L);
+        errors = messages(ConfigValidator.validateTable("gacha", table));
+        assertThat(errors).anyMatch(s -> s.contains("upShare") && s.contains("必须 >= 0"));
+        assertThat(errors).anyMatch(s -> s.contains("upGuaranteeAfter") && s.contains("必须 >= 0"));
+    }
+
+    @Test
+    @DisplayName("旧整表或可选声明不能绕过 UP 新列的必填契约")
+    void gachaUpDeclarationsCannotBeRemovedOrMadeOptional() {
+        for (String field : List.of("upShare", "upGuaranteeAfter")) {
+            ObjectNode table = (ObjectNode) JsonUtils.readTree(VALID_GACHA);
+            ObjectNode rules = (ObjectNode) table.path("fieldTypes");
+            String original = rules.path(field).asText();
+            rules.remove(field);
+            ((ObjectNode) table.path("rows").get(0)).remove(field);
+            assertThat(messages(ConfigValidator.validateTable("gacha", table)))
+                    .anyMatch(s -> s.contains("gacha.fieldTypes." + field) && s.contains("必须声明为必填"));
+            rules.put(field, "?" + original);
+            assertThat(messages(ConfigValidator.validateTable("gacha", table)))
+                    .anyMatch(s -> s.contains("gacha.fieldTypes." + field) && s.contains("必须声明为必填"));
+        }
     }
 }

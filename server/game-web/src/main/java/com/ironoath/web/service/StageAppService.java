@@ -56,6 +56,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +75,7 @@ import java.util.Map;
  * <p><b>扫荡消耗真实兵力与体力</b>。既然走同一个 simulate，战损就是真的；
  * 想让它不消耗兵力就得在 execute 之外再包一层「不落地」的分支，那又回到了独立结算。
  * 扫荡的价值是省时间，不是省代价 —— 而且它被三星门槛挡着，
- * 能扫荡的关卡本来就是压倒性胜利，战损很小。
+ * 此前已三星的关卡仍可能因当前兵力变化而未能通关。
  *
  * <p><b>BOSS 机制由内核执行，本类只负责把类型传进去</b>（B09 验收 5）：
  * stage 表声明这一关用哪种机制，{@code BattleRulesAssembler.bossMechanic} 从 global 表取参数，
@@ -164,6 +165,11 @@ public class StageAppService {
             deadByUnitId = Map.copyOf(deadByUnitId);
             woundedByUnitId = Map.copyOf(woundedByUnitId);
         }
+
+        /** 玩家固定在攻方。平局不通关，也不计为战败。 */
+        boolean defeated() {
+            return result.winner() == Winner.DEFENDER;
+        }
     }
 
     // ---------- 列表 ----------
@@ -202,12 +208,12 @@ public class StageAppService {
             throw new BizException(ErrorCode.PARAM_INVALID, "stageId 不得为空");
         }
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS,
                     () -> doChallenge(playerId, req, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -220,25 +226,30 @@ public class StageAppService {
         PlayerSave knownSave = players.findByPlayerId(playerId).orElse(null);
         requireUnlocked(stage, progress, knownSave == null ? 1 : knownSave.cityLevel());
         Map<String, Long> units = requestedUnits(req.units());
-        requireOwned(playerId, units);
+        ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
+        boolean healed = !army.collectTreated(now).isEmpty();
+        requireOwned(army, units);
         requireComplies(stage, units);
         requireStamina(playerId, stage, knownSave, now);
 
         Attempt attempt = execute(stage, playerId, units, req.heroes(), seeds.nextSeed(), now,
-                knownSave);
+                knownSave, army);
         // 失败不扣体力（B09 验收 1）：失败已经扣了兵，再扣体力是对正在学这个系统的人收两次学费
         long charged = attempt.won()
                 ? wallet.deduct(playerId, StaminaService.RESOURCE_ID, stage.staminaCost(), now)
                 : 0L;
-        applyLosses(playerId, attempt, now);
+        applyLosses(playerId, attempt, army, healed);
 
-        boolean clearedBefore = progress.cleared(stage.id());
+        StageProgress.Record previous = progress.of(stage.id());
         int earned = progress.recordResult(stage.id(), attempt.won(), attempt.noLoss(),
                 attempt.withinRounds(), attempt.result().totalRounds(), now);
         StageProgress.Record record = progress.of(stage.id());
         // 章节宝箱只在「本关首次通关」时可能触发，扫荡永远不触发（见 grantStageRewards）
-        boolean firstClear = attempt.won() && !clearedBefore;
-        boolean newBest = attempt.won() && record.stars() == earned && earned > 0;
+        boolean firstClear = attempt.won() && !previous.cleared();
+        // 星级按条件跨次累计，最少回合独立更新。比较前后存档，避免平纪录误报和分次补星漏报。
+        boolean faster = record.bestRounds() > 0
+                && (previous.bestRounds() == 0 || record.bestRounds() < previous.bestRounds());
+        boolean newBest = attempt.won() && (record.stars() > previous.stars() || faster);
         saveProgress(playerId, progress);
         if (!attempt.won()) {
             // 卡关=关卡挑战失败（gift.json 口径；打野失败不在三类里）。这条路径手里没有 PlayerSave
@@ -251,8 +262,12 @@ public class StageAppService {
             });
         }
 
+        // 战斗按原下标决定技能。战报只保存实际参战者，避免扣兵后因空槽写入失败。
+        List<String> participants = req.heroes() == null ? List.of() : req.heroes().stream()
+                .filter(id -> id != null && !id.isBlank())
+                .toList();
         String reportId = battleReports.record(playerId, playerId, stage.id(), stage.name(), null,
-                BattleType.PVE, req.heroes() == null ? List.of() : req.heroes(), List.of(),
+                BattleType.PVE, participants, List.of(),
                 attempt.result(), now).reportId();
 
         List<RewardItem> rewards = attempt.won()
@@ -277,7 +292,7 @@ public class StageAppService {
                 charged, stage.staminaCost());
         return new ChallengeStageResp(reportId,
                 stars(attempt.won(), attempt.noLoss(), attempt.withinRounds()),
-                earned, newBest, toRewardViews(rewards),
+                attempt.defeated(), earned, newBest, toRewardViews(rewards),
                 toStageLosses(attempt.lossesByUnitId()), stage.staminaCost(), charged,
                 view(stage.id(), progress.of(stage.id())), now);
     }
@@ -299,11 +314,11 @@ public class StageAppService {
                     "扫荡次数必须在 1~10 之间，实际=" + req.count());
         }
         long now = timeService.serverNow();
-        acquire(req.requestId(), now);
+        IdempotencyStore.Claim requestClaim = acquire(req.requestId(), now);
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doSweep(playerId, req, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(requestClaim);
             throw e;
         }
     }
@@ -322,25 +337,31 @@ public class StageAppService {
         long staminaCost = 0L;
         long staminaCharged = 0L;
         int executed = 0;
+        String stopReason = null;
         for (int i = 0; i < req.count(); i++) {
             // 体力或兵力不够时提前停下，把已经扫的几次照实结算：
             // 整批失败会让玩家损失已扣的体力，而「扫荡了 7 次」是他能理解的结果
             if (wallet.available(playerId, StaminaService.RESOURCE_ID, now) < stage.staminaCost()) {
+                stopReason = "INSUFFICIENT_STAMINA";
                 LOG.info("扫荡因体力不足提前结束 playerId={} stage={} 已执行={}/{}",
                         playerId, stage.id(), executed, req.count());
                 break;
             }
-            Map<String, Long> units = sweepArmy(playerId, stage);
+            ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
+            boolean healed = !army.collectTreated(now).isEmpty();
+            Map<String, Long> units = sweepArmy(army, stage);
             if (units.isEmpty()) {
+                stopReason = "NO_ELIGIBLE_TROOPS";
                 LOG.info("扫荡因兵力不足提前结束 playerId={} stage={} 已执行={}/{}",
                         playerId, stage.id(), executed, req.count());
                 break;
             }
-            Attempt attempt = execute(stage, playerId, units, List.of(), seeds.nextSeed(), now);
+            Attempt attempt = execute(stage, playerId, units, List.of(), seeds.nextSeed(), now,
+                    players.findByPlayerId(playerId).orElse(null), army);
             staminaCharged += wallet.deduct(playerId, StaminaService.RESOURCE_ID,
                     stage.staminaCost(), now);
             staminaCost += stage.staminaCost();
-            applyLosses(playerId, attempt, now);
+            applyLosses(playerId, attempt, army, healed);
             progress.recordResult(stage.id(), attempt.won(), attempt.noLoss(),
                     attempt.withinRounds(), attempt.result().totalRounds(), now);
             String reportId = battleReports.record(playerId, playerId, stage.id(), stage.name(), null,
@@ -354,7 +375,7 @@ public class StageAppService {
                     stage.id(), 1L, now, "pve:stage:" + reportId);
             results.add(new SweepResult(reportId,
                     stars(attempt.won(), attempt.noLoss(), attempt.withinRounds()),
-                    toRewardViews(rewards)));
+                    attempt.defeated(), toRewardViews(rewards)));
             executed++;
         }
         progress.addSweeps(stage.id(), executed);
@@ -362,7 +383,7 @@ public class StageAppService {
         LOG.info("关卡扫荡 playerId={} stage={} 请求={} 实际执行={} 体力={}/{}",
                 playerId, stage.id(), req.count(), executed, staminaCharged, staminaCost);
         return new SweepResp(results, aggregated(totalRewards), staminaCost, staminaCharged,
-                executed, view(stage.id(), progress.of(stage.id())), now);
+                executed, stopReason, view(stage.id(), progress.of(stage.id())), now);
     }
 
     // ---------- 战斗执行（挑战与扫荡共用） ----------
@@ -388,22 +409,35 @@ public class StageAppService {
      */
     public Attempt execute(StageCfg stage, String playerId, Map<String, Long> units,
                            List<String> heroIds, long seed, long now, PlayerSave knownSave) {
+        ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
+        army.collectTreated(now);
+        return execute(stage, playerId, units, heroIds, seed, now, knownSave, army);
+    }
+
+    /** 校验、模拟和战损共用归队后的军队副本。单独模拟不写档。 */
+    private Attempt execute(StageCfg stage, String playerId, Map<String, Long> units,
+                            List<String> heroIds, long seed, long now, PlayerSave knownSave, ArmyState army) {
         HeroRoster roster = heroes.findByPlayerId(playerId).orElseGet(HeroRoster::new);
+        requireBattleHeroes(heroIds, roster);
         CityState city = cities.findByPlayerId(playerId).orElse(null);
         long hospitalCapacity = city == null ? 0L
                 : armyAppService.hospitalCapacity(playerId, city, knownSave);
+        long availableHospitalCapacity = army.availableHospitalBeds(hospitalCapacity);
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(units);
+        var heroTeam = heroMapper.teamSnapshot(playerId, heroIds, roster);
         var attacker = armyFactory.toSide(playerId, attackerFold,
-                heroMapper.snapshots(playerId, heroIds, roster), 0L,
+                heroTeam.heroes(), 0L, heroTeam.equipSetAtkBonusFixed(),
                 techBonuses.forPlayer(playerId, knownSave == null ? null : knownSave.tech()),
-                hospitalCapacity);
-        var defender = armyFactory.toSide(stage.id(), armyFactory.fold(enemyArmy(stage)),
+                availableHospitalCapacity);
+        // 守军阶级取关卡配置。共用攻方属性会让同一关的防御随玩家换兵而变化。
+        BattleArmyFactory.Folded defenderFold = armyFactory.fold(enemyArmy(stage));
+        var defender = armyFactory.toSide(stage.id(), defenderFold,
                 List.of(), 0L, com.ironoath.battle.TechBonus.none(), 0L);
 
         BattleResult result = BattleSimulator.simulate(new BattleInput(
                 attacker, defender, TerrainType.PLAIN, seed, BattleType.PVE,
                 BattleModifier.none(), BattleModifier.none(),
-                attackerFold.stats(), rulesAssembler.rules(), null,
+                attackerFold.stats(), defenderFold.stats(), rulesAssembler.rules(), null,
                 rulesAssembler.bossMechanic(stage.bossMechanic())));
 
         boolean won = result.winner() == Winner.ATTACKER;
@@ -430,12 +464,34 @@ public class StageAppService {
 
     // ---------- 内部 ----------
 
-    /** 把战损落到军队上：幸存者留在队伍里（关卡不走行军，所以直接扣），伤兵进医院。 */
-    private void applyLosses(String playerId, Attempt attempt, long now) {
-        if (attempt.lossesByUnitId().isEmpty()) {
+    /** 与随军入口使用同一编队上限和空位语义，防止重复武将放大属性、技能与套装件数。 */
+    private void requireBattleHeroes(List<String> heroIds, HeroRoster roster) {
+        if (heroIds == null || heroIds.isEmpty()) {
             return;
         }
-        ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
+        long max = configs.longParam("LINEUP_HERO_COUNT");
+        if (heroIds.size() > max) {
+            throw new BizException(ErrorCode.PARAM_INVALID, "出战武将不得超过 " + max + " 个");
+        }
+        var seen = new HashSet<String>();
+        for (String heroId : heroIds) {
+            if (heroId == null || heroId.isBlank()) {
+                continue;
+            }
+            if (!seen.add(heroId)) {
+                throw new BizException(ErrorCode.PARAM_INVALID, "同一武将不能占两个出战位");
+            }
+            if (!roster.owns(heroId)) {
+                throw new BizException(ErrorCode.PARAM_INVALID, "尚未拥有所选武将，无法出战");
+            }
+        }
+    }
+
+    /** 把战损落到军队上：幸存者留在队伍里（关卡不走行军，所以直接扣），伤兵进医院。 */
+    private void applyLosses(String playerId, Attempt attempt, ArmyState army, boolean healed) {
+        if (!healed && attempt.lossesByUnitId().isEmpty()) {
+            return;
+        }
         long version = armies.versionOf(playerId);
         attempt.lossesByUnitId().forEach((unitId, count) -> army.deduct(unitId, count));
         if (!attempt.woundedByUnitId().isEmpty()) {
@@ -447,6 +503,7 @@ public class StageAppService {
             }
         }
         armies.save(playerId, army, version);
+        armyAppService.withdrawCollectedTreatment(playerId, army);
     }
 
     /**
@@ -503,8 +560,7 @@ public class StageAppService {
     }
 
     /** 扫荡用的出战兵力：把玩家现有的兵全部带上（三星关卡本就是压倒性胜利）。 */
-    private Map<String, Long> sweepArmy(String playerId, StageCfg stage) {
-        ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
+    private Map<String, Long> sweepArmy(ArmyState army, StageCfg stage) {
         Map<String, Long> units = new LinkedHashMap<>();
         army.troops().forEach((unitId, count) -> {
             if (count > 0L && complies(stage, unitId)) {
@@ -533,8 +589,7 @@ public class StageAppService {
     }
 
     /** 校验玩家真的拥有这些兵：客户端可以随便填数量，服务端必须自己核对（铁律 3）。 */
-    private void requireOwned(String playerId, Map<String, Long> units) {
-        ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
+    private void requireOwned(ArmyState army, Map<String, Long> units) {
         units.forEach((unitId, count) -> {
             long have = army.countOf(unitId);
             if (have < count) {
@@ -560,11 +615,12 @@ public class StageAppService {
     private String lockedReason(StageCfg stage, ChapterCfg chapter, StageProgress progress,
                                 int cityLevel) {
         if (cityLevel < chapter.requireMainLevel()) {
-            return "需要主城 " + chapter.requireMainLevel() + " 级（当前 " + cityLevel + " 级）";
+            // 列表逐关携带原因，紧凑文案仍须保留门槛与现值，给历史条件留出响应预算。
+            return "需主城" + chapter.requireMainLevel() + "级，当前" + cityLevel + "级";
         }
         String previous = previousStageId(stage);
         if (previous != null && !progress.cleared(previous)) {
-            return "需要先通关 " + requireStage(previous).name();
+            return "先通关" + requireStage(previous).name();
         }
         return null;
     }
@@ -676,11 +732,10 @@ public class StageAppService {
         progressRepo.save(playerId, progress, progress.version());
     }
 
-    private void acquire(String requestId, long now) {
+    private IdempotencyStore.Claim acquire(String requestId, long now) {
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        return idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
     }
 
     private StageCfg requireStage(String stageId) {
@@ -713,9 +768,11 @@ public class StageAppService {
         return new StageStars(cleared, cleared && noLoss, cleared && withinRounds, total);
     }
 
+    /** 三个响应共用历史映射。条件来自域记录的跨次累计，单次结算仍从本次 Attempt 组装。 */
     private static com.ironoath.web.dto.generated.StageProgressView view(
             String stageId, StageProgress.Record record) {
         return new com.ironoath.web.dto.generated.StageProgressView(stageId, record.stars(),
+                record.cleared(), record.noLoss(), record.withinRounds(),
                 record.bestRounds(), record.clearedAt(), record.sweepCount());
     }
 

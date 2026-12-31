@@ -3,6 +3,7 @@ package com.ironoath.web;
 import java.util.List;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
+import com.ironoath.common.json.JsonUtils;
 import com.ironoath.core.city.CityRepository;
 import com.ironoath.core.city.CityState;
 import com.ironoath.core.player.PlayerRepository;
@@ -29,13 +30,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.ironoath.web.social.TestSquads;
 
 /**
@@ -46,9 +53,12 @@ import com.ironoath.web.social.TestSquads;
  * 这是惰性结算的必然结果（没有定时器推进状态），也是最容易被忽略、进而在上线后
  * 表现为「玩家打开城内界面资源突然变多」的行为。
  */
-@SpringBootTest
+@SpringBootTest(properties = "ironoath.expose-detail=false")
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 class CityEndpointTest {
+
+    @Autowired private MockMvc mockMvc;
 
     @Autowired
     private CityAppService cityAppService;
@@ -378,7 +388,7 @@ class CityEndpointTest {
 
     @Test
     @DisplayName("AD 加速：受每日次数上限约束，超限后拒绝")
-    void adSpeedUpRespectsDailyLimit() {
+    void adSpeedUpRespectsDailyLimit() throws Exception {
         String playerId = newPlayer();
         CityUpgradeResp upgrade = startUpgrade(playerId, "lumber_camp", 1, 1);
         extendUpgrade(playerId, upgrade.buildingId(), 100_000L);
@@ -389,11 +399,14 @@ class CityEndpointTest {
                     new SpeedUpReq(newRequestId(), upgrade.buildingId(), SpeedUpSource.AD, null));
             assertThat(resp.reducedSeconds()).isEqualTo(300L);
         }
-        assertThatThrownBy(() -> cityAppService.speedUp(playerId,
-                new SpeedUpReq(newRequestId(), upgrade.buildingId(), SpeedUpSource.AD, null)))
-                .isInstanceOf(BizException.class)
-                .extracting(e -> ((BizException) e).errorCode())
-                .isEqualTo(ErrorCode.RATE_LIMITED);
+        var request = new SpeedUpReq(newRequestId(), upgrade.buildingId(), SpeedUpSource.AD, null);
+        var response = mockMvc.perform(post("/city/speedUp").header("X-Player-Id", playerId)
+                        .contentType(MediaType.APPLICATION_JSON).content(JsonUtils.toJson(request)))
+                .andExpect(status().isOk()).andReturn().getResponse();
+        var body = JsonUtils.readTree(response.getContentAsString(StandardCharsets.UTF_8));
+        assertThat(body.path("code").asInt()).isEqualTo(ErrorCode.RATE_LIMITED.code());
+        assertThat(body.path("msg").asText()).matches("广告加速今日已达上限 5 次，(今日|明日)北京时间 04:00 重置");
+        assertThat(body.path("detail").isNull()).isTrue();
     }
 
     @Test

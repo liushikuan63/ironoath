@@ -79,8 +79,10 @@ export interface BuildingView {
   gridX: number
   gridY: number
   status: BuildingStatus
-  /** 升级完成时刻；非升级中为 null */
+  /** 当前升级预计完成时刻（毫秒）。暂停时保留原值，恢复时顺延，空闲时为 null。 */
   finishAt: number | null
+  /** 最近一次实际升级完成时刻（毫秒）。惰性结算沿用到点时刻，尚无记录为 null，旧响应可缺省。 */
+  lastFinishedAt: number | null
   /** 剩余秒数，服务端算好后下发，客户端不得自行推算负数 */
   remainingSeconds: number | null
   /** 进度（定点 0~10000），响应时刻的快照。客户端用 startedAt/totalSeconds 在本地把它推进起来（见下），本字段同时作为 totalSeconds=0 时的回退值 */

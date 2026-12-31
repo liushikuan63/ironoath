@@ -1,0 +1,259 @@
+{
+  "task": 2819,
+  "criterion": "CITY-ART-02",
+  "sourceHead": "99442a67da1daa8a624808dd4debfe1f82cff44a",
+  "scope": "Cocos Creator 3.8.7 web-mobile, local Chromium HTTP/WS fixtures, default camera. Native WeChat, devices, live backend, DB and CI not run.",
+  "build": "c192",
+  "inputs": 8,
+  "artifacts": 6,
+  "wrapper": 0,
+  "cocosRaw": 36,
+  "profiler": false,
+  "missingOrInvalid": 0,
+  "baseline": "tmp/city-art04-a16-20261222-run27",
+  "heights": [
+    360,
+    540,
+    600
+  ],
+  "width": 960,
+  "fullLayouts": [
+    "north",
+    "mixed",
+    "south"
+  ],
+  "coverage": "All 36 service coordinates per height across three 15-building saves. The wall uses its stored grid and is drawn at the southwest gate.",
+  "newPartial": {
+    "frames": 3,
+    "buildingsPerFrame": 8,
+    "buildOptions": 7,
+    "clicks": 138,
+    "positive": 87,
+    "negative": 51,
+    "buildButtonCaptionOverlaps": 0
+  },
+  "total": {
+    "frames": 15,
+    "instances": 162,
+    "positive": 450,
+    "negative": 195,
+    "measurements": 984,
+    "failures": 0
+  },
+  "roads": {
+    "units": "1536x1024 terrain pixels",
+    "segments": 48,
+    "paintedRadii": [
+      32,
+      7,
+      6
+    ],
+    "sampling": "Alpha >= 128 texel centers. Foundation and caption perimeter step <= 0.25. The empty gateway is a touch target, not a painted wall.",
+    "minimum": {
+      "caption": {
+        "folder": "540-north-art",
+        "kind": "caption",
+        "name": "academy",
+        "gap": 1.00223,
+        "segment": 29,
+        "point": [
+          658.539,
+          629.92
+        ],
+        "count": 962
+      },
+      "building": {
+        "folder": "360-north-art",
+        "kind": "building",
+        "name": "academy",
+        "gap": 1.49925,
+        "segment": 20,
+        "point": [
+          719.459,
+          490.346
+        ],
+        "count": 27005
+      },
+      "wall": {
+        "folder": "360-starter-art",
+        "kind": "wall",
+        "name": "CityWallWest",
+        "gap": 3.73114,
+        "segment": 12,
+        "point": [
+          408.846,
+          787.905
+        ],
+        "count": 100072
+      },
+      "jamb": {
+        "folder": "360-starter-art",
+        "kind": "jamb",
+        "name": "CityWallWest",
+        "gap": 5.05258,
+        "segment": 11,
+        "point": [
+          431.564,
+          779.665
+        ],
+        "count": 44968
+      },
+      "roof": {
+        "folder": "360-starter-art",
+        "kind": "roof",
+        "name": "CityWallEast",
+        "gap": 8.1125,
+        "segment": 10,
+        "point": [
+          592.728,
+          791.45
+        ],
+        "count": 260
+      },
+      "foundation": {
+        "folder": "360-starter-art",
+        "kind": "foundation",
+        "name": "1,1",
+        "gap": 1.16582,
+        "segment": 23,
+        "point": [
+          351.744,
+          465.152
+        ],
+        "count": 1060
+      },
+      "tower": {
+        "folder": "360-partial-art",
+        "kind": "tower",
+        "name": "GateTowerWest",
+        "gap": 4.83567,
+        "segment": 12,
+        "point": [
+          409.782,
+          786.522
+        ],
+        "count": 7635
+      }
+    }
+  },
+  "negativeControls": {
+    "road": {
+      "exit": 1,
+      "failure": {
+        "folder": "360-partial-art",
+        "kind": "building",
+        "name": "barracks",
+        "gap": -31.93929,
+        "segment": 5,
+        "point": [
+          825.914,
+          566.464
+        ],
+        "count": 22989
+      }
+    },
+    "wrongHit": {
+      "exit": 1,
+      "actual": "bld_main_city",
+      "expected": "bld_d347bd68_barracks"
+    },
+    "restored": true
+  },
+  "replay": "node tmp/city-art04-a16-20261222-run28/audit-layout-2819.mjs",
+  "baselineFiles": {
+    "360-starter-art/city.png": "32c746cc3f99a8da8f8837bb65d652710fb2505b294b3f86572d2e12835d5030",
+    "360-starter-art/report.actual.json": "6fb1e5e694920199a0bb3a7838061b31968c7de99b89374aec4d4e7ebfe37edc",
+    "360-starter-art/geometry.json": "6045d0e2e18f89cfb0517c810ba3dc68b094a9ee6f1d89195151e3e1d8ebc01a",
+    "360-starter-art/clicks.json": "c57faecad4558b20203072611bc63e218b0fa3de20ce5fb15c01f0be15c36a9e",
+    "360-north-art/city.png": "04b909eacf5fddddae6d57345a07707555b3c377f35a32e363a0073012e7759e",
+    "360-north-art/report.actual.json": "b06c2f9e0f392b0c1d5df364f2b4f63e941ac4190599ba54c107d879892063ec",
+    "360-north-art/geometry.json": "0e67ad7ab1475d664bfa7f45da09d91e55a48d7d7a5d50fc3d976470a509c060",
+    "360-north-art/clicks.json": "5096e24cd4c03169dfe2ee194f7f12dd538e33b1ad55a3b9b7d0d652442f8e0f",
+    "360-mixed-wing/city.png": "9f89cd90d96ec4ad15f863f0353f65c907fe85c9e45571bba2e0ecd2a11f0a72",
+    "360-mixed-wing/report.actual.json": "ed379ab59e7c8f4bd9804b7daed806517bf4e64d66e35d8b3ca43510249291a5",
+    "360-mixed-wing/geometry.json": "abf2ccc350a64ddc356c510c35979df21b5ce4ce8387b0288f5ef06a85947d56",
+    "360-mixed-wing/clicks.json": "5aa3d4e9bf27bede6b24d654d1a882091b294f8bcf05bd8d978b5d574aa2cd2c",
+    "360-south-wing/city.png": "a8173c0483f1da5301e064cd26293d07bba602dd33b9cda2811abc46945f98ab",
+    "360-south-wing/report.actual.json": "51685ace403f767c6eb577f011ae702a66fe68ae33ba661a6666f76a80748e90",
+    "360-south-wing/geometry.json": "580cb91e2f251ba8bca7d0ed2ee2b0117a1bfeab6bd6323053be748c7e06d881",
+    "360-south-wing/clicks.json": "d3791e73d3e874a1d3d28038ed9ebe20ef5ce39e31cd4c1301264849be739051",
+    "540-starter-art/city.png": "cb7aa48409644825e4496ba9ac2bffb1539eed591af4e8b9ce101b3121e51945",
+    "540-starter-art/report.actual.json": "4d4a44ecae41db643fd8c6e0ecbb264e9bc778c2d5b08cf88d452f49fdc18044",
+    "540-starter-art/geometry.json": "8a1821b4ada5e23ae18c850e795037724e7a1108dd107a12abce560c33d678f4",
+    "540-starter-art/clicks.json": "faa2fc2e1d2a272515565fe61c00c48b487eebdabc92ca3d784675c6939ef4bc",
+    "540-north-art/city.png": "185fabf1db7db4464f7b38e3364b5279a8ffaa047737d38e0b244d756a68ead7",
+    "540-north-art/report.actual.json": "efbedbdaa1f0fde91ee6e79426e195644628f3b84fe9d8bf937c87dce5d25563",
+    "540-north-art/geometry.json": "91522c40d885a1e4faad481862c1e4584524faf86d085512fc07cca204d2ab11",
+    "540-north-art/clicks.json": "169a875e8197001d55a9996b8aef8cd5e268b54d17c5fe3206f06b177dde5cd7",
+    "540-mixed-wing/city.png": "e1ae7c1bb1b5d2aa5cfa3a273d5c36797f3c7d42068038078e0ef516ddc802f9",
+    "540-mixed-wing/report.actual.json": "0be4da5099d38bd4197964099b145d07d7c269c7b8eb6775d4085b42d8f69ddb",
+    "540-mixed-wing/geometry.json": "8823bb5b5be5536aecf9f597b03ce10dd9fcc04f5b482c1d5d0f62a35abe14f3",
+    "540-mixed-wing/clicks.json": "49bd8e09f829ace08614070bf2236a3cfb531da3c07d3fc98dc90192ed6da863",
+    "540-south-wing/city.png": "5c3cbeb55dcbd03d89d4b617dc5e46773aaa0992d4f457a8dc565ee5924453ad",
+    "540-south-wing/report.actual.json": "1d9dd0a50d9f5b124c3aa9494b03656c98a500596bc9b534f4c328229dec67e0",
+    "540-south-wing/geometry.json": "d9c9baa215253f906a0d60874e87e7cc1ab236fd6b2b2d00eb42949635a39813",
+    "540-south-wing/clicks.json": "910cbceeec4267ad1007cefed2e2f98c174b98a637d9455bf3d603e201db3b44",
+    "600-starter-art/city.png": "e69dd479c9a8090735146322f023c42a1cafff8738b1235f1df330fac7f66289",
+    "600-starter-art/report.actual.json": "b9e8447fdcdd5b8b99caeab2b030ab6f7128f48be7a3cea64fae64a68954accf",
+    "600-starter-art/geometry.json": "7b3506b10eb7fb254cfc9e8d5d3e74950c13b88f5aca83055ff9ee8b596a4dda",
+    "600-starter-art/clicks.json": "977928a1ddae55a18f3e69e8320756da451ebacbadd2a3e4638bccc3529ca273",
+    "600-north-art/city.png": "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+    "600-north-art/report.actual.json": "8355966844963aa7f484b5dcee517cdd9d0421e6ae950a933f9f9a92eda20f6e",
+    "600-north-art/geometry.json": "acd637be60ea0632e759b2ddf50237025ee09b4ff868d04011118b36997554ea",
+    "600-north-art/clicks.json": "b5834e8de5c915a1ec1879d7c760d60bed97b53700130430dbe78fe14496577a",
+    "600-mixed-wing/city.png": "f1804072c13b2f301b9813e3e82e3aa4d36d48d556ad5223b8b899804317ea4a",
+    "600-mixed-wing/report.actual.json": "90fd59058e773d738d1d214a6f394048d268474e1d5658fb35d42070e9c4edbf",
+    "600-mixed-wing/geometry.json": "bb89ca82ac58458a6b109d4296515b3b7bf4ae7494d8db369c2a4a7350d32e2f",
+    "600-mixed-wing/clicks.json": "1029d7cec2fa32a85513bc40dbd120960eaffb49b7629276939251e900a0651e",
+    "600-south-wing/city.png": "ce9ca01c97104851672138f9b5c9f2f6d994f970df787005f69079c988eb9a7e",
+    "600-south-wing/report.actual.json": "8ed8a061583812d00f466532aad292bca29e229c543227bb63678334adbc95eb",
+    "600-south-wing/geometry.json": "1388547a39070984e89647527140b649f5ac77b0251452d2958c3f7aa26f0677",
+    "600-south-wing/clicks.json": "51a59a9c82d04882725abad542e5472eef2320d41f511af10d6aee6a8f7a7d08"
+  },
+  "files": {
+    "360-partial-art/active-nodes.actual.json": "29ddfd6e582911d3d711f9d279437cb2728c5468c3a6132c493861c50d18b173",
+    "360-partial-art/before-dismiss.png": "f2780f2460cd6e548afdd9ee950515cfcb97533f134af517bc7507716ef8441c",
+    "360-partial-art/city.png": "2556cdfb70727fb1016c80fe314b30cb4dc0c069dec344748f20b41fc48a9df7",
+    "360-partial-art/clicks.json": "c18e804af53905a9398c4a792e718d8bdfe5620a42b2a969267c1b9335e5b29d",
+    "360-partial-art/geometry.json": "f7a461859561a569c87a78835098e56a6051e0f02c5f06291f3792a46926e839",
+    "360-partial-art/hit-barracks-face.png": "879f0146bcf82478f38f80aa137f25c844872050602ea4ec298fddf22edd85f2",
+    "360-partial-art/hit-main_city-body.png": "ca5b437477787073814e4d37fb034a366e69d5fd917843ef941d26d2e149af89",
+    "360-partial-art/hit-main_city-mirror-face.png": "ca5b437477787073814e4d37fb034a366e69d5fd917843ef941d26d2e149af89",
+    "360-partial-art/hit-wall-base.png": "b9e7afee6ac22d47493507a003d2907342dad30b1c1c5e3d8c454118f99f8515",
+    "360-partial-art/hit-wall-east-face.png": "b9e7afee6ac22d47493507a003d2907342dad30b1c1c5e3d8c454118f99f8515",
+    "360-partial-art/hit-wall-plate.png": "b9e7afee6ac22d47493507a003d2907342dad30b1c1c5e3d8c454118f99f8515",
+    "360-partial-art/hit-wall-west-face.png": "b9e7afee6ac22d47493507a003d2907342dad30b1c1c5e3d8c454118f99f8515",
+    "360-partial-art/points.json": "b9a0ac785a5413b7d5c45e6ad0f5c7a4148603a68752e5ea844696a39fe7e4ed",
+    "360-partial-art/report.actual.json": "c3e28641984d3efcb98a6ed35e08aec072fe3c1a705ef523d341ea2c18261530",
+    "540-partial-art/active-nodes.actual.json": "4ecba805688c1236e75b2ccf9e5b26f671739424969431ac7af95eb59da39dd6",
+    "540-partial-art/before-dismiss.png": "d5c981ee3789b5e66369b196335acab6491308523dc3c3db72f6bea79eaccac3",
+    "540-partial-art/city.png": "6a8d8f5d11402fb864c5bce5a63e93de108c46831ba0511335d9f5d1992620ac",
+    "540-partial-art/clicks.json": "1b679377d24597ca2fd6f3f047dd4c6675554740846287b55f895239cd3795f4",
+    "540-partial-art/geometry.json": "182431f7fcc4abf1afede6acac04ce08fe0c0eae2e523f83c15ee006bb706ffa",
+    "540-partial-art/hit-barracks-face.png": "9d978f86d2643f63cac9336055770dfd5bf7ef8294640dee4e770a8f11bab7b1",
+    "540-partial-art/hit-main_city-body.png": "1c0501699f6f57e9e4f268cac6026d76c1772c4fa29a0f81649a895521e2d393",
+    "540-partial-art/hit-main_city-mirror-face.png": "1c0501699f6f57e9e4f268cac6026d76c1772c4fa29a0f81649a895521e2d393",
+    "540-partial-art/hit-wall-base.png": "45f77cb02811a8bd6169d3402aa5c59bae3a8c17ef90da5b672e4a4e256f6121",
+    "540-partial-art/hit-wall-east-face.png": "45f77cb02811a8bd6169d3402aa5c59bae3a8c17ef90da5b672e4a4e256f6121",
+    "540-partial-art/hit-wall-plate.png": "45f77cb02811a8bd6169d3402aa5c59bae3a8c17ef90da5b672e4a4e256f6121",
+    "540-partial-art/hit-wall-west-face.png": "45f77cb02811a8bd6169d3402aa5c59bae3a8c17ef90da5b672e4a4e256f6121",
+    "540-partial-art/points.json": "7c0c387612f85429c94fcb331c6e39a471c93f50efee371fd4178f0e4ebefd0f",
+    "540-partial-art/report.actual.json": "e2c2071e25fb90a8aa3a2eace0c3433fce31e02f16fc7afa65da426ec86cbec2",
+    "600-partial-art/active-nodes.actual.json": "4eefe230fd942c7b29609c4ea1fb443f6095a4a59b1bff9ac4dd5a888bd452b6",
+    "600-partial-art/before-dismiss.png": "17ef1bd9f84c4f96d08795f2aef62dd4bcdd5239fc8fb74d821353dd809a66f0",
+    "600-partial-art/city.png": "d68572c662326a87569c3968411a8019dd1e5b8dde4b92ed3e7c6debe4335e01",
+    "600-partial-art/clicks.json": "62774a79e9f48b0a902f8214a9ffce560966a0dff4051cb78d91556a8434b867",
+    "600-partial-art/geometry.json": "bc2d5022211b991014ed79abdcce987afff3f97965a354aae7a63fa36563fde0",
+    "600-partial-art/hit-barracks-face.png": "81dd5aff145d007de616351a59e015332d83c71ba5ab4c4a6b26a8f20f33c09d",
+    "600-partial-art/hit-main_city-body.png": "60e65beb71132539a6f992da931060c69a18b4f074aa6733864e6d72379b9cf3",
+    "600-partial-art/hit-main_city-mirror-face.png": "60e65beb71132539a6f992da931060c69a18b4f074aa6733864e6d72379b9cf3",
+    "600-partial-art/hit-wall-base.png": "a25471cdcb736553b076890c395fb6786426ac1806a879a2919ae7349931ddb0",
+    "600-partial-art/hit-wall-east-face.png": "a25471cdcb736553b076890c395fb6786426ac1806a879a2919ae7349931ddb0",
+    "600-partial-art/hit-wall-plate.png": "a25471cdcb736553b076890c395fb6786426ac1806a879a2919ae7349931ddb0",
+    "600-partial-art/hit-wall-west-face.png": "a25471cdcb736553b076890c395fb6786426ac1806a879a2919ae7349931ddb0",
+    "600-partial-art/points.json": "b2f260286745bb05cb1014985ff8b94fd4fd8edef1315fdecc0ea6e6d12b550b",
+    "600-partial-art/report.actual.json": "2b57e0c2ecc2d1b052a564d4d334bd79c2b6b8973342511276a129826f8010ea",
+    "audit-layout-2819.mjs": "428f9a70709537dd4d967c5d80e0cfc717248751428d8bb0c4a1dd815eb0d84d",
+    "layout-review.json": "fa75cd5c21c7d13a3d5c93dcd2725d2344313da643cf4da4e703e6cd2fac9eb5"
+  }
+}

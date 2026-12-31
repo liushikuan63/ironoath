@@ -1,0 +1,861 @@
+{
+  "layout": "north",
+  "height": 540,
+  "fixtureHash": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2",
+  "source": [
+    [
+      910,
+      660
+    ],
+    [
+      897,
+      712
+    ]
+  ],
+  "sourceManifest": "6212768440d63816a16bd3fcfe4bd94a83f53602efd05471d0aab99553f3e6a0",
+  "buildManifest": "0b9d14c8bc0bac833722bcb385eb38cacde1860b813fe904abbbb9040c656a05",
+  "cleanup": true,
+  "audit": {
+    "api": {
+      "POST /ops/app/version": 1,
+      "POST /player/init": 1,
+      "GET /city/list": 2,
+      "GET /army/list": 1,
+      "GET /hero/list": 1,
+      "GET /bag/list": 1,
+      "GET /resource/detail": 1,
+      "GET /stage/list": 1,
+      "GET /stamina": 1,
+      "GET /social/summary": 1,
+      "GET /player/power": 1,
+      "GET /world/marches": 1,
+      "GET /quest/list": 1,
+      "GET /social/reddot": 1,
+      "GET /city/harvest-learning": 2,
+      "GET /social/helpRequests": 1,
+      "GET /gift/popup": 1,
+      "GET /battle/reports": 1,
+      "GET /world/reports": 1,
+      "GET /guide/script": 1
+    },
+    "httpRewrites": 1,
+    "wsRewrites": 1,
+    "sockets": 1,
+    "binds": 1,
+    "pings": 0,
+    "blocked": []
+  },
+  "errors": [],
+  "phases": [
+    {
+      "name": "initial",
+      "action": null,
+      "frame": 23,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": null,
+      "selected": null,
+      "mode": false,
+      "title": null,
+      "actions": [],
+      "offline": false,
+      "events": [],
+      "calls": [],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "941686bef2b43135d42cc35088c5e2e8f7eebbff793d9857c238524369a814ff",
+      "sha256": "6e67b06d2f7c7d2640d3c8a42aa513880b90aa3208c7863fd5055e960f99ec55",
+      "intercepts": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "idle-0",
+      "action": {
+        "point": [
+          564.3125,
+          344.875
+        ],
+        "index": 0,
+        "receiver": "CityStage"
+      },
+      "frame": 31,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": null,
+      "selected": null,
+      "mode": false,
+      "title": null,
+      "actions": [],
+      "offline": false,
+      "events": [
+        {
+          "type": "touch-start",
+          "target": "CityStage",
+          "at": [
+            564,
+            344
+          ],
+          "before": null,
+          "after": null
+        },
+        {
+          "type": "touch-end",
+          "target": "CityStage",
+          "at": [
+            564,
+            344
+          ],
+          "before": null,
+          "after": null
+        }
+      ],
+      "calls": [],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "941686bef2b43135d42cc35088c5e2e8f7eebbff793d9857c238524369a814ff",
+      "sha256": "6e67b06d2f7c7d2640d3c8a42aa513880b90aa3208c7863fd5055e960f99ec55",
+      "intercepts": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "idle-1",
+      "action": {
+        "point": [
+          556.59375,
+          375.74999999999994
+        ],
+        "index": 1,
+        "receiver": "CityStage"
+      },
+      "frame": 38,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": null,
+      "selected": null,
+      "mode": false,
+      "title": null,
+      "actions": [],
+      "offline": false,
+      "events": [
+        {
+          "type": "touch-start",
+          "target": "CityStage",
+          "at": [
+            556,
+            375
+          ],
+          "before": null,
+          "after": null
+        },
+        {
+          "type": "touch-end",
+          "target": "CityStage",
+          "at": [
+            556,
+            375
+          ],
+          "before": null,
+          "after": null
+        }
+      ],
+      "calls": [],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "941686bef2b43135d42cc35088c5e2e8f7eebbff793d9857c238524369a814ff",
+      "sha256": "6e67b06d2f7c7d2640d3c8a42aa513880b90aa3208c7863fd5055e960f99ec55",
+      "intercepts": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "selected-0",
+      "action": {
+        "id": "bld_d347bd68_hospital",
+        "receiver": "LabelAnchor-22",
+        "point": [
+          609.50395,
+          323.93065
+        ],
+        "box": [
+          582.5873,
+          315.2223,
+          53.8333,
+          17.4167
+        ],
+        "lift": 0,
+        "distance": 74.05899201624673
+      },
+      "frame": 44,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": [
+        0,
+        388,
+        960,
+        76
+      ],
+      "selected": "bld_d347bd68_hospital",
+      "mode": false,
+      "title": "医院 Lv1",
+      "actions": [
+        "upgrade"
+      ],
+      "offline": false,
+      "events": [
+        {
+          "type": "touch-start",
+          "target": "LabelAnchor-22",
+          "at": [
+            609,
+            323
+          ],
+          "before": null,
+          "after": "bld_d347bd68_hospital"
+        },
+        {
+          "type": "touch-end",
+          "target": "LabelAnchor-22",
+          "at": [
+            609,
+            323
+          ],
+          "before": "bld_d347bd68_hospital",
+          "after": "bld_d347bd68_hospital"
+        }
+      ],
+      "calls": [
+        [
+          "selectBuilding",
+          "bld_d347bd68_hospital"
+        ]
+      ],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "941686bef2b43135d42cc35088c5e2e8f7eebbff793d9857c238524369a814ff",
+      "sha256": "a28a7cf632b4b4462d817e7f480192f254f4663f3805204141400f6bd58f383f",
+      "intercepts": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "dismissed-0",
+      "action": {
+        "point": [
+          564.3125,
+          344.875
+        ],
+        "index": 0,
+        "receiver": "CityStage"
+      },
+      "frame": 51,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": null,
+      "selected": null,
+      "mode": false,
+      "title": null,
+      "actions": [],
+      "offline": false,
+      "events": [
+        {
+          "type": "touch-start",
+          "target": "CityStage",
+          "at": [
+            564,
+            344
+          ],
+          "before": "bld_d347bd68_hospital",
+          "after": "bld_d347bd68_hospital"
+        },
+        {
+          "type": "touch-end",
+          "target": "CityStage",
+          "at": [
+            564,
+            344
+          ],
+          "before": "bld_d347bd68_hospital",
+          "after": null
+        }
+      ],
+      "calls": [],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "941686bef2b43135d42cc35088c5e2e8f7eebbff793d9857c238524369a814ff",
+      "sha256": "6e67b06d2f7c7d2640d3c8a42aa513880b90aa3208c7863fd5055e960f99ec55",
+      "intercepts": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "selected-1",
+      "action": {
+        "id": "bld_d347bd68_hospital",
+        "receiver": "LabelAnchor-22",
+        "point": [
+          609.50395,
+          323.93065
+        ],
+        "box": [
+          582.5873,
+          315.2223,
+          53.8333,
+          17.4167
+        ],
+        "lift": 0,
+        "distance": 74.05899201624673
+      },
+      "frame": 57,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": [
+        0,
+        388,
+        960,
+        76
+      ],
+      "selected": "bld_d347bd68_hospital",
+      "mode": false,
+      "title": "医院 Lv1",
+      "actions": [
+        "upgrade"
+      ],
+      "offline": false,
+      "events": [
+        {
+          "type": "touch-start",
+          "target": "LabelAnchor-22",
+          "at": [
+            609,
+            323
+          ],
+          "before": null,
+          "after": "bld_d347bd68_hospital"
+        },
+        {
+          "type": "touch-end",
+          "target": "LabelAnchor-22",
+          "at": [
+            609,
+            323
+          ],
+          "before": "bld_d347bd68_hospital",
+          "after": "bld_d347bd68_hospital"
+        }
+      ],
+      "calls": [
+        [
+          "selectBuilding",
+          "bld_d347bd68_hospital"
+        ]
+      ],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "941686bef2b43135d42cc35088c5e2e8f7eebbff793d9857c238524369a814ff",
+      "sha256": "a28a7cf632b4b4462d817e7f480192f254f4663f3805204141400f6bd58f383f",
+      "intercepts": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "dismissed-1",
+      "action": {
+        "point": [
+          556.59375,
+          375.74999999999994
+        ],
+        "index": 1,
+        "receiver": "CityStage"
+      },
+      "frame": 64,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": null,
+      "selected": null,
+      "mode": false,
+      "title": null,
+      "actions": [],
+      "offline": false,
+      "events": [
+        {
+          "type": "touch-start",
+          "target": "CityStage",
+          "at": [
+            556,
+            375
+          ],
+          "before": "bld_d347bd68_hospital",
+          "after": "bld_d347bd68_hospital"
+        },
+        {
+          "type": "touch-end",
+          "target": "CityStage",
+          "at": [
+            556,
+            375
+          ],
+          "before": "bld_d347bd68_hospital",
+          "after": null
+        }
+      ],
+      "calls": [],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "941686bef2b43135d42cc35088c5e2e8f7eebbff793d9857c238524369a814ff",
+      "sha256": "6e67b06d2f7c7d2640d3c8a42aa513880b90aa3208c7863fd5055e960f99ec55",
+      "intercepts": [
+        [],
+        []
+      ]
+    }
+  ],
+  "status": "PASS",
+  "dismissal": null,
+  "assets": {
+    "count": 170,
+    "sha256": "ebcd82be2dffa391ef1361c432221a75c9084f5c6da2cb7b9cec9c82475b850b",
+    "reference": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf"
+  }
+}

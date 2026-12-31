@@ -1,0 +1,188 @@
+{
+  "issue": 2955,
+  "owner": "01a2bfcc-cd7f-7793-a90c-0975f91d6741",
+  "turn": "01a2bfcc-cdfe-7b72-8382-9e4fc9702575",
+  "parent": "afb451e850c30855f7dc569c88ca29ba781f8787",
+  "checked": "2026-12-29T11:33:47+08:00",
+  "scope": "client/temp/qa-01a2bfcc/2927/level01",
+  "summary": "8 红转 8 绿，另 7 项请求与回执对照通过。列表只接收最后一次读取，登录清缓存与提示，两端点绑定身份。断连、重复请求和已领核对四处，等级不足不补拉，成功只报回执实发数。",
+  "remaining": "仅合成客户端。未验背包自身乱序、服务端发奖、真实弱网与设备。",
+  "fixes": 2954,
+  "runtime": "Node 20.13.0, TypeScript 5.4.5, RoutingHttp only",
+  "sources": {
+    "client/tests/AppRoot.test.ts": "d68384be906813d338673ab3521c5a56bf38f567331ed95ef2f551bd256e215a",
+    "client/assets/scripts/game/session/AppRoot.ts": "a6ccd21418dbb2b4353a8cb912240ae0ad3e7a7c86553a63fba2a22404c7077f",
+    "client/assets/scripts/game/session/GameApi.ts": "0005d06c144669f861f2250612a14e781bd2a0b2f047901dbcaa0c01449704a1"
+  },
+  "artifacts": {
+    "green-selection.json": "1603fc19a02db9d88c8cdd1b0e1852e5b5847582dc5fc64022762c3c865ecc4f",
+    "green-tap.log": "cf875fc88221b517fb054a100b1f9127270cdab58537e6b997dfe6b284f03500",
+    "green.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "select.cjs": "583b500ca43f690c301cbc8726afc218efc5f1b982e4e1dafa440a06b2e35cfd",
+    "controls.cjs": "c4ff1eb3db37be893340a806911650a00d6be11a357393d9abfe55580d1532d9",
+    "controls.json": "58b08b1c19544e4685faa87eddbc1afa6106dddf2cd83e02425ccf0c605a346b",
+    "client/green/tests/Focused.js": "90f179bbdc030ddcf6510c843e195f197bf166cf1422d2d5570d24e9d18956a5",
+    "client/green/tests/Fixtures.js": "164d032130d3277c72e9189f86a4dc746c86dd1a5ed0869408dbf91aa7b51492",
+    "typecheck.json": "998d4c4be4e91e129b14a0a1d951b45f2aaa2bca8c89a3d0b63c98d51f2b0f5f"
+  },
+  "commands": [
+    "tsc --project client/tsconfig.test.json --outDir client/green --pretty false",
+    "node select.cjs green",
+    "node --test --import ./client/green/tests/_resourceNamesSetup.js ./client/green/tests/Focused.js",
+    "node controls.cjs",
+    "tsc --project client/tsconfig.headless.json --noEmit --pretty false",
+    "tsc --project client/tsconfig.testcheck.json --noEmit --pretty false"
+  ],
+  "regressions": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "exit": 0
+  },
+  "controls": {
+    "exit": 0,
+    "passed": 7,
+    "cases": [
+      {
+        "mode": 3014,
+        "signals": [
+          "recovered"
+        ],
+        "seen": [],
+        "sent": [
+          "/level-reward/claim"
+        ],
+        "errors": 1
+      },
+      {
+        "mode": 3015,
+        "signals": [
+          "recovered"
+        ],
+        "seen": [],
+        "sent": [
+          "/level-reward/claim"
+        ],
+        "errors": 1
+      },
+      {
+        "mode": 3016,
+        "signals": [
+          "recovered"
+        ],
+        "seen": [
+          [
+            0,
+            null
+          ]
+        ],
+        "sent": [
+          "/level-reward/claim",
+          "/bag/list",
+          "/resource/detail",
+          "/level-reward/list",
+          "/social/reddot"
+        ],
+        "errors": 1
+      },
+      {
+        "mode": 1002,
+        "signals": [
+          "recovered"
+        ],
+        "seen": [
+          [
+            0,
+            null
+          ]
+        ],
+        "sent": [
+          "/level-reward/claim",
+          "/bag/list",
+          "/resource/detail",
+          "/level-reward/list",
+          "/social/reddot"
+        ],
+        "errors": 1
+      },
+      {
+        "mode": "recover",
+        "signals": [
+          "retry",
+          "recovered"
+        ],
+        "seen": [
+          [
+            0,
+            "已领取 金币×23"
+          ]
+        ],
+        "sent": [
+          "/level-reward/claim",
+          "/level-reward/claim",
+          "/bag/list",
+          "/resource/detail",
+          "/level-reward/list",
+          "/social/reddot"
+        ],
+        "errors": 0
+      },
+      {
+        "mode": "disconnect",
+        "signals": [
+          "retry",
+          "retry",
+          "givenUp"
+        ],
+        "seen": [
+          [
+            0,
+            null
+          ]
+        ],
+        "sent": [
+          "/level-reward/claim",
+          "/level-reward/claim",
+          "/level-reward/claim",
+          "/bag/list",
+          "/resource/detail",
+          "/level-reward/list",
+          "/social/reddot"
+        ],
+        "errors": 1
+      },
+      {
+        "mode": "503",
+        "signals": [
+          "retry",
+          "retry",
+          "givenUp"
+        ],
+        "seen": [
+          [
+            0,
+            null
+          ]
+        ],
+        "sent": [
+          "/level-reward/claim",
+          "/level-reward/claim",
+          "/level-reward/claim",
+          "/bag/list",
+          "/resource/detail",
+          "/level-reward/list",
+          "/social/reddot"
+        ],
+        "errors": 1
+      }
+    ],
+    "uniqueKeys": 7
+  },
+  "typecheck": {
+    "testcheck": 0,
+    "headless": 0
+  }
+}

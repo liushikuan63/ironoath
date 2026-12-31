@@ -1,6 +1,15 @@
 package com.ironoath.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doCallRealMethod;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -9,14 +18,22 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -26,23 +43,30 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import com.fasterxml.jackson.databind.JsonNode;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.common.json.JsonUtils;
+import com.ironoath.config.ConfigRegistry;
 import com.ironoath.core.army.ArmyState;
 import com.ironoath.core.army.ArmyRepository;
 import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.player.PlayerResourceState;
 import com.ironoath.core.player.PlayerSave;
+import com.ironoath.core.reward.RewardService;
 import com.ironoath.web.battle.BattleReport;
 import com.ironoath.web.battle.BattleReportService;
+import com.ironoath.web.battle.BattleReportStore;
 import com.ironoath.web.dto.generated.AllianceCreateReq;
 import com.ironoath.web.dto.generated.AllianceIdReq;
 import com.ironoath.web.dto.generated.AllianceReviewReq;
 import com.ironoath.web.dto.generated.AllianceSelfReq;
 import com.ironoath.web.dto.generated.ChatChannel;
 import com.ironoath.web.dto.generated.ChatListReq;
+import com.ironoath.web.dto.generated.ChatSendReq;
 import com.ironoath.web.dto.generated.ChallengeStageReq;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.dto.generated.ReportShareReq;
 import com.ironoath.web.dto.generated.ShareChannel;
+import com.ironoath.web.dto.generated.SquadCreateReq;
+import com.ironoath.web.dto.generated.SquadIdReq;
+import com.ironoath.web.dto.generated.SquadSelfReq;
 import com.ironoath.web.dto.generated.StageUnit;
 import com.ironoath.web.service.PlayerInitService;
 import com.ironoath.web.store.memory.InMemoryArmyStore;
@@ -76,14 +100,333 @@ class BattleShareEndpointTest {
     @Autowired private PlayerRepository players;
     @Autowired private ArmyRepository armies;
     @Autowired private BattleReportService battleReports;
-    @Autowired private com.ironoath.web.battle.BattleReportStore reports;
-    @Autowired private SocialStore socialStore;
+    @SpyBean private BattleReportStore reports;
+    @SpyBean private SocialStore socialStore;
+    @SpyBean private RewardService rewards;
+    @Autowired private ConfigRegistry configs;
+
+    @Test
+    void reportPagesRespectWireBudgetAndResumeAtTheStrictSuccessor() throws Exception {
+        String owner = newPlayer(10);
+        BattleReport sample = reports.findById(challengeOnce(owner)).orElseThrow();
+        long budget = configs.longParam("PERF_PAYLOAD_MAX_BYTES");
+        long stamp = sample.createdAt() + 1;
+        String label = "关卡守军🏰".repeat(45);
+        for (int i = 0; i < 96; i++) {
+            reports.save(copyReport(sample, "report-" + i, label, stamp));
+        }
+        List<String> wanted = reports.reportsOf(owner).stream().map(BattleReport::reportId).toList();
+        JsonNode legacy = get200("/battle/reports", owner);
+        assertThat(legacy.has("hasMore")).isFalse();
+        assertThat(legacy.get("reports").size()).isEqualTo(wanted.size());
+        List<String> ids = new ArrayList<>();
+        String next = "/battle/reports?paged=true";
+        int pages = 0;
+        while (true) {
+            byte[] body = mockMvc.perform(get(next).header(PLAYER_HEADER, owner)
+                    .header("X-Trace-Id", "t".repeat(64))).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsByteArray();
+            assertThat(body.length).isLessThanOrEqualTo((int) budget);
+            JsonNode page = okData(JsonUtils.readTree(new String(body, StandardCharsets.UTF_8)));
+            JsonNode rows = page.required("reports");
+            assertThat(rows.size()).isPositive();
+            rows.forEach(row -> ids.add(row.required("reportId").asText()));
+            assertThat(++pages).isLessThanOrEqualTo(wanted.size());
+            if (!page.required("hasMore").asBoolean()) break;
+            if (pages == 1) reports.save(copyReport(sample, "inserted", label, stamp + 1));
+            JsonNode last = rows.get(rows.size() - 1);
+            next = "/battle/reports?paged=true&afterCreatedAt=" + last.required("createdAt").asLong()
+                    + "&afterReportId=" + last.required("reportId").asText();
+        }
+        assertThat(pages).isGreaterThan(1);
+        assertThat(ids).containsExactlyElementsOf(wanted);
+        assertThat(get200("/battle/reports?paged=true", newPlayer(10)).required("reports").size()).isZero();
+    }
+
+    @Test
+    void oversizedBriefFailsRatherThanSkippingOrReturningAnEmptyContinuation() throws Exception {
+        String owner = newPlayer(10);
+        BattleReport sample = reports.findById(challengeOnce(owner)).orElseThrow();
+        int budget = Math.toIntExact(configs.longParam("PERF_PAYLOAD_MAX_BYTES"));
+        long stamp = sample.createdAt() + 1;
+        reports.save(copyReport(sample, "wide", "甲".repeat(budget / 3 + 1), stamp));
+        reports.save(copyReport(sample, "head", "守军", stamp + 1));
+        JsonNode first = get200("/battle/reports?paged=true", owner);
+        assertThat(first.required("hasMore").asBoolean()).isTrue();
+        assertThat(first.required("reports").size()).isEqualTo(1);
+        assertThat(first.required("reports").get(0).required("reportId").asText()).isEqualTo("head");
+        JsonNode error = getRaw("/battle/reports?paged=true&afterCreatedAt=" + (stamp + 1) + "&afterReportId=head", owner);
+        assertThat(error.required("code").asInt()).isEqualTo(ErrorCode.SYSTEM_ERROR.code());
+        assertThat(error.required("data").isNull()).isTrue();
+    }
+
+    @Test
+    void invalidReportCursorsDoNotRestartTheList() throws Exception {
+        String owner = newPlayer(10);
+        for (String query : List.of("paged=true&afterCreatedAt=0", "paged=true&afterReportId=abc",
+                "paged=true&afterCreatedAt=", "paged=true&afterCreatedAt=9223372036854775808&afterReportId=a",
+                "paged=true&afterCreatedAt=-1&afterReportId=abc", "paged=true&afterCreatedAt=no&afterReportId=a",
+                "paged=true&afterCreatedAt=0&afterReportId=", "afterCreatedAt=0&afterReportId=abc")) {
+            assertThat(getRaw("/battle/reports?" + query, owner).required("code").asInt())
+                    .as(query).isEqualTo(ErrorCode.PARAM_INVALID.code());
+        }
+    }
+
+    private static BattleReport copyReport(BattleReport r, String id, String name, long stamp) {
+        return new BattleReport(id, r.ownerId(), r.attackerId(), r.defenderId(), name, r.attackerName(),
+                r.battleType(), r.attackerHeroIds(), r.defenderHeroIds(), r.result(), stamp, r.expiresAt());
+    }
 
     @BeforeEach
     void resetStores() {
         ((InMemoryPlayerStore) players).clear();
         ((InMemoryArmyStore) armies).clear();
         socialStore.clear();
+    }
+
+    @Test
+    @DisplayName("同一分享回执丢失后重放，频道只留首条，换请求号仍按聊天窗口计数")
+    void replayedShareKeepsOneMessageAndOneRateLimitSlot() throws Exception {
+        String leader = newPlayer(10);
+        post200("/alliance/create", leader, new AllianceCreateReq(newRequestId(), "铁誓同盟", "IRON"));
+        String reportId = challengeOnce(leader);
+        var request = new ReportShareReq(newRequestId(), reportId, ShareChannel.ALLIANCE);
+        JsonNode first = post200("/battle/share", leader, request);
+        JsonNode replay = postRaw("/battle/share", leader, request);
+        List<JsonNode> messages = messagesIn(leader, ChatChannel.ALLIANCE, null);
+        assertThat(messages).as("重放码 %s，聊天消息数", replay.get("code")).hasSize(1);
+        assertThat(messages.get(0).get("messageId")).isEqualTo(first.get("messageId"));
+        assertThat(replay.get("code").asInt()).isEqualTo(ErrorCode.REQUEST_DUPLICATED.code());
+
+        for (int i = 0; i < 2; i++) {
+            post200("/battle/share", leader, new ReportShareReq(newRequestId(), reportId, ShareChannel.ALLIANCE));
+        }
+        JsonNode limited = postRaw("/battle/share", leader,
+                new ReportShareReq(newRequestId(), reportId, ShareChannel.ALLIANCE));
+        assertThat(limited.get("code").asInt()).isEqualTo(ErrorCode.SOCIAL_CHAT_RATE_LIMITED.code());
+        assertThat(messagesIn(leader, ChatChannel.ALLIANCE, null)).hasSize(3);
+    }
+
+    @Test
+    @DisplayName("消息落地后记账中断：原键重试仍报重复，但补齐分享账且保留唯一原消息")
+    void duplicateShareRepairsLedgerWithoutReposting() throws Exception {
+        String owner = newPlayer(10);
+        String key = "SQUAD:" + createSquad(owner, "原小队");
+        var request = new ReportShareReq(newRequestId(), challengeOnce(owner), ShareChannel.SQUAD);
+        var posted = interruptShare(owner, request, key);
+
+        assertDuplicateShare(owner, request);
+        // 先查正式账，避免后续打开战报时的修复掩盖重试路径失效。
+        assertThat(reports.sharedChannels(request.reportId())).containsExactly(key);
+        assertThat(socialStore.chat(key, null, 2)).containsExactly(posted);
+    }
+
+    @Test
+    @DisplayName("同时属于联盟和小队：已有联盟权限也要在首次打开时补齐小队账")
+    void dualMembershipRepairsTheOtherChannelOnFirstOpen() throws Exception {
+        String owner = newPlayer(10);
+        String member = newPlayer(10);
+        String allianceId = post200("/alliance/create", owner,
+                new AllianceCreateReq(newRequestId(), "铁誓同盟", "IRON")).required("alliance").required("id").asText();
+        post200("/alliance/apply", member, new AllianceIdReq(newRequestId(), allianceId));
+        post200("/alliance/review", owner, new AllianceReviewReq(newRequestId(), member, true));
+        String allianceKey = "ALLIANCE:" + allianceId;
+        String squadKey = squadKeyWithMember(owner, member);
+        String reportId = challengeOnce(owner);
+        post200("/battle/share", owner, new ReportShareReq(newRequestId(), reportId, ShareChannel.ALLIANCE));
+        var request = new ReportShareReq(newRequestId(), reportId, ShareChannel.SQUAD);
+        var posted = interruptShare(owner, request, squadKey);
+        assertThat(reports.sharedChannels(reportId)).containsExactly(allianceKey);
+        assertThat(socialStore.pendingShares(squadKey, reportId, posted.sentAt())).hasSize(1);
+
+        assertThat(get200("/battle/report?reportId=" + reportId, member).required("reportId").asText()).isEqualTo(reportId);
+        assertThat(reports.sharedChannels(reportId)).containsExactlyInAnyOrder(allianceKey, squadKey);
+        assertThat(socialStore.pendingShares(squadKey, reportId, posted.sentAt())).isEmpty();
+        assertThat(socialStore.chat(squadKey, null, 2)).containsExactly(posted);
+    }
+
+    @Test
+    @DisplayName("正式账已落地：连续三次确认失败仍可分享、重放和读取，再打开时清除原凭据")
+    void confirmationFailuresPreserveResultsUntilNextMemberOpen() throws Exception {
+        String owner = newPlayer(10);
+        String member = newPlayer(10);
+        String key = squadKeyWithMember(owner, member);
+        String reportId = challengeOnce(owner);
+        var request = new ReportShareReq(newRequestId(), reportId, ShareChannel.SQUAD);
+        var failure = new IllegalStateException("fixture: confirmShare unavailable");
+        doThrow(failure, failure, failure).doCallRealMethod().when(socialStore)
+                .confirmShare(eq(key), argThat(share -> request.requestId().equals(share.requestId())));
+
+        JsonNode receipt = post200("/battle/share", owner, request);
+        var report = reports.findById(reportId).orElseThrow();
+        var pending = new SocialStore.PendingShare(reportId, owner, request.requestId(),
+                receipt.required("messageId").asText(), report.expiresAt());
+        assertThat(reports.sharedChannels(reportId)).containsExactly(key);
+        verify(socialStore).confirmShare(key, pending);
+        assertThat(socialStore.pendingShares(key, reportId, report.createdAt())).containsExactly(pending);
+
+        assertDuplicateShare(owner, request);
+        verify(socialStore, times(2)).confirmShare(key, pending);
+        assertThat(socialStore.pendingShares(key, reportId, report.createdAt())).containsExactly(pending);
+
+        String url = "/battle/report?reportId=" + reportId;
+        assertThat(get200(url, member).required("reportId").asText()).isEqualTo(reportId);
+        verify(socialStore, times(3)).confirmShare(key, pending);
+        assertThat(socialStore.pendingShares(key, reportId, report.createdAt())).containsExactly(pending);
+        assertThat(get200(url, member).required("reportId").asText()).isEqualTo(reportId);
+        assertThat(socialStore.pendingShares(key, reportId, report.createdAt())).isEmpty();
+        assertThat(reports.sharedChannels(reportId)).containsExactly(key);
+        assertThat(socialStore.chat(key, null, 2)).extracting(SocialStore.ChatMessage::messageId)
+                .containsExactly(pending.messageId());
+    }
+
+    @Test
+    @DisplayName("分享二次验资格时离队：拒绝后原键可重试，三次成功后才限流")
+    void membershipChangeBeforeAppendConsumesNoRateLimitSlot() throws Exception {
+        String owner = newPlayer(10);
+        String key = "SQUAD:" + createSquad(owner, "原小队");
+        String reportId = challengeOnce(owner);
+        var request = new ReportShareReq(newRequestId(), reportId, ShareChannel.SQUAD);
+        // 仅让第二次资格查询观察到离队，重试时恢复使用真实成员表。
+        doCallRealMethod().doReturn(Optional.empty()).doCallRealMethod().when(socialStore).squadOf(owner);
+        JsonNode rejected = postRaw("/battle/share", owner, request);
+        assertThat(rejected.required("code").asInt()).isEqualTo(ErrorCode.SOCIAL_CHAT_CHANNEL_INVALID.code());
+        assertThat(socialStore.chat(key, null, 1)).isEmpty();
+        assertThat(reports.sharedChannels(reportId)).isEmpty();
+        assertThat(socialStore.pendingShares(key, reportId, reports.findById(reportId).orElseThrow().createdAt())).isEmpty();
+
+        post200("/battle/share", owner, request);
+        for (int i = 0; i < 2; i++) {
+            post200("/battle/share", owner, new ReportShareReq(newRequestId(), reportId, ShareChannel.SQUAD));
+        }
+        JsonNode fourth = postRaw("/battle/share", owner, new ReportShareReq(newRequestId(), reportId, ShareChannel.SQUAD));
+        assertThat(fourth.required("code").asInt()).isEqualTo(ErrorCode.SOCIAL_CHAT_RATE_LIMITED.code());
+        assertThat(socialStore.chat(key, null, 4)).hasSize(3);
+    }
+
+    @Test
+    @DisplayName("记账静默失效：正式账读回为空时保留原凭据，原键重试补齐且不重发")
+    void missingLedgerOnReadbackKeepsPendingShareForRetry() throws Exception {
+        String owner = newPlayer(10);
+        String key = "SQUAD:" + createSquad(owner, "原小队");
+        String reportId = challengeOnce(owner);
+        var request = new ReportShareReq(newRequestId(), reportId, ShareChannel.SQUAD);
+        doNothing().doCallRealMethod().when(reports).markShared(reportId, key);
+        MvcResult result = mockMvc.perform(post("/battle/share").header(PLAYER_HEADER, owner)
+                .contentType(MediaType.APPLICATION_JSON).content(JsonUtils.toJson(request)))
+                .andExpect(status().isInternalServerError()).andReturn();
+        JsonNode error = JsonUtils.readTree(result.getResponse().getContentAsString(StandardCharsets.UTF_8));
+        assertThat(error.required("code").asInt()).isEqualTo(ErrorCode.SYSTEM_ERROR.code());
+        verify(reports).markShared(reportId, key);
+        assertThat(reports.sharedChannels(reportId)).isEmpty();
+        var messages = socialStore.chat(key, null, 2);
+        assertThat(messages).hasSize(1);
+        var posted = messages.get(0);
+        var pending = new SocialStore.PendingShare(reportId, owner, request.requestId(), posted.messageId(),
+                reports.findById(reportId).orElseThrow().expiresAt());
+        assertThat(socialStore.pendingShares(key, reportId, posted.sentAt())).containsExactly(pending);
+
+        assertDuplicateShare(owner, request);
+        assertThat(reports.sharedChannels(reportId)).containsExactly(key);
+        assertThat(socialStore.pendingShares(key, reportId, posted.sentAt())).isEmpty();
+        assertThat(socialStore.chat(key, null, 2)).containsExactly(posted);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    @DisplayName("分享被裁剪后，盟员首次打开可补账，已有小队分享仍保留，退盟即失效")
+    void memberOpenRepairsClippedShare(boolean sharedToSquad) throws Exception {
+        String owner = newPlayer(10);
+        String member = newPlayer(10);
+        String reportId = challengeOnce(owner);
+        List<String> channels = new ArrayList<>();
+        if (sharedToSquad) {
+            channels.add("SQUAD:" + createSquad(owner, "原小队"));
+            post200("/battle/share", owner, new ReportShareReq(newRequestId(), reportId, ShareChannel.SQUAD));
+        }
+        String allianceId = post200("/alliance/create", owner,
+                new AllianceCreateReq(newRequestId(), "铁誓同盟", "IRON")).required("alliance").required("id").asText();
+        post200("/alliance/apply", member, new AllianceIdReq(newRequestId(), allianceId));
+        post200("/alliance/review", owner, new AllianceReviewReq(newRequestId(), member, true));
+        String key = "ALLIANCE:" + allianceId;
+        var request = new ReportShareReq(newRequestId(), reportId, ShareChannel.ALLIANCE);
+        clipShare(key, interruptShare(owner, request, key));
+
+        String url = "/battle/report?reportId=" + reportId;
+        assertThat(getRaw(url, newPlayer(10)).required("code").asInt()).isEqualTo(ErrorCode.BATTLE_REPORT_NOT_FOUND.code());
+        assertThat(reports.sharedChannels(reportId)).containsExactlyElementsOf(channels);
+        JsonNode replay = get200(url, member);
+        assertThat(replay.required("reportId").asText()).isEqualTo(reportId);
+        assertThat(replay.required("result").required("rounds")).isNotEmpty();
+        channels.add(key);
+        assertThat(reports.sharedChannels(reportId)).containsExactlyInAnyOrderElementsOf(channels);
+        post200("/alliance/leave", member, new AllianceSelfReq(newRequestId()));
+        assertThat(getRaw(url, member).required("code").asInt()).isEqualTo(ErrorCode.BATTLE_REPORT_NOT_FOUND.code());
+    }
+
+    @Test
+    @DisplayName("分享人换队后，原键重试及本人照抄分享正文均不能授权新队")
+    void retryAndCopiedChatCannotMoveShareToAnotherSquad() throws Exception {
+        String owner = newPlayer(10);
+        String oldLeader = newPlayer(10);
+        String newLeader = newPlayer(10);
+        String oldId = createSquad(oldLeader, "原小队");
+        String newId = createSquad(newLeader, "新小队");
+        post200("/squad/join", owner, new SquadIdReq(newRequestId(), oldId));
+        var request = new ReportShareReq(newRequestId(), challengeOnce(owner), ShareChannel.SQUAD);
+        String oldKey = "SQUAD:" + oldId;
+        var posted = interruptShare(owner, request, oldKey);
+        clipShare(oldKey, posted);
+        post200("/squad/leave", owner, new SquadSelfReq(newRequestId()));
+        post200("/squad/join", owner, new SquadIdReq(newRequestId(), newId));
+
+        assertDuplicateShare(owner, request);
+        assertThat(messagesIn(newLeader, ChatChannel.SQUAD, null)).isEmpty();
+        post200("/chat/send", owner, new ChatSendReq(newRequestId(), ChatChannel.SQUAD, posted.content(), null));
+        assertThat(messagesIn(newLeader, ChatChannel.SQUAD, null))
+                .extracting(message -> message.required("content").asText()).containsExactly(posted.content());
+        String url = "/battle/report?reportId=" + request.reportId();
+        assertThat(getRaw(url, newLeader).required("code").asInt()).isEqualTo(ErrorCode.BATTLE_REPORT_NOT_FOUND.code());
+        assertThat(get200(url, oldLeader).required("reportId").asText()).isEqualTo(request.reportId());
+        assertThat(reports.sharedChannels(request.reportId())).containsExactly(oldKey);
+    }
+
+    @Test
+    @DisplayName("并发分享同一请求只发送一次，另一方收到重复提交")
+    void concurrentShareAppendsOnlyOnce() throws Exception {
+        String leader = newPlayer(10);
+        post200("/alliance/create", leader, new AllianceCreateReq(newRequestId(), "铁誓同盟", "IRON"));
+        var request = new ReportShareReq(newRequestId(), challengeOnce(leader), ShareChannel.ALLIANCE);
+        var barrier = new CyclicBarrier(2);
+        Callable<Integer> share = () -> {
+            barrier.await(10, TimeUnit.SECONDS);
+            return postRaw("/battle/share", leader, request).get("code").asInt();
+        };
+        var pool = Executors.newFixedThreadPool(2);
+        try {
+            var first = pool.submit(share);
+            var second = pool.submit(share);
+            List<Integer> codes = List.of(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS));
+            assertThat(messagesIn(leader, ChatChannel.ALLIANCE, null)).as("并发码 %s，聊天消息数", codes).hasSize(1);
+            assertThat(codes).containsExactlyInAnyOrder(0, ErrorCode.REQUEST_DUPLICATED.code());
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    @DisplayName("尚未入盟的分享失败后，建盟可以用同一请求号重试，空请求号拒绝")
+    void shareCanRetryAfterChannelRejection() throws Exception {
+        String leader = newPlayer(10);
+        String reportId = challengeOnce(leader);
+        var request = new ReportShareReq(newRequestId(), reportId, ShareChannel.ALLIANCE);
+        JsonNode rejected = postRaw("/battle/share", leader, request);
+        assertThat(rejected.get("code").asInt()).isEqualTo(ErrorCode.SOCIAL_CHAT_CHANNEL_INVALID.code());
+        post200("/alliance/create", leader, new AllianceCreateReq(newRequestId(), "铁誓同盟", "IRON"));
+        post200("/battle/share", leader, request);
+        JsonNode missing = postRaw("/battle/share", leader, new ReportShareReq(" ", reportId, ShareChannel.ALLIANCE));
+        assertThat(missing.get("code").asInt()).isEqualTo(ErrorCode.REQUEST_ID_MISSING.code());
+        assertThat(messagesIn(leader, ChatChannel.ALLIANCE, null)).hasSize(1);
     }
 
     @Test
@@ -114,7 +457,7 @@ class BattleShareEndpointTest {
         JsonNode share = postRaw("/battle/share", loner,
                 new ReportShareReq(newRequestId(), reportId, ShareChannel.ALLIANCE));
         JsonNode chat = postRaw("/chat/send", loner,
-                new com.ironoath.web.dto.generated.ChatSendReq(newRequestId(), ChatChannel.ALLIANCE, "喂", null));
+                new ChatSendReq(newRequestId(), ChatChannel.ALLIANCE, "喂", null));
 
         assertThat(share.get("code").asInt()).isEqualTo(ErrorCode.SOCIAL_CHAT_CHANNEL_INVALID.code());
         assertThat(share.get("code").asInt())
@@ -133,8 +476,13 @@ class BattleShareEndpointTest {
         post200("/alliance/review", leader, new AllianceReviewReq(newRequestId(), member, true));
 
         String reportId = challengeOnce(leader);
+        // 排除关卡结算本身发放的奖励，单独验证分享操作（B15）。
+        clearInvocations(rewards);
         JsonNode resp = post200("/battle/share", leader,
                 new ReportShareReq(newRequestId(), reportId, ShareChannel.ALLIANCE));
+        verifyNoInteractions(rewards);
+        assertThat(resp.fieldNames()).toIterable()
+                .containsExactlyInAnyOrder("reportId", "channel", "messageId", "serverNow");
         assertThat(resp.get("reportId").asText()).isEqualTo(reportId);
         assertThat(resp.get("channel").asText()).isEqualTo("ALLIANCE");
         assertThat(resp.get("messageId").asText()).isNotEmpty();
@@ -244,6 +592,51 @@ class BattleShareEndpointTest {
     }
 
     // ---------- 夹具 ----------
+
+    private String squadKeyWithMember(String owner, String member) throws Exception {
+        String id = createSquad(owner, "原小队");
+        post200("/squad/join", member, new SquadIdReq(newRequestId(), id));
+        return "SQUAD:" + id;
+    }
+
+    private String createSquad(String leader, String name) throws Exception {
+        return post200("/squad/create", leader, new SquadCreateReq(newRequestId(), name))
+                .required("squad").required("id").asText();
+    }
+
+    /** 只打断第一次记账，保留真实请求键、频道写入和后续补账行为。 */
+    private SocialStore.ChatMessage interruptShare(String owner, ReportShareReq request, String key) throws Exception {
+        var failure = new IllegalStateException("fixture: interrupted before markShared");
+        doThrow(failure).doCallRealMethod().when(reports).markShared(request.reportId(), key);
+        MvcResult result = mockMvc.perform(post("/battle/share").header(PLAYER_HEADER, owner)
+                .contentType(MediaType.APPLICATION_JSON).content(JsonUtils.toJson(request)))
+                .andExpect(status().isInternalServerError()).andReturn();
+        assertThat(result.getResolvedException()).isSameAs(failure);
+        JsonNode error = JsonUtils.readTree(result.getResponse().getContentAsString(StandardCharsets.UTF_8));
+        assertThat(error.required("code").asInt()).isEqualTo(ErrorCode.SYSTEM_ERROR.code());
+        assertThat(reports.sharedChannels(request.reportId())).doesNotContain(key);
+        List<SocialStore.ChatMessage> messages = socialStore.chat(key, null, 2);
+        assertThat(messages).hasSize(1);
+        var posted = messages.get(0);
+        assertThat(posted.senderId()).isEqualTo(owner);
+        assertThat(posted.content()).isEqualTo(BattleReportService.shareText(reports.findById(request.reportId()).orElseThrow()));
+        return posted;
+    }
+
+    private void assertDuplicateShare(String owner, ReportShareReq request) throws Exception {
+        JsonNode replay = postRaw("/battle/share", owner, request);
+        assertThat(replay.required("code").asInt()).isEqualTo(ErrorCode.REQUEST_DUPLICATED.code());
+    }
+
+    private void clipShare(String key, SocialStore.ChatMessage posted) {
+        int cap = Math.toIntExact(configs.longParam("CHAT_LOCAL_HISTORY_MAX"));
+        for (int i = 0; i < cap; i++) {
+            socialStore.appendChat(key, new SocialStore.ChatMessage("clip-" + i, posted.channel(),
+                    posted.senderId(), posted.senderName(), "消息" + i, posted.sentAt() + i + 1), cap);
+        }
+        assertThat(socialStore.chat(key, null, cap + 1)).hasSize(cap)
+                .extracting(SocialStore.ChatMessage::messageId).doesNotContain(posted.messageId());
+    }
 
     /** 一个达到联盟门槛（10 级）的玩家，余额备足建盟要花的金币。 */
     private String newPlayer(int cityLevel) {

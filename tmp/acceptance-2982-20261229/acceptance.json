@@ -1,0 +1,50 @@
+{
+  "base": "82632e4fafe2432876ac22ebeaac1c7a1bd50b1d",
+  "title": "同队退出或取消连点重复发请求首红",
+  "tags": [
+    "red02"
+  ],
+  "inputs": [
+    "client/assets/scripts/game/session/AppRoot.ts",
+    "client/tests/AppRoot.test.ts"
+  ],
+  "stage": [],
+  "fixed": false,
+  "results": "单独新增两项，2 失败、0 跳过。扣住第一笔回执后再次点击，同队退出与取消各观察到 2 个 POST，均期望 1 个。",
+  "limits": "仅合成。待隔离同队在途操作，保留不同队并行、拒绝后显式重试及重登新操作。",
+  "method": "独立 tsc 和 AST 提取本轮两项集结边界。新请求号，仅统计到达内存传输的请求。",
+  "message": "#2982 同队重复退出与取消均到达传输两次，名单回执保护未拦住未决连点",
+  "n": 2982,
+  "at": "2026-12-29T21:43:20.860022+08:00",
+  "evidence": [
+    {
+      "tag": "red02",
+      "uuid": "26f5b8dd-b1f7-4892-93a2-d16d6e043ce5",
+      "names": [
+        "集结边界：同一队退出未决时第二次点击不再发新请求",
+        "集结边界：同一队取消未决时第二次点击不再发新请求"
+      ],
+      "excluded": 509,
+      "node": "v20.13.0",
+      "ts": "5.4.5",
+      "compile": 0,
+      "exit": 1,
+      "summary": [
+        "# tests 2",
+        "# pass 0",
+        "# fail 2",
+        "# cancelled 0",
+        "# skipped 0"
+      ],
+      "failed": [
+        "not ok 1 - 集结边界：同一队退出未决时第二次点击不再发新请求",
+        "not ok 2 - 集结边界：同一队取消未决时第二次点击不再发新请求"
+      ],
+      "tapSha256": "1c1cc920f0a27c89c4b0ce44e64a1bc81de4e09e7b83dcc6f5ce32905ed344eb"
+    }
+  ],
+  "sha256": {
+    "client/assets/scripts/game/session/AppRoot.ts": "5c1504472411ee18b7b92d9b522d77d5147907b92d2b6967e9bba88ab9106214",
+    "client/tests/AppRoot.test.ts": "27a274a061d550e93d19c65b96645169d9aaa952a6689631c884c4a1d1a0b651"
+  }
+}

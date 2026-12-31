@@ -1,0 +1,30 @@
+{
+  "exit": 1,
+  "overlay": {
+    "expected": false,
+    "before": null,
+    "click": null,
+    "after": null
+  },
+  "layout": "north",
+  "requests": 0,
+  "fallbacks": 0,
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": null,
+  "cleanup": {
+    "pageClosed": false,
+    "contextClosed": false,
+    "browserClosed": false,
+    "previewClosed": false
+  },
+  "error": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '2bffb6ba682b64735d616d49b598dbd1a7f70298'\n- '613e57e1c6c2d22b210ef762bef531d63e237f7b'\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '2bffb6ba682b64735d616d49b598dbd1a7f70298'\n- '613e57e1c6c2d22b210ef762bef531d63e237f7b'\n\n    at file:///D:/tmp/ironoath-release-20261205/tmp/city-art04-tall-20261216-run01/verify-tall.mjs:136:10\n    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)\n    at async node:internal/modules/esm/loader:643:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+  },
+  "report": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art04-tall-20261216-run01\\runtime\\report.actual.json"
+}

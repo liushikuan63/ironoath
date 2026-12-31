@@ -1,0 +1,1765 @@
+{
+  "task": "#2838",
+  "scope": "Chromium, Cocos 3.8.7 Web Mobile. 15 buildings on a local temporary dev account via 127.0.0.1:8499. North and partial use archived local HTTP/WS fixtures.",
+  "firstRed": "first-red.json",
+  "change": "Grid-4 (4,0) display anchor y 332 -> 326. Server coordinates, placements, road limits, paint order code and threshold unchanged.",
+  "inputs": {
+    "client/assets/scripts/game/city/CitySceneAnchors.ts": "64b412c557cbc4f374e2b48c28cfe266bbcb3d71802776632fb028136040a504",
+    "client/tests/CityPanelViewBuildEntry.test.ts": "1430d0ed1c70e463198fe9b288da7b4fe2af93604e3bb073633e2841523f120e",
+    "tools/verify-city-full-city.mjs": "7d44dfe8a12a8b5b3f6de0d40cf9e621445813e158b68a79b754b7e9e8ebb80c",
+    "tools/lib/city-occlusion.py": "fc2282179a464179e2875a65c2e3226bfeb2cb5d54c187a59c6293a3456aed55",
+    "client/build/web-mobile/assets/main/index.js": "fc55081d5fc33d842215ec9475dc3bc66d8393d56c6b707a4a4bdb550f9e7d27",
+    "server/game-web/target/game-web.jar": "bea8ea293158f04d25a5a53bcb90a178d5498f2e6f80b097f6a2db4deb6cf359",
+    "tmp/city-layout-2838-20261224/check-corners-2838.mjs": "67953f7466d69e30ce84757242049c718819c73f602146d8df23d77ae505578b"
+  },
+  "client": {
+    "oldFailed": "669/2725",
+    "passed": 1937,
+    "skipped": 0,
+    "failed": 0
+  },
+  "localBatch": "p04-r02 full-city 0, states 0, zoom 1 (see #2839)",
+  "logSha256": {
+    "p04-test-326-client.log": "abd3422b93d96f8e31ef120963f47f01efa9626d12807d5800053782d6a39361",
+    "p04-test-332.log": "0b3a35b62647f11b753905c842d0c530121737fbe6e2228f2dd0531755e27728",
+    "p04-r02/web-wrapper.log": "8136ad2d076b1e2aca8b3c9f7d42864409f00b92d367b7d6be929903352b671a",
+    "p04-r02/mvn-package.log": "4e399a3b098ac834d13aa7cd2086e9eea3b1207a024a6031fd0154f4ec3427a8",
+    "p04-r02/probe-verify-city-full-city.mjs.log": "7146d56a9ca58d7d5adb0b6bc5d199a910b0160a7903ec829355a251521fbb37",
+    "p04-r02/exitcodes.txt": "8cbb0e4b589907583d40236d07358c92bd0649d8537739a1e0f074ea402d87f0"
+  },
+  "fullCity": {
+    "folder": "D:/tmp/iron-oath-run-20261224/p04-r02/full",
+    "exit": 0,
+    "alpha": 128,
+    "limit": 0.2,
+    "negative": "academy only",
+    "restoredPixelsIdentical": true,
+    "measurements": {
+      "initial": {
+        "file": "city-occlusion-initial.json",
+        "sha256": "c246f7c85c8329a972c70579e102854a416ef9b07aa321d3ba3f91ba4adce6d7",
+        "ok": true,
+        "errors": [],
+        "buildings": [
+          {
+            "tile": "Grid-1",
+            "configId": "quarry",
+            "depth": 173,
+            "opaquePixels": 5011,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-21",
+            "configId": "main_city",
+            "depth": 193,
+            "opaquePixels": 29062,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-12",
+            "configId": "drill_ground",
+            "depth": 232,
+            "opaquePixels": 3122,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-10",
+            "configId": "archery_range",
+            "depth": 235,
+            "opaquePixels": 2731,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-6",
+            "configId": "barracks",
+            "depth": 236,
+            "opaquePixels": 4021,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-2",
+            "configId": "farm",
+            "depth": 250.5,
+            "opaquePixels": 1786,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-7",
+            "configId": "stable",
+            "depth": 268,
+            "opaquePixels": 4371,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-16",
+            "configId": "academy",
+            "depth": 284,
+            "opaquePixels": 5133,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-0",
+            "configId": "lumber_camp",
+            "depth": 319,
+            "opaquePixels": 3556,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-4",
+            "configId": "iron_mine",
+            "depth": 326,
+            "opaquePixels": 2016,
+            "occludedPixels": 312,
+            "occludedRatio": 0.15476190476190477,
+            "occluders": [
+              {
+                "tile": "Grid-11",
+                "configId": "siege_workshop",
+                "name": "攻城工坊",
+                "frameName": "building-siege-workshop-v1",
+                "order": [
+                  25,
+                  0
+                ],
+                "overlapPixels": 312,
+                "overlapRatio": 0.15476190476190477,
+                "unionAddedPixels": 312
+              }
+            ],
+            "ok": true
+          },
+          {
+            "tile": "Grid-17",
+            "configId": "embassy",
+            "depth": 351.5,
+            "opaquePixels": 4315,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-11",
+            "configId": "siege_workshop",
+            "depth": 360,
+            "opaquePixels": 4980,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-13",
+            "configId": "hospital",
+            "depth": 380,
+            "opaquePixels": 3219,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-5",
+            "configId": "warehouse",
+            "depth": 490,
+            "opaquePixels": 4886,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-18",
+            "configId": "wall",
+            "depth": 495.5,
+            "opaquePixels": 2274,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          }
+        ]
+      },
+      "overview": {
+        "file": "city-occlusion-overview.json",
+        "sha256": "89e2ce692d2d4512ef3f3e680c25c2befd5e546722128766adc823bd89183638",
+        "ok": true,
+        "errors": [],
+        "buildings": [
+          {
+            "tile": "Grid-1",
+            "configId": "quarry",
+            "depth": 173,
+            "opaquePixels": 2007,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-21",
+            "configId": "main_city",
+            "depth": 193,
+            "opaquePixels": 11585,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-12",
+            "configId": "drill_ground",
+            "depth": 232,
+            "opaquePixels": 1243,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-10",
+            "configId": "archery_range",
+            "depth": 235,
+            "opaquePixels": 1093,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-6",
+            "configId": "barracks",
+            "depth": 236,
+            "opaquePixels": 1602,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-2",
+            "configId": "farm",
+            "depth": 250.5,
+            "opaquePixels": 711,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-7",
+            "configId": "stable",
+            "depth": 268,
+            "opaquePixels": 1733,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-16",
+            "configId": "academy",
+            "depth": 284,
+            "opaquePixels": 2051,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-0",
+            "configId": "lumber_camp",
+            "depth": 319,
+            "opaquePixels": 1428,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-4",
+            "configId": "iron_mine",
+            "depth": 326,
+            "opaquePixels": 806,
+            "occludedPixels": 126,
+            "occludedRatio": 0.15632754342431762,
+            "occluders": [
+              {
+                "tile": "Grid-11",
+                "configId": "siege_workshop",
+                "name": "攻城工坊",
+                "frameName": "building-siege-workshop-v1",
+                "order": [
+                  25,
+                  0
+                ],
+                "overlapPixels": 126,
+                "overlapRatio": 0.15632754342431762,
+                "unionAddedPixels": 126
+              }
+            ],
+            "ok": true
+          },
+          {
+            "tile": "Grid-17",
+            "configId": "embassy",
+            "depth": 351.5,
+            "opaquePixels": 1732,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-11",
+            "configId": "siege_workshop",
+            "depth": 360,
+            "opaquePixels": 1981,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-13",
+            "configId": "hospital",
+            "depth": 380,
+            "opaquePixels": 1288,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-5",
+            "configId": "warehouse",
+            "depth": 490,
+            "opaquePixels": 1944,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-18",
+            "configId": "wall",
+            "depth": 495.5,
+            "opaquePixels": 914,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          }
+        ]
+      },
+      "negative-academy": {
+        "file": "city-occlusion-negative-academy.json",
+        "sha256": "cc1a9e9f622713c0ea62bd97a9a9f2c6c97d3daba96dd5fb4dda800b1a81db99",
+        "ok": false,
+        "errors": [
+          "tile=Grid-16 configId=academy: occluded 1909/2056 (92.850195%) > 20%"
+        ],
+        "buildings": [
+          {
+            "tile": "Grid-1",
+            "configId": "quarry",
+            "depth": 173,
+            "opaquePixels": 2007,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-16",
+            "configId": "academy",
+            "depth": 284,
+            "opaquePixels": 2056,
+            "occludedPixels": 1909,
+            "occludedRatio": 0.9285019455252919,
+            "occluders": [
+              {
+                "tile": "Grid-21",
+                "configId": "main_city",
+                "name": "主城",
+                "frameName": "building-main-city-v1",
+                "order": [
+                  8,
+                  0
+                ],
+                "overlapPixels": 1909,
+                "overlapRatio": 0.9285019455252919,
+                "unionAddedPixels": 1909
+              }
+            ],
+            "ok": false
+          },
+          {
+            "tile": "Grid-21",
+            "configId": "main_city",
+            "depth": 193,
+            "opaquePixels": 11585,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-12",
+            "configId": "drill_ground",
+            "depth": 232,
+            "opaquePixels": 1243,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-10",
+            "configId": "archery_range",
+            "depth": 235,
+            "opaquePixels": 1093,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-6",
+            "configId": "barracks",
+            "depth": 236,
+            "opaquePixels": 1602,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-2",
+            "configId": "farm",
+            "depth": 250.5,
+            "opaquePixels": 711,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-7",
+            "configId": "stable",
+            "depth": 268,
+            "opaquePixels": 1733,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-0",
+            "configId": "lumber_camp",
+            "depth": 319,
+            "opaquePixels": 1428,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-4",
+            "configId": "iron_mine",
+            "depth": 326,
+            "opaquePixels": 806,
+            "occludedPixels": 126,
+            "occludedRatio": 0.15632754342431762,
+            "occluders": [
+              {
+                "tile": "Grid-11",
+                "configId": "siege_workshop",
+                "name": "攻城工坊",
+                "frameName": "building-siege-workshop-v1",
+                "order": [
+                  25,
+                  0
+                ],
+                "overlapPixels": 126,
+                "overlapRatio": 0.15632754342431762,
+                "unionAddedPixels": 126
+              }
+            ],
+            "ok": true
+          },
+          {
+            "tile": "Grid-17",
+            "configId": "embassy",
+            "depth": 351.5,
+            "opaquePixels": 1732,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-11",
+            "configId": "siege_workshop",
+            "depth": 360,
+            "opaquePixels": 1981,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-13",
+            "configId": "hospital",
+            "depth": 380,
+            "opaquePixels": 1288,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-5",
+            "configId": "warehouse",
+            "depth": 490,
+            "opaquePixels": 1944,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-18",
+            "configId": "wall",
+            "depth": 495.5,
+            "opaquePixels": 914,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          }
+        ]
+      },
+      "restored": {
+        "file": "city-occlusion-restored.json",
+        "sha256": "264ee3a84cb6b2f5018c0e05d924682ced2316469fee1a34089dcc91204d6837",
+        "ok": true,
+        "errors": [],
+        "buildings": [
+          {
+            "tile": "Grid-1",
+            "configId": "quarry",
+            "depth": 173,
+            "opaquePixels": 2007,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-21",
+            "configId": "main_city",
+            "depth": 193,
+            "opaquePixels": 11585,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-12",
+            "configId": "drill_ground",
+            "depth": 232,
+            "opaquePixels": 1243,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-10",
+            "configId": "archery_range",
+            "depth": 235,
+            "opaquePixels": 1093,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-6",
+            "configId": "barracks",
+            "depth": 236,
+            "opaquePixels": 1602,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-2",
+            "configId": "farm",
+            "depth": 250.5,
+            "opaquePixels": 711,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-7",
+            "configId": "stable",
+            "depth": 268,
+            "opaquePixels": 1733,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-16",
+            "configId": "academy",
+            "depth": 284,
+            "opaquePixels": 2051,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-0",
+            "configId": "lumber_camp",
+            "depth": 319,
+            "opaquePixels": 1428,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-4",
+            "configId": "iron_mine",
+            "depth": 326,
+            "opaquePixels": 806,
+            "occludedPixels": 126,
+            "occludedRatio": 0.15632754342431762,
+            "occluders": [
+              {
+                "tile": "Grid-11",
+                "configId": "siege_workshop",
+                "name": "攻城工坊",
+                "frameName": "building-siege-workshop-v1",
+                "order": [
+                  25,
+                  0
+                ],
+                "overlapPixels": 126,
+                "overlapRatio": 0.15632754342431762,
+                "unionAddedPixels": 126
+              }
+            ],
+            "ok": true
+          },
+          {
+            "tile": "Grid-17",
+            "configId": "embassy",
+            "depth": 351.5,
+            "opaquePixels": 1732,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-11",
+            "configId": "siege_workshop",
+            "depth": 360,
+            "opaquePixels": 1981,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-13",
+            "configId": "hospital",
+            "depth": 380,
+            "opaquePixels": 1288,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-5",
+            "configId": "warehouse",
+            "depth": 490,
+            "opaquePixels": 1944,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          },
+          {
+            "tile": "Grid-18",
+            "configId": "wall",
+            "depth": 495.5,
+            "opaquePixels": 914,
+            "occludedPixels": 0,
+            "occludedRatio": 0,
+            "occluders": [],
+            "ok": true
+          }
+        ]
+      }
+    },
+    "artifacts": {
+      "14-city-full-negative-academy.png": "e02c8e646b699f4cc8730cee1471d3cb50a3ba76a191cc891730f2cce59a6fdb",
+      "14-city-full-overview.png": "2156a86b313383302017fee9224d2b5e5e7889121b362e8607a15118714e9571",
+      "14-city-full-restored-overview.png": "2156a86b313383302017fee9224d2b5e5e7889121b362e8607a15118714e9571",
+      "14-city-full.png": "151b86fb1d603db1be40010fc8352fda24fa4b180916609236caeb7f7998c5a4",
+      "city-occlusion-initial-snapshot.json": "3bc22f8191ebd6d135d096ca700c04410c77a4bb131bc6ff5b9fbe0b41f85ba3",
+      "city-occlusion-initial.json": "c246f7c85c8329a972c70579e102854a416ef9b07aa321d3ba3f91ba4adce6d7",
+      "city-occlusion-negative-academy-snapshot.json": "28ec9acc3491db78cb453916e6493a01fd00391c50a2dcca8384bba305683621",
+      "city-occlusion-negative-academy.json": "cc1a9e9f622713c0ea62bd97a9a9f2c6c97d3daba96dd5fb4dda800b1a81db99",
+      "city-occlusion-overview-snapshot.json": "3ca51ce68f0ede22758319bf03c632ce48cb398c54573f4953e02ec7e525719b",
+      "city-occlusion-overview.json": "89e2ce692d2d4512ef3f3e680c25c2befd5e546722128766adc823bd89183638",
+      "city-occlusion-restored-snapshot.json": "544fe061db2e3458beece40df330446fd8e4fe0cde0a3642a8f11e64936877c1",
+      "city-occlusion-restored.json": "264ee3a84cb6b2f5018c0e05d924682ced2316469fee1a34089dcc91204d6837"
+    }
+  },
+  "corners": {
+    "folder": "D:/tmp/iron-oath-run-20261224/p04-corners-01",
+    "baseline": "D:/tmp/ironoath-layout-01a28c8e/c205",
+    "probeAtCapture": "56913bf:tools/verify-city-zoom-runtime.mjs",
+    "scope": "quarry on Grid-4 in both archives. Only its projected Y differs. Original #2829 pixel gates.",
+    "result": {
+      "bundle": "fc55081d5fc33d842215ec9475dc3bc66d8393d56c6b707a4a4bdb550f9e7d27",
+      "reports": {
+        "north": {
+          "sha256": "3ad258566e31aa1a43ee0b567dac97ff477678753db6bc9d4511f53d4e2ceb52",
+          "frames": 41,
+          "negativeControls": 4
+        },
+        "partial": {
+          "sha256": "21c1d34beca98f14be233862f1311117d9b18bfbb7837d77a0affe7206575520",
+          "frames": 41,
+          "negativeControls": 4
+        }
+      },
+      "pins": {
+        "water": "bdb2e6cf1c801261b522e53cbf50b10105432d86eaf05deddb6d5477406a55d7",
+        "road": "83fb0e50c0f35a074a073c8d9075f7668b5b69b2d03edd2ea7006b02046727d6"
+      },
+      "checks": {
+        "water": {
+          "status": "WATER_PASS",
+          "baseline": {
+            "north": "ec3153b51598d7a1391f06cb0d8829ad23a9bde7327df0e5850324b3f7625246",
+            "partial": "238fc066ae66c2432862989a232ca2b3db2a3df5e55b538cddd10a02302a84a0"
+          },
+          "candidate": {
+            "north": "3ad258566e31aa1a43ee0b567dac97ff477678753db6bc9d4511f53d4e2ceb52",
+            "partial": "21c1d34beca98f14be233862f1311117d9b18bfbb7837d77a0affe7206575520"
+          },
+          "results": [
+            {
+              "layout": "north",
+              "height": 540,
+              "base": {
+                "firstDryY": 453,
+                "targetY": 469,
+                "before": 0.9739,
+                "edge": 0,
+                "target": 0,
+                "targetBand": 0,
+                "connected": 0,
+                "maxDrop": 0.8693,
+                "dropY": 452,
+                "textureX": 5.9094,
+                "textureY": 6.9179
+              },
+              "measured": {
+                "firstDryY": 453,
+                "targetY": 469,
+                "before": 0.9739,
+                "edge": 0.7647,
+                "target": 0.902,
+                "targetBand": 0.9216,
+                "connected": 0.8627,
+                "maxDrop": 0.3007,
+                "dropY": 463,
+                "textureX": 3.9518,
+                "textureY": 7.2929
+              },
+              "changes": {
+                "gate": 0,
+                "road": 0,
+                "keep": 0,
+                "shore": 0
+              },
+              "failures": [],
+              "sha256": "472b0ac31f813b9a80571b3151543dad04c9fdf1704e5c35fe007218d6115b27"
+            },
+            {
+              "layout": "north",
+              "height": 600,
+              "base": {
+                "firstDryY": 483,
+                "targetY": 499,
+                "before": 0.9739,
+                "edge": 0,
+                "target": 0,
+                "targetBand": 0,
+                "connected": 0,
+                "maxDrop": 0.8693,
+                "dropY": 482,
+                "textureX": 5.9094,
+                "textureY": 6.9179
+              },
+              "measured": {
+                "firstDryY": 483,
+                "targetY": 499,
+                "before": 0.9739,
+                "edge": 0.7647,
+                "target": 0.902,
+                "targetBand": 0.9216,
+                "connected": 0.8627,
+                "maxDrop": 0.3007,
+                "dropY": 493,
+                "textureX": 3.9518,
+                "textureY": 7.2929
+              },
+              "changes": {
+                "gate": 0,
+                "road": 0,
+                "keep": 0,
+                "shore": 0
+              },
+              "failures": [],
+              "sha256": "00e8eb39e1d6a54dcc93b97574e393a292dd7bcc10b8ed0671f493e577b5f3f4"
+            },
+            {
+              "layout": "partial",
+              "height": 540,
+              "base": {
+                "firstDryY": 453,
+                "targetY": 469,
+                "before": 0.9739,
+                "edge": 0,
+                "target": 0,
+                "targetBand": 0,
+                "connected": 0,
+                "maxDrop": 0.8693,
+                "dropY": 452,
+                "textureX": 5.9094,
+                "textureY": 6.9179
+              },
+              "measured": {
+                "firstDryY": 453,
+                "targetY": 469,
+                "before": 0.9739,
+                "edge": 0.7647,
+                "target": 0.902,
+                "targetBand": 0.9216,
+                "connected": 0.8627,
+                "maxDrop": 0.3007,
+                "dropY": 463,
+                "textureX": 3.9518,
+                "textureY": 7.2929
+              },
+              "changes": {
+                "gate": 0,
+                "road": 0,
+                "keep": 0,
+                "shore": 0
+              },
+              "failures": [],
+              "sha256": "5d37f6ee81ee74e5dd7826c08e7a5555aa899751e60ee147d5b2de87fc25a8dc"
+            },
+            {
+              "layout": "partial",
+              "height": 600,
+              "base": {
+                "firstDryY": 483,
+                "targetY": 499,
+                "before": 0.9739,
+                "edge": 0,
+                "target": 0,
+                "targetBand": 0,
+                "connected": 0,
+                "maxDrop": 0.8693,
+                "dropY": 482,
+                "textureX": 5.9094,
+                "textureY": 6.9179
+              },
+              "measured": {
+                "firstDryY": 483,
+                "targetY": 499,
+                "before": 0.9739,
+                "edge": 0.7647,
+                "target": 0.902,
+                "targetBand": 0.9216,
+                "connected": 0.8627,
+                "maxDrop": 0.3007,
+                "dropY": 493,
+                "textureX": 3.9518,
+                "textureY": 7.2929
+              },
+              "changes": {
+                "gate": 0,
+                "road": 0,
+                "keep": 0,
+                "shore": 0
+              },
+              "failures": [],
+              "sha256": "ebd8289a3cdb117ebe4a848f191c326f61286803ee1925774123b24c9569b1c4"
+            }
+          ]
+        },
+        "road": {
+          "scope": "C205_OFFLINE_SOUTHWEST_ROAD",
+          "passed": 8,
+          "total": 8,
+          "archives": {
+            "north": {
+              "c205": "ec3153b51598d7a1391f06cb0d8829ad23a9bde7327df0e5850324b3f7625246",
+              "candidate": "3ad258566e31aa1a43ee0b567dac97ff477678753db6bc9d4511f53d4e2ceb52",
+              "cityPanel": "eeb113252126c52df0493a87b96a50615cdcbb29352ef8ea6c20a2c473752a3c",
+              "main": "fc55081d5fc33d842215ec9475dc3bc66d8393d56c6b707a4a4bdb550f9e7d27",
+              "fixture": "f02e325c83616d248d755d6dd4ab8ae82aafe913c1ce49245a71687b108b24f2"
+            },
+            "partial": {
+              "c205": "238fc066ae66c2432862989a232ca2b3db2a3df5e55b538cddd10a02302a84a0",
+              "candidate": "21c1d34beca98f14be233862f1311117d9b18bfbb7837d77a0affe7206575520",
+              "cityPanel": "eeb113252126c52df0493a87b96a50615cdcbb29352ef8ea6c20a2c473752a3c",
+              "main": "fc55081d5fc33d842215ec9475dc3bc66d8393d56c6b707a4a4bdb550f9e7d27",
+              "fixture": "eb6f87e4dbd5b549bbe5d66356e51d431621f7e2d06d7c5e75aa76fdf45a5bb5"
+            }
+          },
+          "shots": [
+            {
+              "layout": "north",
+              "name": "960x540-minimum.png",
+              "baselinePng": "9d199dd44700d74c63bd48bae12a4ee9842c4b816d3ae37287486b39ba205938",
+              "candidatePng": "472b0ac31f813b9a80571b3151543dad04c9fdf1704e5c35fe007218d6115b27",
+              "issues": [],
+              "bottom": 462,
+              "navTop": 480,
+              "exposed": 18,
+              "seamOnly": false,
+              "center": [
+                [
+                  236,
+                  435
+                ],
+                [
+                  210,
+                  462
+                ],
+                [
+                  194,
+                  479
+                ]
+              ],
+              "control": {
+                "westTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "eastTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "entrance": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "upstream": {
+                  "max": 0,
+                  "changed": 0
+                }
+              },
+              "metrics": {
+                "approach": {
+                  "pixels": 228,
+                  "validRows": 16,
+                  "longestGap": 3,
+                  "brightness": 120.54,
+                  "gain": 56.31,
+                  "contrast": 46.93,
+                  "texture": 19.08
+                },
+                "seam": {
+                  "pixels": 96,
+                  "validRows": 8,
+                  "longestGap": 0,
+                  "brightness": 159.24,
+                  "gain": 94.26,
+                  "contrast": 93.65,
+                  "texture": 22.73
+                },
+                "extension1": {
+                  "pixels": 108,
+                  "validRows": 9,
+                  "longestGap": 0,
+                  "brightness": 157.31,
+                  "gain": 98.21,
+                  "contrast": 84.52,
+                  "texture": 21.85
+                },
+                "extension2": {
+                  "pixels": 108,
+                  "validRows": 9,
+                  "longestGap": 0,
+                  "brightness": 156.77,
+                  "gain": 128.07,
+                  "contrast": 101.14,
+                  "texture": 18.6
+                }
+              },
+              "offRoad": {
+                "approach": {
+                  "brightPercent": 6.56,
+                  "gain": 5.22
+                },
+                "outside": {
+                  "brightPercent": 27.8,
+                  "gain": 18.64
+                }
+              }
+            },
+            {
+              "layout": "north",
+              "name": "960x540-zoom-065.png",
+              "baselinePng": "28f8e7451b85726ca6eea966a71cd17264fa07b222d8dd312d85af9af132b7b1",
+              "candidatePng": "7d51cec33bdd8109a42097bfa04f16fea15e725771901038fe1a0b73dd3a3037",
+              "issues": [],
+              "bottom": 478,
+              "navTop": 480,
+              "exposed": 2,
+              "seamOnly": true,
+              "center": [
+                [
+                  216,
+                  448
+                ],
+                [
+                  187,
+                  478
+                ],
+                [
+                  187,
+                  479
+                ]
+              ],
+              "control": {
+                "westTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "eastTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "entrance": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "upstream": {
+                  "max": 0,
+                  "changed": 0
+                }
+              },
+              "metrics": {
+                "approach": {
+                  "pixels": 264,
+                  "validRows": 18,
+                  "longestGap": 4,
+                  "brightness": 119.72,
+                  "gain": 55.94,
+                  "contrast": 47.31,
+                  "texture": 18.84
+                },
+                "seam": {
+                  "pixels": 96,
+                  "validRows": 8,
+                  "longestGap": 0,
+                  "brightness": 157.97,
+                  "gain": 93.99,
+                  "contrast": 82.65,
+                  "texture": 20.42
+                },
+                "extension1": {
+                  "pixels": 24,
+                  "validRows": 2,
+                  "longestGap": 0,
+                  "brightness": 148.65,
+                  "gain": 79.09,
+                  "contrast": 72.17,
+                  "texture": 22.14
+                }
+              },
+              "offRoad": {
+                "approach": {
+                  "brightPercent": 7.03,
+                  "gain": 5.54
+                },
+                "outside": {
+                  "brightPercent": 25.56,
+                  "gain": 16.98
+                }
+              }
+            },
+            {
+              "layout": "north",
+              "name": "960x600-minimum.png",
+              "baselinePng": "8e61d5c32556be28a0f4d3ea3c091765fee25a86b4816a129eaa2c74bb7eb48a",
+              "candidatePng": "00e8eb39e1d6a54dcc93b97574e393a292dd7bcc10b8ed0671f493e577b5f3f4",
+              "issues": [],
+              "bottom": 492,
+              "navTop": 540,
+              "exposed": 48,
+              "seamOnly": false,
+              "center": [
+                [
+                  236,
+                  465
+                ],
+                [
+                  209,
+                  492
+                ],
+                [
+                  153,
+                  539
+                ]
+              ],
+              "control": {
+                "westTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "eastTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "entrance": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "upstream": {
+                  "max": 0,
+                  "changed": 0
+                }
+              },
+              "metrics": {
+                "approach": {
+                  "pixels": 228,
+                  "validRows": 16,
+                  "longestGap": 3,
+                  "brightness": 120.54,
+                  "gain": 56.31,
+                  "contrast": 46.93,
+                  "texture": 19.08
+                },
+                "seam": {
+                  "pixels": 96,
+                  "validRows": 8,
+                  "longestGap": 0,
+                  "brightness": 159.24,
+                  "gain": 94.26,
+                  "contrast": 93.65,
+                  "texture": 22.73
+                },
+                "extension1": {
+                  "pixels": 144,
+                  "validRows": 12,
+                  "longestGap": 0,
+                  "brightness": 155.05,
+                  "gain": 105.35,
+                  "contrast": 89.19,
+                  "texture": 21.72
+                },
+                "extension2": {
+                  "pixels": 144,
+                  "validRows": 12,
+                  "longestGap": 0,
+                  "brightness": 161.38,
+                  "gain": 132.45,
+                  "contrast": 106.82,
+                  "texture": 21.03
+                },
+                "extension3": {
+                  "pixels": 144,
+                  "validRows": 12,
+                  "longestGap": 0,
+                  "brightness": 156.7,
+                  "gain": 100.05,
+                  "contrast": 102.57,
+                  "texture": 22.5
+                },
+                "extension4": {
+                  "pixels": 144,
+                  "validRows": 12,
+                  "longestGap": 0,
+                  "brightness": 156.63,
+                  "gain": 102.3,
+                  "contrast": 106.03,
+                  "texture": 19.94
+                }
+              },
+              "offRoad": {
+                "approach": {
+                  "brightPercent": 6.64,
+                  "gain": 5.31
+                },
+                "outside": {
+                  "brightPercent": 26.91,
+                  "gain": 18.36
+                }
+              }
+            },
+            {
+              "layout": "north",
+              "name": "960x600-zoom-065.png",
+              "baselinePng": "61babccbc578e3bbdc09fb4294fc4bca94f403a244479c1205006ac742e282ab",
+              "candidatePng": "81c0a60afb762021b84098341b7216f952965897b7815a11644b92074a19dc36",
+              "issues": [],
+              "bottom": 508,
+              "navTop": 540,
+              "exposed": 32,
+              "seamOnly": false,
+              "center": [
+                [
+                  216,
+                  478
+                ],
+                [
+                  187,
+                  508
+                ],
+                [
+                  150,
+                  539
+                ]
+              ],
+              "control": {
+                "westTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "eastTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "entrance": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "upstream": {
+                  "max": 0,
+                  "changed": 0
+                }
+              },
+              "metrics": {
+                "approach": {
+                  "pixels": 264,
+                  "validRows": 18,
+                  "longestGap": 4,
+                  "brightness": 119.72,
+                  "gain": 55.94,
+                  "contrast": 47.31,
+                  "texture": 18.84
+                },
+                "seam": {
+                  "pixels": 96,
+                  "validRows": 8,
+                  "longestGap": 0,
+                  "brightness": 157.97,
+                  "gain": 93.99,
+                  "contrast": 82.65,
+                  "texture": 20.42
+                },
+                "extension1": {
+                  "pixels": 120,
+                  "validRows": 10,
+                  "longestGap": 0,
+                  "brightness": 158.06,
+                  "gain": 103.15,
+                  "contrast": 85.23,
+                  "texture": 23.01
+                },
+                "extension2": {
+                  "pixels": 132,
+                  "validRows": 11,
+                  "longestGap": 0,
+                  "brightness": 156.28,
+                  "gain": 125.67,
+                  "contrast": 105.91,
+                  "texture": 19.98
+                },
+                "extension3": {
+                  "pixels": 132,
+                  "validRows": 11,
+                  "longestGap": 0,
+                  "brightness": 156.97,
+                  "gain": 121.81,
+                  "contrast": 99.45,
+                  "texture": 19.99
+                }
+              },
+              "offRoad": {
+                "approach": {
+                  "brightPercent": 6.31,
+                  "gain": 5.13
+                },
+                "outside": {
+                  "brightPercent": 28.23,
+                  "gain": 19.15
+                }
+              }
+            },
+            {
+              "layout": "partial",
+              "name": "960x540-minimum.png",
+              "baselinePng": "a71971133ba2131aaeb977f83559a22ec90e945ee4fe66b5de71439d9cf3d364",
+              "candidatePng": "5d37f6ee81ee74e5dd7826c08e7a5555aa899751e60ee147d5b2de87fc25a8dc",
+              "issues": [],
+              "bottom": 462,
+              "navTop": 480,
+              "exposed": 18,
+              "seamOnly": false,
+              "center": [
+                [
+                  236,
+                  435
+                ],
+                [
+                  210,
+                  462
+                ],
+                [
+                  194,
+                  479
+                ]
+              ],
+              "control": {
+                "westTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "eastTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "entrance": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "upstream": {
+                  "max": 0,
+                  "changed": 0
+                }
+              },
+              "metrics": {
+                "approach": {
+                  "pixels": 228,
+                  "validRows": 16,
+                  "longestGap": 3,
+                  "brightness": 120.54,
+                  "gain": 56.31,
+                  "contrast": 46.93,
+                  "texture": 19.08
+                },
+                "seam": {
+                  "pixels": 96,
+                  "validRows": 8,
+                  "longestGap": 0,
+                  "brightness": 159.24,
+                  "gain": 94.26,
+                  "contrast": 93.65,
+                  "texture": 22.73
+                },
+                "extension1": {
+                  "pixels": 108,
+                  "validRows": 9,
+                  "longestGap": 0,
+                  "brightness": 157.31,
+                  "gain": 98.21,
+                  "contrast": 84.52,
+                  "texture": 21.85
+                },
+                "extension2": {
+                  "pixels": 108,
+                  "validRows": 9,
+                  "longestGap": 0,
+                  "brightness": 156.77,
+                  "gain": 128.07,
+                  "contrast": 101.14,
+                  "texture": 18.6
+                }
+              },
+              "offRoad": {
+                "approach": {
+                  "brightPercent": 6.56,
+                  "gain": 5.22
+                },
+                "outside": {
+                  "brightPercent": 27.8,
+                  "gain": 18.64
+                }
+              }
+            },
+            {
+              "layout": "partial",
+              "name": "960x540-zoom-065.png",
+              "baselinePng": "34ac59b178c00951190304598c475c81e35e1b769f88e759b11bd1e117abaf5a",
+              "candidatePng": "b86fc87e5dfd4150a0330b910848c9131f50c451e24304b8a2efbec3295cf426",
+              "issues": [],
+              "bottom": 478,
+              "navTop": 480,
+              "exposed": 2,
+              "seamOnly": true,
+              "center": [
+                [
+                  216,
+                  448
+                ],
+                [
+                  187,
+                  478
+                ],
+                [
+                  187,
+                  479
+                ]
+              ],
+              "control": {
+                "westTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "eastTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "entrance": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "upstream": {
+                  "max": 0,
+                  "changed": 0
+                }
+              },
+              "metrics": {
+                "approach": {
+                  "pixels": 264,
+                  "validRows": 18,
+                  "longestGap": 4,
+                  "brightness": 119.72,
+                  "gain": 55.94,
+                  "contrast": 47.31,
+                  "texture": 18.84
+                },
+                "seam": {
+                  "pixels": 96,
+                  "validRows": 8,
+                  "longestGap": 0,
+                  "brightness": 157.97,
+                  "gain": 93.99,
+                  "contrast": 82.65,
+                  "texture": 20.42
+                },
+                "extension1": {
+                  "pixels": 24,
+                  "validRows": 2,
+                  "longestGap": 0,
+                  "brightness": 148.65,
+                  "gain": 79.09,
+                  "contrast": 72.17,
+                  "texture": 22.14
+                }
+              },
+              "offRoad": {
+                "approach": {
+                  "brightPercent": 7.03,
+                  "gain": 5.54
+                },
+                "outside": {
+                  "brightPercent": 25.56,
+                  "gain": 16.98
+                }
+              }
+            },
+            {
+              "layout": "partial",
+              "name": "960x600-minimum.png",
+              "baselinePng": "c0aada7eca9540bbe3e1e83c2141ea4225f294fe49b27a1836054f4caeeb8b1a",
+              "candidatePng": "ebd8289a3cdb117ebe4a848f191c326f61286803ee1925774123b24c9569b1c4",
+              "issues": [],
+              "bottom": 492,
+              "navTop": 540,
+              "exposed": 48,
+              "seamOnly": false,
+              "center": [
+                [
+                  236,
+                  465
+                ],
+                [
+                  209,
+                  492
+                ],
+                [
+                  153,
+                  539
+                ]
+              ],
+              "control": {
+                "westTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "eastTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "entrance": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "upstream": {
+                  "max": 0,
+                  "changed": 0
+                }
+              },
+              "metrics": {
+                "approach": {
+                  "pixels": 228,
+                  "validRows": 16,
+                  "longestGap": 3,
+                  "brightness": 120.54,
+                  "gain": 56.31,
+                  "contrast": 46.93,
+                  "texture": 19.08
+                },
+                "seam": {
+                  "pixels": 96,
+                  "validRows": 8,
+                  "longestGap": 0,
+                  "brightness": 159.24,
+                  "gain": 94.26,
+                  "contrast": 93.65,
+                  "texture": 22.73
+                },
+                "extension1": {
+                  "pixels": 144,
+                  "validRows": 12,
+                  "longestGap": 0,
+                  "brightness": 155.05,
+                  "gain": 105.35,
+                  "contrast": 89.19,
+                  "texture": 21.72
+                },
+                "extension2": {
+                  "pixels": 144,
+                  "validRows": 12,
+                  "longestGap": 0,
+                  "brightness": 161.38,
+                  "gain": 132.45,
+                  "contrast": 106.82,
+                  "texture": 21.03
+                },
+                "extension3": {
+                  "pixels": 144,
+                  "validRows": 12,
+                  "longestGap": 0,
+                  "brightness": 156.7,
+                  "gain": 100.05,
+                  "contrast": 102.57,
+                  "texture": 22.5
+                },
+                "extension4": {
+                  "pixels": 144,
+                  "validRows": 12,
+                  "longestGap": 0,
+                  "brightness": 156.63,
+                  "gain": 102.3,
+                  "contrast": 106.03,
+                  "texture": 19.94
+                }
+              },
+              "offRoad": {
+                "approach": {
+                  "brightPercent": 6.64,
+                  "gain": 5.31
+                },
+                "outside": {
+                  "brightPercent": 26.91,
+                  "gain": 18.36
+                }
+              }
+            },
+            {
+              "layout": "partial",
+              "name": "960x600-zoom-065.png",
+              "baselinePng": "1588210c30418a4769eb7154c4351c8d03c2b98aaa664addb495109ad74019c8",
+              "candidatePng": "d36bebd8bb1af271523ce20b908120ec45c6d3a6a9f570baa7cfcf6192f573c6",
+              "issues": [],
+              "bottom": 508,
+              "navTop": 540,
+              "exposed": 32,
+              "seamOnly": false,
+              "center": [
+                [
+                  215,
+                  478
+                ],
+                [
+                  175,
+                  508
+                ],
+                [
+                  147,
+                  539
+                ]
+              ],
+              "control": {
+                "westTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "eastTower": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "entrance": {
+                  "max": 0,
+                  "changed": 0
+                },
+                "upstream": {
+                  "max": 0,
+                  "changed": 0
+                }
+              },
+              "metrics": {
+                "approach": {
+                  "pixels": 264,
+                  "validRows": 18,
+                  "longestGap": 4,
+                  "brightness": 127,
+                  "gain": 45.53,
+                  "contrast": 51.47,
+                  "texture": 19.37
+                },
+                "seam": {
+                  "pixels": 96,
+                  "validRows": 8,
+                  "longestGap": 0,
+                  "brightness": 158.98,
+                  "gain": 82.67,
+                  "contrast": 92.71,
+                  "texture": 18.64
+                },
+                "extension1": {
+                  "pixels": 120,
+                  "validRows": 10,
+                  "longestGap": 0,
+                  "brightness": 160.15,
+                  "gain": 111.73,
+                  "contrast": 92.89,
+                  "texture": 18.95
+                },
+                "extension2": {
+                  "pixels": 132,
+                  "validRows": 11,
+                  "longestGap": 0,
+                  "brightness": 155.7,
+                  "gain": 114.96,
+                  "contrast": 99.05,
+                  "texture": 18.23
+                },
+                "extension3": {
+                  "pixels": 132,
+                  "validRows": 11,
+                  "longestGap": 0,
+                  "brightness": 155.85,
+                  "gain": 116.43,
+                  "contrast": 99.33,
+                  "texture": 21.98
+                }
+              },
+              "offRoad": {
+                "approach": {
+                  "brightPercent": 6.31,
+                  "gain": 5.13
+                },
+                "outside": {
+                  "brightPercent": 28.23,
+                  "gain": 19.15
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "inspected": [
+    "14-city-full.png",
+    "14-city-full-overview.png",
+    "14-city-full-negative-academy.png",
+    "corners-north/960x600-minimum.png",
+    "corners-north/960x360-SW.png",
+    "corners-partial/960x540-zoom-065.png",
+    "corners-partial/960x600-SE.png"
+  ],
+  "excluded": "No WeChat upload, DevTools native, device, live service or player data.",
+  "screenshots": {
+    "after.png": {
+      "source": "p04-r02/full/14-city-full.png",
+      "sha256": "151b86fb1d603db1be40010fc8352fda24fa4b180916609236caeb7f7998c5a4"
+    },
+    "overview.png": {
+      "source": "p04-r02/full/14-city-full-overview.png",
+      "sha256": "2156a86b313383302017fee9224d2b5e5e7889121b362e8607a15118714e9571"
+    },
+    "shore.png": {
+      "source": "p04-corners-01/corners-north/960x600-minimum.png",
+      "sha256": "00e8eb39e1d6a54dcc93b97574e393a292dd7bcc10b8ed0671f493e577b5f3f4"
+    },
+    "southwest.png": {
+      "source": "p04-corners-01/corners-north/960x360-SW.png",
+      "sha256": "ee1cb92b8c9ca6dd8be8f9157472daf3ea27405ec2d847612c2a60d867198162"
+    }
+  }
+}

@@ -222,8 +222,10 @@ export function familyFrame(key: string): SpriteFrame | null {
 }
 
 /** 用族图铺满节点（SIMPLE）；键未加载或加载失败返回 false，调用方继续走 Graphics 占位。 */
-export function applyFamilySprite(node: Node, key: string, width: number, height: number): boolean {
+export function applyFamilySprite(node: Node, key: string, width: number, height: number,
+                                  region?: Omit<IconAtlasItem, 'key'>): boolean {
   const frame = familyFrame(key)
+  if (region) return applyRegion(node, frame, key, width, height, region)
   if (frame === null) {
     return false
   }
@@ -438,9 +440,23 @@ export function applyTiledSprite(node: Node, key: ArtKey, width: number, height:
   return applySprite(node, key, Sprite.Type.TILED, width, height, tileScale)
 }
 
-/** 用 SIMPLE Sprite 替换节点画面；地图实体与行军图标用它。 */
-export function applySimpleSprite(node: Node, key: ArtKey, width: number, height: number): boolean {
-  return applySprite(node, key, Sprite.Type.SIMPLE, width, height)
+/** 使用整帧，或从未裁切的独立原图中按左上角像素坐标取景。 */
+export function applySimpleSprite(node: Node, key: ArtKey, width: number, height: number,
+                                  region?: Omit<IconAtlasItem, 'key'>): boolean {
+  if (!region) return applySprite(node, key, Sprite.Type.SIMPLE, width, height)
+  return applyRegion(node, artFrame(key), key, width, height, region)
+}
+
+function applyRegion(node: Node, base: SpriteFrame | null, key: string, width: number, height: number,
+                     region: Omit<IconAtlasItem, 'key'>): boolean {
+  if (!base || !validAtlasItem({ key, ...region }) || region.x < 0 || region.y < 0
+      || region.x + region.width > base.originalSize.width || region.y + region.height > base.originalSize.height) {
+    clearSprite(node)
+    return false
+  }
+  const frame = subFrame(base, region.x, region.y, region.width, region.height)
+  paintSprite(node, frame, Sprite.Type.SIMPLE, width, height)
+  return true
 }
 
 /** 保留宿主占位与命中盒，在独立 Sprite 子节点中按原 canvas 比例容纳徽记。 */

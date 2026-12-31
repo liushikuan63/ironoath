@@ -1,0 +1,877 @@
+{
+  "layout": "partial",
+  "height": 540,
+  "fixtureHash": "eb6f87e4dbd5b549bbe5d66356e51d431621f7e2d06d7c5e75aa76fdf45a5bb5",
+  "source": [
+    [
+      910,
+      660
+    ],
+    [
+      897,
+      712
+    ]
+  ],
+  "sourceManifest": "6212768440d63816a16bd3fcfe4bd94a83f53602efd05471d0aab99553f3e6a0",
+  "buildManifest": "0b9d14c8bc0bac833722bcb385eb38cacde1860b813fe904abbbb9040c656a05",
+  "cleanup": true,
+  "audit": {
+    "api": {
+      "POST /ops/app/version": 1,
+      "POST /player/init": 1,
+      "GET /city/list": 2,
+      "GET /army/list": 1,
+      "GET /hero/list": 1,
+      "GET /bag/list": 1,
+      "GET /resource/detail": 1,
+      "GET /stage/list": 1,
+      "GET /stamina": 1,
+      "GET /social/summary": 1,
+      "GET /player/power": 1,
+      "GET /world/marches": 1,
+      "GET /quest/list": 1,
+      "GET /social/reddot": 1,
+      "GET /city/harvest-learning": 2,
+      "GET /social/helpRequests": 1,
+      "GET /battle/reports": 2,
+      "GET /gift/popup": 1,
+      "GET /world/reports": 1,
+      "GET /guide/script": 1
+    },
+    "httpRewrites": 1,
+    "wsRewrites": 1,
+    "sockets": 1,
+    "binds": 1,
+    "pings": 0,
+    "blocked": []
+  },
+  "errors": [],
+  "phases": [
+    {
+      "name": "initial",
+      "action": null,
+      "frame": 30,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": null,
+      "selected": null,
+      "mode": false,
+      "title": null,
+      "actions": [
+        "build"
+      ],
+      "offline": false,
+      "events": [],
+      "calls": [],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "341be000fd30879e8ec25d5154603de7553da50f24027b44656074175b4d6f9f",
+      "sha256": "aaa0d4e7ae8f627c6bb4d4db62411fe572683c4f121369a8d2ca1fe550ac448f",
+      "intercepts": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "idle-0",
+      "action": {
+        "point": [
+          564.3125,
+          344.875
+        ],
+        "index": 0,
+        "receiver": "CityStage"
+      },
+      "frame": 37,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": null,
+      "selected": null,
+      "mode": false,
+      "title": null,
+      "actions": [
+        "build"
+      ],
+      "offline": false,
+      "events": [
+        {
+          "type": "touch-start",
+          "target": "CityStage",
+          "at": [
+            564,
+            344
+          ],
+          "before": null,
+          "after": null
+        },
+        {
+          "type": "touch-end",
+          "target": "CityStage",
+          "at": [
+            564,
+            344
+          ],
+          "before": null,
+          "after": null
+        }
+      ],
+      "calls": [],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "341be000fd30879e8ec25d5154603de7553da50f24027b44656074175b4d6f9f",
+      "sha256": "aaa0d4e7ae8f627c6bb4d4db62411fe572683c4f121369a8d2ca1fe550ac448f",
+      "intercepts": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "idle-1",
+      "action": {
+        "point": [
+          556.59375,
+          375.74999999999994
+        ],
+        "index": 1,
+        "receiver": "CityStage"
+      },
+      "frame": 44,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": null,
+      "selected": null,
+      "mode": false,
+      "title": null,
+      "actions": [
+        "build"
+      ],
+      "offline": false,
+      "events": [
+        {
+          "type": "touch-start",
+          "target": "CityStage",
+          "at": [
+            556,
+            375
+          ],
+          "before": null,
+          "after": null
+        },
+        {
+          "type": "touch-end",
+          "target": "CityStage",
+          "at": [
+            556,
+            375
+          ],
+          "before": null,
+          "after": null
+        }
+      ],
+      "calls": [],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "341be000fd30879e8ec25d5154603de7553da50f24027b44656074175b4d6f9f",
+      "sha256": "aaa0d4e7ae8f627c6bb4d4db62411fe572683c4f121369a8d2ca1fe550ac448f",
+      "intercepts": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "selected-0",
+      "action": {
+        "id": "bld_d347bd68_quarry",
+        "receiver": "LabelAnchor-4",
+        "point": [
+          689.76005,
+          287.45065
+        ],
+        "box": [
+          657.3017,
+          278.7423,
+          64.9167,
+          17.4167
+        ],
+        "lift": 0,
+        "distance": 159.78122125616792
+      },
+      "frame": 52,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": [
+        0,
+        388,
+        960,
+        76
+      ],
+      "selected": "bld_d347bd68_quarry",
+      "mode": false,
+      "title": "采石场 Lv1",
+      "actions": [
+        "build",
+        "upgrade"
+      ],
+      "offline": false,
+      "events": [
+        {
+          "type": "touch-start",
+          "target": "LabelAnchor-4",
+          "at": [
+            689,
+            287
+          ],
+          "before": null,
+          "after": "bld_d347bd68_quarry"
+        },
+        {
+          "type": "touch-end",
+          "target": "LabelAnchor-4",
+          "at": [
+            689,
+            287
+          ],
+          "before": "bld_d347bd68_quarry",
+          "after": "bld_d347bd68_quarry"
+        }
+      ],
+      "calls": [
+        [
+          "selectBuilding",
+          "bld_d347bd68_quarry"
+        ]
+      ],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "341be000fd30879e8ec25d5154603de7553da50f24027b44656074175b4d6f9f",
+      "sha256": "37bb230a5776e0b1fcbbfc0a138f4a8553da1e8232e64b969ceaa084e04526cf",
+      "intercepts": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "dismissed-0",
+      "action": {
+        "point": [
+          564.3125,
+          344.875
+        ],
+        "index": 0,
+        "receiver": "CityStage"
+      },
+      "frame": 59,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": null,
+      "selected": null,
+      "mode": false,
+      "title": null,
+      "actions": [
+        "build"
+      ],
+      "offline": false,
+      "events": [
+        {
+          "type": "touch-start",
+          "target": "CityStage",
+          "at": [
+            564,
+            344
+          ],
+          "before": "bld_d347bd68_quarry",
+          "after": "bld_d347bd68_quarry"
+        },
+        {
+          "type": "touch-end",
+          "target": "CityStage",
+          "at": [
+            564,
+            344
+          ],
+          "before": "bld_d347bd68_quarry",
+          "after": null
+        }
+      ],
+      "calls": [],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "341be000fd30879e8ec25d5154603de7553da50f24027b44656074175b4d6f9f",
+      "sha256": "aaa0d4e7ae8f627c6bb4d4db62411fe572683c4f121369a8d2ca1fe550ac448f",
+      "intercepts": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "selected-1",
+      "action": {
+        "id": "bld_d347bd68_quarry",
+        "receiver": "LabelAnchor-4",
+        "point": [
+          689.76005,
+          287.45065
+        ],
+        "box": [
+          657.3017,
+          278.7423,
+          64.9167,
+          17.4167
+        ],
+        "lift": 0,
+        "distance": 159.78122125616792
+      },
+      "frame": 66,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": [
+        0,
+        388,
+        960,
+        76
+      ],
+      "selected": "bld_d347bd68_quarry",
+      "mode": false,
+      "title": "采石场 Lv1",
+      "actions": [
+        "build",
+        "upgrade"
+      ],
+      "offline": false,
+      "events": [
+        {
+          "type": "touch-start",
+          "target": "LabelAnchor-4",
+          "at": [
+            689,
+            287
+          ],
+          "before": null,
+          "after": "bld_d347bd68_quarry"
+        },
+        {
+          "type": "touch-end",
+          "target": "LabelAnchor-4",
+          "at": [
+            689,
+            287
+          ],
+          "before": "bld_d347bd68_quarry",
+          "after": "bld_d347bd68_quarry"
+        }
+      ],
+      "calls": [
+        [
+          "selectBuilding",
+          "bld_d347bd68_quarry"
+        ]
+      ],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "341be000fd30879e8ec25d5154603de7553da50f24027b44656074175b4d6f9f",
+      "sha256": "37bb230a5776e0b1fcbbfc0a138f4a8553da1e8232e64b969ceaa084e04526cf",
+      "intercepts": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "dismissed-1",
+      "action": {
+        "point": [
+          556.59375,
+          375.74999999999994
+        ],
+        "index": 1,
+        "receiver": "CityStage"
+      },
+      "frame": 72,
+      "dpr": 1,
+      "canvas": [
+        0,
+        0,
+        960,
+        540
+      ],
+      "reference": {
+        "visible": true,
+        "name": "city-base-v2",
+        "size": [
+          1536,
+          1024
+        ],
+        "crop": [
+          0,
+          0,
+          1536,
+          1024
+        ],
+        "box": [
+          24,
+          -47,
+          912,
+          608
+        ],
+        "paving": true
+      },
+      "projected": [
+        {
+          "point": [
+            564.3125,
+            344.875
+          ],
+          "paving": [
+            564.3125,
+            344.87500000000006
+          ]
+        },
+        {
+          "point": [
+            556.59375,
+            375.74999999999994
+          ],
+          "paving": [
+            556.59375,
+            375.75000000000006
+          ]
+        }
+      ],
+      "zoom": 0.95,
+      "stage": [
+        0,
+        13
+      ],
+      "adjusted": false,
+      "nav": [
+        30,
+        480,
+        900,
+        52
+      ],
+      "details": null,
+      "selected": null,
+      "mode": false,
+      "title": null,
+      "actions": [
+        "build"
+      ],
+      "offline": false,
+      "events": [
+        {
+          "type": "touch-start",
+          "target": "CityStage",
+          "at": [
+            556,
+            375
+          ],
+          "before": "bld_d347bd68_quarry",
+          "after": "bld_d347bd68_quarry"
+        },
+        {
+          "type": "touch-end",
+          "target": "CityStage",
+          "at": [
+            556,
+            375
+          ],
+          "before": "bld_d347bd68_quarry",
+          "after": null
+        }
+      ],
+      "calls": [],
+      "writes": {
+        "POST /ops/app/version": 1,
+        "POST /player/init": 1
+      },
+      "cityHash": "341be000fd30879e8ec25d5154603de7553da50f24027b44656074175b4d6f9f",
+      "sha256": "aaa0d4e7ae8f627c6bb4d4db62411fe572683c4f121369a8d2ca1fe550ac448f",
+      "intercepts": [
+        [],
+        []
+      ]
+    }
+  ],
+  "status": "PASS",
+  "dismissal": {
+    "x": 480,
+    "y": 355.99999999999994
+  },
+  "offlineHash": "18a16aa10a158cbf6bb7db8fbe8674af362958233c5c4009ae6b654b4630e900",
+  "assets": {
+    "count": 170,
+    "sha256": "ebcd82be2dffa391ef1361c432221a75c9084f5c6da2cb7b9cec9c82475b850b",
+    "reference": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf"
+  }
+}

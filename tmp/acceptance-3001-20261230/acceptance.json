@@ -1,0 +1,279 @@
+{
+  "id": 3001,
+  "scope": "#2927 B16 #7 · #2331 notice 展示白名单",
+  "parent": "5594ed40bc94d28b6f2dc2a147b28bfac258676a",
+  "branch": "codex/actionable-main-20261205",
+  "result": "PASS_LOCAL_NOTICE_ONLY",
+  "inputs": {
+    "client/temp/qa-01a2c33b/2927/tree4.json @ client/temp/qa-01a2c33b/2927/b4/client/build/web-mobile": [
+      340,
+      "791d76e5790c7e3ba90fe32520eef82e26973405074ea1d57b8f3b96421a4854"
+    ],
+    "client/temp/qa-01a2c33b/2927/inputs4.json @ .": [
+      637,
+      "fd545f16aebf65e14d8d1ca696d166ecb379a87dc946273aff0439c6d16dfde0"
+    ],
+    "client/temp/qa-01a2c31d/2927/inputs.json @ .": [
+      1162,
+      "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+    ],
+    "client/temp/qa-01a2c31d/2927/inputs.json @ client/temp/qa-01a2c31d/2927/build": [
+      1162,
+      "0b44dcb4061957ba4c8e20739e1e99f7bd2487be66b592bb00358e5e3672ba64"
+    ],
+    "server/game-web/src/main/java/com/ironoath/web/service/OpsAppService.java": "c1ef24e0f2ae8dc4a2a98f805c3193991fce3f31d03ea139547b3e10227814d7",
+    "server/game-web/src/test/java/com/ironoath/web/NoticeAndHotUpdateEndpointTest.java": "5adb39308720bca91cd327fe995bdb6d8b4dd57005e635842929cc8ba0e34091",
+    "server/game-web/src/main/java/com/ironoath/web/notice/NoticeService.java": "6c7c89669f192c544a57d940b8dfd302f904ed84620dd45ee2e5e54414b250f6",
+    "tmp/acceptance-3000-20261230/acceptance.json": "6515b12c41ed019b0a5aecc08572490c059fef87e390b0732751a5a8ddf0ee80",
+    "tmp/acceptance-2912-20261228/acceptance.json": "51cf299daa418a70048584e209048b34037165e94d3459c2eefc4c4873e0e45b",
+    "tmp/acceptance-2999-20261230/acceptance.json": "54bde72e55a6a5814343ae124d3275d02df9227931d40066840e178131341c57",
+    "contract/config/global.json": "f8460056537b597bfaa1cde4a6dc0422c7731e1617f3e0c786c747fd32ff93f7",
+    "contract/config/notice.json": "26a666899743369b39c1ea9ac056c9c3a08513fd473eb6de4a52ee7e63b1798d",
+    "tools/lib/preview-server.mjs": "092ca393cc43505b92db8d506db688a38cc5dc1efbf6cd738f172d3f71516890",
+    "tools/lib/guide-overlay.mjs": "40cedab5aa8657b4e4ebde09cfd538e0362f5d88a141b39851e34499dafe6f22",
+    "client/temp/qa-01a2c31d/2927/build/server/game-web/target/surefire-reports/TEST-com.ironoath.web.EquipLegacyCapacityLoopbackTest.xml": "6f45a5ec48c03233c0fc7f8df60f78c1d0cdf84b1b54d840359c5a27188f9c20",
+    "client/temp/qa-01a2c33b/2927/b4/client/build/web-mobile/assets/main/index.js": "6fd7748b9d90f36c0dd38f94daf0f1bdaf0d16cf9d4748d4c15860fe792bb1ce",
+    "HEAD": "5594ed40bc94d28b6f2dc2a147b28bfac258676a",
+    "runtime": {
+      "classesAndResources": 1621,
+      "jars": 96,
+      "sha256": "7144f3f23f0e278edab53ba5786b92883a022f7d057514db3e0b4b63efb166ef"
+    }
+  },
+  "reuse": [
+    "#3000 未重建。637 项输入与 web-mobile 全部 340 项产物在运行前后匹配，预览仅在响应内替换回环地址。浏览器只加载一次主脚本。",
+    "#2999 五个生产 classes 目录和 96 个 JAR。排除 test-classes，1162 项输入与 release 和构建副本逐项比对。运行前后对照实际类与资源、依赖指纹。",
+    "#2912 复用 20480 / 20481 B 通过与拒绝边界，未重跑。三份公告、运维和端点测试源码 SHA256 对齐。"
+  ],
+  "run": {
+    "command": "python -B -X utf8 client/temp/qa-01a2c35b/2927/run.py local03",
+    "start": "2026-12-30T04:07:19+08:00",
+    "end": "2026-12-30T04:07:37+08:00",
+    "exit": 0,
+    "log": "e2073304c1f9437a82922c31857aa34ed497179df26ac789a3270e926acc8892",
+    "driver": "dc2f2541082e5e3c6f632245d8404c01d5e8779bf3a85bc15f8f793dfa31532f",
+    "probe": "d219e5174188129a164a654567815c6b8220140e5f2f20d72a2f2339c031b6b4",
+    "beforeEqualsAfter": true
+  },
+  "process": {
+    "node": "v20.13.0",
+    "chromium": "153.0.8010.12",
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "backend": "http://127.0.0.1:62762",
+    "preview": "http://127.0.0.1:51848",
+    "pid": 33272,
+    "docs": 1,
+    "sockets": 1,
+    "bound": 1,
+    "noticeGets": 3,
+    "mains": [
+      "85dd37fa5ffdb663d81eebcec2d029919eca0f3de93cb9f48731d1fa2886dbe9"
+    ],
+    "mainSource": "6fd7748b9d90f36c0dd38f94daf0f1bdaf0d16cf9d4748d4c15860fe792bb1ce",
+    "rewrites": 2,
+    "warnings": 4,
+    "errors": [],
+    "external": [],
+    "stop": {
+      "code": null,
+      "signal": "SIGTERM",
+      "planned": true,
+      "time": "2026-12-29T20:07:37.576Z"
+    }
+  },
+  "conditions": [
+    "仅回环，JDK 17 dev 内存实例，合成新号与配置副本。只替换副本 notice.json。",
+    "每次回到内城后隐藏新手遮罩。通过浏览器触摸设置和公告，用返回设置与内城导航离开。未直调业务方法。",
+    "客户端只消费 GET /notice/list。整表与清单由旁路 HTTP 核对，不计作客户端下载。过期对照保留在表中，三次均未进入可见列表。"
+  ],
+  "stages": [
+    {
+      "index": 0,
+      "time": "2026-12-29T20:07:28.843Z",
+      "disk": "714e1e5cf21ac42c526e8918f86790cb39b1429fa23b696a3640b540350c145d",
+      "pid": 33272,
+      "endPid": 33272,
+      "clock": 1798574842846.6,
+      "reload": null,
+      "trace": "trace-1798574849909-2",
+      "body": "雪山营地今日开放",
+      "listVersion": "a2296223599cd9d2",
+      "tableVersion": 1,
+      "tableHash": "c8b2bf25323de6b9",
+      "manifest": {
+        "version": "notice@c8b2bf25323de6b9",
+        "tables": [
+          {
+            "name": "notice",
+            "version": "1",
+            "hash": "c8b2bf25323de6b9"
+          }
+        ],
+        "outdated": [
+          "notice"
+        ]
+      },
+      "scene": [
+        "运营公告",
+        "旅途简报",
+        "雪山营地今日开放",
+        "返回设置"
+      ],
+      "bodyOCR": [
+        "雪山营地今日开放"
+      ]
+    },
+    {
+      "index": 1,
+      "time": "2026-12-29T20:07:32.061Z",
+      "disk": "d470e00de09243aeb77e5dd09307ce56d320d9669049c0e11e5e835a36290385",
+      "pid": 33272,
+      "endPid": 33272,
+      "clock": 1798574842846.6,
+      "reload": {
+        "status": 200,
+        "code": 0,
+        "trace": "439daca044114fcb845fff0f96a4d6c8",
+        "changed": [
+          "notice"
+        ],
+        "detail": null
+      },
+      "trace": "trace-1798574853092-2",
+      "body": "河谷集市明日开放",
+      "listVersion": "c6f46eae18cad8d4",
+      "tableVersion": 1,
+      "tableHash": "1d7c26521029ab3b",
+      "manifest": {
+        "version": "notice@1d7c26521029ab3b",
+        "tables": [
+          {
+            "name": "notice",
+            "version": "1",
+            "hash": "1d7c26521029ab3b"
+          }
+        ],
+        "outdated": [
+          "notice"
+        ]
+      },
+      "scene": [
+        "运营公告",
+        "旅途简报",
+        "河谷集市明日开放",
+        "返回设置"
+      ],
+      "bodyOCR": [
+        "河谷集市明日开放"
+      ]
+    },
+    {
+      "index": 2,
+      "time": "2026-12-29T20:07:35.333Z",
+      "disk": "a6b8446b4c60ddbdce083e6ab64260e49f33015e51cda4d06622f68bb6996f63",
+      "pid": 33272,
+      "endPid": 33272,
+      "clock": 1798574842846.6,
+      "reload": {
+        "status": 500,
+        "code": 1005,
+        "trace": "5a4a5af144ef475c98ea22e89aaf9a55",
+        "changed": null,
+        "detail": "公告生效窗口无效：notice_live"
+      },
+      "trace": "trace-1798574856309-2",
+      "body": "河谷集市明日开放",
+      "listVersion": "c6f46eae18cad8d4",
+      "tableVersion": 1,
+      "tableHash": "1d7c26521029ab3b",
+      "manifest": {
+        "version": "notice@1d7c26521029ab3b",
+        "tables": [
+          {
+            "name": "notice",
+            "version": "1",
+            "hash": "1d7c26521029ab3b"
+          }
+        ],
+        "outdated": []
+      },
+      "scene": [
+        "运营公告",
+        "旅途简报",
+        "河谷集市明日开放",
+        "返回设置"
+      ],
+      "bodyOCR": [
+        "河谷集市明日开放"
+      ]
+    }
+  ],
+  "events": [
+    "04:07:22.633 INFO  [no-trace] com.ironoath.web.Application - Started Application in 2.811 seconds (process running for 3.006)",
+    "04:07:32.096 WARN  [439daca044114fcb845fff0f96a4d6c8] c.i.web.service.OpsAppService - 配置热更完成：操作人=local-b16-215d05a02f 内容变更表=[notice]（空表示文件没动过或改回了原样）",
+    "04:07:35.354 ERROR [5a4a5af144ef475c98ea22e89aaf9a55] c.i.web.service.OpsAppService - 配置热更失败，已保留旧版本（服务照常跑）：com.ironoath.config.ConfigException: 公告生效窗口无效：notice_live"
+  ],
+  "visual": {
+    "method": "WinRT 中文 OCR 复核正文裁剪及公告面板，Pillow 比较整屏 RGB。坐标右、下界不含。",
+    "changedBox": [
+      552,
+      430,
+      712,
+      463
+    ],
+    "changedPixels": 3931,
+    "badVsGoodChangedPixels": 0
+  },
+  "attempts": [
+    {
+      "id": "local01",
+      "exit": 1,
+      "probe": "3ea5d6d95365b864690d5b0f5c3fd47a6cb5e007ab03798cc38243a1d31d2a52",
+      "log": "f3f1aee609e523f8cf2e4954cd2ae9ef20ce6047e7f23595a24fac8f70a07350",
+      "failure": "Error: Missing Nav-settings or still showing null",
+      "reason": "cc.UITransform 未导出，3804，客户端公告请求 0。按构建注册名 cc.UITransform 读取。"
+    },
+    {
+      "id": "local02",
+      "exit": 1,
+      "probe": "d9ea492fd9459d0bedb3d1bb8a25e9aca7faa8fd69ebe172fa11f20a751b3e84",
+      "log": "07c632cc9ce69391fb342bce855b131ec79d41d17e526a2e5bb094676c784204",
+      "failure": "Error: Missing row-notice or still showing city",
+      "reason": "首次已显示，切回内城时新手引导重现，遮住第二次设置触摸。每次进设置前隐藏引导，前两次不计入通过数。"
+    }
+  ],
+  "limits": "本机 Chromium web-mobile 1920×1080，浏览器 4 条 warning 未逐条留文，0 error。未验微信、真机、新手引导流程、生产、白名单外表、通用原表下载、全量测试或 CI。未改游戏、白名单和运营规则。",
+  "raw": "client/temp/qa-01a2c35b/2927/local03",
+  "offline": "client/temp/qa-01a2c35b/2927/B16-3001-local.zip",
+  "files": {
+    "bodies.png": "c37f43e0ea4e34334f06e76bd67d69889ff888d78a52d4afd2cf5a735e16abc6",
+    "body-0.png": "89004ac0ac91518e84c30b6de29fda16da22b2acbd53bf9e1ebb242ea6c05a1d",
+    "body-1.png": "bdba73d8c268def88354b3bef5acd624f05cb90c25ff7ae497d309cb56a5637a",
+    "body-2.png": "bdba73d8c268def88354b3bef5acd624f05cb90c25ff7ae497d309cb56a5637a",
+    "end.json": "1df96cc12ac428421746379716b520ed9d4e144e6fbd926794747855ba7cc05d",
+    "inputs.json": "60d131749bd7e7a2afeb44a89dbf1298a3a8786d55dbb2bda231a4a3806c5e74",
+    "notice-0.json": "714e1e5cf21ac42c526e8918f86790cb39b1429fa23b696a3640b540350c145d",
+    "notice-0.png": "3897ff825d8bbfd98b7e97ea3842626ed10b543a6864a1594f8f80c925796234",
+    "notice-1.json": "d470e00de09243aeb77e5dd09307ce56d320d9669049c0e11e5e835a36290385",
+    "notice-1.png": "11e6ee4d61dc0a0619dd1aa3c81a3faaf288ceffe9e60d65b0041f42518a31cf",
+    "notice-2.json": "a6b8446b4c60ddbdce083e6ab64260e49f33015e51cda4d06622f68bb6996f63",
+    "notice-2.png": "11e6ee4d61dc0a0619dd1aa3c81a3faaf288ceffe9e60d65b0041f42518a31cf",
+    "notice.mjs": "d219e5174188129a164a654567815c6b8220140e5f2f20d72a2f2339c031b6b4",
+    "ocr.json": "c12b4e68d055f5ed815a4d489639a4086b9bf7e32a7a95ceb1916ba67c2e9bb5",
+    "panel-0.png": "06b33ce10d7a0d81047f27f85a5145aaf1c922dfccdab74bcd7b97ddd0c4691d",
+    "panel-1.png": "6cc0e7c67350b4c7f40470ebca5242066f7031d9e2112c0e66e7d43937738ffc",
+    "panel-2.png": "6cc0e7c67350b4c7f40470ebca5242066f7031d9e2112c0e66e7d43937738ffc",
+    "read-ocr.ps1": "edfd30f773f4cd098890f30616c910a86612a97639b4c895feb7e4120455cab3",
+    "run.json": "fb1ad28373671b83a70d70b0cdf718c6242acb5a4c8572832e04bff357a9966e",
+    "run.log": "e2073304c1f9437a82922c31857aa34ed497179df26ac789a3270e926acc8892",
+    "run.py": "dc2f2541082e5e3c6f632245d8404c01d5e8779bf3a85bc15f8f793dfa31532f",
+    "server-events.json": "32b46a901ef1aa181a38fe1108c1913de79d0f206c1100c54718920d364e0ae5",
+    "settings-0.png": "78b425e5a4507c359cb50b9348601cf9c9ab7ea07cb8e0823bd7857f5ca8ffd3",
+    "settings-1.png": "2f4fcc031e05f43a35560cf7ce1935b541e64e72c5e0842826f237dff3088f33",
+    "settings-2.png": "2f4fcc031e05f43a35560cf7ce1935b541e64e72c5e0842826f237dff3088f33",
+    "verify.py": "7286ba6cbb0dddaea739ca7a170ceea23085b0af3729d1f000e3b57db05d2020"
+  }
+}

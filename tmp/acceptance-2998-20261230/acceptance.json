@@ -1,0 +1,221 @@
+{
+  "ticket": "#2998",
+  "queue": "#2927 B09 / B16",
+  "date": "2026-12-30",
+  "status": "PASS_LOCAL_TARGETED_SYNTHETIC",
+  "base": "c90347cb81e0448d1beec2096956833eea9336b5",
+  "candidate": {
+    "directory": "integration-2203",
+    "base": "6bad08febd2318d19f67f8ec8cd97e44589b5d5c",
+    "receiptSHA256": "b28d1a2bf108b2be957b4da4a1d660b2becd30a8a99586943d63baf9813737f4",
+    "patch": "pass03/combined.patch",
+    "patchSHA256": "763e7c4e5b5da288f04e717143bc24c410b99cd86b6d75135b55b83e291251fe",
+    "verifiedEvidence": 36,
+    "verifiedInputReceipts": 2,
+    "changedSinceCandidate": [
+      "client/assets/scripts/game/session/AppRoot.ts",
+      "client/assets/scripts/game/session/GameApi.ts",
+      "client/assets/scripts/scene/GameBootstrap.ts",
+      "client/tests/AppRoot.test.ts"
+    ],
+    "reverseMatchesHEAD": 13,
+    "additionalEdits": [
+      "client/assets/scripts/game/session/AppRoot.ts",
+      "client/assets/scripts/game/session/GameApi.ts",
+      "client/tests/AppRoot.test.ts",
+      "server/game-web/src/test/java/com/ironoath/web/EquipPaginationHttpTest.java"
+    ],
+    "sourceSHA256": {
+      "client/assets/scripts/game/session/AppRoot.ts": "fd805a8f8af7207594a6e6ab2692e7c3c01a6b4a8aac00d1693eaee3214d9aed",
+      "client/assets/scripts/game/session/GameApi.ts": "34e2de2765ed24f1526320666cd5bc9d8495940e359495525afaf8358f4d8f73",
+      "client/assets/scripts/net/generated/EquipProtocol.ts": "9028b1303ee2c15e5bb4398ba83ebbb038a7316718da92854287ac2912051f97",
+      "client/assets/scripts/scene/GameBootstrap.ts": "51073ffe67306953d78234b11d38853afc5ac4d7ee5ad95e088975b1b583b048",
+      "client/tests/AppRoot.test.ts": "2254ac4d089e0884b1c0fa262838c0ed241bab8df2963d3bdb808010e03e2366",
+      "client/tests/GameApi.test.ts": "72ff4f2e5b7cba4b040cb2fd1de10bef6fdce1cfc97a97dc5fbcd9710cc47961",
+      "contract/proto/equip.schema.json": "a70ce2e1e68ca8c92b464655d0d69e227661a6de26b1a4f977b162ec521deca4",
+      "server/game-web/src/main/java/com/ironoath/web/controller/EquipController.java": "83ecd8a953154307c9ac86e00c01972a7eb462484b1dbf007923e955573dc5df",
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/EquipInstanceListView.java": "83d56a15c1f20d1965c4d4cea523b696926f36fcf7f3a5f4976483f148f44b29",
+      "server/game-web/src/main/java/com/ironoath/web/dto/generated/EquipInstancePageView.java": "6b631b680f7ff1a1f09e923f29762326dbb1b4b971a4b5663ad4d2e53718cd30",
+      "server/game-web/src/main/java/com/ironoath/web/equip/EquipPages.java": "4a7257718330e9015745830b32546c979ef5605a7663311a6ca33a12d5e2f9b7",
+      "server/game-web/src/test/java/com/ironoath/web/EquipPaginationHttpTest.java": "8ec2f120567c91eeda0578bebd1e039f43a9fa35375c9f745170cb622f1d4c1b",
+      "tools/verify-equip-runtime.mjs": "aaf10a93b697d1c59172f460ab82b51114354a5c19e93422964819fbabd47456"
+    }
+  },
+  "generation": {
+    "command": "npm run gen",
+    "offline": true,
+    "java": "17.0.12",
+    "inputs": 1686,
+    "firstExit": 1,
+    "exit": 0,
+    "matchingFiles": 505,
+    "defs": "[check-contract-defs] 26 份 schema，432 个 def 名，其中跨文件复用的 6 个：形状全部一致\n[check-contract-defs] 同名 def 全部同形，没有任何一份生成物会被悄悄覆盖。",
+    "firstFailure": "JAVA_TOOL_OPTIONS 的提示占据 java -version 首行，env.sh 未识别 JDK 17。仅对 Maven 传入选项后通过。"
+  },
+  "server": {
+    "profile": "test / memory / MockMvc",
+    "command": "mvn -o -f server/pom.xml -pl game-web -am -Dtest=<selector> -Dsurefire.failIfNoSpecifiedTests=false test",
+    "limitBytes": 20480,
+    "runs": [
+      {
+        "selector": "EquipPaginationHttpTest#lateChangeAfterTwoPagesRequiresRestartAndDeliversTheNewTail",
+        "scope": "release",
+        "passed": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "rows": 317,
+        "fullBytes": 78645,
+        "pagesBytes": [
+          20327,
+          20420,
+          20427,
+          18710
+        ],
+        "reportSHA256": "4836eaf9d9d64c1adde58e7fa520f9bfb0c63b1b4304f1464207d38dbae1f43f",
+        "output": "B16 restart cursor=162 rows=317 full=78645 limit=20480 pages=[20327, 20420, 20427, 18710]"
+      },
+      {
+        "selector": "JointWireTest#exportSyntheticEnvelopes",
+        "scope": "仅隔离夹具",
+        "passed": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "rows": 251,
+        "fullBytes": 62307,
+        "pagesBytes": [
+          20327,
+          20420,
+          20427,
+          2372
+        ],
+        "reportSHA256": "2114a0a7e8d761850d86c1f4bd2bc2fad50c92ee8e184d814ebbd32205e8b56e",
+        "output": "wire rows=251 full=62307 limit=20480 sizes=[20327, 20420, 20427, 2372]"
+      }
+    ],
+    "checks": "317 件在偏移 162 后穿戴末件，旧快照和异号续读均被拒绝。重新分四页，逐件与完整清单相等。251 件用第二批内存玩家，导出实际 UTF-8 响应供客户端消费。"
+  },
+  "client": {
+    "runtime": "Node 20.13.0 / TypeScript 5.4.5",
+    "commands": [
+      "tsc -p client/tsconfig.test.json --outDir <isolated>",
+      "node --test --import <isolated>/tests/_resourceNamesSetup.js <isolated>/tests/{Joint,Wire}.cjs 分别执行",
+      "tsc -p client/tsconfig.headless.json --noEmit",
+      "node --check tools/verify-equip-runtime.mjs"
+    ],
+    "headlessExit": 0,
+    "syntaxExit": 0,
+    "tscExit": [
+      0,
+      0
+    ],
+    "scope": "仅取编译产物中的夹具声明和新增联验，旧批未执行。第一轮仅两项反例。",
+    "runs": {
+      "red01": {
+        "tests": 2,
+        "pass": 0,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cases": [
+          "联验装备换读 middle",
+          "联验装备换读 retry"
+        ]
+      },
+      "green01": {
+        "tests": 14,
+        "pass": 14,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cases": [
+          "联验装备换读 middle",
+          "联验装备换读 retry",
+          "联验迟回 squadKick/org",
+          "联验迟回 squadKick/back",
+          "联验迟回 squadKick/same",
+          "联验迟回 squadKick/other",
+          "联验迟回 allianceKick/org",
+          "联验迟回 allianceKick/back",
+          "联验迟回 allianceKick/same",
+          "联验迟回 allianceKick/other",
+          "联验迟回 setRole/org",
+          "联验迟回 setRole/back",
+          "联验迟回 setRole/same",
+          "联验迟回 setRole/other"
+        ]
+      },
+      "wire": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cases": [
+          "联验实包 251 件由 MockMvc 到装备面板，第三页暂缓期间丢失所有扫荡回执"
+        ]
+      }
+    },
+    "uniquePassed": 15,
+    "wire": {
+      "rows": 251,
+      "sizes": [
+        20327,
+        20420,
+        20427,
+        2372
+      ],
+      "offsets": [
+        0,
+        81,
+        162,
+        243
+      ],
+      "attempts": 3,
+      "keys": 1,
+      "views": 1,
+      "refills": 4
+    },
+    "checks": [
+      "新清单交付后，旧中间页多取 offset=2，退避多发 offset=1。将读取有效性传至每一页和重试，原两项转绿。",
+      "小队踢人、联盟踢人及设职交叉切组织、切回、同号重登和换号。旧频道和成员迟回无追加读取或报错。只切组织时个人装备仍完成，十连扫荡首包丢失后同键重投收到 1002，按资源、体力、关卡、军队查回。重登时撤销旧重试和个人回包。",
+      "251 件第三页暂停时单次扫荡连点，三次发送共用一个请求号且全部丢回执。只查回四项，不推断战果或战损。按实际游标接收四份 MockMvc 响应，逐件比对完整清单，面板仅交付一次。"
+    ]
+  },
+  "evidenceDirectory": "client/temp/qa-01a2c303/2927",
+  "evidenceSHA256": {
+    "bridge.log": "3e82fa16c04a8ee1a5fd848eed6c16d342d1b37e435640b99d89c47e73992152",
+    "build-inputs.json": "3080823000f93a56b165788bacf4c4adf10d77522608d27132c168e295b9701a",
+    "build/server/game-web/src/test/java/com/ironoath/web/JointWireTest.java": "21509ca38782affd78209029c6aa23b0424a1e9b136e86ef4d6f6038c75e7f06",
+    "gen01.log": "3aa785e410b89679d72fdd47097181caca259f674c142894e081ce35a0359cee",
+    "gen02.log": "326fa5c1c74417ea82a615426311f37420835129c7c7232f0d697704dabe7e31",
+    "generated.json": "02a8d76b08fde579d1dcb89d31c875c1c7078bc5d9ed8a980b1baf8fee1e5643",
+    "green01/assets/scripts/game/session/AppRoot.js": "90ae243edd334b27bccc3135680e36b28dc597165da28936bcfda3ceb1d1638c",
+    "green01/assets/scripts/game/session/GameApi.js": "a42c19384dd17ce93f040e1bf9c65b87cbf41eb18286b77be1c37b204e22d3b9",
+    "green01/assets/scripts/net/NetModule.js": "5a7cb495f2e854c4f78c2b106e6305909b3a406f928be0320ef64af876843de5",
+    "green01/compiler.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "green01/target.log": "b34e898b1a0598b7bddfcb21827907e5493a0025105db8e8018ae8128b9e5408",
+    "green01/tests/Joint.cjs": "32c782087eddf00fe5acfcdc49d304bb874f3b2feeed3af5e957ee5804ba16e5",
+    "green01/tests/Wire.cjs": "2c056961151642fdbf39c9b361fda3b48fbef57ea75fc8a845bbb6ab18bcfd17",
+    "headless.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "headless.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "java01.log": "1a8da6fdcbee69b8f1685a5c40fdfd9c3ff1efeda38bdc59a288159384c351b8",
+    "red01/compiler.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "red01/target.log": "07ed78a590e72be7f049e7cbd9d311fae454634bdc5fc9dfe31d3e5864d12b31",
+    "reuse.json": "be00fa84818197f41dedfef6f1e3cfc00d263ae728b9471f9089ae011aab8874",
+    "wire/legacy.json": "c419388717954fd66c20ed36c66e885c742305922f22ff2202d1ddac8cb7a6df",
+    "wire/page-0.json": "d3a0bc55c51be9b04a1afeaec23770c366de033a1475c254bf14220e06ddf436",
+    "wire/page-162.json": "786bd14562a3659345cc57b5a4dbcc1059c1de75036bb60375299781b8b13563",
+    "wire/page-243.json": "db2afdc3486995a2d85e2dba8ebbe0a7ff22b400fa4423e8dca2ea3c5f543f02",
+    "wire/page-81.json": "90a802376300bedc9ef09022591bcb618f81f79a0e94790cbf4fb1a960699570",
+    "wire01.log": "5266d2b20164214adf9d8c3015071f0f012b725f4d80469c43934cd875d02308"
+  },
+  "limits": [
+    "限新合成数据和内存传输，未复跑历史批次、全量门、真实 HTTP、Cocos、微信、真机、真实数据库、外部服务或 CI。",
+    "旧端无分页参数仍可超限，分页按完整快照重算，未测规模性能。B16 #6 整体维持原状态。"
+  ]
+}

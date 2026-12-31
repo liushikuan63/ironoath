@@ -1,0 +1,417 @@
+{
+  "task": "CITY-ART-06 #2820",
+  "head": "61f683d5f0bbb617b76c9482def3ecdaa38a3ad3",
+  "localFixtureOnly": true,
+  "build": {
+    "creator": "3.8.7",
+    "wrapper": 0,
+    "raw": 36,
+    "missingOrInvalid": 0,
+    "profiler": false
+  },
+  "checks": {
+    "client": 1923,
+    "scripts": 603,
+    "syntax": 232
+  },
+  "cases": [
+    {
+      "name": "360-north",
+      "picked": [
+        "lumber_camp",
+        "quarry",
+        "stable",
+        "iron_mine",
+        "academy",
+        "hospital",
+        "drill_ground",
+        "siege_workshop",
+        "wall",
+        "embassy"
+      ]
+    },
+    {
+      "name": "360-south",
+      "picked": [
+        "embassy",
+        "stable",
+        "siege_workshop",
+        "archery_range",
+        "iron_mine",
+        "hospital",
+        "drill_ground",
+        "warehouse",
+        "farm",
+        "wall",
+        "lumber_camp"
+      ]
+    },
+    {
+      "name": "360-mixed",
+      "picked": [
+        "hospital",
+        "drill_ground",
+        "academy",
+        "siege_workshop",
+        "farm",
+        "barracks",
+        "warehouse",
+        "quarry",
+        "wall",
+        "lumber_camp",
+        "embassy"
+      ]
+    },
+    {
+      "name": "360-partial",
+      "picked": [
+        "lumber_camp",
+        "quarry",
+        "iron_mine",
+        "wall"
+      ]
+    },
+    {
+      "name": "540-north",
+      "picked": [
+        "lumber_camp",
+        "siege_workshop",
+        "wall",
+        "embassy"
+      ]
+    },
+    {
+      "name": "540-south",
+      "picked": [
+        "embassy",
+        "farm",
+        "wall",
+        "lumber_camp"
+      ]
+    },
+    {
+      "name": "540-mixed",
+      "picked": [
+        "warehouse",
+        "quarry",
+        "wall",
+        "lumber_camp",
+        "embassy"
+      ]
+    },
+    {
+      "name": "540-partial",
+      "picked": [
+        "lumber_camp",
+        "wall"
+      ]
+    },
+    {
+      "name": "600-north",
+      "picked": [
+        "lumber_camp",
+        "wall",
+        "embassy"
+      ]
+    },
+    {
+      "name": "600-south",
+      "picked": [
+        "embassy",
+        "farm",
+        "wall",
+        "lumber_camp"
+      ]
+    },
+    {
+      "name": "600-mixed",
+      "picked": [
+        "quarry",
+        "wall",
+        "lumber_camp",
+        "embassy"
+      ]
+    },
+    {
+      "name": "600-partial",
+      "picked": [
+        "lumber_camp",
+        "wall"
+      ]
+    }
+  ],
+  "expanded": 64,
+  "restored": 64,
+  "types": {
+    "lumber_camp": 12,
+    "quarry": 5,
+    "stable": 2,
+    "iron_mine": 3,
+    "academy": 2,
+    "hospital": 3,
+    "drill_ground": 3,
+    "siege_workshop": 4,
+    "wall": 12,
+    "embassy": 9,
+    "archery_range": 1,
+    "warehouse": 3,
+    "farm": 4,
+    "barracks": 1
+  },
+  "minimumScreenPx": {
+    "captionToBar": {
+      "value": 11.999999999999993,
+      "context": "540-north/wall"
+    },
+    "barToNav": {
+      "value": 16,
+      "context": "360-north/lumber_camp"
+    },
+    "captionToControl": {
+      "value": 15.999999999999993,
+      "context": "540-north/wall/SelectedTitle"
+    },
+    "betweenControls": {
+      "value": 0,
+      "context": "540-north/lumber_camp/CollectAllButton/ResourcePlateRight"
+    },
+    "GateTowerWest": {
+      "value": 28.951499999999996,
+      "context": "360-north/wall"
+    },
+    "GateTowerEast": {
+      "value": 4.000000000000028,
+      "context": "540-north/wall"
+    },
+    "captionToBuild": {
+      "value": 11.999999999999993,
+      "context": "540-partial/wall/DetailBuildButton"
+    }
+  },
+  "edges": [
+    {
+      "name": "360-partial",
+      "gap": 70.882,
+      "leftPoint": [
+        352.618,
+        153.226
+      ],
+      "rightPoint": [
+        590,
+        214
+      ],
+      "labelHit": {
+        "targets": [
+          "LabelAnchor-0"
+        ],
+        "id": "bld_d347bd68_wall",
+        "title": "城墙 Lv1",
+        "buildMode": false
+      },
+      "buildHit": {
+        "targets": [
+          "DetailBuildButton"
+        ],
+        "id": null,
+        "title": "建造 · 选择空地",
+        "buildMode": true
+      }
+    },
+    {
+      "name": "540-partial",
+      "gap": 11.999999999999993,
+      "leftPoint": [
+        307.0353,
+        333.29165
+      ],
+      "rightPoint": [
+        308,
+        356
+      ],
+      "labelHit": {
+        "targets": [
+          "LabelAnchor-0"
+        ],
+        "id": "bld_d347bd68_wall",
+        "title": "城墙 Lv1",
+        "buildMode": false
+      },
+      "buildHit": {
+        "targets": [
+          "DetailBuildButton"
+        ],
+        "id": null,
+        "title": "建造 · 选择空地",
+        "buildMode": true
+      }
+    },
+    {
+      "name": "600-partial",
+      "gap": 11.999999999999993,
+      "leftPoint": [
+        307.0353,
+        393.29165
+      ],
+      "rightPoint": [
+        308,
+        416
+      ],
+      "labelHit": {
+        "targets": [
+          "LabelAnchor-0"
+        ],
+        "id": "bld_d347bd68_wall",
+        "title": "城墙 Lv1",
+        "buildMode": false
+      },
+      "buildHit": {
+        "targets": [
+          "DetailBuildButton"
+        ],
+        "id": null,
+        "title": "建造 · 选择空地",
+        "buildMode": true
+      }
+    }
+  ],
+  "images": 91,
+  "workingTreeCrlfSha256": {
+    "inputs.json": "009fd8b02ef7b721f16857863e1159fe671cc03f5d822e9122f9c2c39d9245e1",
+    "bundle.json": "1b86171ef37992627903c9b01a21cccfe450078cdd87732ec7c33dc029898b1f"
+  },
+  "files": {
+    "inputs.json": "e3f61418befd9773d6c40ac9ef7e376af467f7703dd7d432b96770ca6baa1929",
+    "bundle.json": "eb5d64c9dc61aee4af61d501d6688571d8e7641939ac5f50975559008634a50e",
+    "detail-2820-edges.mjs": "90051b80c6142bd6bebfaeced826b28710f8a09ee244b7c46627d890a7c82e52",
+    "360-north/city.png": "6e14946d2c149a7c9f054c96ce4322a13b36a4bfa0d841dbef33938356335e7e",
+    "360-north/geometry.json": "bcd797d5ba72dd6df68003a189304f5c2c5a8b21109d9ac0a80291d3732d4bcb",
+    "360-north/report.actual.json": "847938220d573b97e91c2857658a2d86a4e9f4d07d6045f320f78292b0855da7",
+    "360-north/details.json": "92b0a06a07e5214d314001d6f7c02ebe6562bd703ebbe944384661be6be34767",
+    "360-north/closed-wall.png": "6e14946d2c149a7c9f054c96ce4322a13b36a4bfa0d841dbef33938356335e7e",
+    "360-north/selected-lumber_camp.png": "504bf909a5756dc86e72586dde193d37e4515708504710005c4c7700ae942c9b",
+    "360-north/selected-quarry.png": "a96d7b8f0ba2f1bff93187bfdebf7485f9b3c39aefe9475b9c2b1942e81b9809",
+    "360-north/selected-stable.png": "66e68c04fd6d84cc4b8202e182201c92d0550731a5f53c3aabb1585e776ea6a6",
+    "360-north/selected-iron_mine.png": "8e705fa4189fede2a8199ff7eaa676558a7dbc620ba0e193ccf72ed66d7229a9",
+    "360-north/selected-academy.png": "038eb95d4bcfdb304543f9b1ff86d7b1d3eef507046dc6d1f84e7b2c517e2311",
+    "360-north/selected-hospital.png": "3fbf84d79bac593d6f104cae3e0658f7c450ef8671410e9d80e214fbe26a9679",
+    "360-north/selected-drill_ground.png": "92dca33719c62e217e1cfe278b7c03a739767fb518fb1ea664bd871dfce25d53",
+    "360-north/selected-siege_workshop.png": "43953a46e78a5dec4faa59cf4b0ad270650c5a7956d7d202b0ff00c1073842d1",
+    "360-north/selected-wall.png": "f47526ac7351f423e8735e055a0e55535d4700b3efb87e419ed1057d9fa5b351",
+    "360-north/selected-embassy.png": "813a3d8b1f88a4b109c96bac7ed78752c28a45cab43abe976af13b4da28e2bb2",
+    "360-south/city.png": "9b4fc2544de125964f865a636ab66f521587dc2c50eba347dbde3933b92f76d1",
+    "360-south/geometry.json": "f5e20a622ea55d4f841c22ec091c257f5c1d691b5972a7e137f47982f6089ef4",
+    "360-south/report.actual.json": "b0e0da5705f063da6b48da00b9e2c4214b092f34c1e2b5623da37783d4c0e833",
+    "360-south/details.json": "9f08645f976ed693f25d2449471fe9af5d1b931d2fb35da8f89e0c8ce7d5788f",
+    "360-south/closed-wall.png": "9b4fc2544de125964f865a636ab66f521587dc2c50eba347dbde3933b92f76d1",
+    "360-south/selected-embassy.png": "c4f32458d942ba164186769574f422e1c7d3d043774678973fbefd78d8469718",
+    "360-south/selected-stable.png": "2bae9d895869e5e628cf9feb9ec2b71857f909adc59eca8c1b52d73d6ea53e65",
+    "360-south/selected-siege_workshop.png": "58940b842024c4030991cd138812ca1699aa67b7e1af96d5f79956476a479e78",
+    "360-south/selected-archery_range.png": "840147fe8ed3cd25f57a76cfecc085e6d6d1202e5ed9e15cb652c3475707db36",
+    "360-south/selected-iron_mine.png": "248349e0e1e9b807602edd3d117107795ea90fcf795c3aa4a1d53c696a05228e",
+    "360-south/selected-hospital.png": "5368aa189ce6bfc676c3383ac6b3ecf918877c6f90cdb17f1046d023f687cab8",
+    "360-south/selected-drill_ground.png": "a42ea80b7a7d1b8049c1020005a293a6585267fbee0535e600cd63643700c231",
+    "360-south/selected-warehouse.png": "7f07d24547360ddceaf3004121b1f6a945866be68d4ea5fd7b42aa047c8908b8",
+    "360-south/selected-farm.png": "f42b66aedbf31309c575003862de98cad080ac1b5ef1a1c862925fec8d01b9d2",
+    "360-south/selected-wall.png": "1cf7529daaaef8cb45daa6f5b2d3846fad125d0276d064fd95ee9b99bd9c5ea3",
+    "360-south/selected-lumber_camp.png": "e0336316a5828391a2015ba482e578cbc460390513f270ae297def4787bb61ff",
+    "360-mixed/city.png": "9f89cd90d96ec4ad15f863f0353f65c907fe85c9e45571bba2e0ecd2a11f0a72",
+    "360-mixed/geometry.json": "f7e2f15072d617b3b1f878adfd8a02303f906a12a533776cdfde157990fa58b1",
+    "360-mixed/report.actual.json": "dade1954204fbf9357042e31204b302d573a9278630503de3c34af45722a82ca",
+    "360-mixed/details.json": "56d49d92668f2efb223c961f531ef76c36effec1594cbaeffafc19b9b6c70a80",
+    "360-mixed/closed-wall.png": "9f89cd90d96ec4ad15f863f0353f65c907fe85c9e45571bba2e0ecd2a11f0a72",
+    "360-mixed/selected-hospital.png": "f059df8e5602fb98fbf0eba6132b0b40d403d9d38133983e3a17dcb3eed55461",
+    "360-mixed/selected-drill_ground.png": "3d5030f2d7c0d0f4fb7da76968e98b132b471cd6177a302cad4b5600ee4d5107",
+    "360-mixed/selected-academy.png": "554e3aaaeb9fdfc99e668f5adde5ac1c96bfe0cb83e9f5ea27b1b02a6a1dd026",
+    "360-mixed/selected-siege_workshop.png": "140d25f7dfa7d059383d6c9345610e149f2878fc9e3c804113a011433b4d80ba",
+    "360-mixed/selected-farm.png": "f773f9650ab6659df1a7410fce7be99b17dfa28544ab92260239c86a4ef2d14a",
+    "360-mixed/selected-barracks.png": "551f4e690c67fd53c10ae3e186b03cd9cd5edf88ece41202ff95b8748bd2d268",
+    "360-mixed/selected-warehouse.png": "437f0def10a40103879c810719381313833e03b8f7f7653fbc8a46745baac2cd",
+    "360-mixed/selected-quarry.png": "1ceb1fb20981cf21c9d93a8918902218bb5839f812d1c122652d4687cc45d7e9",
+    "360-mixed/selected-wall.png": "c92e2724d35a96767095a8958b2a4d7b0daa36976af39e23d3754a124da5fdbe",
+    "360-mixed/selected-lumber_camp.png": "9c574daa3da3f626d5dcba7640a5ba6eba5bedf59c7add8f108a09612c7a5fc7",
+    "360-mixed/selected-embassy.png": "dd82bfd2069567436e67296687ea8d3138f6d5606c02f74f5e6f6a57aca8a20f",
+    "360-partial/city.png": "2556cdfb70727fb1016c80fe314b30cb4dc0c069dec344748f20b41fc48a9df7",
+    "360-partial/geometry.json": "3f14cdb47b3a803e1606e51ca7bf7864a0dc4db154080fa762c540db7b7eae6b",
+    "360-partial/report.actual.json": "ad770f715182f28b2cf88fc5d5246ffa954b0ad7cb71f3cd3dd8c3c70571eaeb",
+    "360-partial/details.json": "30fd3017458e5cf5c6f9da82b8b7b807e384113b96483923ce9d7904f1f7ae4e",
+    "360-partial/closed-wall.png": "2556cdfb70727fb1016c80fe314b30cb4dc0c069dec344748f20b41fc48a9df7",
+    "360-partial/selected-lumber_camp.png": "2f33c3f03203dd1467fcd97f7a9ccd720b32f0609031cada691382d208fa5cfc",
+    "360-partial/selected-quarry.png": "10e87b39efa52b608334a6494e998095471dec7a8b1998e2cf24af91df0f18e8",
+    "360-partial/selected-iron_mine.png": "ad9cf136d5ca04f67900e54ba9552e0e9cc74d766925a542eb80b2e54d03291a",
+    "360-partial/selected-wall.png": "b9e7afee6ac22d47493507a003d2907342dad30b1c1c5e3d8c454118f99f8515",
+    "360-partial/edges.json": "11bb066a4a73a75eb6998f38cd6ff9dd26d5f0704186955a40e49700f956685a",
+    "360-partial/build-mode.png": "e61c43957501f7ed953746226ddd0b465634cad6d18a699be02bf310427a85f8",
+    "540-north/city.png": "86a7ac15349ab073e0bfd313d4f52c2ee2ff71eb8db91897fe3544f0eb0807dd",
+    "540-north/geometry.json": "fbdd967217d98968acee80be549c51dcf3cd8d1cce4f75a4c2bc5bb14546206b",
+    "540-north/report.actual.json": "19c4a2b0df33c5883a2eda9858c2e1dae9a898d76ba999b9d6c2f6d643e56667",
+    "540-north/details.json": "df2731fe238cb6e348d0140cd265ff76bfd14c5c33dc74613f9ae429f07d0834",
+    "540-north/closed-wall.png": "86a7ac15349ab073e0bfd313d4f52c2ee2ff71eb8db91897fe3544f0eb0807dd",
+    "540-north/selected-lumber_camp.png": "ec3a0b23f2cdab625e38e23a8e1d4c3b9ac42a17a74be8761cd3753f83b1cf51",
+    "540-north/selected-siege_workshop.png": "75b4f840ea48bb01780366e7d5817d930ced5739a4ae4358cef4c173865391ea",
+    "540-north/selected-wall.png": "1ac35ace9cbdeee061bf001b6d6b8896875c0bd230ea595b33750f893cc998bb",
+    "540-north/selected-embassy.png": "ef84520f5fbb979bfd937906d4b060a5b80b3797681747b6c333ce3172059f79",
+    "540-south/city.png": "5c3cbeb55dcbd03d89d4b617dc5e46773aaa0992d4f457a8dc565ee5924453ad",
+    "540-south/geometry.json": "805a63059abe3677b11fdb1eea445e1ab53c07dcc83ab406277952ce4c39877c",
+    "540-south/report.actual.json": "78c45ec2bb15f0c5f39ac4ec88ad63c072f5fc7a7f75ae016449ea8e58e10b73",
+    "540-south/details.json": "946a688603c119d8b50fe2325ef0641379d5a7b9c83a8d5b2ce07224cb989d32",
+    "540-south/closed-wall.png": "5c3cbeb55dcbd03d89d4b617dc5e46773aaa0992d4f457a8dc565ee5924453ad",
+    "540-south/selected-embassy.png": "4a24ffcb7c8411d4825d763a4f4fe3c87e287300133893cb4ef92ab9a52283f7",
+    "540-south/selected-farm.png": "4f60b4e6f1f4d6393700980db65b2c077c233cfab166781942f2616b8ec31825",
+    "540-south/selected-wall.png": "43115be5b1704dd5cde634d6cba45a2455704253fe2fadf649df479f440102b7",
+    "540-south/selected-lumber_camp.png": "1616a08fe2135487e129e1619e394309c1efc8e1bf5223093583c7400c880d65",
+    "540-mixed/city.png": "e1ae7c1bb1b5d2aa5cfa3a273d5c36797f3c7d42068038078e0ef516ddc802f9",
+    "540-mixed/geometry.json": "506bd158d6af974a33164a60e1397c939df690c2ac1f83e5545bf0d1b3674848",
+    "540-mixed/report.actual.json": "aa0acb8c61008f67412cd544cc810cf91b54d701b4d8d9291a120eac76be5363",
+    "540-mixed/details.json": "417bf04fbfb2606b23b6cb1e8f08bf63ccb5fab8129afaa72b06be11465ebb1c",
+    "540-mixed/closed-wall.png": "e1ae7c1bb1b5d2aa5cfa3a273d5c36797f3c7d42068038078e0ef516ddc802f9",
+    "540-mixed/selected-warehouse.png": "b6ac8e67427ec375dafb9814b6c883063c5c381ea53b5142444248b453cced8e",
+    "540-mixed/selected-quarry.png": "09839dc9eabe2596d1f3072b72f0d7b41372478045ee9ee823e96d0b0a1d0724",
+    "540-mixed/selected-wall.png": "dd622f672d420593bf6484c28430bb2635ab8665b650049fd11c938e8e83edd2",
+    "540-mixed/selected-lumber_camp.png": "54697c5f8f5650af2ad138f951f26b079379e731e7946fed4e3e5be3898449d0",
+    "540-mixed/selected-embassy.png": "f8be24afa26fba8513fb406a8fb5f279e305dabdf574673d6efc9440c602a312",
+    "540-partial/city.png": "1df266fb04a7391981fe9e122a6bb6f640879d1b845eea22c89b440ae0cb8dfa",
+    "540-partial/geometry.json": "062c4b83202e0a0b1a7cf7d9ad7fef3bfd33ab93c684d405bc13961c7140fee5",
+    "540-partial/report.actual.json": "07a9d1d78801845867a7039ee814ab16622d91cd0ce4ec763d25f333d7c93d4a",
+    "540-partial/details.json": "daf6384471b53d487be31a60149f180bead8e0accbcc7b40797e9a9e522dddee",
+    "540-partial/closed-wall.png": "1df266fb04a7391981fe9e122a6bb6f640879d1b845eea22c89b440ae0cb8dfa",
+    "540-partial/selected-lumber_camp.png": "c341159704783f8725499f890ee1d0a1b2a1a0792a457dedfb47dd8f887c54c9",
+    "540-partial/selected-wall.png": "84a942704f2559aa95457c1a3d9455c5e26882fbf10bb93337bc17a5a59bf785",
+    "540-partial/edges.json": "3cc5d96144f74c6b24483f339e8cfabe6ad9ef3601c3d6a556eadd90775001c6",
+    "540-partial/build-mode.png": "8acf4ed42ee10d7b0bd20331797f109ac77f3cf00d608050abe3806eea0e12cf",
+    "600-north/city.png": "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+    "600-north/geometry.json": "2a9af69b9b3111c524102c8584efa2ef11acc416c198195b17b32ba457f5438e",
+    "600-north/report.actual.json": "ce0f62d23447925fbfdf932ee408ebdaf04be565ac31972edfb164784ddd70d6",
+    "600-north/details.json": "9fecd38c0299d0721d13346d92181397c6fbfca76eda30d93887d2a252445ccb",
+    "600-north/closed-wall.png": "3c55fbb57ad25de82d1b1ec67b3886a62fb57abc20d633638e324b95570587af",
+    "600-north/selected-lumber_camp.png": "da6b3927517ba9bf26aa270118733077f7e1fd0744625bdf99bc5467ea274635",
+    "600-north/selected-wall.png": "3760ee27d0be961c81b27dfab8ee6563b43f3cf2f4002c5de3b02bbaa36965e2",
+    "600-north/selected-embassy.png": "5c393eb924859e5951d632fa1d4ef8cb9a4a1d5016bbe579e305772799db61f9",
+    "600-south/city.png": "ce9ca01c97104851672138f9b5c9f2f6d994f970df787005f69079c988eb9a7e",
+    "600-south/geometry.json": "eabb40d6ddfb349e0f89df79304724f1c01896f580abb45483af3e0dfc56ca0e",
+    "600-south/report.actual.json": "b3e2dd2218087cd221488dec3e9d9776f84bdec11e8d07806503afe7a54419c8",
+    "600-south/details.json": "3b0a606ff901f5f41a810ffa559333b6741af38921f48a541528cc20833aab47",
+    "600-south/closed-wall.png": "ce9ca01c97104851672138f9b5c9f2f6d994f970df787005f69079c988eb9a7e",
+    "600-south/selected-embassy.png": "0774272582fb7a819255a14b23afab9410555c8e87ecc6b94dbf9cc4c3173818",
+    "600-south/selected-farm.png": "f6b6dfa06a8563927e79311a58a89088d2ae2ecb986a7a9067451b1df3f5398d",
+    "600-south/selected-wall.png": "e156939845f9f6a5429b9db4a3f1d61b80ff2274ccf44ce32607e38f9fbc1c5c",
+    "600-south/selected-lumber_camp.png": "43492cd9a43f076b4d8978587ef1bedb9a7845cda2c92f4eff905ece1834c626",
+    "600-mixed/city.png": "f1804072c13b2f301b9813e3e82e3aa4d36d48d556ad5223b8b899804317ea4a",
+    "600-mixed/geometry.json": "1b7785cac9221d309c07bcca9cf27f04dea6852e639ac6b2934800ddb9071877",
+    "600-mixed/report.actual.json": "f00074061279654fdbf9fede9baf1088ac77b6c9b03f2aa6a41140eb0b2cae38",
+    "600-mixed/details.json": "f3bc386d75ef2af17eb1b016929adc938d95e1264cffabe7fe61020195c5d48b",
+    "600-mixed/closed-wall.png": "f1804072c13b2f301b9813e3e82e3aa4d36d48d556ad5223b8b899804317ea4a",
+    "600-mixed/selected-quarry.png": "c15bb399905824263540ef6bee3baffc84848d25e002b91e52479cf6621a1ab0",
+    "600-mixed/selected-wall.png": "97af50395b198aa6f1a1621c9204d4bda2e120202df439dd647a201a414a5c87",
+    "600-mixed/selected-lumber_camp.png": "e1503d352bf01092ec496a9066cd7a86b86e10b39982c09924ae30b77b270a01",
+    "600-mixed/selected-embassy.png": "1c23811f17acd323073c9e208cd10e1568bb9801134c7f934c43e43a2584a326",
+    "600-partial/city.png": "2b08db34acd14f8135f6fb29a8bf0d42e2055b27014f4a898bdac862b58d90e4",
+    "600-partial/geometry.json": "301d70f25b7973d6765d0396f3263261f7efe74c01c26f3fbab7bf8d797d30d1",
+    "600-partial/report.actual.json": "b53ba2f2d94d2ddb41339483ffa6bb14ec7af2c12a0e00798794081986ff88ef",
+    "600-partial/details.json": "08694d3c17b065ccb2d6429694b02ef4df0bda71d3885eea1e32dcab3e2500c5",
+    "600-partial/closed-wall.png": "2b08db34acd14f8135f6fb29a8bf0d42e2055b27014f4a898bdac862b58d90e4",
+    "600-partial/selected-lumber_camp.png": "561b306a743fa7e7f9e675e5fec31f94ffe510ae4c4abcbbd2ebe4c60f8ba65a",
+    "600-partial/selected-wall.png": "88138853cd98e9b944ba9c4b3994d33b15e8ff481dcbeccb818c8f8f1bd63f56",
+    "600-partial/edges.json": "990c6fb4deb9938c37b4d3b7ff6015f31eaa63bead0790a7ea2dafd0b61f3800",
+    "600-partial/build-mode.png": "c6b3de4583142601dfe0367027137e3a4863514a651a4e01c3f410af2d7e051a"
+  }
+}

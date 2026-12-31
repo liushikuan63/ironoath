@@ -7,6 +7,7 @@ import static org.mockito.Mockito.spy;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
@@ -21,6 +22,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import com.ironoath.common.BizException;
+import com.ironoath.common.ErrorCode;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.ItemCfg;
@@ -29,6 +32,7 @@ import com.ironoath.core.army.ArmyState;
 import com.ironoath.core.army.ArmyVersionConflictException;
 import com.ironoath.core.bag.InventoryRepository;
 import com.ironoath.core.player.PlayerRepository;
+import com.ironoath.web.dto.generated.ArmyTreatSpeedUpReq;
 import com.ironoath.web.dto.generated.ArmyUnitReq;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.nation.NationTechBonuses;
@@ -44,6 +48,7 @@ import com.ironoath.web.store.memory.InMemoryArmyStore;
 import com.ironoath.web.store.memory.InMemoryIdempotencyStore;
 import com.ironoath.web.store.memory.InMemoryInventoryStore;
 import com.ironoath.web.store.mongo.MongoArmyStore;
+import com.ironoath.web.store.mongo.MongoIdempotencyStore;
 import com.ironoath.web.store.mongo.MongoInventoryStore;
 import com.ironoath.web.tech.TechEffects;
 
@@ -94,8 +99,14 @@ class ArmySpeedUpConflictEquivalenceTest {
     }
 
     private ArmyAppService service(ArmyRepository armies, PlayerBag bag) {
+        return service(armies, bag, Backend.MEMORY);
+    }
+
+    private ArmyAppService service(ArmyRepository armies, PlayerBag bag, Backend backend) {
+        var keys = backend == Backend.MONGO ? new MongoIdempotencyStore(db.template())
+                : new InMemoryIdempotencyStore();
         return new ArmyAppService(configs, armies, city, heroes, bag,
-                new InMemoryIdempotencyStore(), time, helpRequests, questEvents,
+                keys, time, helpRequests, questEvents,
                 players, techEffects, nationTechBonuses);
     }
 
@@ -198,11 +209,191 @@ class ArmySpeedUpConflictEquivalenceTest {
                 .isExactlyInstanceOf(IllegalStateException.class).hasMessageContaining("不存在");
     }
 
+    private long startTreatment(Fixture f) {
+        ArmyState army = rereadArmy(f);
+        army.admitWounded(Map.of(UNIT, 100L), 120L);
+        long finish = army.startTreatment(7_200L, Map.of(), time.serverNow());
+        f.armies().save(f.playerId(), army, f.armies().versionOf(f.playerId()));
+        return finish;
+    }
+
+    @ParameterizedTest @EnumSource(Backend.class)
+    void treatmentConflictRefundsItemAndKeepsNewAdmissions(Backend backend) {
+        Fixture f = fixture(backend);
+        long finish = startTreatment(f);
+        ArmyRepository concurrent = new DelegatingArmy(f.armies()) {
+            @Override public long save(String playerId, ArmyState army, long version) {
+                assertThat(rereadItemCount(f)).isEqualTo(1L);
+                ArmyState other = rereadArmy(f);
+                other.admitWounded(Map.of(UNIT, 20L), 120L);
+                super.save(playerId, other, version);
+                return super.save(playerId, army, version);
+            }
+        };
+        var req = new ArmyTreatSpeedUpReq("req-" + UUID.randomUUID(), ITEM);
+        assertThatThrownBy(() -> service(concurrent, f.bag()).treatSpeedUp(f.playerId(), req))
+                .isInstanceOf(ArmyVersionConflictException.class);
+        assertThat(rereadItemCount(f)).isEqualTo(2L);
+        ArmyState stored = rereadArmy(f);
+        assertThat(stored.treatFinishAt()).isEqualTo(finish);
+        assertThat(stored.collectTreated(finish)).isEqualTo(Map.of(UNIT, 100L));
+        assertThat(stored.wounded()).isEqualTo(Map.of(UNIT, 20L));
+    }
+
+    @ParameterizedTest @MethodSource("unknownSaveCases")
+    void unknownTreatmentSaveDoesNotDuplicateItem(Backend backend, boolean committed) {
+        Fixture f = fixture(backend);
+        long finish = startTreatment(f);
+        ArmyRepository failing = new DelegatingArmy(f.armies()) {
+            @Override public long save(String playerId, ArmyState army, long version) {
+                if (committed) {
+                    super.save(playerId, army, version);
+                }
+                throw new IllegalStateException("treatment acknowledgement unavailable");
+            }
+        };
+        var req = new ArmyTreatSpeedUpReq("req-" + UUID.randomUUID(), ITEM);
+        assertThatThrownBy(() -> service(failing, f.bag()).treatSpeedUp(f.playerId(), req))
+                .isExactlyInstanceOf(IllegalStateException.class).hasMessageContaining("acknowledgement");
+        assertThat(rereadItemCount(f)).isEqualTo(1L);
+        long reduction = committed ? configs.get(ItemCfg.class, ITEM).effectValue() * 1000L : 0L;
+        assertThat(rereadArmy(f).treatFinishAt()).isEqualTo(finish - reduction);
+    }
+
+    private enum RefundResult { FULL, NO_SPACE, ACK_LOST }
+
+    static Stream<Arguments> refundRetries() {
+        return Stream.of(Backend.values()).flatMap(backend -> Stream.of(RefundResult.values())
+                .map(result -> Arguments.of(backend, result)));
+    }
+
+    @ParameterizedTest @MethodSource("refundRetries")
+    void treatmentRetryRequiresConfirmedRefund(Backend backend, RefundResult refund) {
+        Fixture f = fixture(backend);
+        long finish = startTreatment(f);
+        AtomicBoolean conflict = new AtomicBoolean(true);
+        ArmyRepository armies = new DelegatingArmy(f.armies()) {
+            @Override public long save(String playerId, ArmyState state, long expectedVersion) {
+                if (conflict.getAndSet(false)) {
+                    throw new ArmyVersionConflictException("confirmed conflict");
+                }
+                return super.save(playerId, state, expectedVersion);
+            }
+        };
+        PlayerBag bag = spy(f.bag());
+        doAnswer(call -> {
+            if (refund == RefundResult.NO_SPACE) {
+                return 0L;
+            }
+            Object count = call.callRealMethod();
+            if (refund == RefundResult.ACK_LOST) {
+                throw new IllegalStateException("lost refund acknowledgement");
+            }
+            return count;
+        }).when(bag).add(f.playerId(), ITEM, 1L);
+        ArmyAppService service = service(armies, bag, backend);
+        var request = new ArmyTreatSpeedUpReq("req-" + UUID.randomUUID(), ITEM);
+        Runnable retry = () -> service.treatSpeedUp(f.playerId(), request);
+        assertThatThrownBy(retry::run).isInstanceOf(IllegalStateException.class)
+                .hasMessage(refund == RefundResult.ACK_LOST ? "lost refund acknowledgement" : "confirmed conflict");
+        assertThat(conflict).isFalse();
+        long remaining = refund == RefundResult.NO_SPACE ? 1L : 2L;
+        assertThat(rereadItemCount(f)).isEqualTo(remaining);
+        assertThat(rereadArmy(f).treatFinishAt()).isEqualTo(finish);
+        if (refund == RefundResult.FULL) {
+            retry.run();
+            remaining--;
+            finish -= configs.get(ItemCfg.class, ITEM).effectValue() * 1_000L;
+        }
+        assertDuplicate(retry);
+        assertThat(rereadItemCount(f)).isEqualTo(remaining);
+        assertThat(rereadArmy(f).treatFinishAt()).isEqualTo(finish);
+    }
+
+    @ParameterizedTest @EnumSource(Backend.class)
+    void trainingRetryAllowedAfterInsufficientStock(Backend backend) {
+        Fixture f = fixture(backend);
+        assertThat(f.bag().remove(f.playerId(), ITEM, 2L)).isEqualTo(2L);
+        var service = service(f.armies(), f.bag(), backend);
+        var request = request();
+        Runnable retry = () -> service.speedUp(f.playerId(), request);
+        assertThatThrownBy(retry::run).isInstanceOfSatisfying(BizException.class,
+                error -> assertThat(error.errorCode()).isEqualTo(ErrorCode.ITEM_NOT_ENOUGH));
+        assertThat(f.bag().add(f.playerId(), ITEM, 2L)).isEqualTo(2L);
+        retry.run();
+        assertDuplicate(retry);
+        assertThat(rereadItemCount(f)).isEqualTo(1L);
+        assertThat(rereadArmy(f).queue().get(UNIT).finishAt())
+                .isEqualTo(f.finishAt() - configs.get(ItemCfg.class, ITEM).effectValue() * 1_000L);
+    }
+
+    private static void assertDuplicate(Runnable retry) {
+        assertThatThrownBy(retry::run).isInstanceOfSatisfying(BizException.class,
+                error -> assertThat(error.errorCode()).isEqualTo(ErrorCode.REQUEST_DUPLICATED));
+    }
+
+    private enum FailurePoint { ITEM_ACK, BEFORE_ARMY_SAVE, ARMY_ACK }
+
+    static Stream<Arguments> speedUpRetries() {
+        return Stream.of(Backend.values()).flatMap(backend -> Stream.of(false, true)
+                .flatMap(treating -> Stream.of(FailurePoint.values())
+                        .map(point -> Arguments.of(backend, treating, point))));
+    }
+
+    @ParameterizedTest @MethodSource("speedUpRetries")
+    void lostAcknowledgementKeepsSpeedUpKey(Backend backend, boolean treating, FailurePoint point) {
+        Fixture f = fixture(backend);
+        long finish = treating ? startTreatment(f) : f.finishAt();
+        long version = f.armies().versionOf(f.playerId());
+        AtomicBoolean first = new AtomicBoolean(true);
+        PlayerBag bag = spy(f.bag());
+        if (point == FailurePoint.ITEM_ACK) {
+            doAnswer(call -> {
+                Object removed = call.callRealMethod();
+                if (first.getAndSet(false)) {
+                    throw new IllegalStateException("lost item acknowledgement");
+                }
+                return removed;
+            }).when(bag).remove(f.playerId(), ITEM, 1L);
+        }
+        ArmyRepository army = new DelegatingArmy(f.armies()) {
+            @Override public long save(String playerId, ArmyState state, long expectedVersion) {
+                if (first.getAndSet(false)) {
+                    if (point == FailurePoint.ARMY_ACK) {
+                        super.save(playerId, state, expectedVersion);
+                    }
+                    throw new IllegalStateException("lost army acknowledgement");
+                }
+                return super.save(playerId, state, expectedVersion);
+            }
+        };
+        var service = service(army, bag, backend);
+        var training = request();
+        var treatment = new ArmyTreatSpeedUpReq(training.requestId(), ITEM);
+        Runnable retry = treating ? () -> service.treatSpeedUp(f.playerId(), treatment)
+                : () -> service.speedUp(f.playerId(), training);
+        assertThatThrownBy(retry::run).isExactlyInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("acknowledgement");
+        assertThat(first).isFalse();
+        assertThat(rereadItemCount(f)).isEqualTo(1L);
+        assertDuplicate(retry);
+        assertThat(rereadItemCount(f)).as("回执丢失后同请求不得再扣第二张令").isEqualTo(1L);
+        ArmyState stored = rereadArmy(f);
+        long reduction = point == FailurePoint.ARMY_ACK
+                ? configs.get(ItemCfg.class, ITEM).effectValue() * 1_000L : 0L;
+        long actualFinish = treating ? stored.treatFinishAt() : stored.queue().get(UNIT).finishAt();
+        assertThat(actualFinish).isEqualTo(finish - reduction);
+        assertThat(f.armies().versionOf(f.playerId())).isEqualTo(version + (reduction > 0L ? 1L : 0L));
+    }
+
     private static class DelegatingArmy implements ArmyRepository {
         private final ArmyRepository delegate;
         DelegatingArmy(ArmyRepository delegate) { this.delegate = delegate; }
         @Override public Optional<ArmyState> findByPlayerId(String playerId) {
             return delegate.findByPlayerId(playerId);
+        }
+        @Override public Map<String, ArmyState> findByPlayerIds(Set<String> playerIds) {
+            return delegate.findByPlayerIds(playerIds);
         }
         @Override public boolean insertIfAbsent(String playerId, ArmyState army) {
             return delegate.insertIfAbsent(playerId, army);

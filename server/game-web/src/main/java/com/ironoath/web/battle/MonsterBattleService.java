@@ -5,7 +5,6 @@ import com.ironoath.battle.BattleInput;
 import com.ironoath.battle.BattleResult;
 import com.ironoath.battle.BattleSimulator;
 import com.ironoath.battle.BattleType;
-import com.ironoath.battle.HeroSnapshot;
 import com.ironoath.battle.TechBonus;
 import com.ironoath.battle.TerrainType;
 import com.ironoath.battle.UnitType;
@@ -31,6 +30,7 @@ import com.ironoath.core.reward.RewardService;
 import com.ironoath.core.reward.RewardType;
 import com.ironoath.core.world.WorldRepository;
 import com.ironoath.web.service.ArmyAppService;
+import com.ironoath.web.service.DailyLimitReachedException;
 import com.ironoath.web.service.StaminaService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -198,8 +198,7 @@ public class MonsterBattleService {
         long limit = configs.longParam("MONSTER_HUNT_DAILY_LIMIT");
         long used = dailyCounter.used(SCOPE_HUNT, playerId, DayKey.of(now));
         if (used >= limit) {
-            throw new BizException(ErrorCode.RATE_LIMITED,
-                    "今日讨伐次数已用完（" + limit + " 次），明日 " + DayKey.of(now) + " 之后重置");
+            throw new DailyLimitReachedException(DailyLimitReachedException.Action.MONSTER_HUNT, limit, now);
         }
         long staminaCost = monster.staminaCost();
         long available = wallet.available(playerId, StaminaService.RESOURCE_ID, now);
@@ -213,7 +212,7 @@ public class MonsterBattleService {
         // 玩家就要白飞几十分钟才被拒 —— 那正是这条预检存在要消除的形状
         long seasonCap = pveSeasonConsumeCap();
         String seasonId = seasons.timelineRules().seasonId();
-        if (dailyCounter.used(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId) >= seasonCap) {
+        if (dailyCounter.used(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId, DailyCounter.Retention.PERSISTENT) >= seasonCap) {
             throw new BizException(ErrorCode.RATE_LIMITED,
                     "本赛季全服可讨伐的野怪已达上限（" + seasonCap + " 格，赛季 " + seasonId
                             + "）。野怪不会定时刷新，恢复要等下赛季");
@@ -244,17 +243,16 @@ public class MonsterBattleService {
         String dayKey = DayKey.of(now);
         long limit = configs.longParam("MONSTER_HUNT_DAILY_LIMIT");
         if (!dailyCounter.tryConsume(SCOPE_HUNT, playerId, dayKey, limit)) {
-            // 明确提示「明日重置」，绝不静默返回空结果（B09 验收 3）：
+            // 明确提示下次重置时刻，绝不静默返回空结果（B09 验收 3）：
             // 静默失败会让玩家以为是搜索坏了、以为野怪刷新了、以为服务器出问题了，
             // 而正确答案只是「你今天打满了」
-            throw new BizException(ErrorCode.RATE_LIMITED,
-                    "今日讨伐次数已用完（" + limit + " 次），明日 " + dayKey + " 之后重置");
+            throw new DailyLimitReachedException(DailyLimitReachedException.Action.MONSTER_HUNT, limit, now);
         }
         // 一·五、全服 PvE 赛季配额（2026-09-13 裁决 C20）。刻意排在每日次数之后：
         // 每日次数是"你今天打满了"，这一条是"这一季的野怪快被清空了"，两句话不能混
         String seasonId = seasons.timelineRules().seasonId();
         long seasonCap = pveSeasonConsumeCap();
-        if (!dailyCounter.tryConsume(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId, seasonCap)) {
+        if (!dailyCounter.tryConsume(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId, seasonCap, DailyCounter.Retention.PERSISTENT)) {
             dailyCounter.refund(SCOPE_HUNT, playerId, dayKey);
             throw new BizException(ErrorCode.RATE_LIMITED,
                     "本赛季全服可讨伐的野怪已达上限（" + seasonCap + " 格，赛季 " + seasonId
@@ -265,11 +263,11 @@ public class MonsterBattleService {
             if (!outcome.won()) {
                 // 打输没有消耗掉任何格子。不退的话，Bot 的失败次数会把真人的通道一点点吃掉，
                 // 而那正是这道闸门要防的事
-                dailyCounter.refund(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId);
+                dailyCounter.refund(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId, DailyCounter.Retention.PERSISTENT);
             }
             return outcome;
         } catch (RuntimeException e) {
-            dailyCounter.refund(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId);
+            dailyCounter.refund(SCOPE_PVE_SEASON, SERVER_OWNER, seasonId, DailyCounter.Retention.PERSISTENT);
             // 战斗没打成就必须退还次数，否则玩家会因为一次异常白白损失一次讨伐机会
             dailyCounter.refund(SCOPE_HUNT, playerId, dayKey);
             throw e;
@@ -310,9 +308,9 @@ public class MonsterBattleService {
         }
 
         // 三、造双方军队
-        List<HeroSnapshot> heroSnapshots;
+        HeroBattleMapper.TeamSnapshot heroTeam;
         try {
-            heroSnapshots = heroMapper.snapshotsForMarch(march);
+            heroTeam = heroMapper.teamSnapshotForMarch(march);
         } catch (RuntimeException preparationFailure) {
             // 此处只读取武将与装备，尚无战损、体力扣减或野怪消耗；可明确安全返程。
             throw new BizException(ErrorCode.SYSTEM_ERROR,
@@ -320,9 +318,13 @@ public class MonsterBattleService {
         }
         CityState city = cities.findByPlayerId(playerId).orElse(null);
         long hospitalCapacity = city == null ? 0L : armyAppService.hospitalCapacity(playerId, city);
+        var storedArmy = armies.findByPlayerId(playerId);
+        ArmyState army = storedArmy.orElseGet(ArmyState::new);
+        boolean healed = !army.collectTreated(now).isEmpty();
         BattleArmyFactory.Folded attackerFold = armyFactory.fold(march.units());
-        ArmySide attacker = armyFactory.toSide(playerId, attackerFold, heroSnapshots, 0L,
-                techBonuses.forPlayer(playerId), hospitalCapacity);
+        ArmySide attacker = armyFactory.toSide(playerId, attackerFold, heroTeam.heroes(),
+                0L, heroTeam.equipSetAtkBonusFixed(),
+                techBonuses.forPlayer(playerId), army.availableHospitalBeds(hospitalCapacity));
         ArmySide defender = armyFactory.toSide(monster.id(),
                 armyFactory.fold(monsterArmy(monster)), List.of(), 0L,
                 // 野怪没有联盟，也就没有科技：显式传 none 而不是留空，
@@ -354,18 +356,16 @@ public class MonsterBattleService {
             }
         });
 
-        // 六、伤兵当场进医院，超容量的部分死亡
-        long overflowDead = 0L;
-        if (!woundedByUnitId.isEmpty()) {
-            ArmyState army = armies.findByPlayerId(playerId).orElseGet(ArmyState::new);
-            long armyVersion = armies.versionOf(playerId);
-            boolean created = armies.findByPlayerId(playerId).isEmpty();
-            if (created) {
-                armies.insertIfAbsent(playerId, army);
-                armyVersion = armies.versionOf(playerId);
+        // 六、内核已把超出空床的伤兵计入死亡。按同一份军队档收治，回执沿用内核溢出数。
+        long overflowDead = result.atkOverflowDead();
+        if (healed || !woundedByUnitId.isEmpty()) {
+            if (storedArmy.isEmpty() && !armies.insertIfAbsent(playerId, army)) {
+                throw new com.ironoath.core.army.ArmyVersionConflictException("讨伐结算期间军队已建档");
             }
-            overflowDead = army.admitWounded(woundedByUnitId, hospitalCapacity);
+            long armyVersion = armies.versionOf(playerId);
+            army.admitWounded(woundedByUnitId, hospitalCapacity);
             armies.save(playerId, army, armyVersion);
+            armyAppService.withdrawCollectedTreatment(playerId, army);
         }
 
         // 七、行军带走的是幸存者
@@ -395,7 +395,7 @@ public class MonsterBattleService {
         // attackerName 传 null 是安全的：PVE 战报的主人就是攻方，opponentName 永远取守方名（野怪名）。
         // 只有 PVP 的守方那一份会去读 attackerName，而那份由 PlayerCityBattleService 写入
         battleReports.record(playerId, playerId, monster.id(), monster.name(), null,
-                BattleType.PVE, march.heroes(), List.of(), result, now);
+                BattleType.PVE, heroTeam.participantIds(), List.of(), result, now);
 
         // 事件触发的聊天：打野是 VICTORY / DEFEAT 两个场景的主要来源。
         // 只给推图的主人发（beneficiaries 是集结合并的参与者，让每个成员都喊一句「打赢了」

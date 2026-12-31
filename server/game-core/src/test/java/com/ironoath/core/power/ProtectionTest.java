@@ -121,6 +121,33 @@ class ProtectionTest {
                 .isEqualTo(NOW + 6 * HOUR);
     }
 
+    @Test
+    void nullPeacePreservesExistingState() {
+        var empty = com.ironoath.core.player.PlayerPvp.empty();
+        assertThat(empty.withPeaceUntil(null)).isEqualTo(empty);
+        var active = empty.withClosedUntil(NOW + HOUR).withPeaceUntil(NOW + 2 * HOUR);
+        assertThat(active.withPeaceUntil(null)).isEqualTo(active);
+    }
+
+    @Test
+    void nullClosureClearsOnlyTheGatherBan() {
+        var empty = com.ironoath.core.player.PlayerPvp.empty();
+        var peace = empty.withPeaceUntil(NOW + 2 * HOUR).withVictimShieldUntil(NOW + HOUR)
+                .withAttackerHits(Map.of("opponent", NOW)).withExileAt(NOW);
+        assertThat(peace.withClosedUntil(NOW + HOUR).withClosedUntil(null)).isEqualTo(peace);
+        assertThat(empty.withClosedUntil(null)).isEqualTo(empty);
+    }
+
+    @Test
+    void closureAndPeaceHaveIndependentDeadlines() {
+        var peace = com.ironoath.core.player.PlayerPvp.empty().withPeaceUntil(NOW + 24 * HOUR);
+        var closed = peace.withClosedUntil(NOW + 8 * HOUR).withClosedUntil(NOW + 16 * HOUR);
+        assertThat(closed.closedUntil()).isEqualTo(NOW + 16 * HOUR);
+        assertThat(closed.peaceUntil()).isEqualTo(peace.peaceUntil());
+        assertThat(closed.withClosedUntil(NOW + 8 * HOUR)).isEqualTo(closed);
+        assertThat(closed.withClosedUntil(null)).isEqualTo(peace);
+    }
+
     // ---------- 连续受害护盾 ----------
 
     @Test

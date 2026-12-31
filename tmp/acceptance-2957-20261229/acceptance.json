@@ -1,0 +1,106 @@
+{
+  "issue": 2957,
+  "owner": "01a2bfef-3bb8-73b2-808b-683f4d8aecef",
+  "turn": "01a2bfef-3c4e-72e3-bce1-322185d74e15",
+  "parent": "2fb36407a7cb619e653634407503b404be4e710f",
+  "checked": "2026-12-29T12:05:34+08:00",
+  "scope": "client/temp/qa-01a2bfef/2927/bag01",
+  "summary": "继 #2956 另测 6 红 1 绿。背包只接收本次登录的最新读取，退避与选项绑定账号，登录开始清旧回执和选择。经验书逐行累加，库存缩减后收紧。新标识 19/19，独立对照 10/10（含 2 项场景替身），两套类型检查通过。",
+  "remaining": "仅隔离合成。首份对照缺武将，补齐才验证重新打开。未验真实弱网、服务端扣物、Cocos 画面或真机，卡池与抽取待查。",
+  "status": "PASS_FOCUSED_SYNTHETIC_ONLY",
+  "runtime": "Node 20.13.0 / TypeScript 5.4.5",
+  "sources": {
+    "client/tests/AppRoot.test.ts": "0cd5234562b02145e088d88ca0fd4866ce650161a1f9dd6ac30c85ad043c1f49",
+    "client/assets/scripts/game/session/AppRoot.ts": "990ffff449ffd29049be7f81834c571daeba51c7b74a62db92e08af2ab371974",
+    "client/assets/scripts/game/session/GameApi.ts": "fd0005efa02193a91af65deaad4bfc6bfbbcd78a6629e5aa4e6ac99803f6d456",
+    "client/assets/scripts/scene/BagPanelView.ts": "d670f01e9da20d97b44b280e631295c64c6838a98d6c11c0b45c7098f1f329fd",
+    "client/assets/scripts/scene/GameBootstrap.ts": "699be67162ed3b1df1e64de471f61faa07f0c400be5fbe74774661c4616b96c2"
+  },
+  "artifacts": {
+    "candidate.py": "4960a1d5f70015f283abceac4ec9ea5a06aa2085c86429f49dc2a191cb6a9e6f",
+    "client/trial01/assets/scripts/game/session/AppRoot.js": "a1a3253f23d5dd92652ce994060937a2bb1e7b082cbdbbc185e545737ac473e8",
+    "client/trial01/assets/scripts/game/session/GameApi.js": "60b91b8b35c0f39507ef0502c03dab50a5aaab5806eec7ca9a4e699403b3e7a7",
+    "client/trial01/tests/ActorFixture.js": "834161edb6069ec06a61b93ce405251a6643f8510d83de54f35197ba23694142",
+    "client/trial01/tests/AppRoot.test.js": "cde43a01574addaf2f2b395b4e0c895896ff00e8ad33a2d1b8c5d9748b8b4a6d",
+    "client/trial01/tests/InventoryCases.js": "89daefc476f5489065c599b85482b90c477195e6720d9eb575404fe164178c2d",
+    "controls.cjs": "9ba1c0a280a2b83a2d3dca3030f9958b051f2a4ec11787c01f6acafc42906c69",
+    "controls.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "controls.log": "30ade8bb406985264b905fecde876178eb45f04a0fef10139e59ce6a2c6971f0",
+    "controls2.cjs": "48bd7811358a72e33cc8ebd3a4a5ec40aaf4b262c987ad7fc24b408442dd0c18",
+    "controls2.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "controls2.json": "9de36520fb553f35344ea53005e924e033a856b4cca1bf9d28e11eee4c5461b1",
+    "controls2.log": "f7722509c749a08493f0e3ffd3d67229f6eb3e520de9f7188587680c94baad87",
+    "edges-compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "edges-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "edges-selection.json": "ca2ade6120c6ab3a9a1a7cca4e2601c68bacf1c6cc21578a8d43ebc5ecac97e5",
+    "edges-tap.log": "b472caa43e288e4a6d83287f6e6f12fcf622f9fbe1b153193e875ab7b9318294",
+    "edges.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "headless.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "headless.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run.ps1": "81f9f2a39b693c067cebcaee97d7e4489221ceedb71f2b665532a6e6841df571",
+    "selection.cjs": "535e814030a7840db9e5f1d095ca2fc13087d739f23600e80f3dd830c7595d98",
+    "trial01-compile.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+    "trial01-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trial01-selection.json": "ac1f4c602e0530e618082d8a626ddeb2e25bae7a32f4838908783e0cfd03185d",
+    "trial01-tap.log": "17845ad3ced670c7ca02447b9b3a479523818a9dc7c8878b71589403b2490230",
+    "trial01.exit": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+  },
+  "previous": {
+    "report": "tmp/acceptance-2956-20261229/acceptance.json",
+    "sha256": "95f0b57f19f5bc7c1c4ead1d45dd264831541c2d5f15d9749a061ff92ae6def0",
+    "failed": 7,
+    "passed": 1,
+    "rerun": false
+  },
+  "batches": [
+    "cbfaf2e4-4b26-4a7c-b2df-c8a79af88611",
+    "8ee30565-afcf-4d5d-a4a9-998bc1e87182",
+    "bec19bc3-2fa0-40b2-8e50-6bedce0ed27b"
+  ],
+  "tests": 19,
+  "passed": 19,
+  "skipped": 0,
+  "cancelled": 0,
+  "failed": 0,
+  "additionalRed": {
+    "tests": 7,
+    "failed": 6,
+    "passed": 1,
+    "exit": 1
+  },
+  "commands": {
+    "tsc -p client/tsconfig.headless.json": 0,
+    "./run.ps1 trial01 (tsc -p client/tsconfig.test.json + selected synthetic only)": 0,
+    "node controls.cjs": 1,
+    "node controls2.cjs": 0
+  },
+  "controls": {
+    "id": "bec19bc3-2fa0-40b2-8e50-6bedce0ed27b",
+    "log": [
+      "Awaken-stale-read-and-reopen",
+      "Skill-stale-read-and-reopen",
+      "Exp-stale-read-and-reopen",
+      "openBatch-disconnect-same",
+      "openBatch-disconnect-switch",
+      "openBatch-503-same",
+      "openBatch-503-switch",
+      "failed-latest-read-revokes-delayed-success",
+      "scene-reset-wiring-mock-active",
+      "scene-reset-wiring-mock-pending"
+    ],
+    "passed": 10
+  },
+  "firstControlFailure": "0 !== 1 on re-open, missing synthetic hero. Supplied same hero to both generated players with new IDs for controls2.",
+  "omittedStatements": 378,
+  "exclusions": [
+    "no prior batch or request replay",
+    "no Cocos runtime, network, backend, real data, all-suite check or device",
+    "no gacha pool or draw verification"
+  ],
+  "finalTypeCheck": {
+    "exitCode": 0,
+    "identicalEmittedJs": 234,
+    "change": "Removed final extra LF in test after git diff --check, verified byte-identical JS without rerunning tests.",
+    "priorTestSha": "3330e565847199f95ab796c0e0586019bbf7b40a9e11145259229b6efd0250db"
+  }
+}

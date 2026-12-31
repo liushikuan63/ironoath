@@ -22,7 +22,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import {
-  applyResourceNames, currentResourceNames, resourceName,
+  applyResourceNames, buildingTypeName, currentResourceNames, resourceName,
 } from '../assets/scripts/game/ui/ResourceNames'
 
 function repoRoot(): string {
@@ -94,7 +94,47 @@ test('下发的名字逐字等于表里的 name 列，且覆盖协议枚举里�
   assert.deepEqual(missing, [], `这些资源类型服务端没下发名字，界面上会直接印枚举原文：${missing.join('、')}`)
 })
 
-test('认不出的取值退回原文，不返回空串：资源条少一行比多一行英文更难查', () => {
+test('未知资源类型使用中文回退，原型同名取值也保持文本输出', () => {
   applyResourceNames([{ type: 'WOOD', name: '木材' }])
-  assert.equal(resourceName('NOT_A_RESOURCE'), 'NOT_A_RESOURCE')
+  for (const type of ['NOT_A_RESOURCE', '', 'constructor', 'toString', '__proto__']) {
+    assert.equal(resourceName(type), '未知资源')
+  }
+  assert.equal(resourceName('WOOD'), '木材')
+})
+
+
+test('init前及清空映射后保持未知资源，整份替换不会留下旧名称', () => {
+  clearNames()
+  assert.equal(resourceName('WOOD'), '未知资源')
+  assert.equal(resourceName('constructor'), '未知资源')
+  applyResourceNames([{ type: 'WOOD', name: '  本次木材名  ' }, { type: 'STONE', name: '本次石料名' }])
+  assert.equal(resourceName('WOOD'), '  本次木材名  ')
+  applyResourceNames([{ type: 'STONE', name: '替换石料名' }])
+  assert.equal(resourceName('WOOD'), '未知资源')
+  assert.equal(resourceName('STONE'), '替换石料名')
+  assert.deepEqual(Object.keys(currentResourceNames()), ['STONE'])
+  clearNames()
+  assert.equal(resourceName('STONE'), '未知资源')
+})
+
+test('空白和旧响应缺失的资源名称不入映射，有效名称逐字显示', () => {
+  for (const name of ['', ' \t\n ', null, undefined]) {
+    applyResourceNames([{ type: 'WOOD', name: '旧名称' }])
+    applyResourceNames([{ type: 'WOOD', name: name as unknown as string }])
+    assert.equal(resourceName('WOOD'), '未知资源')
+    assert.equal(currentResourceNames().WOOD, undefined)
+  }
+  applyResourceNames([{ type: 'FUTURE_SERVER_TYPE', name: '  服务端新资源  ' },
+    { type: '__proto__', name: '特殊键服务端名称' }])
+  assert.equal(resourceName('FUTURE_SERVER_TYPE'), '  服务端新资源  ')
+  assert.equal(resourceName('__proto__'), '特殊键服务端名称')
+  clearNames()
+})
+
+test('建筑类型保留六类既有文案，未知类型使用中文回退', () => {
+  assert.deepEqual(['CORE', 'RESOURCE', 'UTILITY', 'MILITARY', 'DEFENSE', 'SCIENCE'].map(buildingTypeName),
+    ['核心', '资源', '民生', '军事', '防御', '科技'])
+  for (const type of ['FUTURE_INTERNAL_BUILDING', '', 'constructor', 'toString', '__proto__']) {
+    assert.equal(buildingTypeName(type), '未知建筑类型')
+  }
 })

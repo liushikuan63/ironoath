@@ -1,0 +1,46 @@
+{
+  "issue": 2956,
+  "owner": "01a2bfcc-cd7f-7793-a90c-0975f91d6741",
+  "turn": "01a2bfea-2980-7fa1-824c-7c70f4bc8ef2",
+  "parent": "b7268529dd8098245c4cedfe74e747f0ced37a30",
+  "checked": "2026-12-29T11:52:28+08:00",
+  "scope": "client/temp/qa-01a2bfcc/2927/bag01",
+  "summary": "仅新合成 8 项，7 红 1 绿。旧库存覆盖新候选，旧拒绝泄漏，换号读取失败仍用原库存，旧选择能发升级，旧补读打开弹层，断连和 503 退避均多发一次读取。同号 503 恢复通过。",
+  "remaining": "只验客户端请求与视图数据，未验服务端扣物品、真机或真实网络。待修复并用新标识验证。",
+  "status": "RED",
+  "runtime": "Node 20.13.0 / TypeScript 5.4.5 / RoutingHttp",
+  "selection": {
+    "omitted": 378,
+    "uuid": "10ed0241-cf3e-4c98-b1ef-771e7e1c6246",
+    "groups": 7
+  },
+  "sources": {
+    "client/tests/AppRoot.test.ts": "4f0bfbd686243185a5316bd3f2f7a47d99b21db4565e4b15b66627635b20e32c",
+    "client/assets/scripts/game/session/AppRoot.ts": "a6ccd21418dbb2b4353a8cb912240ae0ad3e7a7c86553a63fba2a22404c7077f",
+    "client/assets/scripts/game/session/GameApi.ts": "0005d06c144669f861f2250612a14e781bd2a0b2f047901dbcaa0c01449704a1"
+  },
+  "artifacts": {
+    "red-tap.log": "9fbe596e0e6ecb5286dab2cdfbebdea0b975892b2325de5796090a3e86ddd8ea",
+    "red.exit": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    "red-select.log": "5213aa896ca775918c8b64a09c5f7792bb33f782f49bf3e1797eaba6434a5cb9",
+    "client/red/tests/BagOnly.js": "09ba28ddf3d9495596650e0657f8a7ab9f220d56383ecfadc6eb6744ceac18c4",
+    "select.cjs": "a28123371e14062c7bda5f5366c87f622e42d4b4797761969c2bfb557f18e89d"
+  },
+  "command": "node --test --import ./client/red/tests/_resourceNamesSetup.js ./client/red/tests/BagOnly.js",
+  "testExit": 1,
+  "compileExit": 0,
+  "tests": 8,
+  "failed": 7,
+  "passed": 1,
+  "skipped": 0,
+  "cancelled": 0,
+  "failures": [
+    "not ok 1 - 背包并发：旧成功不得覆盖新库存或升级弹层候选",
+    "not ok 2 - 背包并发：旧拒绝不报告，当前拒绝仍报告",
+    "not ok 3 - 背包换号：首屏背包失败后打开升级弹层必须重新读取乙的库存",
+    "not ok 4 - 背包换号：同款书不能沿用前一账号已选数量发升级",
+    "not ok 5 - 背包换号：补读期间切号不再代前任打开升级弹层或提示失效",
+    "not ok 6 - 背包换号：退避时切号只允许新号首屏读取 disconnect",
+    "not ok 7 - 背包换号：退避时切号只允许新号首屏读取 503"
+  ]
+}

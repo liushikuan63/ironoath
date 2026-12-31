@@ -1,0 +1,292 @@
+{
+  "task": "#2849",
+  "status": "PASS_FOCUSED",
+  "base": "b10c82b7d36872bc8fa332910879aaeab8f15c24",
+  "branch": "codex/actionable-main-20261205",
+  "writer": "01a2af35-9355-7781-aceb-43c88510d603",
+  "turn": "01a2afb6-a9c3-7ba1-995b-de29a1016f99",
+  "scope": "JDK 17, Maven offline, Spring test memory, isolated loopback MongoDB 7.0.31 per run. Only synthetic test data.",
+  "sources": {
+    "server/game-core/src/main/java/com/ironoath/core/world/WorldRepository.java": "47ab38a5675257837abc32db56a8c5603f75d27b6f4bd11ea07d9bb7de17512c",
+    "server/game-web/src/main/java/com/ironoath/web/store/memory/InMemoryWorldStore.java": "c4fed33af1bb75552bbb3585f3b4762ef3c6c0f791e20bd470552711a47f0247",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/MongoWorldStore.java": "f799c0f14aaecf0642b3067e8cfcd1c8048f32df39e209d317af4e66e72fcb7a",
+    "server/game-web/src/main/java/com/ironoath/web/store/mongo/WorldCityDocument.java": "f65a2dab8a9f85475b9c933143e30ad12721b11b5e3773b90d5587e915782757",
+    "server/game-web/src/main/java/com/ironoath/web/service/WorldAppService.java": "5e966a5698a452feb5f8b6cc421c7ecc0e925b9679a4106aec2307a24f7c54d6",
+    "server/game-web/src/test/java/com/ironoath/web/store/WorldStoreEquivalenceTest.java": "7d17d65d6b7318892796b3460c69812b06adecb09e7beec533a5290712d2803c",
+    "server/game-web/src/test/java/com/ironoath/web/WorldTargetPlacementTest.java": "a0fba3d42c12f5948c342028ac66cc5d52d8160bef0982ed1f5482ec75e6d055"
+  },
+  "evidenceRoot": "client/temp/qa-systems-01a2af35",
+  "harness": {
+    "run.py": "081982ea3044e00eda88629a8a5a96ece26d6fbc0723a553e2d043abe58a35f3",
+    "StopQA.java": "beb6d49e6edd404734ccf069656e25179f081cb597e77d47f8060f7a88a6a28e"
+  },
+  "runs": {
+    "worldRed": {
+      "phase": "worldRed",
+      "base": "b10c82b7d36872bc8fa332910879aaeab8f15c24",
+      "sha256": "ef02f4c9d33361f50c20493b567b232dfa73af86225d4b8c13c5af3ac0477984",
+      "files": 1575,
+      "args": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=WorldStoreEquivalenceTest#concurrentCityUpdatesKeepOneHome,WorldTargetPlacementTest#concurrentFirstVisitReturnsTheWinningCity",
+        "-Dironoath.test.mongo.uri=mongodb://127.0.0.1:64598/?serverSelectionTimeoutMS=3000",
+        "test"
+      ],
+      "exit": 1,
+      "mongo": {
+        "pid": 57372,
+        "port": "64598",
+        "bind": "127.0.0.1",
+        "db": "client/temp/qa-systems-01a2af35/worldRed/db",
+        "binary": "f1af8d01d448f3696489f10abd06a676d2bb225c4254646c126e001d79adfa8f",
+        "exit": 0,
+        "shutdown": 0
+      },
+      "tests": [
+        {
+          "name": "com.ironoath.web.store.WorldStoreEquivalenceTest",
+          "tests": 4,
+          "failures": 3,
+          "errors": 1,
+          "skipped": 0
+        },
+        {
+          "name": "com.ironoath.web.WorldTargetPlacementTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 1,
+          "skipped": 0
+        }
+      ],
+      "counts": {
+        "tests": 5,
+        "failures": 3,
+        "errors": 2,
+        "skipped": 0
+      },
+      "artifacts": {
+        "maven.log": "cd13980ec84167daf7062e97f32aa6772fadd533473d60be9f4846b62723a67b",
+        "mongo.log": "d1569045e1191e41a13c464c4dcae5e772f4503add2d3061b034cf3bd31ff8bc",
+        "result.json": "2073973dd18413d24b47a3ee918e5d496f1678135c9c4e194f4b7c38e2a1bc5c",
+        "start.json": "7e6d0ca90af221f5fca43ba19da90d60e3aa595b365e3d7418bb424ad38a3496",
+        "stop.log": "b0f8f563314ee3d81ce8669911531f00534fa2f4db57ea79155c2a7977d571ba",
+        "TEST-com.ironoath.web.store.WorldStoreEquivalenceTest.xml": "b2f61405a315a636408a848d6ed44392f1ff3b3e459a29ed98051f7af4741e0d",
+        "TEST-com.ironoath.web.WorldTargetPlacementTest.xml": "d57680abf93cd4f1dd72434ee9c75d02999f81fb10c52f6845a475692be94196"
+      },
+      "failures": {
+        "com.ironoath.web.store.WorldStoreEquivalenceTest#concurrentCityUpdatesKeepOneHome(boolean, boolean)[1]": "[成功写入数] \nexpected: 1\n but was: 8",
+        "com.ironoath.web.store.WorldStoreEquivalenceTest#concurrentCityUpdatesKeepOneHome(boolean, boolean)[2]": "\nexpected: 2L\n but was: 9L",
+        "com.ironoath.web.store.WorldStoreEquivalenceTest#concurrentCityUpdatesKeepOneHome(boolean, boolean)[3]": "org.opentest4j.AssertionFailedError: [目标格原本空闲] \nExpecting value to be true but was false",
+        "com.ironoath.web.store.WorldStoreEquivalenceTest#concurrentCityUpdatesKeepOneHome(boolean, boolean)[4]": "\nexpected: 2L\n but was: 9L",
+        "com.ironoath.web.WorldTargetPlacementTest#concurrentFirstVisitReturnsTheWinningCity": "玩家已落位，不能重复 placeCity：playerId=same-player。那会在坐标索引里留下第二座指向同一个人的格（旧的那座从此点不到人）；要换位置请用 moveCity"
+      }
+    },
+    "worldGreen": {
+      "phase": "worldGreen",
+      "base": "b10c82b7d36872bc8fa332910879aaeab8f15c24",
+      "sha256": "9b41787a953efeafb33dd695418c1519d5a6d17348ec762539d22a5085ae2165",
+      "files": 1575,
+      "args": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=WorldStoreEquivalenceTest#concurrentCityUpdatesKeepOneHome,WorldTargetPlacementTest#concurrentFirstVisitReturnsTheWinningCity",
+        "-Dironoath.test.mongo.uri=mongodb://127.0.0.1:58925/?serverSelectionTimeoutMS=3000",
+        "test"
+      ],
+      "exit": 0,
+      "mongo": {
+        "pid": 59948,
+        "port": "58925",
+        "bind": "127.0.0.1",
+        "db": "client/temp/qa-systems-01a2af35/worldGreen/db",
+        "binary": "f1af8d01d448f3696489f10abd06a676d2bb225c4254646c126e001d79adfa8f",
+        "exit": 0,
+        "shutdown": 0
+      },
+      "tests": [
+        {
+          "name": "com.ironoath.web.store.WorldStoreEquivalenceTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.ironoath.web.WorldTargetPlacementTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "artifacts": {
+        "maven.log": "c8d52ddd4971460819269386217a4b6325718cf6cdcca28746b4aceee415721f",
+        "mongo.log": "b2b7d941f82caa8edef013d74a54a626d576d79ef51a2a5d6bf0aa1e890a1ee7",
+        "result.json": "8404f05760900da5561b200f32d1afdd1cf87ce7bc165038ea35f728169dd005",
+        "start.json": "96cc2fb4f8ad651477a685bb021fe2f9a3656d45614c90309d8893b61c6bc2cc",
+        "stop.log": "42bcbdd8453a24204dafd74ec0c0f1efce439cfc7671f9893544002505726918",
+        "TEST-com.ironoath.web.store.WorldStoreEquivalenceTest.xml": "444bbae7618b2ac7170427b88bf792988b0fefa50a667fdf25736c0a873f3120",
+        "TEST-com.ironoath.web.WorldTargetPlacementTest.xml": "d7ab6808ec5ba179fa3244d44e51c89c363039fa850d7838ee610dbc1e6a850d"
+      },
+      "failures": {}
+    },
+    "worldRegression": {
+      "phase": "worldRegression",
+      "base": "b10c82b7d36872bc8fa332910879aaeab8f15c24",
+      "sha256": "9b41787a953efeafb33dd695418c1519d5a6d17348ec762539d22a5085ae2165",
+      "files": 1575,
+      "args": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-Dtest=WorldStoreEquivalenceTest#twoPlayers*+placeCity*+moveCity*+chunkVersion*+worldCollections*+coordinateStorage*+mongoMust*,WorldTargetPlacementTest#relocation*+existingCity*+newHome*+randomRelocation*+botRing*+visibleMap*+directoryMatches*,WorldCityIdentityTest,WorldCityIdentityQueryTest,WorldCityQueryCountTest,WorldEndpointTest,BotSpawnTest",
+        "-Dironoath.test.mongo.uri=mongodb://127.0.0.1:64604/?serverSelectionTimeoutMS=3000",
+        "test"
+      ],
+      "exit": 0,
+      "mongo": {
+        "pid": 55688,
+        "port": "64604",
+        "bind": "127.0.0.1",
+        "db": "client/temp/qa-systems-01a2af35/worldRegression/db",
+        "binary": "f1af8d01d448f3696489f10abd06a676d2bb225c4254646c126e001d79adfa8f",
+        "exit": 0,
+        "shutdown": 0
+      },
+      "tests": [
+        {
+          "name": "com.ironoath.web.BotSpawnTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.ironoath.web.store.mongo.WorldCityIdentityQueryTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.ironoath.web.store.WorldCityIdentityTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.ironoath.web.store.WorldStoreEquivalenceTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.ironoath.web.WorldCityQueryCountTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.ironoath.web.WorldEndpointTest",
+          "tests": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.ironoath.web.WorldTargetPlacementTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "counts": {
+        "tests": 73,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "artifacts": {
+        "maven.log": "f97c18163eb9ff1f843b2e85f406d9aef0d941359c7eabfc81dc6ea258357a57",
+        "mongo.log": "a113b3d56f75109d69ab7bbafea3fe852dc50db2510886721b0116f5a24ad2f5",
+        "result.json": "0b2f285ff5cb06748827592abdf36aff1bbd1e9458a931a369d6fbea32588658",
+        "start.json": "b033183036014c9dc72e68565e03d1d799461977342e180d8c64444cefc1b5bf",
+        "stop.log": "ff4173ac0b1705512b70cee816d8321b6da48f665dd89b9009e63a6d9f721c20",
+        "TEST-com.ironoath.web.BotSpawnTest.xml": "3df73b622e5d53a8aed84ed44aebf7d23aa7c4a2893bb7cdf4f7413cc28517e7",
+        "TEST-com.ironoath.web.store.mongo.WorldCityIdentityQueryTest.xml": "f5416bdb8af066faf90088f5a992da51a1f6cdd2eedadd9bf1965b99b0ce2120",
+        "TEST-com.ironoath.web.store.WorldCityIdentityTest.xml": "7df88ebe3876754d8d00e1d8ca613b390ccda9bde114f7ecca9253f26395cbf5",
+        "TEST-com.ironoath.web.store.WorldStoreEquivalenceTest.xml": "471d04b425c01c427a956ee7ac4ae52fa70bfbb18ddf76270838f9083ebc78a1",
+        "TEST-com.ironoath.web.WorldCityQueryCountTest.xml": "a0a63e5dd95ee0a0726e6bcb04933591263e3fd85dc9d59db5015c65adb01b86",
+        "TEST-com.ironoath.web.WorldEndpointTest.xml": "e98f5e02e35a15d05b26f480c0548ec939492c58eb8b6f3356f597829dc7170b",
+        "TEST-com.ironoath.web.WorldTargetPlacementTest.xml": "6a19e26bf7aa401706db9c4d550e06f05c44249638ce70cbbe7829ac49aff8be"
+      },
+      "failures": {}
+    }
+  },
+  "result": {
+    "distinctPassed": 78,
+    "skipped": 0,
+    "redThenGreen": 5,
+    "cases": [
+      "memory placement",
+      "memory moves",
+      "Mongo placement",
+      "Mongo moves",
+      "first visit race in homeOf"
+    ],
+    "simultaneousRequests": 8,
+    "roundsPerScenario": {
+      "memory": 64,
+      "mongo": 8
+    },
+    "checks": "Single owner, duplicate-player exception vs occupied cell, exact vacated and destination chunk increments, released cells reusable, winning first visit reused. The 73 regression tests exclude the five focused cases."
+  },
+  "unverified": [
+    "live multiplayer clients",
+    "distributed failover between Mongo city and version writes",
+    "full project gates",
+    "device QA"
+  ],
+  "gates": {
+    "scripts/check-checklist-table.sh": 0,
+    "scripts/check-checklist-append-only.sh": 0,
+    "scripts/check-ledger-refs.sh": 0,
+    "scripts/check-doc-status-counts.sh": 0,
+    "scripts/check-layering.sh": 0,
+    "git diff --check": 0
+  }
+}

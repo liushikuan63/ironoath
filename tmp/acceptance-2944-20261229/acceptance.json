@@ -1,0 +1,562 @@
+{
+  "head": "5eb6c3398c99e0560ec1772b1db0f8c602b6b7c6",
+  "title": "B09 同种子混阶手动与扫荡战损",
+  "date": "2026-12-29T09:58:15+08:00",
+  "local": "client/temp/qa-01a2bf79/2927/mixed01",
+  "scope": "仅导出 Git 父提交的生产 Java 与配置，未叠加候选。Spring Boot test，127.0.0.1 随机端口，内存存储，合成新号，排除 Mongo 自动配置。",
+  "inputs": {
+    "mains": 1061,
+    "configs": 48,
+    "libraries": 97,
+    "stage": "stage_01_01",
+    "clock": 1798200000000,
+    "heroCount": 0,
+    "stars": 3,
+    "unitIds": [
+      "unit_infantry_t1",
+      "unit_infantry_t2"
+    ],
+    "seeds": "每阶各 5 人为 20261236，其余为 20261229。由 execute 在每阶 5 人、余床 1 时择首个等损奇数死亡种子，确认预演前后存档相同。"
+  },
+  "commands": [
+    "javac 17.0.12 -proc:none -encoding UTF-8 --release 17 -cp <本地依赖> -d classes @main.args",
+    "两版 MixedTier.java 分别 javac -parameters，java com.ironoath.web.MixedTier，JUnit Platform Launcher 定向选择本夹具。",
+    "POST /stage/challenge 和 /stage/sweep，GET /battle/report，核对实际仓储。",
+    "Python Fraction 按兵量分总损、按总损分死亡，同余按 unitId 升序，伤兵取差。校验原始回执和两端存档，内存修改副本验证拒绝错误。"
+  ],
+  "exits": {
+    "main.exit": 0,
+    "run01/javac.exit": 0,
+    "run01/http.exit": 1,
+    "run02/javac.exit": 0,
+    "run02/http.exit": 0
+  },
+  "summary": "等量步兵 T1、T2 反序互换，9 档兵量各留 1、2 张空床。36 对手动与单次扫荡的 72 份战报、分阶伤亡和存档核对一致。首轮 14/16，每阶 1 人的两场景为零损平局，夹具误要求正损。修正后只补该两项与两项死亡分摊，4/4。独立复算拦下 7/7 反例。",
+  "observations": [
+    "两路比较 result 全回合、回放参数和战报时效，reportId 应不同。星级、奖励、兵力、伤兵和空床应一致，扫荡计数仅扫荡加 1。胜方手动与扫荡各扣 1、各得 4 金。",
+    "两阶各 5 人时各损 1 人，1 床时 T1 死、T2 伤，2 床时各伤 1 人。调换请求与编队顺序不改变结果。",
+    "每行含两组交换顺序的配对。loss、dead、wound 按 T1、T2，charged 按手动、扫荡。outcomes、oddLossPairs、deadTiePairs、overflowPairs 均按对计。",
+    "run01 两项 MixedTier.java:133 首红，未纳入成功样本。run02 明确断言每阶 1 人 DRAW、0 损且损失列表为空。两轮均零跳过、零中断。",
+    "反例各 1 项，回放参数、床位、损失、实扣、奖励、入院、死亡同余方向。"
+  ],
+  "limits": "内存 HTTP、固定时钟、预置三星，无英雄。败平手动扣 0、扫荡扣 1，扣量与败平规则待裁。未验多次扫荡、Mongo、客户端或微信。",
+  "localReceiptSha256": "dbbf92fba1b75f1a3c1f5e2d2b901e6ad2335d33ebbcd5f737754bf5b0589034",
+  "localVerifierSha256": "b9462f5567526ad099e52ef3f89763a28932d72ceef155d36c2f037cb34037d2",
+  "junit": {
+    "run01": {
+      "found": 16,
+      "failures": 2,
+      "skipped": 0,
+      "aborted": 0,
+      "passed": 14,
+      "started": 16
+    },
+    "run02": {
+      "started": 4,
+      "found": 4,
+      "failures": 0,
+      "skipped": 0,
+      "aborted": 0,
+      "passed": 4
+    }
+  },
+  "coverage": {
+    "pairs": 36,
+    "battles": 72,
+    "uniqueReports": 72,
+    "outcomes": {
+      "DEFENDER": 12,
+      "ATTACKER": 16,
+      "DRAW": 8
+    },
+    "oddLossPairs": 28,
+    "deadTiePairs": 2,
+    "overflowPairs": 8,
+    "negativeControlsRejected": 7
+  },
+  "cases": [
+    {
+      "perTier": 1,
+      "beds": 1,
+      "outcome": "DRAW",
+      "loss": [
+        0,
+        0
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        0,
+        0
+      ],
+      "overflow": 0,
+      "charged": [
+        0,
+        1
+      ],
+      "seed": 20261229,
+      "gold": 0,
+      "deadTie": false,
+      "raw": "run02/n1-bed1.json",
+      "sha256": "86b20ceee7fae04b785d154da10223f29e2a1ebcd66f0f9de6f3791677fb07e2"
+    },
+    {
+      "perTier": 1,
+      "beds": 2,
+      "outcome": "DRAW",
+      "loss": [
+        0,
+        0
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        0,
+        0
+      ],
+      "overflow": 0,
+      "charged": [
+        0,
+        1
+      ],
+      "seed": 20261229,
+      "gold": 0,
+      "deadTie": false,
+      "raw": "run02/n1-bed2.json",
+      "sha256": "6bc56479a3fdc131f78e9b90eead56e4fe5a6398dbad483789c2f2aa8d65f540"
+    },
+    {
+      "perTier": 2,
+      "beds": 1,
+      "outcome": "DEFENDER",
+      "loss": [
+        1,
+        0
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        1,
+        0
+      ],
+      "overflow": 0,
+      "charged": [
+        0,
+        1
+      ],
+      "gold": 0,
+      "deadTie": false,
+      "raw": "run01/n2-bed1.json",
+      "sha256": "58a486fb09fa3e2db497380d66a651eac4ab0a9186fa81619032c9508db0e339"
+    },
+    {
+      "perTier": 2,
+      "beds": 2,
+      "outcome": "DEFENDER",
+      "loss": [
+        1,
+        0
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        1,
+        0
+      ],
+      "overflow": 0,
+      "charged": [
+        0,
+        1
+      ],
+      "gold": 0,
+      "deadTie": false,
+      "raw": "run01/n2-bed2.json",
+      "sha256": "d51874f0336a12711c90390123ac2d4fdf14c9e8ac8594767623b81bdbc7853b"
+    },
+    {
+      "perTier": 3,
+      "beds": 1,
+      "outcome": "DEFENDER",
+      "loss": [
+        2,
+        1
+      ],
+      "dead": [
+        1,
+        1
+      ],
+      "wound": [
+        1,
+        0
+      ],
+      "overflow": 1,
+      "charged": [
+        0,
+        1
+      ],
+      "gold": 0,
+      "deadTie": false,
+      "raw": "run01/n3-bed1.json",
+      "sha256": "32f136281071c4e79545f86c030e47c5690543209d0928726fe365a149ab33b2"
+    },
+    {
+      "perTier": 3,
+      "beds": 2,
+      "outcome": "DEFENDER",
+      "loss": [
+        2,
+        1
+      ],
+      "dead": [
+        1,
+        0
+      ],
+      "wound": [
+        1,
+        1
+      ],
+      "overflow": 0,
+      "charged": [
+        0,
+        1
+      ],
+      "gold": 0,
+      "deadTie": false,
+      "raw": "run01/n3-bed2.json",
+      "sha256": "60d8b604976ca22ad9343921e8b2a40ad0b052598319b59ea0fbacd3060caced"
+    },
+    {
+      "perTier": 4,
+      "beds": 1,
+      "outcome": "DEFENDER",
+      "loss": [
+        3,
+        2
+      ],
+      "dead": [
+        2,
+        2
+      ],
+      "wound": [
+        1,
+        0
+      ],
+      "overflow": 3,
+      "charged": [
+        0,
+        1
+      ],
+      "gold": 0,
+      "deadTie": false,
+      "raw": "run01/n4-bed1.json",
+      "sha256": "831650e5f4a1ccd18356d6973a77c65b56aea4b40700cc271aaa3efc92c32b0d"
+    },
+    {
+      "perTier": 4,
+      "beds": 2,
+      "outcome": "DEFENDER",
+      "loss": [
+        3,
+        2
+      ],
+      "dead": [
+        2,
+        1
+      ],
+      "wound": [
+        1,
+        1
+      ],
+      "overflow": 2,
+      "charged": [
+        0,
+        1
+      ],
+      "gold": 0,
+      "deadTie": false,
+      "raw": "run01/n4-bed2.json",
+      "sha256": "5d5ab202fa511e104941b357d1e406762fe4de64b7d24015651569f39b9e975f"
+    },
+    {
+      "perTier": 5,
+      "beds": 1,
+      "outcome": "DRAW",
+      "loss": [
+        1,
+        1
+      ],
+      "dead": [
+        1,
+        0
+      ],
+      "wound": [
+        0,
+        1
+      ],
+      "overflow": 1,
+      "charged": [
+        0,
+        1
+      ],
+      "seed": 20261236,
+      "gold": 0,
+      "deadTie": true,
+      "raw": "run02/n5-bed1.json",
+      "sha256": "0839a01ebe647a4ecadc0f97e90cb991423631a5a69156b2129765bf165ef082"
+    },
+    {
+      "perTier": 5,
+      "beds": 2,
+      "outcome": "DRAW",
+      "loss": [
+        1,
+        1
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        1,
+        1
+      ],
+      "overflow": 0,
+      "charged": [
+        0,
+        1
+      ],
+      "seed": 20261236,
+      "gold": 0,
+      "deadTie": false,
+      "raw": "run02/n5-bed2.json",
+      "sha256": "74220c9be0b15184a47cfff38948dc7ca38877f94a5678f70077d012ba7d4dfb"
+    },
+    {
+      "perTier": 6,
+      "beds": 1,
+      "outcome": "ATTACKER",
+      "loss": [
+        1,
+        0
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        1,
+        0
+      ],
+      "overflow": 0,
+      "charged": [
+        1,
+        1
+      ],
+      "gold": 4,
+      "deadTie": false,
+      "raw": "run01/n6-bed1.json",
+      "sha256": "fab1acfc4391d783778a96311cae7b58344b8ecdc81806f6a9dd38f1d9918202"
+    },
+    {
+      "perTier": 6,
+      "beds": 2,
+      "outcome": "ATTACKER",
+      "loss": [
+        1,
+        0
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        1,
+        0
+      ],
+      "overflow": 0,
+      "charged": [
+        1,
+        1
+      ],
+      "gold": 4,
+      "deadTie": false,
+      "raw": "run01/n6-bed2.json",
+      "sha256": "8f87786895c8bed9fdd6d113887b07fee8bc035d475b2e7570a0fa8cdbffd375"
+    },
+    {
+      "perTier": 9,
+      "beds": 1,
+      "outcome": "ATTACKER",
+      "loss": [
+        1,
+        0
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        1,
+        0
+      ],
+      "overflow": 0,
+      "charged": [
+        1,
+        1
+      ],
+      "gold": 4,
+      "deadTie": false,
+      "raw": "run01/n9-bed1.json",
+      "sha256": "87f61a52d4b4686c7be63e47f5a65e84ec094720653547ee186c19e7c06b62b8"
+    },
+    {
+      "perTier": 9,
+      "beds": 2,
+      "outcome": "ATTACKER",
+      "loss": [
+        1,
+        0
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        1,
+        0
+      ],
+      "overflow": 0,
+      "charged": [
+        1,
+        1
+      ],
+      "gold": 4,
+      "deadTie": false,
+      "raw": "run01/n9-bed2.json",
+      "sha256": "2739b07be9abae16fcbd752d15fecbc48e10fcce5a2ef7fce28425c2686c1497"
+    },
+    {
+      "perTier": 23,
+      "beds": 1,
+      "outcome": "ATTACKER",
+      "loss": [
+        1,
+        0
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        1,
+        0
+      ],
+      "overflow": 0,
+      "charged": [
+        1,
+        1
+      ],
+      "gold": 4,
+      "deadTie": false,
+      "raw": "run01/n23-bed1.json",
+      "sha256": "fc78fa10d61bb956d6bc51f152805467429dac1c857786ba310cecf34ddeb4b3"
+    },
+    {
+      "perTier": 23,
+      "beds": 2,
+      "outcome": "ATTACKER",
+      "loss": [
+        1,
+        0
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        1,
+        0
+      ],
+      "overflow": 0,
+      "charged": [
+        1,
+        1
+      ],
+      "gold": 4,
+      "deadTie": false,
+      "raw": "run01/n23-bed2.json",
+      "sha256": "125b4ec4a73d5238a37b9735a92a225a7870cf18f3f5f701c6cc3353e12012f8"
+    },
+    {
+      "perTier": 64,
+      "beds": 1,
+      "outcome": "ATTACKER",
+      "loss": [
+        1,
+        0
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        1,
+        0
+      ],
+      "overflow": 0,
+      "charged": [
+        1,
+        1
+      ],
+      "gold": 4,
+      "deadTie": false,
+      "raw": "run01/n64-bed1.json",
+      "sha256": "7b47ddde03923e6291ba97dd9767be014dac1111eac2f0c737b07dece2c2e654"
+    },
+    {
+      "perTier": 64,
+      "beds": 2,
+      "outcome": "ATTACKER",
+      "loss": [
+        1,
+        0
+      ],
+      "dead": [
+        0,
+        0
+      ],
+      "wound": [
+        1,
+        0
+      ],
+      "overflow": 0,
+      "charged": [
+        1,
+        1
+      ],
+      "gold": 4,
+      "deadTie": false,
+      "raw": "run01/n64-bed2.json",
+      "sha256": "a81ce83b892dd230f9d80878e2db5eeebdfa701f401754f428974521982bfe28"
+    }
+  ],
+  "sha256": {
+    "manifest.json": "fb7d25f39e946139a7703a64fd21144c3385c66cf8ea22895703b4034463dc36",
+    "main.args": "4872cb6390dbb36f9e6539fa75b422bc7db98d9d4245f8e522ba917650872c43",
+    "main.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "run01/MixedTier.java": "1233b05772c16c2802576a492bf933a26314a44b8f2ee50e8b13fc74446633fa",
+    "run01/http.log": "587f77b03fbbb6bdba429e628086ff5ec2119d951346fee69d58b5aa30bf45d0",
+    "run01/junit.json": "180999eee9f16f69c867be27cfdde49239a5007c5a3d69dce6d5994bff94eafd",
+    "run02/MixedTier.java": "d5abf3efaa9c01fb78be7cb74bb8e5e2ed876913296b15de8bc1d3f74295d152",
+    "run02/http.log": "d96769dbda12b78d66616d53b43cc9e50935e9672aea90c368d174e030f3adf9",
+    "run02/junit.json": "a3e40fdf5eb5a9dea16117823f821ef8c8d84d63b561763717a426c0cbc09e5c"
+  }
+}

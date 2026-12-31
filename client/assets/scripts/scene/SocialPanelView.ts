@@ -195,6 +195,8 @@ export class SocialPanelView extends Component {
   private rowPool: NodePool | null = null
   private readonly drawnRows: Node[] = []
   private readonly rowActionIds = new Map<Node, string>()
+  private rowRevision = 0
+  private readonly staleMemberships = new Set<ExitScope>()
   private readonly tabLabels = new Map<Tab, Label>()
   private readonly tabButtons = new Map<Tab, Node>()
   private readonly tabDots = new Map<Tab, Graphics>()
@@ -231,6 +233,7 @@ export class SocialPanelView extends Component {
   /** 点「创建小队 / 创建联盟」那一行（B26 S2）：由编排层打开表单弹层。 */
   onSocialCreate: ((scope: CreateScope) => void) | null = null
   /** 点「退出 / 解散」那一行（B26 S3）：第一下由编排层把行改成"确认…"，第二下才发请求。 */
+  onCancelConfirmation: (() => void) | null = null
   onSocialExit: ((scope: ExitScope, action: ExitAction) => void) | null = null
   /** 点成员行上的「转让」（B26 S4）：同样两下才算数，目标就是这一行的人。 */
   onSocialTransfer: ((scope: ExitScope, memberId: string) => void) | null = null
@@ -257,6 +260,7 @@ export class SocialPanelView extends Component {
   onChatEnter: (() => void) | null = null
   /** 进集结页签拉一次（集结状态随时间推进，缓存会显示过期的"准备还剩"）。 */
   onRallyEnter: (() => void) | null = null
+  onRallyRetry: (() => void) | null = null
   /** 加入：走编队（`/rally/join` 要带承诺兵力），由编排层打开编成面板。 */
   onRallyJoin: ((rallyId: string) => void) | null = null
   onRallyQuit: ((rallyId: string) => void) | null = null
@@ -297,7 +301,24 @@ export class SocialPanelView extends Component {
     }
   }
 
+  /** 弹层也属于打开它的成员行，换页、换号或重绘后旧选项必须一起失效。 */
+  private invalidateRows(): void {
+    this.rowRevision++
+    this.rolePicker?.hide()
+  }
+
+  override onDisable(): void {
+    this.onCancelConfirmation?.()
+    this.invalidateRows()
+  }
+
+  override onEnable(): void {
+    if (this.tab === 'rally') this.onRallyRetry?.()
+    this.render()
+  }
+
   override onDestroy(): void {
+    this.invalidateRows()
     this.rowPool?.destroy()
     this.rowPool = null
     this.drawnRows.length = 0
@@ -320,6 +341,7 @@ export class SocialPanelView extends Component {
     this.onHelpAll = null
     this.onDonate = null
     this.onSocialCreate = null
+    this.onCancelConfirmation = null
     this.onSocialExit = null
     this.onSocialTransfer = null
     this.onSocialExpand = null
@@ -336,6 +358,7 @@ export class SocialPanelView extends Component {
     this.chatChannelButtons.clear()
     this.onChatEnter = null
     this.onRallyEnter = null
+    this.onRallyRetry = null
     this.onRallyJoin = null
     this.onRallyQuit = null
     this.onRallyCancel = null
@@ -363,6 +386,7 @@ export class SocialPanelView extends Component {
     }
     this.allianceMembers.length = 0
     this.allianceMembers.push(...allianceMembers)
+    this.staleMemberships.clear()
     this.lastResp = resp
     this.lastHelps = [...helpRequests]
     this.lastOffsetMs = offsetMs
@@ -476,11 +500,19 @@ export class SocialPanelView extends Component {
     }
   }
 
+  invalidateMembership(scope: ExitScope): void {
+    this.staleMemberships.add(scope)
+    this.pending = null
+    this.invalidateRows()
+  }
+
   switchTab(tab: Tab): void {
     if (this.tab === tab) {
+      if (tab === 'rally') this.onRallyRetry?.()
       return
     }
     this.tab = tab
+    this.onCancelConfirmation?.()
     // 换页签就撤销"已按下第一下"：那一行不在这页上了，留着会让下一次点击把另一页的动作发出去
     this.armedExit = null
     this.armedTransfer = null
@@ -905,6 +937,8 @@ export class SocialPanelView extends Component {
     }
     const size = view.getVisibleSize()
     const topY = size.height / 2 - PADDING - HEADER_HEIGHT - ROW_HEIGHT / 2 - topOffset
+    // 切页再回来可能复用同一节点和目标 ID，释放前先撤销上一轮的入队和申请回调。
+    this.invalidateRows()
     pool.releaseAll(this.drawnRows)
     this.drawnRows.length = 0
     this.rowActionIds.clear()
@@ -1290,6 +1324,12 @@ export class SocialPanelView extends Component {
     const slots = 1 + (hasSecond ? 1 : 0) + (hasThird ? 1 : 0)
     button.setPosition(new Vec3(PANEL_WIDTH / 2 - 44 - (slots - 1) * 80, 0, 0))
 
+    // 解绑节点无法撤回已派发的触摸。三颗成员键都只能在原页签和当次绘制上操作。
+    const revision = this.rowRevision
+    const tab = this.tab
+    const currentMemberRow = () => revision === this.rowRevision && tab === this.tab
+      && (tab === 'squad' || tab === 'alliance') && !this.staleMemberships.has(tab)
+    const currentAllianceRow = () => this.tab === 'alliance' && revision === this.rowRevision
     if (third !== undefined) {
       third.off('touch-start')
       third.active = hasThird
@@ -1302,7 +1342,10 @@ export class SocialPanelView extends Component {
           thirdCaption.color = thirdDraft.enabled ? COLOR_TEXT : COLOR_TEXT_DIM
         }
         if (thirdDraft.enabled) {
-          third.on('touch-start', () => this.dispatchRow(thirdDraft.kind, thirdDraft.id), this)
+          third.on('touch-start', () => {
+            if (thirdDraft.kind === 'socialSetRole' && (tab !== 'alliance' || !currentMemberRow())) return
+            this.dispatchRow(thirdDraft.kind, thirdDraft.id)
+          }, this)
         }
       }
     }
@@ -1319,7 +1362,11 @@ export class SocialPanelView extends Component {
           secondCaption.color = secondDraft.enabled ? COLOR_TEXT : COLOR_TEXT_DIM
         }
         if (secondDraft.enabled) {
-          second.on('touch-start', () => this.dispatchRow(secondDraft.kind, secondDraft.id), this)
+          second.on('touch-start', () => {
+            if ((secondDraft.kind === 'socialExit' || secondDraft.kind === 'socialTransfer') && !currentMemberRow()) return
+            if (secondDraft.kind === 'socialReject' && !currentAllianceRow()) return
+            this.dispatchRow(secondDraft.kind, secondDraft.id)
+          }, this)
         }
       }
     }
@@ -1364,7 +1411,15 @@ export class SocialPanelView extends Component {
     const id = draft.actionId
     const kind = draft.actionKind
     this.rowActionIds.set(node, id)
-    button.on('touch-start', () => this.dispatchRow(kind, id), this)
+    // 行池复用时，同一支集结在重登后仍可能有相同 id，旧按钮只能操作绘制时的名单。
+    const roster = kind === 'rallyJoin' || kind === 'rallyQuit' || kind === 'rallyCancel' ? this.rallyData : undefined
+    button.on('touch-start', () => {
+      if ((kind === 'kick' || kind === 'socialExit' || kind === 'socialTransfer') && !currentMemberRow()) return
+      if (kind === 'socialJoin' && (this.tab !== 'squad' || revision !== this.rowRevision)) return
+      if ((kind === 'socialApply' || kind === 'socialReview') && !currentAllianceRow()) return
+      if (roster !== undefined && (this.tab !== 'rally' || roster !== this.rallyData)) return
+      this.dispatchRow(kind, id)
+    }, this)
   }
 
   /**
@@ -1439,6 +1494,7 @@ export class SocialPanelView extends Component {
         }
         if (kind === 'pagePrev' || kind === 'pageNext') {
           // 翻页不是玩家意图，是一次浏览：不发请求、不打埋点，只重画
+          this.onCancelConfirmation?.()
           this.page = kind === 'pagePrev' ? this.page - 1 : this.page + 1
           this.render()
           return
@@ -1448,12 +1504,11 @@ export class SocialPanelView extends Component {
           return
         }
         if (kind === 'socialSetRole') {
-        const row = (this.data?.alliance.members ?? []).find(m => m.id === id)
-        this.showRolePicker(row?.role ?? null, (choice) => {
-          this.onSocialSetRole?.(id, choice.id)
-        })
-        return
-      }
+          const row = this.data?.alliance.members.find(m => m.id === id)
+          if (!row) return
+          this.showRolePicker(row.role, choice => this.onSocialSetRole?.(id, choice.id))
+          return
+        }
       if (kind === 'socialTransfer') {
         // 这一条原来只写在第二颗按钮里；抽成共用分流器时必须搬过来，
         // 否则「转让」就没人处理了 —— 权限探针的 B24/B25/B26 正是这么抓红的

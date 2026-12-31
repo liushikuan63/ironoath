@@ -1,0 +1,1771 @@
+{
+  "task": "#2772 CITY-ART-04 foreground wall does not block rear base",
+  "interaction": {
+    "task": "#2772 foreground wall hit routing",
+    "plan": [
+      [
+        "quarry",
+        2,
+        2
+      ],
+      [
+        "wall",
+        0,
+        2
+      ],
+      [
+        "quarry",
+        2,
+        2
+      ]
+    ],
+    "geometry": {
+      "wall": {
+        "id": "bld_8ede8b39_wall",
+        "grid": [
+          0,
+          2
+        ],
+        "plate": {
+          "x": -192,
+          "y": -103.2,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997,
+          "depth": 420
+        },
+        "iconBounds": {
+          "left": 392.25,
+          "right": 500.55000000000007,
+          "top": 512.5279687499999,
+          "bottom": 620.8279687499999
+        }
+      },
+      "rear": {
+        "id": "bld_8ede8b39_quarry",
+        "grid": [
+          2,
+          2
+        ],
+        "plate": {
+          "x": -192,
+          "y": -74.39999999999999,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997,
+          "depth": 390
+        },
+        "base": {
+          "x": 446.40000000000003,
+          "y": 562.0199999999999
+        },
+        "iconBounds": {
+          "left": 378.27360000000004,
+          "right": 514.5264,
+          "top": 443.8632749999999,
+          "bottom": 580.1160749999999
+        }
+      },
+      "dx": 0,
+      "dy": 28.80000000000001,
+      "spriteHit": {
+        "css": {
+          "x": 446.4,
+          "y": 562.02
+        },
+        "drift": 0,
+        "wallSpriteHitTest": true,
+        "rearGridHitTest": true,
+        "insideCanvas": true
+      },
+      "rearBaseInsideWallSprite": true,
+      "wallFootprintContainsRear": false,
+      "rectangleContract": "registered production UITransform bounds",
+      "unit": "Cocos logical units plus CSS readback"
+    },
+    "steps": [
+      {
+        "hitNode": "Grid-14",
+        "configId": "quarry",
+        "grid": [
+          2,
+          2
+        ],
+        "expected": {
+          "selectedId": "bld_8ede8b39_quarry",
+          "selectedTitle": "采石场 Lv1",
+          "selectedStatus": "空闲",
+          "buildMode": false
+        },
+        "base": {
+          "x": 446.40000000000003,
+          "y": 562.0199999999999
+        },
+        "before": {
+          "selectedId": null,
+          "selectedTitle": "点击建筑查看详情",
+          "selectedStatus": "点建筑查看详情，或点「建造」放置新建筑",
+          "buildMode": false
+        },
+        "requestStart": 21,
+        "click": {
+          "clicked": true,
+          "verified": true,
+          "reason": null,
+          "node": "Grid-14",
+          "x": 446.4,
+          "y": 562.02,
+          "engine": {
+            "x": 446.4,
+            "y": 337.9800000000001
+          },
+          "dpr": 1,
+          "camera": "Camera",
+          "attempts": [
+            {
+              "camera": "Camera",
+              "engine": {
+                "x": 446.4,
+                "y": 337.9800000000001
+              },
+              "css": {
+                "x": 446.4,
+                "y": 562.02
+              },
+              "roundTripDrift": 0,
+              "roundTripOk": true,
+              "hitTest": true,
+              "insideCanvas": true
+            }
+          ],
+          "compare": []
+        },
+        "after": {
+          "selectedId": "bld_8ede8b39_quarry",
+          "selectedTitle": "采石场 Lv1",
+          "selectedStatus": "空闲",
+          "buildMode": false
+        },
+        "requests": [],
+        "screenshot": {
+          "path": "tmp/city-art04-wall-overlap-runtime-20261216-run01/north/1-quarry.png",
+          "bytes": 2109152,
+          "sha256": "854103f17301d1c0d299bfe3f36ab5bb7ddcf29404612c476e00156577aa4296"
+        }
+      },
+      {
+        "hitNode": "Grid-12",
+        "configId": "wall",
+        "grid": [
+          0,
+          2
+        ],
+        "expected": {
+          "selectedId": "bld_8ede8b39_wall",
+          "selectedTitle": "城墙 Lv1",
+          "selectedStatus": "空闲",
+          "buildMode": false
+        },
+        "base": {
+          "x": 446.40000000000003,
+          "y": 603.0599999999998
+        },
+        "before": {
+          "selectedId": "bld_8ede8b39_quarry",
+          "selectedTitle": "采石场 Lv1",
+          "selectedStatus": "空闲",
+          "buildMode": false
+        },
+        "requestStart": 21,
+        "click": {
+          "clicked": true,
+          "verified": true,
+          "reason": null,
+          "node": "Grid-12",
+          "x": 446.4,
+          "y": 603.06,
+          "engine": {
+            "x": 446.4,
+            "y": 296.9400000000001
+          },
+          "dpr": 1,
+          "camera": "Camera",
+          "attempts": [
+            {
+              "camera": "Camera",
+              "engine": {
+                "x": 446.4,
+                "y": 296.9400000000001
+              },
+              "css": {
+                "x": 446.4,
+                "y": 603.06
+              },
+              "roundTripDrift": 2.842170943040401e-14,
+              "roundTripOk": true,
+              "hitTest": true,
+              "insideCanvas": true
+            }
+          ],
+          "compare": []
+        },
+        "after": {
+          "selectedId": "bld_8ede8b39_wall",
+          "selectedTitle": "城墙 Lv1",
+          "selectedStatus": "空闲",
+          "buildMode": false
+        },
+        "requests": [],
+        "screenshot": {
+          "path": "tmp/city-art04-wall-overlap-runtime-20261216-run01/north/2-wall.png",
+          "bytes": 2108601,
+          "sha256": "cb8eacb6d6526d25720e178b7c6ffd5cfc8d521f976974b4429cde4f3acca531"
+        }
+      },
+      {
+        "hitNode": "Grid-14",
+        "configId": "quarry",
+        "grid": [
+          2,
+          2
+        ],
+        "expected": {
+          "selectedId": "bld_8ede8b39_quarry",
+          "selectedTitle": "采石场 Lv1",
+          "selectedStatus": "空闲",
+          "buildMode": false
+        },
+        "base": {
+          "x": 446.40000000000003,
+          "y": 562.0199999999999
+        },
+        "before": {
+          "selectedId": "bld_8ede8b39_wall",
+          "selectedTitle": "城墙 Lv1",
+          "selectedStatus": "空闲",
+          "buildMode": false
+        },
+        "requestStart": 21,
+        "click": {
+          "clicked": true,
+          "verified": true,
+          "reason": null,
+          "node": "Grid-14",
+          "x": 446.4,
+          "y": 562.02,
+          "engine": {
+            "x": 446.4,
+            "y": 337.9800000000001
+          },
+          "dpr": 1,
+          "camera": "Camera",
+          "attempts": [
+            {
+              "camera": "Camera",
+              "engine": {
+                "x": 446.4,
+                "y": 337.9800000000001
+              },
+              "css": {
+                "x": 446.4,
+                "y": 562.02
+              },
+              "roundTripDrift": 0,
+              "roundTripOk": true,
+              "hitTest": true,
+              "insideCanvas": true
+            }
+          ],
+          "compare": []
+        },
+        "after": {
+          "selectedId": "bld_8ede8b39_quarry",
+          "selectedTitle": "采石场 Lv1",
+          "selectedStatus": "空闲",
+          "buildMode": false
+        },
+        "requests": [],
+        "screenshot": {
+          "path": "tmp/city-art04-wall-overlap-runtime-20261216-run01/north/3-quarry.png",
+          "bytes": 2109152,
+          "sha256": "854103f17301d1c0d299bfe3f36ab5bb7ddcf29404612c476e00156577aa4296"
+        }
+      }
+    ],
+    "initial": {
+      "selectedId": null,
+      "selectedTitle": "点击建筑查看详情",
+      "selectedStatus": "点建筑查看详情，或点「建造」放置新建筑",
+      "buildMode": false
+    },
+    "requestsAtStart": 21
+  },
+  "techFixture": null,
+  "failureScreenshot": null,
+  "sourceAudit": {
+    "currentSourceHead": "b9cefdfdccf8a390837be166f31ddc1af6e2bd0e",
+    "isolatedBuildHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+    "isolatedWorktreeStatus": "",
+    "primaryCityPanelViewSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c",
+    "isolatedCityPanelViewSha256": "c0f6644a17a61dd4d93379449fcb6a053fbe1fad063473422d95b8d06b9c8a1c",
+    "fixturePath": "tmp/city-art04-wall-overlap-20261216-run04/wall-overlap-http-fixture.actual.json",
+    "fixtureSha256": "0cd8d93b53d7106273513ce63e7397141c64c705614282808e7819a642ed818d",
+    "buildIndexSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "buildApplicationSha256": "359f85dd922e2568aa991af95a5c356a0102042c8918252987bfbd37f2153eb2"
+  },
+  "build": {
+    "tool": "Cocos Creator 3.8.7",
+    "sourceHead": "613e57e1c6c2d22b210ef762bef531d63e237f7b",
+    "wrapperExitCode": 0,
+    "cocosRawExitCode": 36,
+    "missingOrInvalidCount": 0,
+    "profilerDisabled": true
+  },
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "fixture": {
+    "id": "city-art02-layout-8ede8b39",
+    "backingStore": "in-memory repositories",
+    "playerId": "P61c215a128614a6cb4ea18d68ede8b39",
+    "layout": "wall-overlap",
+    "expectedFrames": {
+      "main_city": "8045c171-eb5d-428e-9eb7-38c7871e8af7@f9941",
+      "wall": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86@f9941",
+      "quarry": "c6903609-3107-4835-844a-ed653f484db2@f9941"
+    },
+    "fixedClockEpochMs": 1797250177000,
+    "sourceHttpStatus": 200,
+    "actions": 5,
+    "realBackendReached": false,
+    "gridSize": 6,
+    "buildings": [
+      {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 4,
+        "gridX": 3,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_8ede8b39_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_8ede8b39_quarry",
+        "configId": "quarry",
+        "name": "采石场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      }
+    ],
+    "buildOptions": [
+      "lumber_camp",
+      "farm",
+      "iron_mine",
+      "warehouse",
+      "barracks",
+      "stable",
+      "archery_range",
+      "siege_workshop",
+      "drill_ground",
+      "hospital",
+      "academy",
+      "embassy"
+    ],
+    "queues": {
+      "used": 0,
+      "available": 2,
+      "max": 3
+    },
+    "omittedField": "authToken (redacted from the HTTP fixture artifact)"
+  },
+  "overlay": {
+    "expected": false,
+    "before": false,
+    "click": null,
+    "after": false
+  },
+  "state": {
+    "fillsViewport": true,
+    "sx": 1.5,
+    "sy": 1.5,
+    "zoom": 0.95,
+    "selectedId": "bld_8ede8b39_quarry",
+    "selectedTitle": "采石场 Lv1",
+    "selectedStatus": "空闲",
+    "gridSize": 6,
+    "buildings": [
+      {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 4,
+        "gridX": 3,
+        "gridY": 3,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_8ede8b39_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      },
+      {
+        "id": "bld_8ede8b39_quarry",
+        "configId": "quarry",
+        "name": "采石场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 2,
+        "status": "IDLE",
+        "finishAt": null,
+        "remainingSeconds": 0,
+        "progress": 10000,
+        "startedAt": 0,
+        "totalSeconds": 0,
+        "helpCount": 0
+      }
+    ],
+    "rows": [
+      {
+        "id": "bld_main_city",
+        "configId": "main_city",
+        "name": "主城",
+        "level": 4,
+        "gridX": 3,
+        "gridY": 3,
+        "title": "主城 Lv4",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_8ede8b39_wall",
+        "configId": "wall",
+        "name": "城墙",
+        "level": 1,
+        "gridX": 0,
+        "gridY": 2,
+        "title": "城墙 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      },
+      {
+        "id": "bld_8ede8b39_quarry",
+        "configId": "quarry",
+        "name": "采石场",
+        "level": 1,
+        "gridX": 2,
+        "gridY": 2,
+        "title": "采石场 Lv1",
+        "statusText": "空闲",
+        "countdownText": null,
+        "progressText": null,
+        "helpText": null,
+        "collectable": false,
+        "upgrading": false,
+        "paused": false
+      }
+    ],
+    "tiles": [
+      {
+        "gridX": 1,
+        "gridY": 0,
+        "plate": {
+          "x": -230.39999999999998,
+          "y": 79.2,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 230
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 1,
+        "base": {
+          "x": 391.68,
+          "y": 343.1399999999999
+        },
+        "label": {
+          "x": 391.68,
+          "y": 362.1399999999999
+        }
+      },
+      {
+        "gridX": 0,
+        "gridY": 0,
+        "plate": {
+          "x": -307.2,
+          "y": 69.6,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 240
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 2,
+        "base": {
+          "x": 282.24,
+          "y": 356.8199999999998
+        },
+        "label": {
+          "x": 282.24,
+          "y": 375.8199999999998
+        }
+      },
+      {
+        "gridX": 4,
+        "gridY": 1,
+        "plate": {
+          "x": 172.79999999999998,
+          "y": 69.6,
+          "width": 55.68,
+          "height": 26.88,
+          "depth": 240
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 3,
+        "base": {
+          "x": 966.24,
+          "y": 356.8199999999998
+        },
+        "label": {
+          "x": 966.24,
+          "y": 375.8199999999998
+        }
+      },
+      {
+        "gridX": 4,
+        "gridY": 0,
+        "plate": {
+          "x": 259.2,
+          "y": 69.6,
+          "width": 55.68,
+          "height": 26.88,
+          "depth": 240
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 4,
+        "base": {
+          "x": 1089.3600000000001,
+          "y": 356.8199999999998
+        },
+        "label": {
+          "x": 1089.3600000000001,
+          "y": 375.8199999999998
+        }
+      },
+      {
+        "gridX": 3,
+        "gridY": 3,
+        "plate": {
+          "x": -4.8,
+          "y": 40.8,
+          "width": 132.48,
+          "height": 49.92,
+          "depth": 270
+        },
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true,
+        "name": "主城",
+        "level": "4级",
+        "frameUuid": "8045c171-eb5d-428e-9eb7-38c7871e8af7@f9941",
+        "frameName": "building-main-city-v1",
+        "iconBounds": {
+          "left": 605.8923203285422,
+          "right": 820.4276796714579,
+          "top": 193.79999999999995,
+          "bottom": 408.3353593429157
+        },
+        "sibling": 5,
+        "base": {
+          "x": 713.16,
+          "y": 397.85999999999984
+        },
+        "label": {
+          "x": 713.16,
+          "y": 416.8599999999999
+        }
+      },
+      {
+        "gridX": 2,
+        "gridY": 0,
+        "plate": {
+          "x": -115.19999999999999,
+          "y": 13.92,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 298
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 6,
+        "base": {
+          "x": 555.84,
+          "y": 436.1639999999999
+        },
+        "label": {
+          "x": 555.84,
+          "y": 455.1639999999999
+        }
+      },
+      {
+        "gridX": 1,
+        "gridY": 1,
+        "plate": {
+          "x": -264,
+          "y": 7.199999999999999,
+          "width": 55.68,
+          "height": 26.88,
+          "depth": 305
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 7,
+        "base": {
+          "x": 343.8,
+          "y": 445.7399999999999
+        },
+        "label": {
+          "x": 343.8,
+          "y": 464.7399999999999
+        }
+      },
+      {
+        "gridX": 0,
+        "gridY": 1,
+        "plate": {
+          "x": -355.2,
+          "y": -2.4,
+          "width": 55.68,
+          "height": 26.88,
+          "depth": 315
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 8,
+        "base": {
+          "x": 213.84,
+          "y": 459.4199999999998
+        },
+        "label": {
+          "x": 213.84,
+          "y": 478.41999999999985
+        }
+      },
+      {
+        "gridX": 1,
+        "gridY": 2,
+        "plate": {
+          "x": -172.79999999999998,
+          "y": -2.4,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997,
+          "depth": 315
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 9,
+        "base": {
+          "x": 473.76000000000005,
+          "y": 459.4199999999998
+        },
+        "label": {
+          "x": 473.76000000000005,
+          "y": 478.41999999999985
+        }
+      },
+      {
+        "gridX": 2,
+        "gridY": 1,
+        "plate": {
+          "x": 172.79999999999998,
+          "y": -2.4,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 315
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 10,
+        "base": {
+          "x": 966.24,
+          "y": 459.4199999999998
+        },
+        "label": {
+          "x": 966.24,
+          "y": 478.41999999999985
+        }
+      },
+      {
+        "gridX": 5,
+        "gridY": 3,
+        "plate": {
+          "x": 264,
+          "y": -2.4,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 315
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 11,
+        "base": {
+          "x": 1096.1999999999998,
+          "y": 459.4199999999998
+        },
+        "label": {
+          "x": 1096.1999999999998,
+          "y": 478.41999999999985
+        }
+      },
+      {
+        "gridX": 5,
+        "gridY": 4,
+        "plate": {
+          "x": 249.6,
+          "y": -36,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 350
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 12,
+        "base": {
+          "x": 1075.68,
+          "y": 507.29999999999984
+        },
+        "label": {
+          "x": 1075.68,
+          "y": 526.2999999999997
+        }
+      },
+      {
+        "gridX": 5,
+        "gridY": 2,
+        "plate": {
+          "x": 326.4,
+          "y": -36,
+          "width": 55.68,
+          "height": 26.88,
+          "depth": 350
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 13,
+        "base": {
+          "x": 1185.12,
+          "y": 507.29999999999984
+        },
+        "label": {
+          "x": 1185.12,
+          "y": 526.2999999999997
+        }
+      },
+      {
+        "gridX": 5,
+        "gridY": 1,
+        "plate": {
+          "x": 192,
+          "y": -45.6,
+          "width": 55.68,
+          "height": 26.88,
+          "depth": 360
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 14,
+        "base": {
+          "x": 993.5999999999999,
+          "y": 520.9799999999998
+        },
+        "label": {
+          "x": 993.5999999999999,
+          "y": 539.9799999999998
+        }
+      },
+      {
+        "gridX": 1,
+        "gridY": 3,
+        "plate": {
+          "x": -283.2,
+          "y": -64.8,
+          "width": 55.68,
+          "height": 26.88,
+          "depth": 380
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 15,
+        "base": {
+          "x": 316.44000000000005,
+          "y": 548.3399999999998
+        },
+        "label": {
+          "x": 316.44000000000005,
+          "y": 567.3399999999998
+        }
+      },
+      {
+        "gridX": 3,
+        "gridY": 2,
+        "plate": {
+          "x": -100.8,
+          "y": -64.8,
+          "width": 55.68,
+          "height": 26.88,
+          "depth": 380
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 16,
+        "base": {
+          "x": 576.36,
+          "y": 548.3399999999998
+        },
+        "label": {
+          "x": 576.36,
+          "y": 567.3399999999998
+        }
+      },
+      {
+        "gridX": 2,
+        "gridY": 2,
+        "plate": {
+          "x": -192,
+          "y": -74.39999999999999,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997,
+          "depth": 390
+        },
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true,
+        "name": "采石场",
+        "level": "1级",
+        "frameUuid": "c6903609-3107-4835-844a-ed653f484db2@f9941",
+        "frameName": "building-quarry-v1",
+        "iconBounds": {
+          "left": 378.27360000000004,
+          "right": 514.5264,
+          "top": 443.8632749999999,
+          "bottom": 580.1160749999999
+        },
+        "sibling": 17,
+        "base": {
+          "x": 446.40000000000003,
+          "y": 562.0199999999999
+        },
+        "label": {
+          "x": 446.40000000000003,
+          "y": 581.0199999999998
+        }
+      },
+      {
+        "gridX": 4,
+        "gridY": 2,
+        "plate": {
+          "x": 235.2,
+          "y": -74.39999999999999,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997,
+          "depth": 390
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 18,
+        "base": {
+          "x": 1055.1599999999999,
+          "y": 562.0199999999999
+        },
+        "label": {
+          "x": 1055.1599999999999,
+          "y": 581.0199999999998
+        }
+      },
+      {
+        "gridX": 0,
+        "gridY": 2,
+        "plate": {
+          "x": -192,
+          "y": -103.2,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997,
+          "depth": 420
+        },
+        "labelAnchor": true,
+        "nameplate": true,
+        "icon": true,
+        "levelLabel": true,
+        "nameLabel": true,
+        "name": "城墙",
+        "level": "1级",
+        "frameUuid": "b3f72eb4-62dc-4e2f-98ce-598375bb4e86@f9941",
+        "frameName": "building-wall-v1",
+        "iconBounds": {
+          "left": 392.25,
+          "right": 500.55000000000007,
+          "top": 512.5279687499999,
+          "bottom": 620.8279687499999
+        },
+        "sibling": 19,
+        "base": {
+          "x": 446.40000000000003,
+          "y": 603.0599999999998
+        },
+        "label": {
+          "x": 446.40000000000003,
+          "y": 622.0599999999998
+        }
+      },
+      {
+        "gridX": 2,
+        "gridY": 5,
+        "plate": {
+          "x": -129.6,
+          "y": -105.11999999999999,
+          "width": 51.839999999999996,
+          "height": 26.88,
+          "depth": 422
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 20,
+        "base": {
+          "x": 535.3199999999999,
+          "y": 605.7959999999998
+        },
+        "label": {
+          "x": 535.3199999999999,
+          "y": 624.7959999999998
+        }
+      },
+      {
+        "gridX": 0,
+        "gridY": 4,
+        "plate": {
+          "x": -273.59999999999997,
+          "y": -136.79999999999998,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 455
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 21,
+        "base": {
+          "x": 330.12000000000006,
+          "y": 650.9399999999998
+        },
+        "label": {
+          "x": 330.12000000000006,
+          "y": 669.9399999999998
+        }
+      },
+      {
+        "gridX": 1,
+        "gridY": 4,
+        "plate": {
+          "x": -91.2,
+          "y": -136.79999999999998,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 455
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 22,
+        "base": {
+          "x": 590.04,
+          "y": 650.9399999999998
+        },
+        "label": {
+          "x": 590.04,
+          "y": 669.9399999999998
+        }
+      },
+      {
+        "gridX": 4,
+        "gridY": 3,
+        "plate": {
+          "x": 211.2,
+          "y": -136.79999999999998,
+          "width": 55.68,
+          "height": 26.88,
+          "depth": 455
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 23,
+        "base": {
+          "x": 1020.96,
+          "y": 650.9399999999998
+        },
+        "label": {
+          "x": 1020.96,
+          "y": 669.9399999999998
+        }
+      },
+      {
+        "gridX": 0,
+        "gridY": 3,
+        "plate": {
+          "x": -364.8,
+          "y": -141.6,
+          "width": 55.68,
+          "height": 26.88,
+          "depth": 460
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 24,
+        "base": {
+          "x": 200.16,
+          "y": 657.7799999999997
+        },
+        "label": {
+          "x": 200.16,
+          "y": 676.7799999999997
+        }
+      },
+      {
+        "gridX": 2,
+        "gridY": 4,
+        "plate": {
+          "x": -182.4,
+          "y": -146.4,
+          "width": 55.68,
+          "height": 26.88,
+          "depth": 465
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 25,
+        "base": {
+          "x": 460.08000000000004,
+          "y": 664.6199999999999
+        },
+        "label": {
+          "x": 460.08000000000004,
+          "y": 683.6199999999999
+        }
+      },
+      {
+        "gridX": 4,
+        "gridY": 4,
+        "plate": {
+          "x": 120,
+          "y": -146.4,
+          "width": 55.68,
+          "height": 26.88,
+          "depth": 465
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 26,
+        "base": {
+          "x": 891,
+          "y": 664.6199999999999
+        },
+        "label": {
+          "x": 891,
+          "y": 683.6199999999999
+        }
+      },
+      {
+        "gridX": 3,
+        "gridY": 1,
+        "plate": {
+          "x": 307.2,
+          "y": -151.2,
+          "width": 57.599999999999994,
+          "height": 28.799999999999997,
+          "depth": 470
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 27,
+        "base": {
+          "x": 1157.7599999999998,
+          "y": 671.4599999999998
+        },
+        "label": {
+          "x": 1157.7599999999998,
+          "y": 690.4599999999998
+        }
+      },
+      {
+        "gridX": 5,
+        "gridY": 0,
+        "plate": {
+          "x": 192,
+          "y": -170.4,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 490
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 28,
+        "base": {
+          "x": 993.5999999999999,
+          "y": 698.8199999999998
+        },
+        "label": {
+          "x": 993.5999999999999,
+          "y": 717.8199999999998
+        }
+      },
+      {
+        "gridX": 5,
+        "gridY": 5,
+        "plate": {
+          "x": 268.8,
+          "y": -180,
+          "width": 51.839999999999996,
+          "height": 26.88,
+          "depth": 500
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 29,
+        "base": {
+          "x": 1103.04,
+          "y": 712.4999999999998
+        },
+        "label": {
+          "x": 1103.04,
+          "y": 731.4999999999998
+        }
+      },
+      {
+        "gridX": 3,
+        "gridY": 0,
+        "plate": {
+          "x": 326.4,
+          "y": -180,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 500
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 30,
+        "base": {
+          "x": 1185.12,
+          "y": 712.4999999999998
+        },
+        "label": {
+          "x": 1185.12,
+          "y": 731.4999999999998
+        }
+      },
+      {
+        "gridX": 0,
+        "gridY": 5,
+        "plate": {
+          "x": -336,
+          "y": -208.79999999999998,
+          "width": 51.839999999999996,
+          "height": 26.88,
+          "depth": 530
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 31,
+        "base": {
+          "x": 241.20000000000002,
+          "y": 753.5399999999997
+        },
+        "label": {
+          "x": 241.20000000000002,
+          "y": 772.5399999999998
+        }
+      },
+      {
+        "gridX": 3,
+        "gridY": 4,
+        "plate": {
+          "x": -153.6,
+          "y": -208.79999999999998,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 530
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 32,
+        "base": {
+          "x": 501.12000000000006,
+          "y": 753.5399999999997
+        },
+        "label": {
+          "x": 501.12000000000006,
+          "y": 772.5399999999998
+        }
+      },
+      {
+        "gridX": 3,
+        "gridY": 5,
+        "plate": {
+          "x": 96,
+          "y": -213.6,
+          "width": 61.44,
+          "height": 28.799999999999997,
+          "depth": 535
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 33,
+        "base": {
+          "x": 856.8000000000001,
+          "y": 760.3799999999999
+        },
+        "label": {
+          "x": 856.8000000000001,
+          "y": 779.3799999999999
+        }
+      },
+      {
+        "gridX": 1,
+        "gridY": 5,
+        "plate": {
+          "x": -244.79999999999998,
+          "y": -218.4,
+          "width": 51.839999999999996,
+          "height": 26.88,
+          "depth": 540
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 34,
+        "base": {
+          "x": 371.16,
+          "y": 767.2199999999998
+        },
+        "label": {
+          "x": 371.16,
+          "y": 786.2199999999998
+        }
+      },
+      {
+        "gridX": 2,
+        "gridY": 3,
+        "plate": {
+          "x": -62.4,
+          "y": -218.4,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 540
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 35,
+        "base": {
+          "x": 631.08,
+          "y": 767.2199999999998
+        },
+        "label": {
+          "x": 631.08,
+          "y": 786.2199999999998
+        }
+      },
+      {
+        "gridX": 4,
+        "gridY": 5,
+        "plate": {
+          "x": 278.4,
+          "y": -218.4,
+          "width": 53.76,
+          "height": 26.88,
+          "depth": 540
+        },
+        "labelAnchor": false,
+        "nameplate": false,
+        "icon": false,
+        "levelLabel": false,
+        "nameLabel": false,
+        "name": "",
+        "level": "",
+        "frameUuid": null,
+        "frameName": null,
+        "iconBounds": null,
+        "sibling": 36,
+        "base": {
+          "x": 1116.72,
+          "y": 767.2199999999998
+        },
+        "label": {
+          "x": 1116.72,
+          "y": 786.2199999999998
+        }
+      }
+    ],
+    "previews": [],
+    "referenceStage": true,
+    "buildMode": false,
+    "contentWidth": 960,
+    "contentHeight": 600
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/ops/app/version"
+    },
+    {
+      "method": "POST",
+      "path": "/player/init"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/social/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/player/power"
+    },
+    {
+      "method": "GET",
+      "path": "/world/marches"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    },
+    {
+      "method": "GET",
+      "path": "/social/helpRequests"
+    },
+    {
+      "method": "GET",
+      "path": "/gift/popup"
+    },
+    {
+      "method": "GET",
+      "path": "/battle/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/world/reports"
+    },
+    {
+      "method": "GET",
+      "path": "/city/list"
+    },
+    {
+      "method": "GET",
+      "path": "/city/harvest-learning"
+    }
+  ],
+  "fallbacks": [
+    {
+      "method": "GET",
+      "path": "/army/list"
+    },
+    {
+      "method": "GET",
+      "path": "/hero/list"
+    },
+    {
+      "method": "GET",
+      "path": "/bag/list"
+    },
+    {
+      "method": "GET",
+      "path": "/resource/detail"
+    },
+    {
+      "method": "GET",
+      "path": "/stage/list"
+    },
+    {
+      "method": "GET",
+      "path": "/stamina"
+    },
+    {
+      "method": "GET",
+      "path": "/quest/list"
+    },
+    {
+      "method": "GET",
+      "path": "/social/reddot"
+    }
+  ],
+  "deniedWrites": [],
+  "blocked": [],
+  "failed": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "screenshot": {
+    "path": "tmp/city-art04-wall-overlap-runtime-20261216-run01/north/3-quarry.png",
+    "bytes": 2109152,
+    "sha256": "854103f17301d1c0d299bfe3f36ab5bb7ddcf29404612c476e00156577aa4296"
+  },
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": null,
+  "exit": 0,
+  "finishedAtUtc": "2026-12-15T20:55:06.766Z",
+  "boundaries": {
+    "localFixtureOnly": true,
+    "realBackend": "NO_RUN",
+    "playerDatabase": "NO_RUN",
+    "wechatNative": "NO_RUN",
+    "complete": false
+  }
+}

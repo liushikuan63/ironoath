@@ -1,13 +1,16 @@
 package com.ironoath.web;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
+import com.ironoath.common.json.JsonUtils;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.config.cfg.BuildingCfg;
 import com.ironoath.config.cfg.ItemCfg;
 import com.ironoath.config.cfg.UnitCfg;
 import com.ironoath.core.army.ArmyRepository;
 import com.ironoath.core.army.ArmyState;
+import com.ironoath.core.army.ArmyVersionConflictException;
 import com.ironoath.core.bag.Inventory;
 import com.ironoath.core.bag.InventoryRepository;
 import com.ironoath.core.city.CityRepository;
@@ -16,7 +19,9 @@ import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.player.PlayerResourceState;
 import com.ironoath.core.player.PlayerSave;
 import com.ironoath.web.dto.generated.ArmyListResp;
+import com.ironoath.web.dto.generated.ArmyTreatSpeedUpReq;
 import com.ironoath.web.dto.generated.ArmyUnitReq;
+import com.ironoath.web.dto.generated.AutoTrainReq;
 import com.ironoath.web.dto.generated.CityUpgradeReq;
 import com.ironoath.web.dto.generated.CityUpgradeResp;
 import com.ironoath.web.dto.generated.HeroIdReq;
@@ -41,16 +46,33 @@ import com.ironoath.web.store.memory.InMemoryPlayerStore;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import com.ironoath.web.social.RallySettlementRecovery;
 import com.ironoath.web.social.TestSquads;
 
 /**
@@ -68,19 +90,24 @@ import com.ironoath.web.social.TestSquads;
  *       代价没了谨慎就不是策略，医院这个建筑也随之失去意义。</li>
  * </ol>
  */
-@SpringBootTest
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class ArmyEndpointTest {
 
+    @LocalServerPort private int serverPort;
+    @Autowired private TestRestTemplate http;
     @Autowired private ArmyAppService armyAppService;
+    @org.springframework.boot.test.mock.mockito.SpyBean
+    private com.ironoath.common.time.TimeService time;
     @Autowired private CityAppService cityAppService;
     @Autowired private HeroAppService heroAppService;
     @Autowired private PlayerInitService playerInitService;
     @Autowired private ConfigRegistry configs;
     @Autowired private PlayerRepository players;
-    @Autowired private CityRepository cities;
+    @SpyBean private CityRepository cities;
     @Autowired private InventoryRepository inventories;
-    @Autowired private ArmyRepository armies;
+    @SpyBean private ArmyRepository armies;
+    @SpyBean(name = "playerBag") private com.ironoath.core.reward.RewardPorts.Bag playerBag;
 
     @BeforeEach
     void resetStores() {
@@ -420,6 +447,54 @@ class ArmyEndpointTest {
         assertThat(countOf(playerId, "item_speedup_train_1h")).isZero();
     }
 
+    @Test
+    void trainingItemReplayAcrossEndpointsKeepsFirstDebit() {
+        String playerId = newPlayer();
+        String unitId = "unit_infantry_t1";
+        String itemId = "item_speedup_train_1h";
+        prepareBarracks(playerId);
+        giveResources(playerId, 10_000_000L);
+        fieldHeroForCap(playerId, "hero_ssr_02");
+        giveItems(playerId, itemId, 2L);
+        armyAppService.train(playerId, new TrainReq(newRequestId(), unitId, 200L));
+        long finish = armyOf(playerId).queue().get(unitId).finishAt();
+        long version = armies.versionOf(playerId);
+        AtomicBoolean loseFirstReply = new AtomicBoolean(true);
+        doAnswer(call -> {
+            Object saved = call.callRealMethod();
+            if (loseFirstReply.getAndSet(false)) {
+                throw new IllegalStateException("训练加速已保存，回执丢失");
+            }
+            return saved;
+        }).when(armies).save(eq(playerId), any(ArmyState.class), anyLong());
+
+        String requestId = newRequestId();
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Player-Id", playerId);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        String baseUrl = "http://127.0.0.1:" + serverPort;
+        var item = new com.ironoath.web.dto.generated.ItemUseReq(requestId, itemId, 1L, unitId);
+        var first = http.postForEntity(baseUrl + "/item/use",
+                new HttpEntity<>(JsonUtils.toJson(item), headers), String.class);
+        assertThat(loseFirstReply).isFalse();
+        assertThat(first.getStatusCode().value()).isEqualTo(500);
+        assertThat(JsonUtils.readTree(first.getBody()).path("code").asInt()).isEqualTo(ErrorCode.SYSTEM_ERROR.code());
+        long expectedFinish = finish - configs.get(ItemCfg.class, itemId).effectValue() * 1_000L;
+        assertThat(armyOf(playerId).queue().get(unitId).finishAt()).isEqualTo(expectedFinish);
+        assertThat(armies.versionOf(playerId)).isEqualTo(version + 1L);
+        assertThat(countOf(playerId, itemId)).isOne();
+
+        var direct = new ArmyUnitReq(requestId, unitId, null, itemId);
+        var replay = http.postForEntity(baseUrl + "/army/speedUp",
+                new HttpEntity<>(JsonUtils.toJson(direct), headers), String.class);
+        assertThat(replay.getStatusCode().value()).isEqualTo(200);
+        assertThat(countOf(playerId, itemId)).as("训练令从背包切到军队重试只扣一枚").isOne();
+        assertThat(JsonUtils.readTree(replay.getBody()).path("code").asInt())
+                .isEqualTo(ErrorCode.REQUEST_DUPLICATED.code());
+        assertThat(armies.versionOf(playerId)).isEqualTo(version + 1L);
+        assertThat(armyOf(playerId).queue().get(unitId).finishAt()).isEqualTo(expectedFinish);
+    }
+
     // ---------- 医院 ----------
 
     @Test
@@ -494,6 +569,167 @@ class ArmyEndpointTest {
     }
 
     @Test
+    @DisplayName("POST /army/treat：JSON 回执与医院治疗状态来自同一真实请求")
+    void treatmentRouteReturnsReceiptAndStartsTreatment() throws Exception {
+        String playerId = newPlayer();
+        prepareBarracks(playerId);
+        giveResources(playerId, 10_000_000L);
+        fieldHeroForCap(playerId, "hero_ssr_02");
+        armyAppService.train(playerId, new TrainReq(newRequestId(), "unit_infantry_t1", 100L));
+        rewindTraining(playerId, "unit_infantry_t1");
+        armyAppService.list(playerId);
+        woundDirectly(playerId, "unit_infantry_t1", 30L);
+
+        JsonNode data = postData("/army/treat", playerId, new TreatReq(newRequestId()));
+
+        assertThat(data.path("woundedCount").asLong()).isEqualTo(30L);
+        assertThat(data.path("treating").asBoolean()).isTrue();
+        assertThat(data.path("treatRemainingSeconds").asLong()).isPositive();
+        assertThat(data.path("cost").isArray()).isTrue();
+        assertThat(data.path("cost").size()).isPositive();
+        assertThat(armyAppService.list(playerId).hospital().treating())
+                .as("HTTP 回执对应的治疗状态必须已经写入军队存储").isTrue();
+    }
+
+    private TreatResp beginTreatment(String playerId, long woundedCount) {
+        prepareBarracks(playerId);
+        giveResources(playerId, 10_000_000L);
+        fieldHeroForCap(playerId, "hero_ssr_02");
+        armyAppService.train(playerId,
+                new TrainReq(newRequestId(), "unit_infantry_t1", woundedCount));
+        rewindTraining(playerId, "unit_infantry_t1");
+        armyAppService.list(playerId);
+        woundDirectly(playerId, "unit_infantry_t1", woundedCount);
+        return armyAppService.treat(playerId, new TreatReq(newRequestId()));
+    }
+
+    @Test
+    void treatmentLastFractionCannotConsumeOrRefundAnItem() {
+        String owner = newPlayer();
+        TestSquads.leaderOf(socialStore, owner);
+        var started = beginTreatment(owner, 30L);
+        var help = armyHelp(owner, "TREATING");
+        String item = "item_speedup_train_1h";
+        giveItems(owner, item, 1L);
+        long now = started.treatFinishAt() - 999L;
+        org.mockito.Mockito.doReturn(now).when(time).serverNow();
+        org.mockito.Mockito.clearInvocations(playerBag);
+        org.mockito.Mockito.doReturn(0L).when(playerBag).add(owner, item, 1L);
+        long version = armies.versionOf(owner);
+        var request = new ArmyTreatSpeedUpReq(newRequestId(), item);
+
+        assertThatThrownBy(() -> armyAppService.treatSpeedUp(owner, request))
+                .isInstanceOfSatisfying(BizException.class,
+                        failure -> assertThat(failure.errorCode()).isEqualTo(ErrorCode.PARAM_INVALID));
+        assertThat(armies.versionOf(owner)).isEqualTo(version);
+        assertThat(armyOf(owner).treatFinishAt()).isEqualTo(started.treatFinishAt());
+        assertThat(armyHelp(owner, "TREATING")).isEqualTo(help);
+        assertThat(countOf(owner, item)).as("不足整秒不能扣令，即使返还会失败").isOne();
+        org.mockito.Mockito.verify(playerBag, org.mockito.Mockito.never()).remove(owner, item, 1L);
+        org.mockito.Mockito.verify(playerBag, org.mockito.Mockito.never()).add(owner, item, 1L);
+    }
+
+    @Test
+    void treatmentFinalWholeSecondConsumesOneItemAndWithdrawsHelp() {
+        String owner = newPlayer();
+        TestSquads.leaderOf(socialStore, owner);
+        var started = beginTreatment(owner, 30L);
+        var help = armyHelp(owner, "TREATING");
+        String item = "item_speedup_train_1h";
+        giveItems(owner, item, 1L);
+        long now = started.treatFinishAt() - 1000L;
+        org.mockito.Mockito.doReturn(now).when(time).serverNow();
+        org.mockito.Mockito.clearInvocations(playerBag);
+
+        armyAppService.treatSpeedUp(owner, new ArmyTreatSpeedUpReq(newRequestId(), item));
+        assertThat(armyOf(owner).treatFinishAt()).isEqualTo(now);
+        assertThat(socialStore.helpRequest(help.requestId())).isEmpty();
+        assertThat(countOf(owner, item)).isZero();
+        org.mockito.Mockito.verify(playerBag).remove(owner, item, 1L);
+        org.mockito.Mockito.verify(playerBag, org.mockito.Mockito.never()).add(owner, item, 1L);
+    }
+
+    @Test
+    void treatmentConflictRefundsOneItemAndPreservesConcurrentTroops() {
+        String playerId = newPlayer();
+        var started = beginTreatment(playerId, 30L);
+        String itemId = "item_speedup_train_1h";
+        giveItems(playerId, itemId, 1L);
+        var req = new ArmyTreatSpeedUpReq(newRequestId(), itemId);
+        long version = armies.versionOf(playerId);
+        String receipt = "rally-return:" + UUID.randomUUID();
+        var armed = new AtomicBoolean(true);
+        doAnswer(call -> {
+            if (armed.compareAndSet(true, false)) {
+                assertThat(countOf(playerId, itemId)).as("治疗令已实际扣除").isZero();
+                RallySettlementRecovery.refundOnce(armies, playerId, receipt, Map.of("unit_infantry_t1", 300L));
+            }
+            return call.callRealMethod();
+        }).when(armies).save(eq(playerId), any(ArmyState.class), anyLong());
+
+        assertThatThrownBy(() -> armyAppService.treatSpeedUp(playerId, req))
+                .isInstanceOf(ArmyVersionConflictException.class);
+        var stored = armyOf(playerId);
+        assertThat(stored.hasRallyRefund(receipt)).isTrue();
+        assertThat(stored.countOf("unit_infantry_t1")).isEqualTo(300L);
+        assertThat(stored.treatFinishAt()).isEqualTo(started.treatFinishAt());
+        assertThat(armies.versionOf(playerId)).isEqualTo(version + 1);
+        assertThat(countOf(playerId, itemId)).as("未写入加速必须返令").isEqualTo(1L);
+
+        armyAppService.treatSpeedUp(playerId, req);
+        assertThat(armyOf(playerId).treatFinishAt()).isLessThan(started.treatFinishAt());
+        assertThat(countOf(playerId, itemId)).isZero();
+        assertThat(armies.versionOf(playerId)).isEqualTo(version + 2);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void treatmentUnknownSaveDoesNotRefundAnItem(boolean committed) {
+        String playerId = newPlayer();
+        var started = beginTreatment(playerId, 30L);
+        String itemId = "item_speedup_train_1h";
+        giveItems(playerId, itemId, 1L);
+        var req = new ArmyTreatSpeedUpReq(newRequestId(), itemId);
+        doAnswer(call -> {
+            if (committed) {
+                call.callRealMethod();
+            }
+            throw new IllegalStateException("治疗加速写入结果未知");
+        }).when(armies).save(eq(playerId), any(ArmyState.class), anyLong());
+
+        assertThatThrownBy(() -> armyAppService.treatSpeedUp(playerId, req))
+                .isExactlyInstanceOf(IllegalStateException.class).hasMessage("治疗加速写入结果未知");
+        assertThat(countOf(playerId, itemId)).isZero();
+        var finish = armyOf(playerId).treatFinishAt();
+        if (committed) {
+            assertThat(finish).isLessThan(started.treatFinishAt());
+        } else {
+            assertThat(finish).isEqualTo(started.treatFinishAt());
+        }
+    }
+
+    @Test
+    @DisplayName("POST /army/treatSpeedUp：按配置道具回执剩余时间，并扣除同一道具")
+    void treatmentSpeedUpRouteReturnsReceiptAndConsumesConfiguredItem() throws Exception {
+        String playerId = newPlayer();
+        ItemCfg speedItem = configs.get(ItemCfg.class, "item_speedup_train_1h");
+        long woundedCount = 30L;
+        TreatResp started = beginTreatment(playerId, woundedCount);
+        giveItems(playerId, speedItem.id(), 1L);
+
+        JsonNode data = postData("/army/treatSpeedUp", playerId,
+                new ArmyTreatSpeedUpReq(newRequestId(), speedItem.id()));
+
+        assertThat(data.path("woundedCount").asLong()).isEqualTo(woundedCount);
+        assertThat(data.path("treating").asBoolean()).isTrue();
+        assertThat(data.path("treatRemainingSeconds").asLong())
+                .isZero()
+                .isLessThan(started.treatRemainingSeconds());
+        assertThat(countOf(playerId, speedItem.id()))
+                .as("HTTP 请求使用了已配置的道具且只扣一枚").isZero();
+    }
+
+    @Test
     @DisplayName("治疗完成后伤兵归队，且归队不受带兵上限约束（这些兵本来就是玩家的）")
     void treatedWoundedReturnWithoutCapCheck() {
         String playerId = newPlayer();
@@ -541,6 +777,1263 @@ class ArmyEndpointTest {
     }
 
     // ---------- 互助真正落地（B10 §2 × 验收 6；收口清单 #26） ----------
+
+    private com.ironoath.web.social.SocialStore.HelpRequest armyHelp(String owner, String kind) {
+        return socialStore.helpRequests().stream()
+                .filter(r -> owner.equals(r.fromPlayerId()) && kind.equals(r.kind()))
+                .findFirst().orElseThrow();
+    }
+
+    private String trainForHelp() {
+        String owner = newPlayer();
+        TestSquads.leaderOf(socialStore, owner);
+        prepareBarracks(owner);
+        giveResources(owner, 1_000_000L);
+        fieldHeroForCap(owner, "hero_ssr_02");
+        armyAppService.train(owner, new TrainReq(newRequestId(), "unit_infantry_t1", 30L));
+        return owner;
+    }
+
+    @Test
+    void expiredSingleHelpDoesNotChargeAtTheDeadline() {
+        String owner = trainForHelp();
+        String helper = newPlayer();
+        var request = armyHelp(owner, "TRAINING");
+        var board = social.helpList(helper, request.finishAt());
+        assertThat(board.requests()).noneMatch(row -> row.requestId().equals(request.requestId()));
+        var result = social.help(helper, request.requestId(), request.finishAt());
+        assertThat(result.helped()).isZero();
+        assertThat(result.skipped()).isOne();
+        assertThat(result.helpRemainingToday()).isEqualTo(board.helpRemainingToday());
+        assertThat(result.speedupGranted()).isZero();
+    }
+
+    @Test
+    void completedTrainingCannotAccelerateTheNextBatch() {
+        String owner = trainForHelp();
+        var first = armyHelp(owner, "TRAINING");
+        String item = "item_speedup_train_1h";
+        giveItems(owner, item, 1L);
+        armyAppService.speedUp(owner, new ArmyUnitReq(newRequestId(), "unit_infantry_t1", null, item));
+        var second = armyAppService.train(owner, new TrainReq(newRequestId(), "unit_infantry_t1", 50L));
+        String helper = newPlayer();
+        long now = System.currentTimeMillis();
+        assertThat(now).isLessThan(first.finishAt());
+        var result = social.help(helper, first.requestId(), now);
+        assertThat(trainingFinishAt(owner, "unit_infantry_t1")).isEqualTo(second.finishAt());
+        assertThat(result.helped()).isZero();
+        assertThat(socialStore.helpRequest(first.requestId())).isEmpty();
+        assertThat(social.help(helper, armyHelp(owner, "TRAINING").requestId(), now).helped()).isOne();
+        assertThat(trainingFinishAt(owner, "unit_infantry_t1")).isLessThan(second.finishAt());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void previousTreatmentCannotShortenCurrentTreatment(boolean lazy) {
+        String owner = newPlayer();
+        TestSquads.leaderOf(socialStore, owner);
+        beginTreatment(owner, 30L);
+        var first = armyHelp(owner, "TREATING");
+        String item = "item_speedup_train_1h";
+        giveItems(owner, item, 1L);
+        armyAppService.treatSpeedUp(owner, new ArmyTreatSpeedUpReq(newRequestId(), item));
+        if (lazy) {
+            armyAppService.list(owner);
+        } else {
+            armyAppService.collectTreated(owner, new TreatReq(newRequestId()));
+        }
+        woundDirectly(owner, "unit_infantry_t1", 20L);
+        var second = armyAppService.treat(owner, new TreatReq(newRequestId()));
+        String helper = newPlayer();
+        long now = System.currentTimeMillis();
+        assertThat(now).isLessThan(first.finishAt());
+        var result = social.help(helper, first.requestId(), now);
+        assertThat(armyOf(owner).treatFinishAt()).isEqualTo(second.treatFinishAt());
+        assertThat(result.helped()).isZero();
+        assertThat(socialStore.helpRequest(first.requestId())).isEmpty();
+        assertThat(social.help(helper, armyHelp(owner, "TREATING").requestId(), now).helped()).isOne();
+        assertThat(armyOf(owner).treatFinishAt()).isLessThan(second.treatFinishAt());
+    }
+
+    @Test
+    void helpAfterConcurrentRallyReturnStillShortensTheSameTrainingOnce() {
+        String owner = trainForHelp();
+        var request = armyHelp(owner, "TRAINING");
+        String helper = newPlayer();
+        String receipt = "rally-return:" + UUID.randomUUID();
+        var armed = new AtomicBoolean(true);
+        doAnswer(call -> {
+            if (armed.compareAndSet(true, false)) {
+                RallySettlementRecovery.refundOnce(armies, owner, receipt, Map.of("unit_infantry_t1", 7L));
+            }
+            return call.callRealMethod();
+        }).when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+        long now = System.currentTimeMillis();
+        assertThat(social.help(helper, request.requestId(), now).helped()).isOne();
+        var saved = armyOf(owner);
+        assertThat(saved.hasRallyRefund(receipt)).isTrue();
+        assertThat(saved.countOf("unit_infantry_t1")).isEqualTo(7L);
+        assertThat(saved.queue().get("unit_infantry_t1").finishAt()).isLessThan(request.finishAt());
+        assertThat(social.help(helper, request.requestId(), now).helped()).isZero();
+        assertThat(armyOf(owner).snapshot()).isEqualTo(saved.snapshot());
+    }
+
+    private void failAfterArmyWrite(String owner, boolean cityFailure) {
+        var armed = new AtomicBoolean(true);
+        if (cityFailure) {
+            doAnswer(call -> {
+                if (armed.getAndSet(false)) {
+                    throw new IllegalStateException("军队操作成功后城建保存失败");
+                }
+                return call.callRealMethod();
+            }).when(cities).save(eq(owner), any(CityState.class), anyLong());
+        } else {
+            doAnswer(call -> {
+                var result = call.callRealMethod();
+                if (armed.getAndSet(false)) {
+                    throw new IllegalStateException("军队保存回执丢失");
+                }
+                return result;
+            }).when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+        }
+    }
+
+    private void verifyLateReplay(String owner, String route, Object body, Runnable beforeReplay) {
+        var headers = new HttpHeaders();
+        headers.set("X-Player-Id", owner);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        var request = new HttpEntity<>(JsonUtils.toJson(body), headers);
+        String url = "http://127.0.0.1:" + serverPort + "/army/" + route;
+        var lost = http.postForEntity(url, request, String.class);
+        assertThat(lost.getStatusCode().value()).isEqualTo(500);
+        assertThat(JsonUtils.readTree(lost.getBody()).path("code").asInt()).isEqualTo(ErrorCode.SYSTEM_ERROR.code());
+        beforeReplay.run();
+        var before = armyOf(owner).snapshot();
+        var requests = List.copyOf(socialStore.helpRequests());
+        long version = armies.versionOf(owner);
+        long iron = resourceOf(owner, "IRON");
+        var replay = http.postForEntity(url, request, String.class);
+        assertThat(replay.getStatusCode().value()).isEqualTo(200);
+        assertThat(armies.versionOf(owner)).as("重放 %s 不能再写军队", route).isEqualTo(version);
+        assertThat(armyOf(owner).snapshot()).isEqualTo(before);
+        assertThat(resourceOf(owner, "IRON")).isEqualTo(iron);
+        assertThat(socialStore.helpRequests()).containsExactlyInAnyOrderElementsOf(requests);
+        assertThat(JsonUtils.readTree(replay.getBody()).path("code").asInt())
+                .isEqualTo(ErrorCode.REQUEST_DUPLICATED.code());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void onlyCertainFirstWriteConflictAllowsTrainingRetry(boolean conflict) {
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), unit, null, null));
+        var train = new TrainReq(newRequestId(), unit, 10L);
+        var first = new AtomicBoolean(true);
+        doAnswer(call -> {
+            if (first.getAndSet(false)) {
+                if (conflict) {
+                    throw new ArmyVersionConflictException("首次保存版本冲突");
+                }
+                throw new IllegalStateException("首次保存回执未知");
+            }
+            return call.callRealMethod();
+        }).when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+        long version = armies.versionOf(owner);
+        long iron = resourceOf(owner, "IRON");
+        assertThatThrownBy(() -> armyAppService.train(owner, train))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(armies.versionOf(owner)).isEqualTo(version);
+        assertThat(resourceOf(owner, "IRON")).isEqualTo(iron);
+        if (conflict) {
+            armyAppService.train(owner, train);
+            assertThat(armies.versionOf(owner)).isEqualTo(version + 1L);
+            assertThat(armyOf(owner).queue().get(unit).count()).isEqualTo(10L);
+            assertThat(iron - resourceOf(owner, "IRON")).isEqualTo(10L * configs.get(UnitCfg.class, unit).trainCostIron());
+        } else {
+            assertThatThrownBy(() -> armyAppService.train(owner, train))
+                    .isInstanceOfSatisfying(BizException.class,
+                            failure -> assertThat(failure.errorCode()).isEqualTo(ErrorCode.REQUEST_DUPLICATED));
+            assertThat(armies.versionOf(owner)).isEqualTo(version);
+            assertThat(resourceOf(owner, "IRON")).isEqualTo(iron);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void lostTrainingReceiptCannotStartAnotherBatch(boolean cityFailure) {
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), unit, null, null));
+        failAfterArmyWrite(owner, cityFailure);
+        verifyLateReplay(owner, "train", new TrainReq(newRequestId(), unit, 10L), () -> {
+            assertThat(armyOf(owner).queue().get(unit).count()).isEqualTo(10L);
+            rewindTraining(owner, unit);
+            armyAppService.list(owner);
+            assertThat(armyOf(owner).countOf(unit)).isEqualTo(10L);
+            assertThat(armyOf(owner).queue()).isEmpty();
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void lostTreatmentReceiptCannotStartTreatmentForNewWounds(boolean cityFailure) {
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        rewindTraining(owner, unit);
+        armyAppService.list(owner);
+        woundDirectly(owner, unit, 10L);
+        failAfterArmyWrite(owner, cityFailure);
+        verifyLateReplay(owner, "treat", new TreatReq(newRequestId()), () -> {
+            assertThat(armyOf(owner).treatFinishAt()).isNotNull();
+            rewindTreatment(owner);
+            armyAppService.list(owner);
+            woundDirectly(owner, unit, 5L);
+            assertThat(armyOf(owner).totalWounded()).isEqualTo(5L);
+            assertThat(armyOf(owner).treatFinishAt()).isNull();
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void lostCollectionReceiptCannotCollectNextTreatment(boolean cityFailure) {
+        String owner = dueTreatmentWithLaterAdmissions();
+        failAfterArmyWrite(owner, cityFailure);
+        verifyLateReplay(owner, "collectTreated", new TreatReq(newRequestId()), () -> {
+            assertThat(armyOf(owner).totalWounded()).isEqualTo(20L);
+            assertThat(armyOf(owner).treatFinishAt()).isNull();
+            armyAppService.treat(owner, new TreatReq(newRequestId()));
+            rewindTreatment(owner);
+            assertThat(armyOf(owner).treatFinishAt()).isNotNull();
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void lostAutoTrainReceiptCannotRestoreDisabledPolicy(boolean cityFailure) {
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), unit, null, null));
+        failAfterArmyWrite(owner, cityFailure);
+        var enable = new AutoTrainReq(newRequestId(), true, unit, 10L, 2, null);
+        verifyLateReplay(owner, "autoTrain", enable, () -> {
+            assertThat(armyOf(owner).autoTrain().enabled()).isTrue();
+            armyAppService.autoTrain(owner, new AutoTrainReq(newRequestId(), false, null, null, null, null));
+            assertThat(armyOf(owner).autoTrain().enabled()).isFalse();
+        });
+    }
+
+    private List<com.ironoath.web.social.SocialStore.HelpRequest> ownedArmyHelp(String owner, String kind) {
+        return socialStore.helpRequests().stream()
+                .filter(row -> owner.equals(row.fromPlayerId()) && kind.equals(row.kind()))
+                .toList();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"train", "treat", "cancel"})
+    void committedArmyWriteKeepsResourcesAndHelpOnLostReceipt(String action) {
+        long now = time.serverNow();
+        org.mockito.Mockito.doReturn(now).when(time).serverNow();
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        long price = 30L * configs.get(UnitCfg.class, unit).trainCostIron();
+        long expected = price;
+        if ("train".equals(action)) {
+            armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), unit, null, null));
+        } else if ("treat".equals(action)) {
+            rewindTraining(owner, unit);
+            armyAppService.list(owner);
+            woundDirectly(owner, unit, 30L);
+            expected = Math.round(price * configs.fixedParam("TREAT_COST_RATIO") / 10000.0d);
+        } else {
+            expected = -Math.round(price * cityRulesRefundRatio() / 10000.0d);
+        }
+        long iron = resourceOf(owner, "IRON");
+        long version = armies.versionOf(owner);
+        failAfterArmyWrite(owner, false);
+        String id = newRequestId();
+        Runnable submit = switch (action) {
+            case "train" -> () -> armyAppService.train(owner, new TrainReq(id, unit, 30L));
+            case "treat" -> () -> armyAppService.treat(owner, new TreatReq(id));
+            case "cancel" -> () -> armyAppService.cancel(owner, new ArmyUnitReq(id, unit, null, null));
+            default -> throw new AssertionError(action);
+        };
+        assertThatThrownBy(submit::run).isInstanceOf(IllegalStateException.class).hasMessage("军队保存回执丢失");
+        var saved = armyOf(owner);
+        assertThat(armies.versionOf(owner)).isEqualTo(version + 1);
+        String kind = "treat".equals(action) ? "TREATING" : "TRAINING";
+        var requests = ownedArmyHelp(owner, kind);
+        assertThat(expected).isNotZero();
+        assertThat(iron - resourceOf(owner, "IRON")).as("%s 已写，求助数 %d", action, requests.size()).isEqualTo(expected);
+        if ("cancel".equals(action)) {
+            assertThat(saved.queue()).isEmpty();
+            assertThat(requests).isEmpty();
+        } else {
+            long finishAt = "treat".equals(action) ? saved.treatFinishAt() : saved.queue().get(unit).finishAt();
+            assertThat(requests).singleElement().satisfies(help -> assertThat(help.finishAt()).isEqualTo(finishAt));
+        }
+        assertThatThrownBy(submit::run).isInstanceOfSatisfying(BizException.class,
+                failure -> assertThat(failure.errorCode()).isEqualTo(ErrorCode.REQUEST_DUPLICATED));
+        assertThat(armyOf(owner).snapshot()).isEqualTo(saved.snapshot());
+        assertThat(iron - resourceOf(owner, "IRON")).isEqualTo(expected);
+        assertThat(ownedArmyHelp(owner, kind)).isEqualTo(requests);
+    }
+
+    @Test
+    void sameLookingConcurrentWriteCannotChargeThisTraining() {
+        long now = time.serverNow();
+        org.mockito.Mockito.doReturn(now).when(time).serverNow();
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), unit, null, null));
+        long iron = resourceOf(owner, "IRON");
+        long version = armies.versionOf(owner);
+        var armed = new AtomicBoolean(true);
+        doAnswer(call -> {
+            if (armed.getAndSet(false)) {
+                ArmyState attempted = call.getArgument(1);
+                var concurrent = ArmyState.fromSnapshot(attempted.snapshot());
+                concurrent.bindRepositoryVersion(version);
+                armies.save(owner, concurrent, version);
+                throw new IllegalStateException("本次未写，另一请求已提交相同批次");
+            }
+            return call.callRealMethod();
+        }).when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+        var train = new TrainReq(newRequestId(), unit, 10L);
+        assertThatThrownBy(() -> armyAppService.train(owner, train))
+                .isInstanceOf(IllegalStateException.class).hasMessage("本次未写，另一请求已提交相同批次");
+        assertThat(armies.versionOf(owner)).isEqualTo(version + 1L);
+        assertThat(armyOf(owner).queue().get(unit).count()).isEqualTo(10L);
+        assertThat(resourceOf(owner, "IRON")).isEqualTo(iron);
+        assertThat(ownedArmyHelp(owner, "TRAINING")).isEmpty();
+        assertThatThrownBy(() -> armyAppService.train(owner, train)).isInstanceOfSatisfying(BizException.class,
+                failure -> assertThat(failure.errorCode()).isEqualTo(ErrorCode.REQUEST_DUPLICATED));
+    }
+
+    @Test
+    void lostFirstAutoBatchReceiptKeepsItsChargeAndHelp() {
+        long now = time.serverNow();
+        org.mockito.Mockito.doReturn(now).when(time).serverNow();
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), unit, null, null));
+        long iron = resourceOf(owner, "IRON");
+        long cost = 10L * configs.get(UnitCfg.class, unit).trainCostIron();
+        long version = armies.versionOf(owner);
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        doAnswer(call -> {
+            var result = call.callRealMethod();
+            if (calls.incrementAndGet() == 2) {
+                throw new IllegalStateException("自动排队保存回执丢失");
+            }
+            return result;
+        }).when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+        var enable = new AutoTrainReq(newRequestId(), true, unit, 10L, 2, null);
+        assertThatThrownBy(() -> armyAppService.autoTrain(owner, enable))
+                .isInstanceOf(IllegalStateException.class).hasMessage("自动排队保存回执丢失");
+        var saved = armyOf(owner);
+        assertThat(saved.queue().get(unit).count()).isEqualTo(10L);
+        assertThat(saved.autoTrain().batchBudget()).isOne();
+        assertThat(armies.versionOf(owner)).isEqualTo(version + 2L);
+        long charged = iron - resourceOf(owner, "IRON");
+        var requests = ownedArmyHelp(owner, "TRAINING");
+        armyAppService.list(owner);
+        assertThatThrownBy(() -> armyAppService.autoTrain(owner, enable))
+                .isInstanceOfSatisfying(BizException.class,
+                        failure -> assertThat(failure.errorCode()).isEqualTo(ErrorCode.REQUEST_DUPLICATED));
+        assertThat(armyOf(owner).snapshot()).isEqualTo(saved.snapshot());
+        assertThat(calls).hasValue(2);
+        assertThat(cost).isPositive();
+        assertThat(iron - resourceOf(owner, "IRON")).isEqualTo(charged);
+        assertThat(ownedArmyHelp(owner, "TRAINING")).isEqualTo(requests);
+        assertThat(charged).as("自动排队已入库，求助数 %d", requests.size()).isEqualTo(cost);
+        assertThat(requests).hasSize(1);
+        assertThat(armyHelp(owner, "TRAINING").finishAt()).isEqualTo(saved.queue().get(unit).finishAt());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"collectReply", "queueReply", "queueConflict", "queueUnconfirmed"})
+    void listingAfterAnInterruptedAutoBatchSettlesExactlyOnce(String failure) {
+        long now = time.serverNow();
+        org.mockito.Mockito.doReturn(now).when(time).serverNow();
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        var first = armyHelp(owner, "TRAINING");
+        armyAppService.autoTrain(owner, new AutoTrainReq(newRequestId(), true, unit, 10L, 2, null));
+        rewindTraining(owner, unit);
+        long version = armies.versionOf(owner);
+        long iron = resourceOf(owner, "IRON");
+        long cost = configs.get(UnitCfg.class, unit).trainCostIron() * 10L;
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        int interruptAt = "collectReply".equals(failure) ? 1 : 2;
+        doAnswer(call -> {
+            if (calls.incrementAndGet() != interruptAt) {
+                return call.callRealMethod();
+            }
+            if ("queueConflict".equals(failure)) {
+                throw new ArmyVersionConflictException(failure);
+            }
+            if (!"queueUnconfirmed".equals(failure)) {
+                call.callRealMethod();
+            }
+            throw new IllegalStateException(failure);
+        }).when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+
+        assertThatThrownBy(() -> armyAppService.list(owner)).hasMessage(failure);
+        boolean queued = "queueReply".equals(failure);
+        var after = armyOf(owner);
+        assertThat(armies.versionOf(owner)).isEqualTo(version + (queued ? 2L : 1L));
+        assertThat(after.countOf(unit)).isEqualTo(30L);
+        assertThat(after.autoTrain().batchBudget()).isEqualTo(queued ? 1 : 2);
+        assertThat(iron - resourceOf(owner, "IRON")).isEqualTo(queued ? cost : 0L);
+        assertThat(socialStore.helpRequest(first.requestId())).isEmpty();
+        assertThat(ownedArmyHelp(owner, "TRAINING")).hasSize(queued ? 1 : 0);
+        assertThat(dailyTrainingProgress(owner)).isEqualTo(30L);
+
+        armyAppService.list(owner);
+        armyAppService.list(owner);
+        var settled = armyOf(owner);
+        assertThat(armies.versionOf(owner)).isEqualTo(version + 2L);
+        assertThat(settled.countOf(unit)).isEqualTo(30L);
+        assertThat(settled.queue().get(unit).count()).isEqualTo(10L);
+        assertThat(settled.autoTrain().batchBudget()).isOne();
+        assertThat(iron - resourceOf(owner, "IRON")).isEqualTo(cost);
+        assertThat(ownedArmyHelp(owner, "TRAINING")).singleElement().satisfies(request -> {
+            assertThat(request.requestId()).isNotEqualTo(first.requestId());
+            assertThat(request.finishAt()).isEqualTo(settled.queue().get(unit).finishAt());
+        });
+        assertThat(dailyTrainingProgress(owner)).isEqualTo(30L);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void confirmedSpeedUpWithdrawsHelpEvenWhenReceiptIsLost(boolean treating) {
+        long now = time.serverNow();
+        org.mockito.Mockito.doReturn(now).when(time).serverNow();
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        if (treating) {
+            rewindTraining(owner, unit);
+            armyAppService.list(owner);
+            woundDirectly(owner, unit, 30L);
+            armyAppService.treat(owner, new TreatReq(newRequestId()));
+        }
+        var help = armyHelp(owner, treating ? "TREATING" : "TRAINING");
+        String item = "item_speedup_train_1h";
+        giveItems(owner, item, 2L);
+        String id = newRequestId();
+        long version = armies.versionOf(owner);
+        failAfterArmyWrite(owner, false);
+        Runnable submit = treating
+                ? () -> armyAppService.treatSpeedUp(owner, new ArmyTreatSpeedUpReq(id, item))
+                : () -> armyAppService.speedUp(owner, new ArmyUnitReq(id, unit, null, item));
+        assertThatThrownBy(submit::run).isInstanceOf(IllegalStateException.class).hasMessage("军队保存回执丢失");
+        var saved = armyOf(owner);
+        long finish = treating ? saved.treatFinishAt() : saved.queue().get(unit).finishAt();
+        assertThat(finish).isEqualTo(now);
+        assertThat(socialStore.helpRequest(help.requestId())).isEmpty();
+        assertThatThrownBy(submit::run).isInstanceOfSatisfying(BizException.class,
+                failure -> assertThat(failure.errorCode()).isEqualTo(ErrorCode.REQUEST_DUPLICATED));
+        assertThat(armies.versionOf(owner)).isEqualTo(version + 1L);
+        assertThat(countOf(owner, item)).isOne();
+    }
+
+    @Test
+    void conflictQueuingFirstAutoBatchDoesNotReleaseCommittedPolicy() {
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), unit, null, null));
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        doAnswer(call -> {
+            if (calls.incrementAndGet() == 2) {
+                throw new ArmyVersionConflictException("策略已保存，自动排队写入冲突");
+            }
+            return call.callRealMethod();
+        }).when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+        var enable = new AutoTrainReq(newRequestId(), true, unit, 10L, 2, null);
+        assertThatThrownBy(() -> armyAppService.autoTrain(owner, enable))
+                .isInstanceOf(ArmyVersionConflictException.class);
+        assertThat(armyOf(owner).autoTrain().enabled()).isTrue();
+        assertThat(armyOf(owner).queue()).isEmpty();
+        armyAppService.autoTrain(owner, new AutoTrainReq(newRequestId(), false, null, null, null, null));
+        long version = armies.versionOf(owner);
+        assertThatThrownBy(() -> armyAppService.autoTrain(owner, enable))
+                .isInstanceOfSatisfying(BizException.class,
+                        failure -> assertThat(failure.errorCode()).isEqualTo(ErrorCode.REQUEST_DUPLICATED));
+        assertThat(armies.versionOf(owner)).isEqualTo(version);
+        assertThat(armyOf(owner).autoTrain().enabled()).isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void lateCancellationFailureCannotCancelTheNextBatch(boolean cityFailure) {
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        var first = armyHelp(owner, "TRAINING");
+        failAfterArmyWrite(owner, cityFailure);
+        var cancel = new ArmyUnitReq(newRequestId(), unit, null, null);
+        verifyLateReplay(owner, "cancel", cancel, () -> {
+            assertThat(armyOf(owner).queue()).isEmpty();
+            armyAppService.train(owner, new TrainReq(newRequestId(), unit, 19L));
+            assertThat(armyOf(owner).queue().get(unit).count()).isEqualTo(19L);
+            assertThat(socialStore.helpRequests()).anyMatch(row -> owner.equals(row.fromPlayerId())
+                    && "TRAINING".equals(row.kind()) && !first.requestId().equals(row.requestId()));
+        });
+    }
+
+    @Test
+    void confirmedCancelConflictAllowsTheSameRequestToRetry() {
+        String owner = trainForHelp();
+        var original = armyHelp(owner, "TRAINING");
+        var cancel = new ArmyUnitReq(newRequestId(), original.targetKey(), null, null);
+        var conflict = new AtomicBoolean(true);
+        doAnswer(call -> {
+            if (conflict.getAndSet(false)) {
+                throw new ArmyVersionConflictException("取消未提交");
+            }
+            return call.callRealMethod();
+        }).when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+        assertThatThrownBy(() -> armyAppService.cancel(owner, cancel))
+                .isInstanceOf(ArmyVersionConflictException.class);
+        assertThat(socialStore.helpRequest(original.requestId())).contains(original);
+        armyAppService.cancel(owner, cancel);
+        assertThat(armyOf(owner).queue()).isEmpty();
+        assertThat(socialStore.helpRequest(original.requestId())).isEmpty();
+    }
+
+    @Test
+    void sameDeadlineTrainingAfterCancellationHasFreshHelp() {
+        long now = time.serverNow();
+        org.mockito.Mockito.doReturn(now).when(time).serverNow();
+        String owner = trainForHelp();
+        String helper = newPlayer();
+        String unit = "unit_infantry_t1";
+        var first = armyHelp(owner, "TRAINING");
+        assertThat(social.help(helper, first.requestId(), now).helped()).isOne();
+        armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), unit, null, null));
+        assertThat(socialStore.helpRequest(first.requestId())).isEmpty();
+        armyAppService.train(owner, new TrainReq(newRequestId(), unit, 30L));
+        var second = armyHelp(owner, "TRAINING");
+        assertThat(second.finishAt()).isEqualTo(first.finishAt());
+        assertThat(second.requestId()).isNotEqualTo(first.requestId());
+        assertThat(social.help(newPlayer(), first.requestId(), now).helped()).isZero();
+        assertThat(trainingFinishAt(owner, unit)).isEqualTo(second.finishAt());
+        assertThat(social.help(helper, second.requestId(), now).helped()).isOne();
+        assertThat(trainingFinishAt(owner, unit)).isLessThan(second.finishAt());
+    }
+
+    // 兵营前置由夹具推进，保留军队求助用于核对整张列表和徽标。
+    private void removeSetupBuildingRequests() {
+        socialStore.helpRequests().stream().filter(row -> "BUILDING".equals(row.kind()))
+                .forEach(row -> socialStore.removeHelpRequest(row.requestId()));
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void helpBoardTracksTheActualDeadlineBeforeExpiryAndCollection(boolean treating) {
+        long now = time.serverNow();
+        org.mockito.Mockito.doReturn(now).when(time).serverNow();
+        String owner = trainForHelp();
+        String helper = newPlayer();
+        if (treating) {
+            rewindTraining(owner, "unit_infantry_t1");
+            armyAppService.list(owner);
+            woundDirectly(owner, "unit_infantry_t1", 30L);
+            armyAppService.treat(owner, new TreatReq(newRequestId()));
+        }
+        removeSetupBuildingRequests();
+        var request = armyHelp(owner, treating ? "TREATING" : "TRAINING");
+        var peer = armyOf(owner);
+        long cut = treating ? peer.speedUpTreatment(3L, now) : peer.speedUp(request.targetKey(), 3L, now);
+        assertThat(cut).isEqualTo(3L);
+        armies.save(owner, peer, armies.versionOf(owner));
+        long finish = request.finishAt() - 3_000L;
+        var active = social.helpList(helper, finish - 1_000L);
+        assertThat(active.requests()).singleElement().satisfies(row -> {
+            assertThat(row.requestId()).isEqualTo(request.requestId());
+            assertThat(row.remainingSeconds()).isOne();
+        });
+        assertThat(active.pendingHelps()).isOne();
+        assertThat(social.hasHelpable(helper, finish - 1_000L)).isTrue();
+        for (long at : new long[]{finish - 999L, finish, finish + 1L}) {
+            var hidden = social.helpList(helper, at);
+            assertThat(hidden.requests()).isEmpty();
+            assertThat(hidden.pendingHelps()).isZero();
+            assertThat(social.summary(helper, at).pendingHelps()).isZero();
+            assertThat(social.hasHelpable(helper, at)).isFalse();
+            assertThat(social.helpAll(helper, at).helped()).isZero();
+            assertThat(socialStore.helpRequest(request.requestId())).isPresent();
+        }
+        assertThat(social.help(helper, request.requestId(), finish).helpRemainingToday())
+                .isEqualTo(active.helpRemainingToday());
+    }
+
+    @Test
+    void failedWithdrawalAndSameDeadlineReplacementShowOnlyTheLiveBatch() {
+        long now = time.serverNow();
+        org.mockito.Mockito.doReturn(now).when(time).serverNow();
+        String owner = trainForHelp();
+        String helper = newPlayer();
+        removeSetupBuildingRequests();
+        var old = armyHelp(owner, "TRAINING");
+        org.mockito.Mockito.doThrow(new IllegalStateException("撤回服务暂不可用"))
+                .when(socialStore).removeHelpRequest(old.requestId());
+        armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), old.targetKey(), null, null));
+        assertThat(socialStore.helpRequest(old.requestId())).isPresent();
+        assertThat(social.helpList(helper, now).requests()).isEmpty();
+        assertThat(social.hasHelpable(helper, now)).isFalse();
+        armyAppService.train(owner, new TrainReq(newRequestId(), old.targetKey(), 30L));
+        var board = social.helpList(helper, now);
+        assertThat(board.requests()).singleElement().satisfies(row ->
+                assertThat(row.requestId()).isNotEqualTo(old.requestId()));
+        assertThat(board.pendingHelps()).isOne();
+        assertThat(social.summary(helper, now).pendingHelps()).isOne();
+        var result = social.helpAll(helper, now);
+        assertThat(result.helped()).isOne();
+        assertThat(result.skipped()).isZero();
+        assertThat(result.helpRemainingToday()).isEqualTo(board.helpRemainingToday() - 1);
+        assertThat(social.hasHelpable(helper, now)).isFalse();
+        assertThat(social.helpList(helper, now).requests()).singleElement().satisfies(row ->
+                assertThat(row.alreadyHelped()).isTrue());
+        assertThat(socialStore.helpRequest(old.requestId()).orElseThrow().helpedCount()).isZero();
+    }
+
+    @Test
+    void staleTreatmentIsSkippedBeforeSpendingQuota() {
+        String owner = newPlayer();
+        TestSquads.leaderOf(socialStore, owner);
+        beginTreatment(owner, 30L);
+        var old = armyHelp(owner, "TREATING");
+        String helper = newPlayer();
+        long now = time.serverNow();
+        var peer = armyOf(owner);
+        assertThat(peer.speedUpTreatment(Long.MAX_VALUE, now)).isPositive();
+        assertThat(peer.collectTreated(now)).isNotEmpty();
+        armies.save(owner, peer, armies.versionOf(owner));
+        removeSetupBuildingRequests();
+        var board = social.helpList(helper, now);
+        assertThat(board.requests()).noneMatch(row -> row.requestId().equals(old.requestId()));
+        assertThat(board.pendingHelps()).isZero();
+        assertThat(social.hasHelpable(helper, now)).isFalse();
+        assertThat(socialStore.helpRequest(old.requestId())).isPresent();
+        var result = social.help(helper, old.requestId(), now);
+        assertThat(result.helped()).isZero();
+        assertThat(result.helpRemainingToday()).isEqualTo(board.helpRemainingToday());
+        assertThat(socialStore.helpRequest(old.requestId())).isEmpty();
+        assertThat(social.helpList(helper, now).requests()).noneMatch(row -> row.requestId().equals(old.requestId()));
+    }
+
+    @Test
+    void helpBoardReadsOnlyLivePeerArmiesInOneBatch() {
+        String first = trainForHelp();
+        String second = trainForHelp();
+        String helper = trainForHelp();
+        long now = time.serverNow();
+        removeSetupBuildingRequests();
+        var t1 = armyHelp(first, "TRAINING");
+        var t2 = armyHelp(second, "TRAINING");
+        social.registerHelpRequest("help_train_stale", first, com.ironoath.web.dto.generated.HelpTargetKind.TRAINING,
+                t1.targetKey(), "已换批", t1.finishAt(), now);
+        var reads = new java.util.concurrent.atomic.AtomicInteger();
+        doAnswer(call -> {
+            reads.incrementAndGet();
+            assertThat(call.<java.util.Set<String>>getArgument(0)).containsExactlyInAnyOrder(first, second);
+            return call.callRealMethod();
+        }).when(armies).findByPlayerIds(any());
+        doAnswer(call -> {
+            throw new AssertionError("列表不能逐条查军队");
+        }).when(armies).findByPlayerId(any());
+        var board = social.helpList(helper, now);
+        assertThat(reads).hasValue(1);
+        assertThat(board.pendingHelps()).isEqualTo(2);
+        assertThat(board.requests()).extracting(row -> row.requestId())
+                .containsExactly(t1.requestId(), t2.requestId());
+        assertThat(socialStore.helpRequest("help_train_stale")).isPresent();
+    }
+
+    @Test
+    void batchReadFailureLeavesOtherHelpAndRetryAvailable() {
+        String owner = trainForHelp();
+        String helper = newPlayer();
+        removeSetupBuildingRequests();
+        var training = armyHelp(owner, "TRAINING");
+        long now = time.serverNow();
+        social.registerHelpRequest("building", owner, com.ironoath.web.dto.generated.HelpTargetKind.BUILDING,
+                "building", "升级", training.finishAt(), now);
+        var fail = new AtomicBoolean(true);
+        doAnswer(call -> {
+            if (fail.getAndSet(false)) {
+                throw new IllegalStateException("军队批读暂不可用");
+            }
+            return call.callRealMethod();
+        }).when(armies).findByPlayerIds(any());
+        var degraded = social.helpList(helper, now);
+        assertThat(degraded.requests()).extracting(row -> row.requestId()).containsExactly("building");
+        assertThat(degraded.pendingHelps()).isOne();
+        assertThat(socialStore.helpRequest(training.requestId())).contains(training);
+        var retry = social.helpList(helper, now);
+        assertThat(retry.pendingHelps()).isEqualTo(2);
+        assertThat(retry.helpRemainingToday()).isEqualTo(degraded.helpRemainingToday());
+    }
+
+    @Test
+    void withdrawnBeforeQuotaCheckDoesNotSpendHelp() {
+        String owner = trainForHelp();
+        String helper = newPlayer();
+        removeSetupBuildingRequests();
+        var request = armyHelp(owner, "TRAINING");
+        long now = time.serverNow();
+        int quota = social.helpList(helper, now).helpRemainingToday();
+        var withdrawn = new AtomicBoolean();
+        doAnswer(call -> {
+            var result = call.callRealMethod();
+            if (withdrawn.compareAndSet(false, true)) {
+                armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), request.targetKey(), null, null));
+            }
+            return result;
+        }).when(armies).findByPlayerId(owner);
+
+        var response = social.help(helper, request.requestId(), now);
+        assertThat(withdrawn).isTrue();
+        assertThat(socialStore.helpRequest(request.requestId())).isEmpty();
+        assertThat(armyOf(owner).queue()).isEmpty();
+        assertThat(response.helped()).isZero();
+        assertThat(response.skipped()).isOne();
+        assertThat(response.helpRemainingToday()).isEqualTo(quota);
+        assertThat(response.speedupGranted()).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void alreadyHelpedOrExhaustedSkipsSingleArmyRead(boolean exhausted) {
+        String owner = trainForHelp();
+        String helper = newPlayer();
+        removeSetupBuildingRequests();
+        var request = armyHelp(owner, "TRAINING");
+        long now = time.serverNow();
+        int quota = social.helpList(helper, now).helpRemainingToday();
+        if (exhausted) {
+            for (int i = 0; i < quota; i++) {
+                String id = "test-building-" + i;
+                social.registerHelpRequest(id, owner, com.ironoath.web.dto.generated.HelpTargetKind.BUILDING,
+                        id, "建筑升级", request.finishAt(), now);
+                assertThat(social.help(helper, id, now).helped()).isOne();
+            }
+        } else {
+            assertThat(social.help(helper, request.requestId(), now).helped()).isOne();
+        }
+        var reads = new java.util.concurrent.atomic.AtomicInteger();
+        doAnswer(call -> {
+            reads.incrementAndGet();
+            throw new IllegalStateException("不应逐条读军队");
+        }).when(armies).findByPlayerId(owner);
+        var response = social.help(helper, request.requestId(), now);
+        assertThat(reads).hasValue(0);
+        assertThat(response.helped()).isZero();
+        assertThat(response.helpRemainingToday()).isEqualTo(exhausted ? 0 : quota - 1);
+        assertThat(socialStore.helpRequest(request.requestId()).orElseThrow().helpedCount())
+                .isEqualTo(exhausted ? 0 : 1);
+    }
+
+    @Test
+    void failedRequestLookupDoesNotInterruptHelpAll() {
+        String first = trainForHelp();
+        String middle = trainForHelp();
+        String last = trainForHelp();
+        String helper = newPlayer();
+        removeSetupBuildingRequests();
+        var failed = armyHelp(middle, "TRAINING");
+        long now = time.serverNow();
+        var board = social.helpList(helper, now);
+        assertThat(board.requests()).extracting(row -> row.fromPlayerId()).containsExactly(first, middle, last);
+        var injected = new AtomicBoolean();
+        doAnswer(call -> {
+            if (injected.compareAndSet(false, true)) {
+                throw new IllegalStateException("求助单首次读取失败");
+            }
+            return call.callRealMethod();
+        }).when(socialStore).helpRequest(failed.requestId());
+
+        var response = postData("/social/helpAll", helper, Map.of("requestId", newRequestId()));
+        assertThat(injected).isTrue();
+        assertThat(response.path("helped").asInt()).isEqualTo(2);
+        assertThat(response.path("skipped").asInt()).isOne();
+        assertThat(response.path("pendingHelps").asInt()).isOne();
+        assertThat(response.path("helpRemainingToday").asInt()).isEqualTo(board.helpRemainingToday() - 2);
+        assertThat(armyHelp(middle, "TRAINING")).isEqualTo(failed);
+        assertThat(trainingFinishAt(middle, failed.targetKey())).isEqualTo(failed.finishAt());
+        assertThat(socialStore.unreadEvents(middle)).noneMatch(e -> "HELP_RECEIVED".equals(e.type()));
+        for (String owner : List.of(first, last)) {
+            var row = armyHelp(owner, "TRAINING");
+            assertThat(row.helpedCount()).isOne();
+            assertThat(trainingFinishAt(owner, row.targetKey())).isLessThan(row.finishAt());
+        }
+
+        var retry = postData("/social/helpAll", helper, Map.of("requestId", newRequestId()));
+        assertThat(retry.path("helped").asInt()).isOne();
+        assertThat(retry.path("pendingHelps").asInt(-1)).isZero();
+        assertThat(retry.path("helpRemainingToday").asInt()).isEqualTo(board.helpRemainingToday() - 3);
+        for (String owner : List.of(first, middle, last)) {
+            assertThat(armyHelp(owner, "TRAINING").helpedCount()).isOne();
+            assertThat(socialStore.unreadEvents(owner)).filteredOn(e -> "HELP_RECEIVED".equals(e.type())).hasSize(1);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void shortArmyBatchHonorsTheSharedHelpCap(boolean treating) {
+        String owner = newPlayer();
+        TestSquads.leaderOf(socialStore, owner);
+        if (treating) {
+            beginTreatment(owner, 10L);
+        } else {
+            prepareBarracks(owner);
+            giveResources(owner, 1_000_000L);
+            fieldHeroForCap(owner, "hero_ssr_02");
+            armyAppService.train(owner, new TrainReq(newRequestId(), "unit_infantry_t1", 1L));
+        }
+        var request = armyHelp(owner, treating ? "TREATING" : "TRAINING");
+        var initial = armyOf(owner);
+        long seconds = treating ? initial.treatOriginalSeconds()
+                : initial.queue().get(request.targetKey()).originalSeconds();
+        long perHelp = configs.fixedParam("ALLIANCE_HELP_SPEED_BONUS");
+        long cap = configs.fixedParam("HELP_SPEEDUP_TOTAL_CAP");
+        long now = time.serverNow();
+        long granted = 0L;
+        long previousFinish = request.finishAt();
+        for (long i = 0; i < cap; i += perHelp) {
+            var response = social.help(newPlayer(), request.requestId(), now);
+            assertThat(response.helped()).isOne();
+            assertThat(response.speedupGranted()).isPositive();
+            granted += response.speedupGranted();
+            var current = armyOf(owner);
+            long finish = treating ? current.treatFinishAt() : current.queue().get(request.targetKey()).finishAt();
+            long expectedMillis = com.ironoath.common.num.FixedPoint.mul(seconds * 1000L, response.speedupGranted());
+            assertThat(finish).as("有正加速时，截止时间必须提前").isLessThan(previousFinish);
+            assertThat(previousFinish - finish).isEqualTo(expectedMillis);
+            previousFinish = finish;
+        }
+        assertThat(granted).isEqualTo(cap);
+        var saved = armyOf(owner);
+        long finish = treating ? saved.treatFinishAt() : saved.queue().get(request.targetKey()).finishAt();
+        long expected = com.ironoath.common.num.FixedPoint.round(
+                com.ironoath.common.num.FixedPoint.mul(com.ironoath.common.num.FixedPoint.of(seconds), cap));
+        assertThat(request.finishAt() - finish).as("累计帮助实减毫秒").isEqualTo(expected * 1000L);
+    }
+
+    @Test
+    void cumulativeHelpKeepsOtherSpeedupsAndConcurrentReturns() {
+        String owner = newPlayer();
+        TestSquads.leaderOf(socialStore, owner);
+        beginTreatment(owner, 30L);
+        var row = armyHelp(owner, "TREATING");
+        long now = time.serverNow();
+        long original = armyOf(owner).treatOriginalSeconds();
+        long helped = social.help(newPlayer(), row.requestId(), now).speedupGranted();
+        var other = armyOf(owner);
+        long otherSeconds = other.speedUpTreatment(7L, now);
+        armies.save(owner, other, armies.versionOf(owner));
+        helped += social.help(newPlayer(), row.requestId(), now).speedupGranted();
+
+        String last = newPlayer();
+        int quota = social.helpList(last, now).helpRemainingToday();
+        long version = armies.versionOf(owner);
+        conflictWithRallyReturns(owner, 2);
+        var result = social.help(last, row.requestId(), now);
+        assertThat(result.helped()).isOne();
+        assertThat(result.skipped()).isZero();
+        assertThat(result.helpRemainingToday()).isEqualTo(quota - 1);
+        assertThat(social.help(last, row.requestId(), now).helped()).isZero();
+        long total = helped + result.speedupGranted();
+        long expectedSeconds = com.ironoath.common.num.FixedPoint.round(
+                com.ironoath.common.num.FixedPoint.mul(com.ironoath.common.num.FixedPoint.of(original), total));
+        var saved = armyOf(owner);
+        assertThat(row.finishAt() - saved.treatFinishAt()).isEqualTo((expectedSeconds + otherSeconds) * 1000L);
+        assertThat(saved.countOf("unit_infantry_t1")).isEqualTo(14L);
+        assertThat(armies.versionOf(owner)).isEqualTo(version + 3L);
+        assertThat(armyHelp(owner, "TREATING").helpedCount()).isEqualTo(3);
+        assertThat(socialStore.unreadEvents(owner)).filteredOn(e -> "HELP_RECEIVED".equals(e.type())).hasSize(3);
+        var quest = quests.list(last).quests().stream().filter(q -> q.questId().equals("quest_daily_03"))
+                .findFirst().orElseThrow();
+        assertThat(quest.current()).isOne();
+    }
+
+    @Test
+    void helpAllCanSkipItsOnlyLookupFailureAndRetry() {
+        String owner = trainForHelp();
+        String helper = newPlayer();
+        removeSetupBuildingRequests();
+        var row = armyHelp(owner, "TRAINING");
+        long now = time.serverNow();
+        int quota = social.helpList(helper, now).helpRemainingToday();
+        doAnswer(call -> {
+            throw new IllegalStateException("读取失败");
+        }).doCallRealMethod().when(socialStore).helpRequest(row.requestId());
+
+        var skipped = social.helpAll(helper, now);
+        assertThat(skipped.helped()).isZero();
+        assertThat(skipped.skipped()).isOne();
+        assertThat(skipped.pendingHelps()).isOne();
+        assertThat(skipped.helpRemainingToday()).isEqualTo(quota);
+        assertThat(armyHelp(owner, "TRAINING")).isEqualTo(row);
+        var retry = social.helpAll(helper, now);
+        assertThat(retry.helped()).isOne();
+        assertThat(retry.pendingHelps()).isZero();
+        assertThat(retry.helpRemainingToday()).isEqualTo(quota - 1);
+    }
+
+    @Test
+    void failedArmyReadSkipsOnlyTheAffectedRequest() {
+        String first = trainForHelp();
+        String middle = trainForHelp();
+        String last = trainForHelp();
+        String helper = newPlayer();
+        removeSetupBuildingRequests();
+        var failed = armyHelp(middle, "TRAINING");
+        long now = time.serverNow();
+        int quota = social.helpList(helper, now).helpRemainingToday();
+        var injected = new AtomicBoolean();
+        doAnswer(call -> {
+            if (injected.compareAndSet(false, true)) {
+                throw new IllegalStateException("单条军队读取失败");
+            }
+            return call.callRealMethod();
+        }).when(armies).findByPlayerId(middle);
+        var response = social.helpAll(helper, now);
+        assertThat(injected).isTrue();
+        assertThat(response.helped()).isEqualTo(2);
+        assertThat(response.skipped()).isOne();
+        assertThat(response.helpRemainingToday()).isEqualTo(quota - 2);
+        assertThat(armyHelp(middle, "TRAINING")).isEqualTo(failed);
+        assertThat(trainingFinishAt(middle, failed.targetKey())).isEqualTo(failed.finishAt());
+        for (String owner : java.util.List.of(first, last)) {
+            var row = armyHelp(owner, "TRAINING");
+            assertThat(row.helpedCount()).isOne();
+            assertThat(trainingFinishAt(owner, row.targetKey())).isLessThan(row.finishAt());
+        }
+        assertThat(social.helpList(helper, now).pendingHelps()).isOne();
+        var retry = social.helpAll(helper, now);
+        assertThat(retry.helped()).isOne();
+        assertThat(retry.helpRemainingToday()).isEqualTo(quota - 3);
+        assertThat(social.hasHelpable(helper, now)).isFalse();
+    }
+
+    private void conflictWithRallyReturns(String owner, int returns) {
+        var count = new java.util.concurrent.atomic.AtomicInteger();
+        var nested = new AtomicBoolean();
+        doAnswer(call -> {
+            if (count.get() < returns && nested.compareAndSet(false, true)) {
+                try {
+                    String receipt = "peer-return:" + count.incrementAndGet();
+                    RallySettlementRecovery.refundOnce(armies, owner, receipt, Map.of("unit_infantry_t1", 7L));
+                } finally {
+                    nested.set(false);
+                }
+            }
+            return call.callRealMethod();
+        }).when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void twoConcurrentReturnsAndOneHelpAreAllSaved(boolean treating) {
+        String owner;
+        if (treating) {
+            owner = newPlayer();
+            TestSquads.leaderOf(socialStore, owner);
+            beginTreatment(owner, 30L);
+        } else {
+            owner = trainForHelp();
+        }
+        var target = armyHelp(owner, treating ? "TREATING" : "TRAINING");
+        String helper = newPlayer();
+        long now = time.serverNow();
+        int quota = social.helpList(helper, now).helpRemainingToday();
+        long version = armies.versionOf(owner);
+        var before = armyOf(owner);
+        conflictWithRallyReturns(owner, 2);
+        var result = social.help(helper, target.requestId(), now);
+        var saved = armyOf(owner);
+        assertThat(saved.countOf("unit_infantry_t1")).isEqualTo(before.countOf("unit_infantry_t1") + 14L);
+        assertThat(saved.hasRallyRefund("peer-return:1")).isTrue();
+        assertThat(saved.hasRallyRefund("peer-return:2")).isTrue();
+        long finishAt = treating ? saved.treatFinishAt() : saved.queue().get(target.targetKey()).finishAt();
+        long seconds = treating ? before.speedUpTreatmentByRatio(result.speedupGranted(), now)
+                : before.speedUpTrainingByRatio(target.targetKey(), result.speedupGranted(), now);
+        assertThat(seconds).isPositive();
+        assertThat(target.finishAt() - finishAt).isEqualTo(seconds * 1000L);
+        assertThat(result.helped()).isOne();
+        assertThat(result.skipped()).isZero();
+        assertThat(result.helpRemainingToday()).isEqualTo(quota - 1);
+        assertThat(social.help(helper, target.requestId(), now).helped()).isZero();
+        assertThat(armies.versionOf(owner)).isEqualTo(version + 3L);
+        assertThat(armyHelp(owner, target.kind()).helpedCount()).isOne();
+        assertThat(socialStore.unreadEvents(owner)).filteredOn(e -> "HELP_RECEIVED".equals(e.type())).hasSize(1);
+    }
+
+    @Test
+    void exhaustedArmyConflictsDoNotReportAccelerationOrMaskOtherHelp() {
+        String owner = trainForHelp();
+        String other = trainForHelp();
+        String helper = newPlayer();
+        removeSetupBuildingRequests();
+        var failed = armyHelp(owner, "TRAINING");
+        var successful = armyHelp(other, "TRAINING");
+        var prior = armyOf(other);
+        long now = time.serverNow();
+        conflictWithRallyReturns(owner, 10);
+        var result = social.helpAll(helper, now);
+        assertThat(trainingFinishAt(owner, failed.targetKey())).isEqualTo(failed.finishAt());
+        assertThat(result.helped()).isOne();
+        assertThat(result.skipped()).isOne();
+        assertThat(armyOf(owner).countOf("unit_infantry_t1")).isEqualTo(21L);
+        assertThat(armyHelp(owner, "TRAINING").helpedCount()).isZero();
+        assertThat(socialStore.unreadEvents(owner)).noneMatch(e -> "HELP_RECEIVED".equals(e.type()));
+        assertThat(armyHelp(other, "TRAINING").helpedCount()).isOne();
+        long seconds = prior.speedUpTrainingByRatio(successful.targetKey(), result.speedupGranted(), now);
+        assertThat(seconds).isPositive();
+        assertThat(successful.finishAt() - trainingFinishAt(other, successful.targetKey()))
+                .isEqualTo(seconds * 1000L);
+        var quest = quests.list(helper).quests().stream().filter(q -> q.questId().equals("quest_daily_03"))
+                .findFirst().orElseThrow();
+        assertThat(quest.current()).isOne();
+    }
+
+    @Test
+    void failedReloadAfterCertainConflictCannotReportASuccess() {
+        String owner = trainForHelp();
+        String helper = newPlayer();
+        var request = armyHelp(owner, "TRAINING");
+        var failed = new AtomicBoolean();
+        doAnswer(call -> {
+            failed.set(true);
+            throw new ArmyVersionConflictException("确定尚未写入");
+        }).when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+        doAnswer(call -> {
+            if (failed.getAndSet(false)) {
+                throw new IllegalStateException("重读失败");
+            }
+            return call.callRealMethod();
+        }).when(armies).findByPlayerId(owner);
+        var result = social.help(helper, request.requestId(), time.serverNow());
+        assertThat(result.speedupGranted()).isZero();
+        assertThat(result.helped()).isZero();
+        assertThat(result.skipped()).isOne();
+        assertThat(armyHelp(owner, "TRAINING")).isEqualTo(request);
+        assertThat(trainingFinishAt(owner, request.targetKey())).isEqualTo(request.finishAt());
+    }
+
+    @Test
+    void conflictAfterReplacementNeverShortensTheNewTraining() {
+        String owner = trainForHelp();
+        var old = armyHelp(owner, "TRAINING");
+        var task = armyOf(owner).queue().get(old.targetKey());
+        String helper = newPlayer();
+        var armed = new AtomicBoolean(true);
+        doAnswer(call -> {
+            if (armed.compareAndSet(true, false)) {
+                var peer = armyOf(owner);
+                peer.cancel(task.unitId(), task.startedAt());
+                peer.train(task.unitId(), 1L, task.originalSeconds(), 0L, 1, 1000L, 1000L, task.startedAt());
+                armies.save(owner, peer, armies.versionOf(owner));
+            }
+            return call.callRealMethod();
+        }).when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+        assertThat(social.help(helper, old.requestId(), time.serverNow()).helped()).isOne();
+        var after = armyOf(owner).queue().get(task.unitId());
+        assertThat(after.count()).isOne();
+        assertThat(after.finishAt()).isEqualTo(old.finishAt());
+        assertThat(socialStore.helpRequest(old.requestId())).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void uncertainHelpSaveIsNeverReplayed(boolean committed) {
+        String owner = trainForHelp();
+        String helper = newPlayer();
+        var request = armyHelp(owner, "TRAINING");
+        long version = armies.versionOf(owner);
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        doAnswer(call -> {
+            calls.incrementAndGet();
+            if (committed) {
+                call.callRealMethod();
+            }
+            throw new IllegalStateException("军队写入回执丢失");
+        }).when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+        long now = time.serverNow();
+        assertThat(social.help(helper, request.requestId(), now).helped()).isOne();
+        assertThat(social.help(helper, request.requestId(), now).helped()).isZero();
+        assertThat(calls).hasValue(1);
+        assertThat(armies.versionOf(owner)).isEqualTo(committed ? version + 1L : version);
+        long finish = trainingFinishAt(owner, request.targetKey());
+        if (committed) {
+            assertThat(finish).isLessThan(request.finishAt());
+        } else {
+            assertThat(finish).isEqualTo(request.finishAt());
+        }
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+            "train,false", "train,true", "auto,false", "auto,true", "treat,false", "treat,true"
+    })
+    void failedArmyHelpRegistrationCannotSkipResourceSave(String action, boolean registered) {
+        long now = time.serverNow();
+        org.mockito.Mockito.doReturn(now).when(time).serverNow();
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        String requestId = newRequestId();
+        long count = 30L;
+        long ironCost = configs.get(UnitCfg.class, unit).trainCostIron() * count;
+        boolean treating = "treat".equals(action);
+        if (treating) {
+            rewindTraining(owner, unit);
+            armyAppService.list(owner);
+            woundDirectly(owner, unit, count);
+            ironCost = Math.round(ironCost * configs.fixedParam("TREAT_COST_RATIO") / 10000.0d);
+        } else {
+            armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), unit, null, null));
+        }
+        long iron = resourceOf(owner, "IRON");
+        var calls = new java.util.concurrent.atomic.AtomicInteger();
+        doAnswer(call -> {
+            calls.incrementAndGet();
+            if (registered) {
+                call.callRealMethod();
+            }
+            throw new IllegalStateException("求助登记回执丢失");
+        }).when(socialStore).putHelpRequest(any(com.ironoath.web.social.SocialStore.HelpRequest.class));
+
+        var failure = org.assertj.core.api.Assertions.catchThrowable(() -> {
+            switch (action) {
+                case "train" -> armyAppService.train(owner, new TrainReq(requestId, unit, count));
+                case "auto" -> armyAppService.autoTrain(owner,
+                        new com.ironoath.web.dto.generated.AutoTrainReq(requestId, true, unit, count, 2, null));
+                case "treat" -> armyAppService.treat(owner, new TreatReq(requestId));
+                default -> throw new AssertionError(action);
+            }
+        });
+        assertThat(calls).hasValue(1);
+        var persisted = armyOf(owner);
+        if (treating) {
+            assertThat(persisted.treatFinishAt()).isGreaterThan(now);
+        } else {
+            assertThat(persisted.queue().get(unit).count()).isEqualTo(count);
+        }
+        assertThat(socialStore.helpRequests()).filteredOn(row -> owner.equals(row.fromPlayerId())
+                && (treating ? "TREATING" : "TRAINING").equals(row.kind())).hasSize(registered ? 1 : 0);
+        assertThat(ironCost).isPositive();
+        assertThat(iron - resourceOf(owner, "IRON")).as("%s 已保存军队后必须实扣铁矿", action).isEqualTo(ironCost);
+        assertThat(failure).isNull();
+    }
+
+    @Test
+    void failedTrainingSaveCannotAdvertiseANonexistentBatch() {
+        String owner = trainForHelp();
+        String unit = "unit_infantry_t1";
+        armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), unit, null, null));
+        org.mockito.Mockito.doThrow(new ArmyVersionConflictException("并发写入"))
+                .when(armies).save(eq(owner), any(ArmyState.class), anyLong());
+        assertThatThrownBy(() -> armyAppService.train(owner, new TrainReq(newRequestId(), unit, 30L)))
+                .isInstanceOf(ArmyVersionConflictException.class);
+        assertThat(armyOf(owner).queue()).isEmpty();
+        assertThat(socialStore.helpRequests()).noneMatch(row -> owner.equals(row.fromPlayerId())
+                && "TRAINING".equals(row.kind()));
+    }
+
+    @Test
+    void concurrentHelpForTheSameRequestChargesAndSpeedsUpOnce() throws Exception {
+        String owner = trainForHelp();
+        String helper = newPlayer();
+        var request = armyHelp(owner, "TRAINING");
+        long now = time.serverNow();
+        long version = armies.versionOf(owner);
+        int quota = social.helpList(helper, now).helpRemainingToday();
+        var readers = new java.util.concurrent.CyclicBarrier(2);
+        var reads = new java.util.concurrent.atomic.AtomicInteger();
+        doAnswer(call -> {
+            var snapshot = call.callRealMethod();
+            if (reads.incrementAndGet() <= 2) {
+                readers.await(10L, java.util.concurrent.TimeUnit.SECONDS);
+            }
+            return snapshot;
+        }).when(armies).findByPlayerId(owner);
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            var first = pool.submit(() -> social.help(helper, request.requestId(), now).helped());
+            var second = pool.submit(() -> social.help(helper, request.requestId(), now).helped());
+            assertThat(first.get(15L, java.util.concurrent.TimeUnit.SECONDS)
+                    + second.get(15L, java.util.concurrent.TimeUnit.SECONDS)).isOne();
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(reads.get()).isGreaterThanOrEqualTo(2);
+        assertThat(armies.versionOf(owner)).isEqualTo(version + 1L);
+        assertThat(social.helpList(helper, now).helpRemainingToday()).isEqualTo(quota - 1);
+        assertThat(socialStore.helpRequest(request.requestId()).orElseThrow().helpedCount()).isOne();
+    }
+
+    @Test
+    void firstTrainingRetainsVersionZeroWhenItsDeadlineChanges() {
+        String owner = trainForHelp();
+        String helper = newPlayer();
+        var request = armyHelp(owner, "TRAINING");
+        String unit = request.targetKey();
+        String legacyId = "help_train_" + owner + "_" + unit + "_" + request.finishAt();
+        assertThat(request.requestId()).isEqualTo(legacyId + "_0");
+        long now = time.serverNow();
+        var army = armyOf(owner);
+        assertThat(army.speedUp(unit, 10L, now)).isEqualTo(10L);
+        assertThat(armies.save(owner, army, 1L)).isEqualTo(2L);
+        social.registerHelpRequest(legacyId, owner, com.ironoath.web.dto.generated.HelpTargetKind.TRAINING,
+                unit, request.targetDesc(), request.finishAt(), now);
+        removeSetupBuildingRequests();
+
+        var list = social.helpList(helper, now);
+        assertThat(list.requests()).singleElement().satisfies(row ->
+                assertThat(row.requestId()).isEqualTo(request.requestId()));
+        var stale = social.help(helper, legacyId, now);
+        assertThat(stale.helped()).isZero();
+        assertThat(stale.helpRemainingToday()).isEqualTo(list.helpRemainingToday());
+        assertThat(social.help(helper, request.requestId(), now).helped()).isOne();
+        var saved = armyOf(owner).queue().get(unit);
+        assertThat(saved.startVersion()).isZero();
+        assertThat(saved.finishAt()).isLessThan(request.finishAt() - 10_000L);
+        assertThat(armies.versionOf(owner)).isEqualTo(3L);
+    }
+
+    @Test
+    void legacyTrainingUsesTheOriginalDeadlineAfterPartialSpeedUp() {
+        String owner = trainForHelp();
+        var recent = armyHelp(owner, "TRAINING");
+        String unit = recent.targetKey();
+        var army = armyOf(owner);
+        var task = army.queue().get(unit);
+        var legacy = new ArmyState.TrainingTask(unit, task.count(), task.startedAt(),
+                task.finishAt() - 10_000L, task.totalSeconds(), task.originalSeconds());
+        army.restore(army.troops(), Map.of(unit, legacy), army.wounded(), null, 0, 0, Map.of(), army.extraSlots());
+        armies.save(owner, army, armies.versionOf(owner));
+        socialStore.removeHelpRequest(recent.requestId());
+        String id = "help_train_" + owner + "_" + unit + "_" + task.finishAt();
+        social.registerHelpRequest(id, owner, com.ironoath.web.dto.generated.HelpTargetKind.TRAINING,
+                unit, recent.targetDesc(), task.finishAt(), task.startedAt());
+        assertThat(social.help(newPlayer(), id, time.serverNow()).helped()).isOne();
+        assertThat(trainingFinishAt(owner, unit)).isLessThan(legacy.finishAt());
+        armyAppService.cancel(owner, new ArmyUnitReq(newRequestId(), unit, null, null));
+        assertThat(socialStore.helpRequest(id)).isEmpty();
+    }
+
+    @Test
+    void immediateRetreatmentWithdrawsExactlyTheCollectedRequest() {
+        String owner = dueTreatmentWithLaterAdmissions();
+        var first = armyHelp(owner, "TREATING");
+        var next = armyAppService.treat(owner, new TreatReq(newRequestId()));
+        assertThat(socialStore.helpRequest(first.requestId())).isEmpty();
+        var current = armyHelp(owner, "TREATING");
+        assertThat(current.finishAt()).isEqualTo(next.treatFinishAt());
+        assertThat(social.help(newPlayer(), current.requestId(), time.serverNow()).helped()).isOne();
+    }
 
     @Test
     @DisplayName("训练一开始就有求助请求，且带着能落地的 targetKey")
@@ -625,7 +2118,7 @@ class ArmyEndpointTest {
                         new AssertionError("治疗开始了却没有任何求助请求 —— B10 §2 明写治疗可请求帮助"));
         assertThat(request.finishAt()).isEqualTo(treat.treatFinishAt());
         assertThat(request.targetKey()).as("治疗的 targetKey 必须逐轮不同，否则下一轮会继承上一轮的额度")
-                .isEqualTo("treat_" + treat.treatFinishAt());
+                .isEqualTo("treat_" + treat.treatFinishAt() + "_" + (armies.versionOf(owner) - 1L));
 
         long now = System.currentTimeMillis();
         String helper = newPlayer();
@@ -680,6 +2173,55 @@ class ArmyEndpointTest {
     // ---------- 辅助 ----------
 
     /** 训练任务的完成时刻（从仓储读，测「真的改了状态」而不是只看返回值）。 */
+    @ParameterizedTest
+    @ValueSource(strings = {"disable", "repeat", "speedOther"})
+    @DisplayName("写请求先收割到期训练：归队、撤回和每日任务只结算一次")
+    void trainingCollectedOnWriteAdvancesQuestOnce(String action) {
+        long now = time.serverNow();
+        org.mockito.Mockito.doReturn(now).when(time).serverNow();
+        String owner = newPlayer();
+        TestSquads.leaderOf(socialStore, owner);
+        prepareBarracks(owner);
+        giveResources(owner, 1_000_000L);
+        fieldHeroForCap(owner, "hero_ssr_02");
+        String unit = "unit_infantry_t1";
+        String other = "unit_cavalry_t1";
+        String item = "item_speedup_train_1h";
+        if ("disable".equals(action)) {
+            armyAppService.autoTrain(owner, new AutoTrainReq(newRequestId(), true, unit, 10L, 2, null));
+        } else {
+            armyAppService.train(owner, new TrainReq(newRequestId(), unit, 10L));
+        }
+        var first = armyHelp(owner, "TRAINING");
+        if ("speedOther".equals(action)) {
+            giveItems(owner, item, 1L);
+            // 留一个仍在训练的并行队列，让加速请求先收割已经到点的步兵。
+            ArmyState army = armyOf(owner);
+            army.train(other, 10L, 1_000L, 0L, 2, 10_000L, 1_000L, now);
+            armies.save(owner, army, armies.versionOf(owner));
+        }
+        org.mockito.Mockito.doReturn(first.finishAt()).when(time).serverNow();
+        switch (action) {
+            case "disable" -> armyAppService.autoTrain(owner,
+                    new AutoTrainReq(newRequestId(), false, null, null, null, null));
+            case "repeat" -> armyAppService.train(owner, new TrainReq(newRequestId(), unit, 5L));
+            case "speedOther" -> armyAppService.speedUp(owner,
+                    new ArmyUnitReq(newRequestId(), other, null, item));
+            default -> throw new AssertionError(action);
+        }
+        assertThat(armyOf(owner).countOf(unit)).isEqualTo(10L);
+        assertThat(socialStore.helpRequest(first.requestId())).isEmpty();
+        assertThat(dailyTrainingProgress(owner)).isEqualTo(10L);
+        armyAppService.list(owner);
+        armyAppService.list(owner);
+        assertThat(dailyTrainingProgress(owner)).isEqualTo(10L);
+    }
+
+    private long dailyTrainingProgress(String owner) {
+        return quests.list(owner).quests().stream()
+                .filter(q -> q.questId().equals("quest_daily_02")).findFirst().orElseThrow().current();
+    }
+
     private long trainingFinishAt(String playerId, String unitId) {
         return armies.findByPlayerId(playerId).orElseThrow()
                 .queue().get(unitId).finishAt();
@@ -687,7 +2229,7 @@ class ArmyEndpointTest {
 
     @Autowired private com.ironoath.web.service.SocialAppService social;
     @Autowired private com.ironoath.web.quest.QuestAppService quests;
-    @Autowired private com.ironoath.web.social.SocialStore socialStore;
+    @SpyBean private com.ironoath.web.social.SocialStore socialStore;
 
     @Autowired private com.ironoath.web.service.BagAppService bag;
 
@@ -870,6 +2412,63 @@ class ArmyEndpointTest {
         return inventories.findByPlayerId(playerId).map(b -> b.countOf(itemId)).orElse(0L);
     }
 
+    @Test
+    void treatmentReplayAfterCitySaveFailureIsRejectedOverHttp() {
+        String playerId = newPlayer();
+        String itemId = "item_speedup_train_1h";
+        giveItems(playerId, itemId, 2L);
+        ArmyState army = armyOf(playerId);
+        long wounded = 1_200L;
+        assertThat(army.admitWounded(Map.of("unit_infantry_t1", wounded), wounded)).isZero();
+        long finish = army.startTreatment(wounded * configs.longParam("TREAT_TIME_PER_WOUNDED"),
+                Map.of(), time.serverNow());
+        long initialVersion = armies.save(playerId, army, armies.versionOf(playerId));
+        AtomicBoolean failOnce = new AtomicBoolean(true);
+        doAnswer(call -> {
+            if (failOnce.getAndSet(false)) {
+                throw new IllegalStateException("city save failed after treatment speed-up");
+            }
+            return call.callRealMethod();
+        }).when(cities).save(eq(playerId), any(CityState.class), anyLong());
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Player-Id", playerId);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        String url = "http://127.0.0.1:" + serverPort + "/army/treatSpeedUp";
+        var body = new ArmyTreatSpeedUpReq(newRequestId(), itemId);
+        var request = new HttpEntity<>(JsonUtils.toJson(body), headers);
+        var first = http.postForEntity(url, request, String.class);
+        assertThat(failOnce).isFalse();
+        assertThat(first.getStatusCode().value()).isEqualTo(500);
+        assertThat(JsonUtils.readTree(first.getBody()).path("code").asInt()).isEqualTo(ErrorCode.SYSTEM_ERROR.code());
+        assertThat(countOf(playerId, itemId)).isOne();
+        long expectedFinish = finish - configs.get(ItemCfg.class, itemId).effectValue() * 1_000L;
+        assertThat(armyOf(playerId).treatFinishAt()).isEqualTo(expectedFinish);
+
+        long committedVersion = armies.versionOf(playerId);
+        assertThat(committedVersion).isEqualTo(initialVersion + 1L);
+        var replay = http.postForEntity(url, request, String.class);
+        assertThat(replay.getStatusCode().value()).isEqualTo(200);
+        assertThat(countOf(playerId, itemId)).as("城建保存失败重试只扣一枚").isOne();
+        assertThat(JsonUtils.readTree(replay.getBody()).path("code").asInt())
+                .isEqualTo(ErrorCode.REQUEST_DUPLICATED.code());
+        assertThat(armies.versionOf(playerId)).isEqualTo(committedVersion);
+        assertThat(armyOf(playerId).treatFinishAt()).isEqualTo(expectedFinish);
+    }
+
+    private JsonNode postData(String path, String playerId, Object request) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Player-Id", playerId);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        ResponseEntity<String> response = http.postForEntity("http://127.0.0.1:" + serverPort + path,
+                new HttpEntity<>(JsonUtils.toJson(request), headers), String.class);
+        assertThat(response.getStatusCode().value()).as("HTTP 路由应返回 200：%s", response.getBody()).isEqualTo(200);
+        JsonNode root = JsonUtils.readTree(response.getBody());
+        assertThat(root.path("code").isIntegralNumber()).as("成功回执必须包含整数业务码：%s", root).isTrue();
+        assertThat(root.path("code").asInt()).as("接口应返回业务成功 envelope：%s", root).isZero();
+        return root.path("data");
+    }
+
     private static UnitView unitOf(ArmyListResp resp, String unitId) {
         return resp.units().stream().filter(u -> u.unitId().equals(unitId))
                 .findFirst().orElseThrow(() -> new AssertionError("响应里没有兵种 " + unitId));
@@ -884,5 +2483,134 @@ class ArmyEndpointTest {
             }
         }
         return sum;
+    }
+
+    /** 先为第一批付费，随后再入院并加速到期，保留真实开治时的快照。 */
+    private String dueTreatmentWithLaterAdmissions() {
+        String player = newPlayer();
+        TestSquads.leaderOf(socialStore, player);
+        prepareBarracks(player);
+        giveResources(player, 1_000_000L);
+        String unit = "unit_infantry_t1";
+        ArmyState army = armyOf(player);
+        army.add(unit, 60L);
+        armies.save(player, army, armies.versionOf(player));
+        woundDirectly(player, unit, 40L);
+        TreatResp paid = armyAppService.treat(player, new TreatReq(newRequestId()));
+        assertThat(paid.woundedCount()).isEqualTo(40L);
+        woundDirectly(player, unit, 20L);
+        army = armyOf(player);
+        assertThat(army.speedUpTreatment(Long.MAX_VALUE, System.currentTimeMillis() - 1000L)).isPositive();
+        armies.save(player, army, armies.versionOf(player));
+        return player;
+    }
+
+    @Test
+    @DisplayName("显式归队仅返回首批，重复领取不吞掉后入院的伤兵")
+    void collectOnlyPaidUnits() {
+        String player = dueTreatmentWithLaterAdmissions();
+        TreatResp receipt = armyAppService.collectTreated(player, new TreatReq(newRequestId()));
+        assertThat(receipt.returned()).singleElement().satisfies(row -> assertThat(row.count()).isEqualTo(40L));
+        assertThat(receipt.woundedCount()).isEqualTo(20L);
+        assertThat(receipt.treating()).isFalse();
+        assertThat(armyAppService.collectTreated(player, new TreatReq(newRequestId())).returned()).isEmpty();
+        assertThat(armyOf(player).totalWounded()).isEqualTo(20L);
+    }
+
+    @Test
+    @DisplayName("总览先归队，随后领取无重复回执")
+    void listLeavesNewAdmissions() {
+        String player = dueTreatmentWithLaterAdmissions();
+        armyAppService.list(player);
+        assertThat(armyOf(player).totalWounded()).isEqualTo(20L);
+        assertThat(armyAppService.collectTreated(player, new TreatReq(newRequestId())).returned()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("直接再次开治，只按新入院数量计算费用和时长")
+    void secondTreatmentPaysForNewAdmissions() {
+        String player = dueTreatmentWithLaterAdmissions();
+        TreatResp next = armyAppService.treat(player, new TreatReq(newRequestId()));
+        assertThat(next.woundedCount()).isEqualTo(20L);
+        assertThat(armyOf(player).treatOriginalSeconds()).isEqualTo(configs.longParam("TREAT_TIME_PER_WOUNDED") * 20L);
+        UnitCfg unit = configs.get(UnitCfg.class, "unit_infantry_t1");
+        long expected = unit.trainCostIron() * 20L * configs.fixedParam("TREAT_COST_RATIO") / 10000L;
+        assertThat(amountOf(next.cost(), "IRON")).isBetween(expected - 1, expected + 1);
+    }
+
+    @Test
+    @DisplayName("上一批提前完成后的旧求助不能加速下一批，当前批次在加速后仍可再帮")
+    void staleHelpDoesNotSpeedUpNextTreatment() {
+        String player = newPlayer();
+        TestSquads.leaderOf(socialStore, player);
+        prepareBarracks(player);
+        giveResources(player, 1_000_000L);
+        String unit = "unit_infantry_t1";
+        ArmyState army = armyOf(player);
+        army.admitWounded(Map.of(unit, 100L), 100L);
+        armies.save(player, army, armies.versionOf(player));
+        TreatResp first = armyAppService.treat(player, new TreatReq(newRequestId()));
+        var old = socialStore.helpRequests().stream().filter(r -> player.equals(r.fromPlayerId()))
+                .filter(r -> "TREATING".equals(r.kind()) && r.finishAt() == first.treatFinishAt()).findFirst().orElseThrow();
+        army = armyOf(player);
+        long now = System.currentTimeMillis();
+        assertThat(army.speedUpTreatment(Long.MAX_VALUE, now)).isPositive();
+        assertThat(army.collectTreated(now)).isEqualTo(Map.of(unit, 100L));
+        army.deduct(unit, 60L);
+        army.admitWounded(Map.of(unit, 60L), 100L);
+        armies.save(player, army, armies.versionOf(player));
+        TreatResp next = armyAppService.treat(player, new TreatReq(newRequestId()));
+        var current = socialStore.helpRequests().stream().filter(r -> player.equals(r.fromPlayerId()))
+                .filter(r -> "TREATING".equals(r.kind()) && r.finishAt() == next.treatFinishAt()).findFirst().orElseThrow();
+        social.help(newPlayer(), old.requestId(), System.currentTimeMillis());
+        assertThat(armyOf(player).treatFinishAt()).isEqualTo(next.treatFinishAt());
+        social.help(newPlayer(), current.requestId(), System.currentTimeMillis());
+        long reduced = armyOf(player).treatFinishAt();
+        assertThat(reduced).isLessThan(next.treatFinishAt());
+        social.help(newPlayer(), current.requestId(), System.currentTimeMillis());
+        assertThat(armyOf(player).treatFinishAt()).isLessThan(reduced);
+    }
+
+    @Test
+    @DisplayName("原截止相同的两批治疗也必须分开求助、去重和累计加速")
+    void equalDeadlineDoesNotReuseTreatmentHelp() {
+        String player = newPlayer();
+        String helper = newPlayer();
+        String other = newPlayer();
+        TestSquads.leaderOf(socialStore, player);
+        prepareBarracks(player);
+        giveResources(player, 1_000_000L);
+        String unit = "unit_infantry_t1";
+        ArmyState army = armyOf(player);
+        army.admitWounded(Map.of(unit, 100L), 100L);
+        armies.save(player, army, armies.versionOf(player));
+
+        long start = time.serverNow();
+        org.mockito.Mockito.doReturn(start).when(time).serverNow();
+        TreatResp first = armyAppService.treat(player, new TreatReq(newRequestId()));
+        var old = socialStore.helpRequests().stream().filter(r -> player.equals(r.fromPlayerId()))
+                .filter(r -> "TREATING".equals(r.kind()))
+                .findFirst().orElseThrow();
+        assertThat(social.help(helper, old.requestId(), start).helped()).isOne();
+        army = armyOf(player);
+        assertThat(army.speedUpTreatment(Long.MAX_VALUE, start + 1000L)).isPositive();
+        assertThat(army.collectTreated(start + 1000L)).isEqualTo(Map.of(unit, 100L));
+        army.deduct(unit, 60L);
+        army.admitWounded(Map.of(unit, 60L), 100L);
+        armies.save(player, army, armies.versionOf(player));
+
+        long secondStart = start + 40_000L * configs.longParam("TREAT_TIME_PER_WOUNDED");
+        org.mockito.Mockito.doReturn(secondStart).when(time).serverNow();
+        TreatResp next = armyAppService.treat(player, new TreatReq(newRequestId()));
+        assertThat(next.treatFinishAt()).isEqualTo(first.treatFinishAt());
+        social.help(other, old.requestId(), secondStart);
+        assertThat(armyOf(player).treatFinishAt()).as("旧求助不得加速同截止的新治疗")
+                .isEqualTo(next.treatFinishAt());
+        var fresh = socialStore.helpRequests().stream().filter(r -> player.equals(r.fromPlayerId()))
+                .filter(r -> "TREATING".equals(r.kind()))
+                .filter(r -> !old.requestId().equals(r.requestId())).findFirst().orElseThrow();
+        assertThat(fresh.targetKey()).isNotEqualTo(old.targetKey());
+        assertThat(social.help(helper, fresh.requestId(), secondStart).helped()).isOne();
+        assertThat(armyOf(player).treatFinishAt()).isLessThan(next.treatFinishAt());
     }
 }

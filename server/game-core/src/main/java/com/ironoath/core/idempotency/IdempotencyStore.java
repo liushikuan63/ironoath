@@ -1,5 +1,8 @@
 package com.ironoath.core.idempotency;
 
+import java.util.Optional;
+import java.util.UUID;
+
 /**
  * 职责：请求幂等存储端口 —— 保证同一 {@code requestId} 只被处理一次。
  * 依赖：无（纯接口）。
@@ -13,24 +16,31 @@ package com.ironoath.core.idempotency;
  */
 public interface IdempotencyStore {
 
-    /**
-     * 尝试占用一个 requestId。
-     *
-     * <p>实现必须保证<b>原子性</b>：并发调用同一个 requestId 时只有一个返回 true。
-     * 用 MongoDB 唯一索引或 Redis SETNX 实现，禁止「先查后写」。
-     *
-     * @param requestId 客户端生成的幂等键
-     * @param nowMs     服务端当前时间戳，由调用方传入（不在实现内部读时钟，便于单测控制时间）
-     * @param ttlMs     去重窗口，毫秒
-     * @return true 表示首次占用成功，可以继续处理；false 表示重复请求，应直接返回上次结果或拒绝
-     */
+    /** 每次成功占用独有的凭据。即使同一毫秒释放后重新占用，前一次也不能释放后一次。 */
+    record Claim(String requestId, String ownerId) {
+        public Claim {
+            if (requestId == null || requestId.isBlank()) {
+                throw new IllegalArgumentException("requestId 不得为空");
+            }
+            if (ownerId == null || ownerId.isBlank()) {
+                throw new IllegalArgumentException("ownerId 不得为空");
+            }
+        }
+
+        public static Claim create(String requestId) {
+            return new Claim(requestId, UUID.randomUUID().toString());
+        }
+    }
+
+    /** 按服务端时钟原子占用或续占到期键。未到期返回空，存储故障向上抛出。 */
+    Optional<Claim> tryClaim(String requestId, long nowMs, long ttlMs);
+
+    /** 写前失败时用原凭据释放，过期后已易主则无操作。成功后保留占用直至到期。 */
+    void releaseClaim(Claim claim);
+
+    /** 兼容旧调用，与带凭据的请求共享同一去重窗口。新业务使用 {@link #tryClaim}。 */
     boolean tryAcquire(String requestId, long nowMs, long ttlMs);
 
-    /**
-     * 释放占用。
-     *
-     * <p>只在「请求处理失败且不产生副作用」时调用，让客户端可以立刻重试。
-     * 处理成功后<b>不要</b>释放 —— 那等于把幂等窗口关掉了。
-     */
+    /** 仅兼容旧式无凭据占用，禁止释放带凭据的记录。 */
     void release(String requestId);
 }

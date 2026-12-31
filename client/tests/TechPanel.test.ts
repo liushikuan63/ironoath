@@ -9,7 +9,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  buildTechPanel, costTextOf, effectTextOf, remainTextOf, schoolLabel, blockReasonText,
+  buildTechPanel, costTextOf, effectAttrLabel, effectTextOf, remainTextOf, schoolLabel, blockReasonText,
 } from '../assets/scripts/game/tech/TechPanel'
 import type { TechListView, TechView } from '../assets/scripts/net/generated/TechProtocol'
 
@@ -130,9 +130,51 @@ test('没解锁的行也画出来：行数与服务端给的条数严格一致�
   assert.equal(view.rows[0]?.reasonText, '研究队列被占用')
 })
 
-test('成本与名字：0 量资源不显示，表里没有的名字退回原文而不是空行', () => {
+test('成本不显示0量资源，未知学派使用中文回退', () => {
   assert.equal(costTextOf([{ type: 'WOOD', amount: 0 }, { type: 'STONE', amount: 200 }]), '石料 200')
   assert.equal(costTextOf([]), '无需资源')
-  assert.equal(schoolLabel('MYSTIC' as never), 'MYSTIC')
+  assert.equal(schoolLabel('MYSTIC' as never), '未知学派')
   assert.equal(effectTextOf(tech({ effectValuePerLevelFixed: 150 })), '木材产量 +1.5%/级')
+})
+
+
+test('未知科技效果与拒绝原因使用中文回退，NONE仍为空原因', () => {
+  assert.equal(effectAttrLabel('FUTURE_INTERNAL_EFFECT' as never), '未知科技效果')
+  assert.equal(blockReasonText('FUTURE_INTERNAL_REASON' as never), '暂不能研究')
+  assert.equal(blockReasonText('NONE'), null)
+})
+
+test('生产科技组装保留未知学派的每一行、原始请求编号和服务端判定', () => {
+  const source = [
+    tech({ techId: 'tech_future_a', school: 'FUTURE_INTERNAL_A' as never,
+      effectAttr: 'FUTURE_INTERNAL_EFFECT' as never, effectValuePerLevelFixed: 150,
+      canResearch: false, blockedReason: 'FUTURE_INTERNAL_REASON' as never }),
+    tech({ techId: 'tech_future_b', school: 'FUTURE_INTERNAL_B' as never }),
+    tech({ techId: 'tech_known', school: 'MILITARY' }),
+  ]
+  const rows = buildTechPanel(list({ techs: source })).rows
+  assert.deepEqual(rows.map((row) => row.techId), ['tech_future_a', 'tech_future_b', 'tech_known'])
+  assert.deepEqual(rows.map((row) => row.schoolText), ['未知学派', '未知学派', '军事'])
+  assert.equal(rows[0]?.effectText, '未知科技效果 +1.5%/级')
+  assert.equal(rows[0]?.canResearch, false)
+  assert.equal(rows[0]?.reasonText, '暂不能研究')
+  assert.doesNotMatch(rows.map((row) => `${row.schoolText} ${row.effectText} ${row.reasonText}`).join(' '), /FUTURE_INTERNAL/)
+  assert.equal(source[0]?.school, 'FUTURE_INTERNAL_A')
+  assert.equal(source[0]?.blockedReason, 'FUTURE_INTERNAL_REASON')
+})
+
+test('研究队列缺少匹配项或有效名称时显示未知科技，保留队列与剩余秒数', () => {
+  const queue = { techId: 'tech_missing', finishAt: 1_700_000_010_000,
+    startedAt: 1_700_000_000_000, totalSeconds: 60, remainingSeconds: 45 }
+  const missing = buildTechPanel(list({ techs: [], queue }))
+  assert.equal(missing.queueText, '正在研究 未知科技 · 45 秒')
+  assert.doesNotMatch(missing.queueText ?? '', /tech_missing/)
+  for (const name of [null, undefined, '', ' \t\n ']) {
+    const view = buildTechPanel(list({ queue,
+      techs: [tech({ techId: 'tech_missing', name: name as unknown as string })] }))
+    assert.equal(view.queueText, '正在研究 未知科技 · 45 秒')
+  }
+  const named = buildTechPanel(list({ queue,
+    techs: [tech({ techId: 'tech_missing', name: '  服务端研究名称  ' })] }))
+  assert.equal(named.queueText, '正在研究   服务端研究名称   · 45 秒')
 })

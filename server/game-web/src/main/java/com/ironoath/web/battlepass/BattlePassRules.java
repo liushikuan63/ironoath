@@ -34,7 +34,16 @@ public class BattlePassRules {
         return seasons.timelineRules().seasonId();
     }
 
-    /** 本赛季总时长（天）—— 下发给客户端算"还剩几天"用。 */
+    public record SeasonWindow(String seasonId, long endAt) {
+    }
+
+    /** 状态和领取回包按同一时刻取进度键与截止日，首季开服不足一天也算第一个自然日。 */
+    public SeasonWindow windowAt(long now) {
+        var period = seasons.periodAt(now);
+        return new SeasonWindow(period.timeline().seasonId(), period.endAt());
+    }
+
+    /** 本赛季总时长（自然日）。 */
     public long seasonTotalDays() {
         return seasons.timelineRules().totalDays();
     }

@@ -18,8 +18,19 @@ import assert from 'node:assert/strict'
 import {
   buildClaimSummary, buildQuestList, candidateLabel, chosenClaimReq, claimIntentOf,
 } from '../assets/scripts/game/quest/QuestPanel'
-import type { QuestClaimResp, QuestListResp, QuestView } from '../assets/scripts/net/generated/QuestProtocol'
+import type { QuestClaimReq, QuestClaimResp, QuestListResp, QuestView } from '../assets/scripts/net/generated/QuestProtocol'
 import type { QuestRow } from '../assets/scripts/game/quest/QuestPanel'
+
+test('领奖请求可省略 heroChoice，也可明确传 null 或选中的武将', () => {
+  const base = { requestId: 'claim-1', questId: 'quest_main_02' }
+  const omitted: QuestClaimReq = base
+  const empty: QuestClaimReq = { ...base, heroChoice: null }
+  const picked: QuestClaimReq = { ...base, questId: 'quest_main_01', heroChoice: 'hero_sr_02' }
+
+  assert.equal('heroChoice' in omitted, false)
+  assert.equal(empty.heroChoice, null)
+  assert.equal(picked.heroChoice, 'hero_sr_02')
+})
 
 /** 取列表的某一行；下标越界时直接失败，免得断言落在 undefined 上假装通过。 */
 function rowAt(resp: QuestListResp, index: number): QuestRow {

@@ -253,7 +253,9 @@ export function finishLegacyDialog(parent: Node, nodes: Node[],
 export function fitExistingDialog(parent: Node, card: Node, body: readonly Node[], footer: readonly Node[],
                                   key: DialogKey, width: number, height: number,
                                   options: { readonly registerViewport?: (node: Node) => void;
-                                    readonly flow?: boolean; readonly compactTitleInset?: number } = {}): (reset?: boolean) => void {
+                                    readonly flow?: boolean | 'center';
+                                    readonly prepareBody?: (viewportHeight: number) => void;
+                                    readonly compactTitleInset?: number } = {}): (reset?: boolean) => void {
   // Gift等旧弹层的遮罩/装饰也在此首次装配，必须与宿主处在同一UI相机层。
   inheritDialogLayer(parent)
   const originalY = body.map(node => node.position.y)
@@ -267,6 +269,7 @@ export function fitExistingDialog(parent: Node, card: Node, body: readonly Node[
   const applyLayout = (reset = true): void => {
     const offset = wrapped.scroll.getScrollOffset().y
     const layout = dialogLayout(dialogContentRect(parent), width - FRAME_SIDE, height - FRAME_VERTICAL)
+    options.prepareBody?.(layout.viewportHeight)
     if (options.flow) {
       // 仅显式顺序正文使用流排；标题与说明按当前真实内宽换行，再量自身高度。
       for (const node of body) {
@@ -296,6 +299,8 @@ export function fitExistingDialog(parent: Node, card: Node, body: readonly Node[
     })
     const flow = options.flow ? dialogBodyFlow(boxes) : null
     const positions = flow?.positions ?? originalY
+    // 短结算在正文净区内居中，长内容仍从顶部开始滚动。
+    const insetY = options.flow === 'center' && flow ? Math.max(0, (layout.viewportHeight - flow.height) / 2) : 0
     const bodyBounds = boxes.map((box, index) => ({
       top: positions[index]! + box.height * (1 - box.anchorY),
       bottom: positions[index]! - box.height * box.anchorY,
@@ -304,7 +309,7 @@ export function fitExistingDialog(parent: Node, card: Node, body: readonly Node[
     const naturalBottom = flow === null ? Math.min(0, ...bodyBounds.map(box => box.bottom)) : -flow.height
     const compactTitleInset = layout.compact ? Math.max(0, options.compactTitleInset ?? 0) : 0
     body.forEach((node, index) => node.setPosition(new Vec3(node.position.x,
-      positions[index]! - naturalTop - (node.name === 'title' ? compactTitleInset : 0), 0)))
+      positions[index]! - naturalTop - insetY - (node.name === 'title' ? compactTitleInset : 0), 0)))
     const localCenter = card === parent ? layout.centerY : 0
     card.setPosition(new Vec3(0, layout.centerY, 0))
     if (layout.compact) paintCompactDialogFrame(card, layout.width, layout.height, key)
@@ -331,4 +336,28 @@ export function fitExistingDialog(parent: Node, card: Node, body: readonly Node[
   }
   observeDialogSize(parent, () => applyLayout(false))
   return applyLayout
+}
+
+/** 降低九宫格底纹对文字的干扰，沿内边保留铜框。 */
+export function addDialogLining(card: Node, name: string): void {
+  const lining = new Node(name)
+  lining.layer = card.layer
+  card.addChild(lining)
+  const inset = lining.addComponent(UITransform)
+  const g = lining.addComponent(Graphics)
+  const box = card.getComponent(UITransform)!
+  const paint = () => {
+    const w = box.width - 24
+    const h = box.height - 24
+    inset.setContentSize(w, h)
+    g.clear()
+    g.fillColor = new Color(17, 17, 19, 196)
+    g.roundRect(-w / 2, -h / 2, w, h, 6)
+    g.fill()
+    g.strokeColor = new Color(218, 179, 107, 75)
+    g.lineWidth = 1
+    g.stroke()
+  }
+  card.on('size-changed', paint, card)
+  paint()
 }

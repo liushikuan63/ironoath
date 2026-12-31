@@ -1,0 +1,122 @@
+{
+  "head": "f1021f00edaa22e6ee6296aa9d815d7175793210",
+  "title": "B22 顺序投递和战报分享写前预算",
+  "date": "2026-12-29T09:37:20+08:00",
+  "source": "tmp/acceptance-2941-20261229/acceptance.json",
+  "sourceSha256": "26bfc2352e3f0742eed6bf9fd1009b6680e42485682e4c54c6a53cf45fb8137f",
+  "scope": "只在 release 下新建隔离目录。按 Git 提交导出五个模块的生产源和配置，用 #2941 组合的 35 个已验字节覆盖副本。无候选变更进入工程。",
+  "local": "client/temp/qa-01a2bf60/2927/b22write01",
+  "inputs": {
+    "joined": 35,
+    "mains": 1066,
+    "libraries": 97,
+    "manifest": "038f27744663afe15d1f8db72f479e1d569fc2b79ab6cd4525aff5425496f7d8",
+    "trace": "9f367b1c31348b40f02587e6054a7f35c91df6e68c54f9c9e36c952d77e3f147"
+  },
+  "commands": [
+    "javac 17.0.12 --release 17 -proc:none -encoding UTF-8，97 个本地依赖，生产源见 args04，编译目标 classes02",
+    "新夹具 B22Writes.java 单独编译，JUnit Platform Launcher selectClass(B22Writes.class)，只执行 5 项新增用例"
+  ],
+  "methods": [
+    "SocialAppService.chatSendOrdered → sendChat → ChatResponseBudget.requireReadable → InMemorySocialStore.appendChatOrdered",
+    "BattleReportService.share → SocialAppService.postSharedReport → ChatResponseBudget.requireReadable → InMemorySocialStore.appendSharedReport → InMemoryBattleReportStore.markShared",
+    "SocialAppService.chatList 每页 1 条，按第一条消息的 ID 续拉。校验原文、时间、消息 ID、频道、发送人及 hasMore。对每条消息另用两个 Long.MAX_VALUE、64 个反斜杠、hasMore=false 和实际 historyCap 构造预算信封并验证 fit 原样返回。"
+  ],
+  "inputsSynthetic": "真实内存社交、幂等、战报存储，真实本机锁、社交规则和限流。模拟玩家仓储、允许结果的内容审核客户端、未读取的战斗结果，应用事件在内存收集。战报对手名和消息含引号、反斜杠、换行和表情。",
+  "assertions": [
+    "拒绝 SOCIAL_CHAT_CONTENT_INVALID，未调用顺序追加、分享追加或分享记账。频道、待确认凭据、分享可见频道、事件及幂等占用为空，序号保持 0。",
+    "同请求同正文减去昵称末尾一个 ASCII 字节后成功。首条重放不增加消息，分享重放返回 REQUEST_DUPLICATED。每路第三条后仍可验证第四条新请求 SOCIAL_CHAT_RATE_LIMITED。",
+    "有序投递序号 31 到 33，每条只有一次 ChatAcceptedEvent。分享仅标记目标组织，确认后无待处理凭据。"
+  ],
+  "results": {
+    "found": 5,
+    "aborted": 0,
+    "passed": 5,
+    "totalFailures": 0,
+    "cases": [
+      {
+        "rateLimited": 1,
+        "channel": "SQUAD",
+        "exactBytes": 20480,
+        "persisted": 3,
+        "claims": 0,
+        "route": "ordered",
+        "readBack": 3,
+        "denied": 4,
+        "sequence": 33,
+        "oversizeBytes": 20481
+      },
+      {
+        "rateLimited": 1,
+        "channel": "ALLIANCE",
+        "exactBytes": 20480,
+        "persisted": 3,
+        "claims": 0,
+        "route": "ordered",
+        "readBack": 3,
+        "denied": 4,
+        "sequence": 33,
+        "oversizeBytes": 20481
+      },
+      {
+        "rateLimited": 1,
+        "channel": "SQUAD",
+        "exactBytes": 20480,
+        "persisted": 3,
+        "claims": 3,
+        "route": "share",
+        "readBack": 3,
+        "denied": 4,
+        "sequence": 0,
+        "oversizeBytes": 20481
+      },
+      {
+        "rateLimited": 1,
+        "channel": "WORLD",
+        "exactBytes": 20480,
+        "persisted": 3,
+        "claims": 0,
+        "route": "ordered",
+        "readBack": 3,
+        "denied": 4,
+        "sequence": 33,
+        "oversizeBytes": 20481
+      },
+      {
+        "rateLimited": 1,
+        "channel": "ALLIANCE",
+        "exactBytes": 20480,
+        "persisted": 3,
+        "claims": 3,
+        "route": "share",
+        "readBack": 3,
+        "denied": 4,
+        "sequence": 0,
+        "oversizeBytes": 20481
+      }
+    ],
+    "skipped": 0,
+    "failed": 0
+  },
+  "exits": {
+    "build04": 0,
+    "attempt1/fixture": 0,
+    "attempt1/junit": 0
+  },
+  "sha256": {
+    "build04.py": "5895d3cb9b64dcf633cbe3915d26f05c667a62ce49116a55f86e80068b715118",
+    "args04": "3b1b8b2add88f7b31a99e5cc8e551ae3c62cc33c2ae41e55c67646cae5eb1a77",
+    "attempt1/B22Writes.java": "5d4ca47723b8d0b947b9f50101b5c4ad835b29f5f0fdff6375c9ea3983ecce36",
+    "check_writes.py": "e1e9ebf51d6504df9989feb5df2331f3090bd3063d4d809733c3d73e7d7da6ce",
+    "attempt1/results.json": "79511acc9fbb227933fb8e5084fceaa4e2df88dfaa9365278da22dbca6552303",
+    "build04.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt1/fixture.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempt1/junit.log": "1dc443144dccdc1ce26a010e4e7273e431145cfd76e5d2b53d03db5b4aa66edd"
+  },
+  "setup": [
+    "首次 javac 引号内的 Windows 反斜杠使类路径未生效，找不到 com.fasterxml.jackson.core。",
+    "改路径后 PowerShell 将 -J-Dfile.encoding=UTF-8 拆分，javac 报无效标记 .encoding=UTF-8。第一次 Python 包装的输出目录断言拦截，未启动编译。",
+    "保留上述尝试，使用参数数组传递类路径和 JVM 参数。生产源编译退出 0，夹具仅运行一次。"
+  ],
+  "notCovered": "按最坏单条历史页信封计量。内存服务与合成超长对手名，未证明玩家可达。未合入，未验 HTTP、Mongo、微信。旧超长阻读、旧端无参超限与 #139 仍待裁。 00 至 07 的既有独验包含 39 次点击和 676 项客户端测试，见 qa-01a2bf1d/b22-reentry/next-delivery/README.md。其截图尚未目视，未在此重跑。"
+}

@@ -17,6 +17,7 @@ import path from 'node:path'
 import {
   SCENE_ANCHORS, SCENE_GRID_WIDTH, SCENE_GRID_HEIGHT, sceneAnchorAt, DISTRICT_NAMES,
   SCENE_VIEW_WIDTH, SCENE_VIEW_HEIGHT,
+  scenePointInFootprint,
 } from '../assets/scripts/game/city/CitySceneAnchors'
 
 function repoRoot(): string {
@@ -29,6 +30,18 @@ function repoRoot(): string {
   }
   throw new Error('找不到 contract/config/hero.json')
 }
+
+test('SC3 base-footprint hit accepts diamond edges and rejects transparent bounding-box corners', () => {
+  assert.equal(scenePointInFootprint(0, 0, 60, 30), true)
+  assert.equal(scenePointInFootprint(30, 0, 60, 30), true, 'base side vertex is inside')
+  assert.equal(scenePointInFootprint(0, 15, 60, 30), true, 'base front/back vertex is inside')
+  assert.equal(scenePointInFootprint(29, 14, 60, 30), false,
+    'point inside the rectangular UITransform corner must remain transparent')
+  assert.equal(scenePointInFootprint(31, 0, 60, 30), false)
+  assert.equal(scenePointInFootprint(0, 16, 60, 30), false)
+  assert.equal(scenePointInFootprint(0, 0, 0, 30), false)
+  assert.equal(scenePointInFootprint(Number.NaN, 0, 60, 30), false)
+})
 
 test('锚点数与格位覆盖：6×6 一格不多不少，anchorId 唯一', () => {
   assert.equal(SCENE_ANCHORS.length, SCENE_GRID_WIDTH * SCENE_GRID_HEIGHT)
@@ -74,8 +87,9 @@ test('默认主城的展示锚是王庭地面基座，不能继续命中旧背�
   assert.equal(keep.district, 'crown')
   assert.ok(keep.x / SCENE_VIEW_WIDTH >= 0.45 && keep.x / SCENE_VIEW_WIDTH <= 0.55,
     '主堡基座应接在舞台的王庭主轴')
-  assert.ok(keep.y / SCENE_VIEW_HEIGHT >= 0.35 && keep.y / SCENE_VIEW_HEIGHT <= 0.45,
-    '主堡应落在王庭空基座，旧塔楼热区会把真实 Sprite 顶出画面')
+  // 1536×1024 的 city-base-v2 登记到 1000×625 时，上下各裁去 32 个原图像素。
+  const sourceY = (keep.y / SCENE_VIEW_HEIGHT) * 960 + 32
+  assert.ok(sourceY >= 285 && sourceY <= 350, '主堡底边应接到石台前沿，不能落到下方草地')
 })
 
 test('网格边长只由服务端下发，客户端不再各写一份（脱节必须在这里红）', () => {

@@ -1,0 +1,1112 @@
+[
+  {
+    "part": "base",
+    "type": "main_city",
+    "name": "主城",
+    "expected": "bld_main_city",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 32
+    },
+    "event": {
+      "targets": [
+        "Grid-21"
+      ],
+      "frame": 35
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      3,
+      3
+    ],
+    "actual": [
+      464,
+      148.8
+    ],
+    "after": {
+      "selectedId": "bld_main_city",
+      "title": "主城 Lv8",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "main_city",
+    "name": "主城",
+    "expected": "bld_main_city",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 20
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-21"
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      3,
+      3
+    ],
+    "actual": [
+      464.0005,
+      159.911
+    ],
+    "after": {
+      "selectedId": "bld_main_city",
+      "title": "主城 Lv8",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "barracks",
+    "name": "兵营",
+    "expected": "bld_d347bd68_barracks",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 24
+    },
+    "event": {
+      "targets": [
+        "Grid-12"
+      ],
+      "frame": 27
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      0,
+      2
+    ],
+    "actual": [
+      377.6,
+      173.60000000000002
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_barracks",
+      "title": "兵营 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "barracks",
+    "name": "兵营",
+    "expected": "bld_d347bd68_barracks",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 25
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-12"
+      ],
+      "frame": 28
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      0,
+      2
+    ],
+    "actual": [
+      380.933,
+      181.37800000000001
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_barracks",
+      "title": "兵营 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "warehouse",
+    "name": "仓库",
+    "expected": "bld_d347bd68_warehouse",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        "Grid-10"
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      4,
+      1
+    ],
+    "actual": [
+      723.1999999999999,
+      176
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_warehouse",
+      "title": "仓库 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "warehouse",
+    "name": "仓库",
+    "expected": "bld_d347bd68_warehouse",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-10"
+      ],
+      "frame": 26
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      4,
+      1
+    ],
+    "actual": [
+      723.2,
+      193.778
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_warehouse",
+      "title": "仓库 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "farm",
+    "name": "农田",
+    "expected": "bld_d347bd68_farm",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        "Grid-6"
+      ],
+      "frame": 25
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      0,
+      1
+    ],
+    "actual": [
+      172.8,
+      176.8
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_farm",
+      "title": "农田 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "farm",
+    "name": "农田",
+    "expected": "bld_d347bd68_farm",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-6"
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      0,
+      1
+    ],
+    "actual": [
+      172.79999999999998,
+      187.911
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_farm",
+      "title": "农田 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "lumber_camp",
+    "name": "伐木场",
+    "expected": "bld_d347bd68_lumber_camp",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        "Grid-2"
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      2,
+      0
+    ],
+    "actual": [
+      289.6,
+      188.39999999999998
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_lumber_camp",
+      "title": "伐木场 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "lumber_camp",
+    "name": "伐木场",
+    "expected": "bld_d347bd68_lumber_camp",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-2"
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      2,
+      0
+    ],
+    "actual": [
+      274.59999999999997,
+      196.178
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_lumber_camp",
+      "title": "伐木场 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "archery_range",
+    "name": "箭场",
+    "expected": "bld_d347bd68_archery_range",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        "Grid-16"
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      4,
+      2
+    ],
+    "actual": [
+      790.3999999999999,
+      215.2
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_archery_range",
+      "title": "箭场 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "archery_range",
+    "name": "箭场",
+    "expected": "bld_d347bd68_archery_range",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-16"
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      4,
+      2
+    ],
+    "actual": [
+      790.4,
+      158.995
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_archery_range",
+      "title": "箭场 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "wall",
+    "name": "城墙",
+    "expected": "bld_d347bd68_wall",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        "Grid-0"
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      0,
+      0
+    ],
+    "actual": [
+      374.4,
+      243.2
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_wall",
+      "title": "城墙 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "wall",
+    "name": "城墙",
+    "expected": "bld_d347bd68_wall",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-0"
+      ],
+      "frame": 25
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      0,
+      0
+    ],
+    "actual": [
+      374.4,
+      254.311
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_wall",
+      "title": "城墙 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "quarry",
+    "name": "采石场",
+    "expected": "bld_d347bd68_quarry",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        "Grid-4"
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      4,
+      0
+    ],
+    "actual": [
+      664,
+      253.6
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_quarry",
+      "title": "采石场 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "quarry",
+    "name": "采石场",
+    "expected": "bld_d347bd68_quarry",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 20
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-4"
+      ],
+      "frame": 22
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      4,
+      0
+    ],
+    "actual": [
+      664,
+      264.711
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_quarry",
+      "title": "采石场 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "stable",
+    "name": "马厩",
+    "expected": "bld_d347bd68_stable",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        "Grid-14"
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      2,
+      2
+    ],
+    "actual": [
+      307.20000000000005,
+      256.8
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_stable",
+      "title": "马厩 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "stable",
+    "name": "马厩",
+    "expected": "bld_d347bd68_stable",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 24
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-14"
+      ],
+      "frame": 26
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      2,
+      2
+    ],
+    "actual": [
+      315.533,
+      264.57800000000003
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_stable",
+      "title": "马厩 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "iron_mine",
+    "name": "铁矿场",
+    "expected": "bld_d347bd68_iron_mine",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        "Grid-8"
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      2,
+      1
+    ],
+    "actual": [
+      209.60000000000008,
+      279.2
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_iron_mine",
+      "title": "铁矿场 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "iron_mine",
+    "name": "铁矿场",
+    "expected": "bld_d347bd68_iron_mine",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-8"
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      2,
+      1
+    ],
+    "actual": [
+      209.6,
+      290.31100000000004
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_iron_mine",
+      "title": "铁矿场 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "academy",
+    "name": "学院",
+    "expected": "bld_d347bd68_academy",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 19
+    },
+    "event": {
+      "targets": [
+        "Grid-24"
+      ],
+      "frame": 22
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      0,
+      4
+    ],
+    "actual": [
+      441.6,
+      284
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_academy",
+      "title": "学院 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "academy",
+    "name": "学院",
+    "expected": "bld_d347bd68_academy",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-24"
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      0,
+      4
+    ],
+    "actual": [
+      446.59999999999997,
+      291.778
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_academy",
+      "title": "学院 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "hospital",
+    "name": "医院",
+    "expected": "bld_d347bd68_hospital",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        "Grid-22"
+      ],
+      "frame": 26
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      4,
+      3
+    ],
+    "actual": [
+      593.6,
+      285.6
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_hospital",
+      "title": "医院 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "hospital",
+    "name": "医院",
+    "expected": "bld_d347bd68_hospital",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-22"
+      ],
+      "frame": 25
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      4,
+      3
+    ],
+    "actual": [
+      593.6,
+      296.711
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_hospital",
+      "title": "医院 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "drill_ground",
+    "name": "校场",
+    "expected": "bld_d347bd68_drill_ground",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        "Grid-20"
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      2,
+      3
+    ],
+    "actual": [
+      731.2,
+      292
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_drill_ground",
+      "title": "校场 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "drill_ground",
+    "name": "校场",
+    "expected": "bld_d347bd68_drill_ground",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 22
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-20"
+      ],
+      "frame": 24
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      2,
+      3
+    ],
+    "actual": [
+      731.2,
+      303.111
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_drill_ground",
+      "title": "校场 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "siege_workshop",
+    "name": "攻城工坊",
+    "expected": "bld_d347bd68_siege_workshop",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 20
+    },
+    "event": {
+      "targets": [
+        "Grid-18"
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      0,
+      3
+    ],
+    "actual": [
+      297.6,
+      327.2
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_siege_workshop",
+      "title": "攻城工坊 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "siege_workshop",
+    "name": "攻城工坊",
+    "expected": "bld_d347bd68_siege_workshop",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-18"
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      0,
+      3
+    ],
+    "actual": [
+      297.60049999999995,
+      338.31100000000004
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_siege_workshop",
+      "title": "攻城工坊 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "base",
+    "type": "embassy",
+    "name": "使馆",
+    "expected": "bld_d347bd68_embassy",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 21
+    },
+    "event": {
+      "targets": [
+        "Grid-26"
+      ],
+      "frame": 23
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      2,
+      4
+    ],
+    "actual": [
+      571.2,
+      397.59999999999997
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_embassy",
+      "title": "使馆 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  },
+  {
+    "part": "plate",
+    "type": "embassy",
+    "name": "使馆",
+    "expected": "bld_d347bd68_embassy",
+    "expectedPopup": false,
+    "dismissal": null,
+    "preflight": {
+      "clear": true,
+      "frame": 23
+    },
+    "event": {
+      "targets": [
+        "LabelAnchor-26"
+      ],
+      "frame": 25
+    },
+    "before": null,
+    "zoom": 0.8333333333333333,
+    "grid": [
+      2,
+      4
+    ],
+    "actual": [
+      571.2,
+      408.711
+    ],
+    "after": {
+      "selectedId": "bld_d347bd68_embassy",
+      "title": "使馆 Lv1",
+      "visible": true,
+      "zoom": 0.8333333333333333,
+      "buildMode": false,
+      "viewAdjusted": false
+    },
+    "ok": true
+  }
+]

@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -37,6 +38,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.common.json.JsonUtils;
+import com.ironoath.common.time.DayKey;
 import com.ironoath.common.time.TimeService;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.core.nation.WarAwardPlan;
@@ -44,6 +46,7 @@ import com.ironoath.core.player.PlayerRepository;
 import com.ironoath.core.season.SeasonSettlement;
 import com.ironoath.web.bot.BotRegistry;
 import com.ironoath.web.dto.generated.AllianceCreateReq;
+import com.ironoath.web.dto.generated.AllianceDonateReq;
 import com.ironoath.web.dto.generated.AllianceIdReq;
 import com.ironoath.web.dto.generated.AllianceReviewReq;
 import com.ironoath.web.dto.generated.NationFoundReq;
@@ -89,6 +92,7 @@ class RankEndpointTest {
     /** 运维令牌的测试值（与其它 ops 只读端点同一条：测试 profile 里配的就是它）。 */
     private static final String OPS_TOKEN = "test-ops-token";
 
+    @Autowired private com.ironoath.core.lock.PlayerLock playerLock;
     @Autowired private MockMvc mockMvc;
     @Autowired private PlayerInitService playerInitService;
     @Autowired private PlayerRepository players;
@@ -105,6 +109,8 @@ class RankEndpointTest {
     private SeasonBoardStore rankBoards;
     private SeasonSettlementService settlements;
     private String seasonId;
+    private ConfigRegistry anchored;
+    private SeasonRulesAssembler seasonRules;
 
     @BeforeEach
     void resetStores() {
@@ -112,16 +118,16 @@ class RankEndpointTest {
         socialStore.clear();
         nationStore.clear();
         bots.clear();
-        ConfigRegistry anchored = anchoredConfigs();
-        SeasonRulesAssembler assembler = new SeasonRulesAssembler(anchored);
+        anchored = anchoredConfigs();
+        seasonRules = new SeasonRulesAssembler(anchored);
         SeasonBoardStore boards = new InMemorySeasonBoardStore();
         rankBoards = boards;
         ranks = new RankBoardService(boards, socialStore, nationStore, membership(), players, bots,
-                anchored, assembler, timeService);
-        settlements = new SeasonSettlementService(anchored, timeService, assembler, players,
+                anchored, seasonRules, timeService);
+        settlements = new SeasonSettlementService(anchored, timeService, seasonRules, players,
                 rewardService, new com.ironoath.web.store.memory.InMemorySeasonLedger(), boards,
-                new com.ironoath.web.store.memory.InMemoryIdempotencyStore(), bots, battlePass);
-        seasonId = assembler.timelineRules().seasonId();
+                new com.ironoath.web.store.memory.InMemoryIdempotencyStore(), bots, battlePass, playerLock);
+        seasonId = seasonRules.timelineRules().seasonId();
         assertThat(seasonId).as("夹具前提：锚点生效后时间轴给出赛季 id").isNotBlank();
     }
 
@@ -429,6 +435,164 @@ class RankEndpointTest {
         assertThat(kill.entries().get(0).value()).isEqualTo(400L);
         assertThat(ranks.me(winner, RankType.POWER).myRank())
                 .as("击杀与战力是两本账：这一场不会给战力榜添行").isNull();
+    }
+
+    private long secondSeasonStart() {
+        return DayKey.startOfDayPlusDays(SEASON_START, seasonRules.timelineRules(SEASON_START).totalDays());
+    }
+
+    // 每次读时钟推进一毫秒，能精确复现一笔请求处理中途越过零点或凌晨四点。
+    private RankBoardService ranksWithClock(AtomicLong now) {
+        return new RankBoardService(rankBoards, socialStore, nationStore, membership(), players, bots,
+                anchored, seasonRules, new TimeService(now::getAndIncrement));
+    }
+
+    @Test
+    @DisplayName("季末最后一毫秒，实时榜与当日快照都按入口时刻取榜")
+    void rankReadsStayInTheRequestSeason() {
+        long boundary = secondSeasonStart();
+        long last = boundary - 1L;
+        String previous = seasonRules.timelineRules(last).seasonId();
+        String next = seasonRules.timelineRules(boundary).seasonId();
+        assertThat(previous).isNotEqualTo(next);
+        String day = DayKey.of(last);
+        assertThat(DayKey.of(boundary)).isEqualTo(day);
+        var now = new AtomicLong(last);
+        var service = ranksWithClock(now);
+        String id = newPlayer(16);
+        rankBoards.report(previous, SeasonSettlement.Board.POWER, new SeasonSettlement.Entry(id, "旧季", 10L));
+        rankBoards.report(next, SeasonSettlement.Board.POWER, new SeasonSettlement.Entry(id, "新季", 30L));
+
+        var page = service.list(id, RankType.POWER, 1, 0);
+        assertThat(page.myValue()).isEqualTo(10L);
+        var frozen = rankBoards.daily(previous, SeasonSettlement.Board.POWER, day);
+        assertThat(frozen.snapshotAt()).isEqualTo(last);
+        assertThat(frozen.entries()).extracting(SeasonSettlement.Entry::score).containsExactly(10L);
+        assertThat(rankBoards.daily(next, SeasonSettlement.Board.POWER, day)).isNull();
+        assertThat(service.list(id, RankType.POWER, 1, 0).myValue()).isEqualTo(30L);
+        assertThat(service.opsSnapshot(RankType.POWER, day, 1).entries())
+                .extracting(RankEntryView::value).containsExactly(30L);
+    }
+
+    @Test
+    @DisplayName("跨季时我的页沿用定位名次的赛季，下一次请求才看新榜")
+    void myPageUsesOneSeasonForLookupAndRendering() {
+        long boundary = secondSeasonStart();
+        var now = new AtomicLong(boundary - 1L);
+        var service = ranksWithClock(now);
+        String id = newPlayer(16);
+        rankBoards.report(seasonRules.timelineRules(now.get()).seasonId(), SeasonSettlement.Board.WAR,
+                new SeasonSettlement.Entry(id, "旧季", 77L));
+        var mine = service.me(id, RankType.WAR);
+        assertThat(mine.myValue()).isEqualTo(77L);
+        assertThat(mine.entries()).extracting(RankEntryView::id).containsExactly(id);
+        assertThat(service.me(id, RankType.WAR).myRank()).isNull();
+    }
+
+    @Test
+    @DisplayName("凌晨四点前读榜，回包日期和快照时刻都属于当时的业务日")
+    void rankDayKeyAndSnapshotUseOneInstant() {
+        long reset = DayKey.startOfBusinessDayPlusDays(SEASON_START, 2);
+        String season = seasonRules.timelineRules(reset).seasonId();
+        String oldDay = DayKey.of(reset - 1L);
+        String newDay = DayKey.of(reset);
+        var now = new AtomicLong(reset - 1L);
+        var service = ranksWithClock(now);
+        String id = newPlayer(16);
+        var board = SeasonSettlement.Board.KILL;
+        rankBoards.report(season, board, new SeasonSettlement.Entry(id, "甲", 12L));
+        assertThat(service.list(id, RankType.KILL, 1, 0).dayKey()).isEqualTo(oldDay);
+        assertThat(rankBoards.daily(season, board, oldDay).snapshotAt()).isEqualTo(reset - 1L);
+        assertThat(rankBoards.daily(season, board, newDay)).isNull();
+        rankBoards.report(season, board, new SeasonSettlement.Entry(id, "甲", 45L));
+        assertThat(service.list(id, RankType.KILL, 1, 0).dayKey()).isEqualTo(newDay);
+        assertThat(service.snapshot(id, RankType.KILL, oldDay).myValue()).isEqualTo(12L);
+        assertThat(service.snapshot(id, RankType.KILL, newDay).myValue()).isEqualTo(45L);
+    }
+
+    @Test
+    @DisplayName("本人首次查快照跨过季末零点，懒拍写入与读回必须使用同一个季号")
+    void personalSnapshotPinsSeasonAcrossLazyCapture() {
+        long boundary = secondSeasonStart();
+        var now = new AtomicLong(boundary - 1L);
+        var service = ranksWithClock(now);
+        String day = DayKey.of(now.get());
+        String id = newPlayer(16);
+        var board = SeasonSettlement.Board.KILL;
+        rankBoards.report(seasonRules.timelineRules(now.get()).seasonId(), board, new SeasonSettlement.Entry(id, "甲", 91L));
+        var mine = service.snapshot(id, RankType.KILL, day);
+        assertThat(mine.myValue()).isEqualTo(91L);
+        assertThat(mine.snapshotAt()).isEqualTo(boundary - 1L);
+        assertThat(rankBoards.daily(seasonRules.timelineRules(boundary).seasonId(), board, day)).isNull();
+        assertThat(service.snapshot(id, RankType.KILL, day).myRank()).isNull();
+    }
+
+    @Test
+    @DisplayName("组织榜从三张成员榜汇总，跨季零点时不混合旧战力与新击杀、国战分")
+    void organizationSnapshotNeverMixesMemberSeasons() throws Exception {
+        String id = newPlayer(16);
+        createAlliance(id, newPlayer(16));
+        long boundary = secondSeasonStart();
+        String previous = seasonRules.timelineRules(boundary - 1L).seasonId();
+        String next = seasonRules.timelineRules(boundary).seasonId();
+        var now = new AtomicLong(boundary - 4L);
+        var service = ranksWithClock(now);
+        for (var board : List.of(SeasonSettlement.Board.POWER, SeasonSettlement.Board.KILL,
+                SeasonSettlement.Board.WAR)) {
+            rankBoards.report(previous, board, new SeasonSettlement.Entry(id, "甲", 100L));
+            rankBoards.report(next, board, new SeasonSettlement.Entry(id, "甲", 20L));
+        }
+        var page = service.list(id, RankType.ALLIANCE, 1, 0);
+        var captured = rankBoards.daily(previous, SeasonSettlement.Board.ALLIANCE, page.dayKey());
+        assertThat(captured.entries()).extracting(SeasonSettlement.Entry::score).containsExactly(300L);
+        assertThat(page.myValue()).isEqualTo(300L);
+        now.set(boundary);
+        assertThat(service.list(id, RankType.ALLIANCE, 1, 0).myValue()).isEqualTo(60L);
+    }
+
+    @Test
+    @DisplayName("捐献增加联盟资金和个人贡献，五张榜的赛季分只随战力、击杀和国战分变化")
+    void donationDoesNotIncreaseSeasonBoards(@Autowired SeasonBoardStore publishedBoards,
+                                             @Autowired SeasonRulesAssembler publishedRules) throws Exception {
+        String leader = newPlayer(16);
+        createAlliance(leader, newPlayer(16));
+        post200("/nation/found", leader, new NationFoundReq(newRequestId(), "铁誓王国", 100L, 200L));
+        String season = publishedRules.timelineRules().seasonId();
+        var expected = Map.of(RankType.POWER, 9000L, RankType.KILL, 120L, RankType.WAR, 500L,
+                RankType.ALLIANCE, 9620L, RankType.NATION, 9620L);
+        try {
+            // 使用控制器实际注入的榜存储，捐献和读榜走同一个 Spring 上下文。
+            for (var type : List.of(RankType.POWER, RankType.KILL, RankType.WAR)) {
+                publishedBoards.report(season, SeasonSettlement.Board.valueOf(type.name()),
+                        new SeasonSettlement.Entry(leader, "盟主", expected.get(type)));
+            }
+            assertPublishedScores(leader, expected);
+            for (int tier : List.of(0, 2)) {
+                var donation = post200("/alliance/donate", leader, new AllianceDonateReq(newRequestId(), tier));
+                assertThat(donation.get("fundGained").asLong()).isPositive();
+                assertThat(donation.get("contributionGained").asLong()).isPositive();
+                var alliance = get200("/social/summary", leader).get("alliance");
+                assertThat(alliance.get("fund").asLong()).isEqualTo(donation.get("fund").asLong());
+                assertThat(alliance.get("myContribution").asLong()).isEqualTo(donation.get("contribution").asLong());
+                assertPublishedScores(leader, expected);
+            }
+            publishedBoards.accumulate(season, SeasonSettlement.Board.WAR,
+                    new SeasonSettlement.Entry(leader, "盟主", 50L), 50L);
+            assertPublishedScores(leader, Map.of(RankType.POWER, 9000L, RankType.KILL, 120L,
+                    RankType.WAR, 550L, RankType.ALLIANCE, 9670L, RankType.NATION, 9670L));
+        } finally {
+            publishedBoards.clear();
+        }
+    }
+
+    private void assertPublishedScores(String player, Map<RankType, Long> expected) throws Exception {
+        for (var type : RankType.values()) {
+            var result = get200("/rank/list?type=" + type.name(), player);
+            assertThat(result.get("entries").size()).as(type.name()).isEqualTo(1);
+            assertThat(result.get("myRank").asInt()).isEqualTo(1);
+            assertThat(result.get("myValue").asLong()).as(type.name()).isEqualTo(expected.get(type));
+            assertThat(result.get("entries").get(0).get("value").asLong()).isEqualTo(expected.get(type));
+        }
     }
 
     @Test

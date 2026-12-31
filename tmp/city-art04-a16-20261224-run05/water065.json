@@ -1,0 +1,113 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "layout": "north",
+      "height": 540,
+      "before": {
+        "edge": 469,
+        "target": 478,
+        "columns": 55,
+        "atEdge": 0,
+        "atTarget": 0,
+        "minimum": 0
+      },
+      "after": {
+        "edge": 469,
+        "target": 478,
+        "columns": 55,
+        "atEdge": 45,
+        "atTarget": 39,
+        "minimum": 39
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "sha256": "5f49a3a82572e821a86add73748f2f554357b40f6eed3096079d36820bc67f74"
+    },
+    {
+      "layout": "north",
+      "height": 600,
+      "before": {
+        "edge": 499,
+        "target": 516,
+        "columns": 55,
+        "atEdge": 0,
+        "atTarget": 0,
+        "minimum": 0
+      },
+      "after": {
+        "edge": 499,
+        "target": 516,
+        "columns": 55,
+        "atEdge": 45,
+        "atTarget": 54,
+        "minimum": 23
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "sha256": "323cb640ae19fd03844ee23209c61f7bd72a564d6ae1706e3663cc4bee3dcc7f"
+    },
+    {
+      "layout": "partial",
+      "height": 540,
+      "before": {
+        "edge": 469,
+        "target": 478,
+        "columns": 55,
+        "atEdge": 0,
+        "atTarget": 0,
+        "minimum": 0
+      },
+      "after": {
+        "edge": 469,
+        "target": 478,
+        "columns": 55,
+        "atEdge": 45,
+        "atTarget": 39,
+        "minimum": 39
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "sha256": "7bce4e5288832bf7f8bfe30d3294ef8c96dde9c3602da4537747c91bbd256cd1"
+    },
+    {
+      "layout": "partial",
+      "height": 600,
+      "before": {
+        "edge": 499,
+        "target": 516,
+        "columns": 55,
+        "atEdge": 0,
+        "atTarget": 0,
+        "minimum": 0
+      },
+      "after": {
+        "edge": 499,
+        "target": 516,
+        "columns": 55,
+        "atEdge": 45,
+        "atTarget": 54,
+        "minimum": 23
+      },
+      "changes": {
+        "gate": 0,
+        "road": 0,
+        "keep": 0,
+        "shore": 0
+      },
+      "sha256": "6439a5f746693c959543a28c6a191c34d0a77d435729cf4f4238c47c8cfe4768"
+    }
+  ]
+}

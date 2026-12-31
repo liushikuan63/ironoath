@@ -1,0 +1,58 @@
+{
+  "task": "#2767 CITY-ART-02 service-created layouts and visual instance mapping",
+  "method": "Manually inspected each original 1440x900 screenshot at delivered resolution after browser assertions passed.",
+  "screenshots": [
+    {
+      "layout": "partial",
+      "path": "tmp\\city-art02-layouts-20261215-run05\\partial\\city-art02-layout-1440x900.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 2112361,
+      "sha256": "2f528582c1b3d32c71cd333b1f27bbfb7fc28bead5e365855cbd35f8453306da"
+    },
+    {
+      "layout": "north",
+      "path": "tmp\\city-art02-layouts-20261215-run05\\north\\city-art02-layout-1440x900.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 2448991,
+      "sha256": "4de943c1ac62dca011a6a9375725b9e9f03aa990a84e9cbd2fc03f543d0d5b2a"
+    },
+    {
+      "layout": "south",
+      "path": "tmp\\city-art02-layouts-20261215-run05\\south\\city-art02-layout-1440x900.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 2456841,
+      "sha256": "a87b7f9ef6660f680e95bdd31e6cd1fff1d6372874d8c68006a48ded8fd3cf25"
+    },
+    {
+      "layout": "mixed",
+      "path": "tmp\\city-art02-layouts-20261215-run05\\mixed\\city-art02-layout-1440x900.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 2454921,
+      "sha256": "23e77ec6edc2a40c91c83311af7ca8685575b90f67efa74fa67d02b99c39ad36"
+    }
+  ],
+  "findings": [
+    {
+      "layout": "partial",
+      "detail": "The lower-left build button obscures part of the barracks nameplate."
+    },
+    {
+      "layout": "north",
+      "detail": "The Academy/Research control overlaps the Siege Workshop sprite and nameplate."
+    },
+    {
+      "layout": "south",
+      "detail": "Several south-edge nameplates overlap building sprites or controls."
+    },
+    {
+      "layout": "mixed",
+      "detail": "Several lower-right and lower-edge labels overlap building sprites or each other."
+    }
+  ],
+  "outcome": "All stored building instances and 15 sprite-frame UUIDs are mapped in Cocos readback. The four HTTP layouts cover all 36 cells in aggregate. Readability overlaps leave CITY-ART-02 visual acceptance open.",
+  "limitation": "This evidence does not test every building type at every cell or prove readability of all arrangements."
+}

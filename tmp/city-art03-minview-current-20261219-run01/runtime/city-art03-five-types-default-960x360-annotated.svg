@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360">
+  <image href="city-art03-five-types-default-960x360.png" x="0" y="0" width="960" height="360"/>
+  <g font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#ffffff" stroke="#101820" stroke-width="2.5" paint-order="stroke" font-weight="700">
+    <rect x="758" y="8" width="194" height="124" rx="9" fill="#101820" fill-opacity="0.86" stroke="#ffffff" stroke-width="1.5"/>
+    <text x="770" y="26" font-size="13">CITY-ART-03 · 默认 960×360</text>
+    <text x="770" y="47">1 主城 · main_city · (3,3)</text>
+    <text x="770" y="67">2 兵营 · barracks · (0,2)</text>
+    <text x="770" y="87">3 仓库 · warehouse · (4,1)</text>
+    <text x="770" y="107">4 学院 · academy · (0,4)</text>
+    <text x="770" y="127">5 农田 · farm · (0,1)</text>
+  </g>
+</svg>

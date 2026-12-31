@@ -58,6 +58,7 @@ import com.ironoath.web.social.ChatAcceptedEvent;
 import com.ironoath.web.social.HelpRequestRegistrar;
 import com.ironoath.web.social.SocialRulesAssembler;
 import com.ironoath.web.social.SocialStore;
+import com.ironoath.core.social.ChatRateLimiter;
 import com.ironoath.web.store.memory.InMemorySocialStore;
 import com.ironoath.web.ws.PushGateway;
 import com.ironoath.web.ws.SocialPushPublisher;
@@ -102,7 +103,23 @@ class SocialChatSenderBoundaryTest {
                 mock(AttackGuardService.class), mock(StrategicTargetCircleGuard.class),
                 mock(NationStore.class), mock(NationLeaders.class), mock(NationMembership.class),
                 mock(CityRepository.class), mock(HelpRequestRegistrar.class), mock(HeroAppService.class),
-                mock(QuestEvents.class), events, guard, mock(PushGateway.class));
+                mock(QuestEvents.class), events, guard, mock(PushGateway.class),
+                new com.ironoath.web.web.ChatResponseBudget(new com.fasterxml.jackson.databind.ObjectMapper(), configs));
+    }
+
+    @Test
+    @DisplayName("转义后超出历史页预算的正文不落库、不推送，也不消耗重复发送次数")
+    void oversizeChatNeverCommits() {
+        when(players.findByPlayerId(SENDER)).thenReturn(Optional.empty());
+        ChatSendReq oversized = request(ChatChannel.WORLD, "🚩".repeat(1800));
+        for (int i = 0; i < 4; i++) {
+            assertBiz(() -> service.chatSend(SENDER, oversized, NOW), ErrorCode.SOCIAL_CHAT_CONTENT_INVALID);
+        }
+        assertThat(store.chat("WORLD", null, 200)).isEmpty();
+        verifyNoInteractions(events, pushes);
+        var accepted = service.chatSend(SENDER, request(ChatChannel.WORLD, TEXT), NOW + 1);
+        assertThat(accepted.message().content()).isEqualTo(TEXT);
+        assertThat(store.chat("WORLD", null, 200)).hasSize(1);
     }
 
     @ParameterizedTest
@@ -432,6 +449,29 @@ class SocialChatSenderBoundaryTest {
         verifyNoInteractions(events, pushes);
     }
 
+    @Test
+    void rejectsOversizedPrivateBeforeModerationRateAccountingAndDelivery() {
+        stubSender();
+        int allowed = (int) configs.longParam("CHAT_RATE_LIMIT_COUNT");
+        String key = "PRIVATE:peer:sender";
+        var req = new ChatSendReq("retry-id", ChatChannel.PRIVATE, "🚩".repeat(1800), PEER);
+        for (int i = 0; i <= allowed; i++) {
+            assertBiz(() -> service.chatSend(SENDER, req, NOW), ErrorCode.SOCIAL_CHAT_CONTENT_INVALID);
+        }
+        assertThat(store.chat(key, null, 200)).isEmpty();
+        assertThat(store.unreadEvents(PEER)).isEmpty();
+        var limiter = (ChatRateLimiter) org.springframework.test.util.ReflectionTestUtils.getField(service, "chatLimiter");
+        assertThat(limiter.trackedKeys(SENDER)).isZero();
+        verifyNoInteractions(client, events, pushes);
+
+        var retry = new ChatSendReq(req.requestId(), ChatChannel.PRIVATE, TEXT, PEER);
+        var receipt = service.chatSend(SENDER, retry, NOW);
+        assertThat(store.chat(key, null, 200)).containsExactly(stored(receipt.message()));
+        assertThat(store.unreadEvents(PEER)).hasSize(1);
+        verify(events).publishEvent(new ChatAcceptedEvent(key, stored(receipt.message())));
+        verify(pushes).publish(eq("PRIVATE_MESSAGE"), eq(List.of(PEER)), any());
+    }
+
     private void stubSender() {
         when(players.findByPlayerId(SENDER)).thenReturn(Optional.of(player(SENDER, "wx:openid-a", "发送者甲")));
     }
@@ -503,5 +543,100 @@ class SocialChatSenderBoundaryTest {
             directory = directory.getParent();
         }
         throw new IllegalStateException("找不到 contract/config 目录");
+    }
+
+    @Test
+    void filteredWindowsLeaveEveryReadableRowReachableOnTheWire() throws Exception {
+        String viewer = java.util.UUID.randomUUID().toString();
+        String hidden = java.util.UUID.randomUUID().toString();
+        String sender = java.util.UUID.randomUUID().toString();
+        int cap = Math.toIntExact(configs.longParam("CHAT_LOCAL_HISTORY_MAX"));
+        long budget = configs.longParam("PERF_PAYLOAD_MAX_BYTES");
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var clock = mock(TimeService.class);
+        when(clock.serverNow()).thenReturn(NOW + 1);
+        var advice = new com.ironoath.web.web.ResultBodyAdvice(clock,
+                new com.ironoath.web.config.GameProperties("", "memory", false), null,
+                new com.ironoath.web.web.ChatResponseBudget(mapper, configs));
+        var expected = new java.util.ArrayList<ChatMessageView>();
+        store.block(viewer, hidden);
+        // 尾部连续三窗全屏蔽，中部还夹着屏蔽行。所有可见消息同毫秒，不得按 ID 重排。
+        for (int i = 0; i < 195; i++) {
+            boolean blocked = i >= 150 || i < 140 && i % 10 == 2;
+            var row = new ChatMessageView(java.util.UUID.randomUUID().toString(), ChatChannel.WORLD,
+                    blocked ? hidden : sender, "春潮", i + "岸\"\\\n🚢".repeat(77), NOW);
+            store.appendChat("WORLD", stored(row), cap);
+            if (!blocked) expected.add(row);
+        }
+        assertThat(expected).hasSize(136);
+        var seen = new java.util.ArrayList<ChatMessageView>();
+        String cursor = null;
+        com.ironoath.common.log.TraceContext.bindTrace("\\".repeat(64));
+        try {
+            for (int packet = 0; ; packet++) {
+                assertThat(packet).isLessThan(136);
+                var req = new com.ironoath.web.dto.generated.ChatListReq(ChatChannel.WORLD, null, cursor, 15);
+                var page = service.chatList(viewer, req, NOW);
+                var body = advice.beforeBodyWrite(com.ironoath.common.Result.ok(page), null, null, null, null, null);
+                byte[] wire = mapper.writeValueAsBytes(body);
+                assertThat(wire.length).isLessThanOrEqualTo((int) budget);
+                var json = mapper.readTree(wire);
+                assertThat(json.required("traceId").asText()).isEqualTo("\\".repeat(64));
+                var delivered = mapper.treeToValue(json.required("data"), com.ironoath.web.dto.generated.ChatListResp.class);
+                assertThat(delivered.messages()).isNotEmpty();
+                if (packet == 0) assertThat(delivered.messages().size()).isLessThan(page.messages().size());
+                seen.addAll(0, delivered.messages());
+                if (!delivered.hasMore()) break;
+                cursor = delivered.messages().get(0).messageId();
+            }
+            assertThat(seen).containsExactlyElementsOf(expected);
+            store.block(viewer, sender);
+            var empty = service.chatList(viewer,
+                    new com.ironoath.web.dto.generated.ChatListReq(ChatChannel.WORLD, null, null, 15), NOW);
+            assertThat(empty.messages()).isEmpty();
+            assertThat(empty.hasMore()).isFalse();
+            assertThat(store.chat("WORLD", null, cap)).hasSize(195);
+        } finally {
+            com.ironoath.common.log.TraceContext.clear();
+        }
+    }
+
+    @Test
+    void privateBudgetRejectsOneExtraByteWithoutChangingEitherSide() throws Exception {
+        String id = java.util.UUID.randomUUID().toString();
+        String peer = java.util.UUID.randomUUID().toString();
+        String key = "PRIVATE:" + (id.compareTo(peer) < 0 ? id + ":" + peer : peer + ":" + id);
+        String request = java.util.UUID.randomUUID().toString();
+        when(players.findByPlayerId(id)).thenReturn(Optional.of(player(id, "wx:" + id, "青鸟")));
+        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        int cap = Math.toIntExact(configs.longParam("CHAT_LOCAL_HISTORY_MAX"));
+        int budget = Math.toIntExact(configs.longParam("PERF_PAYLOAD_MAX_BYTES"));
+        String prefix = "帆\"\\\n🌊".repeat(150);
+        var row = new ChatMessageView("msg_" + "a".repeat(16), ChatChannel.PRIVATE, id, "青鸟", prefix, NOW);
+        var page = new com.ironoath.web.dto.generated.ChatListResp(List.of(row), cap, false, Long.MAX_VALUE);
+        var result = com.ironoath.common.Result.ok(page).withTraceId("\\".repeat(64)).withServerNow(Long.MAX_VALUE);
+        String fits = prefix + "x".repeat(budget - mapper.writeValueAsBytes(result).length);
+        var tooLong = new ChatSendReq(request, ChatChannel.PRIVATE, fits + "y", peer);
+        assertBiz(() -> service.chatSend(id, tooLong, NOW), ErrorCode.SOCIAL_CHAT_CONTENT_INVALID);
+        assertThat(store.chat(key, null, cap)).isEmpty();
+        assertThat(store.unreadEvents(peer)).isEmpty();
+        assertThat(store.unreadEvents(id)).isEmpty();
+        assertThat(store.chatDeliverySequence(key, id)).isZero();
+        var limiter = (ChatRateLimiter) org.springframework.test.util.ReflectionTestUtils.getField(service, "chatLimiter");
+        assertThat(limiter.trackedKeys(id)).isZero();
+        verifyNoInteractions(client, events, pushes);
+
+        var good = service.chatSend(id, new ChatSendReq(java.util.UUID.randomUUID().toString(),
+                ChatChannel.PRIVATE, fits, peer), NOW);
+        assertThat(store.chat(key, null, cap)).containsExactly(stored(good.message()));
+        assertThat(store.unreadEvents(peer)).hasSize(1);
+        verify(events).publishEvent(new ChatAcceptedEvent(key, stored(good.message())));
+        for (String viewer : List.of(id, peer)) {
+            var read = service.chatList(viewer, new com.ironoath.web.dto.generated.ChatListReq(
+                    ChatChannel.PRIVATE, viewer.equals(id) ? peer : id, null, 1), Long.MAX_VALUE);
+            assertThat(read.messages()).containsExactly(good.message());
+            var envelope = com.ironoath.common.Result.ok(read).withTraceId("\\".repeat(64)).withServerNow(Long.MAX_VALUE);
+            assertThat(mapper.writeValueAsBytes(envelope)).hasSize(budget);
+        }
     }
 }

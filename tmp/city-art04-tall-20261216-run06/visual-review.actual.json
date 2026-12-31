@@ -1,0 +1,279 @@
+{
+  "reviewedAt": "2026-12-16T17:06:54.978Z",
+  "source": "A16 raw composition concept plus full-size Cocos screenshots from run04, run05 and run08; all run08 state screenshots and the run07 diagnostic failure-state image were visually inspected.",
+  "screenshots": [
+    {
+      "path": "tmp/city-art04-tall-20261216-run04/runtime/1-main_city.png",
+      "sha256": "455f6235783210019f8a9e01e29b4950195617693b084cfcf2ed189737872b7e",
+      "viewport": "1440x900"
+    },
+    {
+      "path": "tmp/city-art04-tall-20261216-run04/runtime/2-warehouse.png",
+      "sha256": "358f0b9a4bfb59e6eca3ab3e20e84c4110f8e2f5462a4ec77fa98c361ea70879",
+      "viewport": "1440x900"
+    },
+    {
+      "path": "tmp/city-art04-tall-20261216-run04/runtime/3-main_city.png",
+      "sha256": "455f6235783210019f8a9e01e29b4950195617693b084cfcf2ed189737872b7e",
+      "viewport": "1440x900"
+    },
+    {
+      "path": "tmp/city-art04-tall-20261216-run05/runtime/1-main_city.png",
+      "sha256": "d47ca14138f374edbca47ab2bfe5972007d0590ea5d9505cd725e7f13e8fa810",
+      "viewport": "960x360"
+    },
+    {
+      "path": "tmp/city-art04-tall-20261216-run05/runtime/2-warehouse.png",
+      "sha256": "78e1b15388d4e22ccff3251f10f5ff0d2f7102b458460c46e9ca5efa5d40f976",
+      "viewport": "960x360"
+    },
+    {
+      "path": "tmp/city-art04-tall-20261216-run05/runtime/3-main_city.png",
+      "sha256": "d47ca14138f374edbca47ab2bfe5972007d0590ea5d9505cd725e7f13e8fa810",
+      "viewport": "960x360"
+    },
+    {
+      "path": "tmp/city-art04-tall-20261216-run07/runtime/failure-state.png",
+      "bytes": 1742472,
+      "sha256": "bd7c84bf64119e377f3a6b2496d1849373d17345937054a01533011794c8e270",
+      "viewport": "1280x720 (16:9)",
+      "classification": "diagnostic on harness red; not acceptance screenshot"
+    },
+    {
+      "path": "tmp/city-art04-tall-20261216-run08/runtime/1-main_city.png",
+      "sha256": "06131b8e8a7056738db4d8f1775cb9b858018793c2da4620d073c31a27e73e53",
+      "viewport": "1280x720 (16:9)"
+    },
+    {
+      "path": "tmp/city-art04-tall-20261216-run08/runtime/2-warehouse.png",
+      "sha256": "3a62177d938c0abdc8fbefe16c255b63dd68909c69feb82962328c01648fdd5c",
+      "viewport": "1280x720 (16:9)"
+    },
+    {
+      "path": "tmp/city-art04-tall-20261216-run08/runtime/3-main_city.png",
+      "sha256": "648c0772c78587f7c0da90d0dbdd9191431b9197ff24374a279aa4ec605ad107",
+      "viewport": "1280x720 (16:9)"
+    }
+  ],
+  "observations": [
+    "1440x900: main castle and warehouse are visible; the detail title/status changes to 主城Lv8/空闲, 仓库Lv1/空闲, then 主城Lv8/空闲, matching actual selected instance IDs.",
+    "960x360: the same three actual selections and details are visible, but the city presentation and labels are much smaller; the detail panel overlaps lower building plaques.",
+    "In both screenshots, no tested rear base center lies within the main-city icon rectangle; these images cannot establish the required tall-overlap sample.",
+    "This review does not accept CITY-ART-06 minimum-view readability or CITY-ART-04 tall hit coverage.",
+    "The user attachment is byte-identical to the repository A16 concept image: central highland keep, ring boundary, gate, axial road, plaza/market and surrounding districts.",
+    "The 1280x720 Cocos view places the real main_city at p33 on the central road and separately renders the 15 service-backed buildings; main-city, warehouse, main-city selections match IDs/titles/statuses.",
+    "The run07 diagnostic image shows the complete 15-building view without the selected-detail panel; it supports visual comparison but is not an acceptance screenshot because the harness exited1.",
+    "The adopted city-base-v2 image is an empty terrain-and-road stage. Compared with the A16 composition, the runtime screenshot lacks the continuous ring wall, gate structure and market/plaza architecture; this remains a broader visual gap, not evidence that the concept image is a runtime deliverable.",
+    "At all three tested viewports the rear base centers remain outside the main-city icon rectangle; in 16:9 the nearest is p41/(4,1), 157.404 CSS pixels away. The A16 image itself does not specify hit coordinates.",
+    "The existing #2754 static tall test places main_city on a generic synthetic overlapping tile pair and directly dispatches to the sprite; that proves handler logic only, not a legal main_city-at-p33 Cocos interaction.",
+    "AABB candidate overlaps among other instance pairs are geometry-only. The stable/barracks pair has separate real runtime evidence in #2770; those observations do not satisfy the main-city tall sample."
+  ],
+  "result": "A16_LAYOUT_REVIEWED; MAIN_CITY_SELECTION_PASS_AT_16_9; NO_LEGAL_MAIN_CITY_REAR_BASE_INTERSECTION_IN_THREE_TESTED_VIEWPORTS; CITY_ART_04_AND_OVERALL_VISUAL_ACCEPTANCE_OPEN",
+  "overallProjectAcceptance": false,
+  "designReference": {
+    "userAttachmentMatchesRepositoryOriginal": true,
+    "referenceImage": {
+      "path": "art-src/generated/concepts/a16-city-composition/a16-city-composition-v0-raw.png",
+      "sha256": "aaabb34cabeb2f4fc6055ad9dc08d8d80186d64609b2a36cffdab7e794fceb70",
+      "dimensions": "1792x1024",
+      "role": "A16 composition concept, not a runtime screenshot or packaged scene asset"
+    },
+    "referenceIntent": [
+      "central highland keep as dominant landmark",
+      "continuous city boundary and southern gate",
+      "gate-to-plaza-to-stairs-to-keep axial road",
+      "market stalls and civic, military and production districts around the keep"
+    ],
+    "companionDesign": {
+      "path": "art-src/generated/concepts/a16-city-composition/A16_构图与锚点方案.md:25-39,56",
+      "generator": "art-src/generated/concepts/a16-city-composition/make-a16-diagrams.mjs:66",
+      "p33InOriginalA16Table": "civic at grid (3,3), display (560,366)",
+      "implementationProjection": "client/assets/scripts/game/city/CitySceneAnchors.ts:93",
+      "p33Current": "crown at grid (3,3), display (495,270); actual main_city base"
+    },
+    "runtimeAtDesignRatio": {
+      "command": "PowerShell ./tmp/city-art04-tall-20261216-run08/runner.ps1",
+      "exitCode": 0,
+      "viewport": {
+        "width": 1280,
+        "height": 720,
+        "deviceScaleFactor": 1
+      },
+      "logicalView": "960x540",
+      "zoom": 0.95,
+      "screenshot": {
+        "path": "tmp/city-art04-tall-20261216-run08/runtime/3-main_city.png",
+        "bytes": 1481388,
+        "sha256": "648c0772c78587f7c0da90d0dbdd9191431b9197ff24374a279aa4ec605ad107"
+      },
+      "selectedTransitions": [
+        {
+          "id": "bld_main_city",
+          "title": "主城 Lv8",
+          "status": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run08/runtime/1-main_city.png",
+            "bytes": 1481323,
+            "sha256": "06131b8e8a7056738db4d8f1775cb9b858018793c2da4620d073c31a27e73e53"
+          }
+        },
+        {
+          "id": "bld_d347bd68_warehouse",
+          "title": "仓库 Lv1",
+          "status": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run08/runtime/2-warehouse.png",
+            "bytes": 1481025,
+            "sha256": "3a62177d938c0abdc8fbefe16c255b63dd68909c69feb82962328c01648fdd5c"
+          }
+        },
+        {
+          "id": "bld_main_city",
+          "title": "主城 Lv8",
+          "status": "空闲",
+          "screenshot": {
+            "path": "tmp/city-art04-tall-20261216-run08/runtime/3-main_city.png",
+            "bytes": 1481388,
+            "sha256": "648c0772c78587f7c0da90d0dbdd9191431b9197ff24374a279aa4ec605ad107"
+          }
+        }
+      ]
+    },
+    "currentTerrain": {
+      "path": "client/assets/resources/ui/generated/city/city-base-v2.png",
+      "sha256": "2acbc87fedbef5bc84c038140b51c341761c70046b3ded9cc28f7aef048bc7bf",
+      "roleFromSource": "1536x1024 ground-only stage; no main city or functional buildings baked; actual buildings are drawn as server-backed instances (client/assets/scripts/game/art/ArtFamilies.ts:22-24)."
+    },
+    "visualComparison": {
+      "cuesRetained": [
+        "central keep on the main axis",
+        "surrounding separately rendered building instances",
+        "terrain and road"
+      ],
+      "missingInRuntimeShot": [
+        "continuous ring wall",
+        "southern gate structure",
+        "market stalls/plaza architecture"
+      ],
+      "interpretation": "A16 is a spatial composition reference only; it cannot supply functional building instances, runtime hit coordinates, or acceptance screenshots."
+    },
+    "anchorGeometry": {
+      "source": "client/assets/scripts/game/city/CitySceneAnchors.ts:93,270,333-350; client/assets/scripts/scene/CityPanelView.ts:691,866,958,1404-1464",
+      "mainCityGrid": [
+        3,
+        3
+      ],
+      "mainCityAnchorWorkView": {
+        "x": 495,
+        "y": 270
+      },
+      "rearCellsByCocosSibling": [
+        {
+          "gridX": 1,
+          "gridY": 0,
+          "sibling": 1,
+          "base": {
+            "x": 348.15999999999997,
+            "y": 305.0133333333332
+          },
+          "insideMainCityIconBounds": false,
+          "distanceToBoundsCssPx": 218.20444444444445
+        },
+        {
+          "gridX": 0,
+          "gridY": 0,
+          "sibling": 2,
+          "base": {
+            "x": 250.88000000000002,
+            "y": 317.1733333333332
+          },
+          "insideMainCityIconBounds": false,
+          "distanceToBoundsCssPx": 315.4844444444444
+        },
+        {
+          "gridX": 4,
+          "gridY": 1,
+          "sibling": 3,
+          "base": {
+            "x": 858.8799999999999,
+            "y": 317.1733333333332
+          },
+          "insideMainCityIconBounds": false,
+          "distanceToBoundsCssPx": 157.40444444444438
+        },
+        {
+          "gridX": 4,
+          "gridY": 0,
+          "sibling": 4,
+          "base": {
+            "x": 968.3199999999999,
+            "y": 317.1733333333332
+          },
+          "insideMainCityIconBounds": false,
+          "distanceToBoundsCssPx": 266.84444444444443
+        }
+      ],
+      "nearestRearBaseToMainCityBounds": {
+        "gridX": 4,
+        "gridY": 1,
+        "sibling": 3,
+        "base": {
+          "x": 858.8799999999999,
+          "y": 317.1733333333332
+        },
+        "insideMainCityIconBounds": false,
+        "distanceToBoundsCssPx": 157.40444444444438
+      },
+      "testedViewportCount": 3,
+      "result": "No rear base center in the tested legal north fixture lies within the actual main-city icon UITransform rectangle in 1440x900, 960x360, or 1280x720. The closest 16:9 rear base is p41/(4,1), 157.404 CSS px outside the rectangle. This is a bounded runtime result, not a claim about arbitrary future layouts."
+    },
+    "otherOverlayCandidates": {
+      "method": "actual active Cocos sprite UITransform axis-aligned bounds contain a later-drawn building base center; geometry only, not pixel-alpha or Cocos input evidence",
+      "pairs": [
+        {
+          "front": "iron_mine (2,1)",
+          "rear": "warehouse (4,1)",
+          "geometryOnly": true
+        },
+        {
+          "front": "barracks (0,2)",
+          "rear": "stable (2,2)",
+          "geometryOnly": true
+        },
+        {
+          "front": "hospital (4,3)",
+          "rear": "archery_range (4,2)",
+          "geometryOnly": true
+        },
+        {
+          "front": "embassy (2,4)",
+          "rear": "stable (2,2)",
+          "geometryOnly": true
+        },
+        {
+          "front": "embassy (2,4)",
+          "rear": "barracks (0,2)",
+          "geometryOnly": true
+        }
+      ],
+      "note": "The barracks/stable pair was already exercised as a real overlap in #2770; these pairs do not turn a main-city rear-base sample into a valid one."
+    },
+    "staticRegressionBoundary": {
+      "path": "client/tests/CityPanelViewBuildEntry.test.ts:2770,2778-2785,2829-2845",
+      "finding": "The test chooses a generic overlapping plate pair while excluding p33, injects two synthetic rows at that pair, then mounts main_city on the arbitrary front tile and directly dispatches to the icon. It verifies handler geometry but is not a normal HTTP state with main_city fixed at p33 and does not model Cocos topmost input routing."
+    },
+    "preservedHarnessFailure": {
+      "run": "tmp/city-art04-tall-20261216-run07",
+      "exitCode": 1,
+      "exactError": "Expected values to be strictly equal:\n\n540 !== 600\n",
+      "classification": "stale 960x600 logical-height assertion; actual 1280x720 viewport maps to 960x540; no acceptance screenshot; diagnostic failure-state saved; cleanup succeeded",
+      "diagnosticScreenshot": {
+        "path": "tmp/city-art04-tall-20261216-run07/runtime/failure-state.png",
+        "bytes": 1742472,
+        "sha256": "bd7c84bf64119e377f3a6b2496d1849373d17345937054a01533011794c8e270",
+        "acceptanceScreenshot": false
+      }
+    },
+    "overallVisualAcceptance": false
+  }
+}

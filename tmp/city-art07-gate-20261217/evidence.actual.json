@@ -1,0 +1,140 @@
+{
+  "task": "#2778 CITY-ART-01 1280x720 entrance wall framing",
+  "writerThreadId": "01a267e7-3609-79f1-bc30-9f79fc27f216",
+  "goalStatus": "active",
+  "sourceHead": "e01ecbce1988e7369244383aac164b61154fb38b",
+  "fixture": {
+    "profile": "test",
+    "backingStore": "in-memory repositories",
+    "layout": "north",
+    "buildings": 15,
+    "realBackendReached": false,
+    "playerDatabaseReached": false,
+    "wechatNativeRun": false
+  },
+  "red": [
+    {
+      "stage": "focused source regression before fix",
+      "exitCode": 1,
+      "failure": "the central wall sprite must leave the main-road entrance open",
+      "classification": "product layout defect"
+    },
+    {
+      "stage": "Cocos runtime run01",
+      "exitCode": 1,
+      "failure": "expected CityWallWest and CityWallEast, received [] because reference-stage ground setup returned before creating walls",
+      "classification": "product layout defect"
+    },
+    {
+      "stage": "Cocos runtime run02",
+      "exitCode": 1,
+      "failure": "wall bases must clear the fixed action bar: -34.66666666666663 CSS px",
+      "classification": "product layout defect"
+    },
+    {
+      "stage": "Cocos runtime run03",
+      "exitCode": 0,
+      "finding": "geometry passed with 454.7118 CSS px opening and 10.6667 CSS px HUD clearance; screenshot showed long wall segments crossing foreground buildings",
+      "classification": "visual review required; composition not accepted"
+    },
+    {
+      "stage": "Cocos runtime run04",
+      "exitCode": 1,
+      "failure": "verifier expected stale CityPanelView SHA256 6b2834fb1efc36d282cf819ac53448a36485345a91d97668e5b942310e1b53cd while isolated/current source was 1804a34d1bd87c24bcf5d3c49972188e83f93f4b4d15539e62dbe90184a3b337",
+      "classification": "harness source-pin mismatch; no browser started"
+    },
+    {
+      "stage": "Cocos runtime run05",
+      "exitCode": 0,
+      "finding": "wall sections were smaller but still visually ran across foreground building areas",
+      "screenshotSha256": "89f757dbab2082dc10632f8e6da37fe9ae085a800ea4b53f8100485f85eb7db3",
+      "classification": "visual review required; composition not accepted"
+    }
+  ],
+  "implementation": {
+    "files": [
+      "client/assets/scripts/scene/CityPanelView.ts",
+      "client/tests/CityPanelViewBuildEntry.test.ts"
+    ],
+    "wallSpriteSizeLogical": [140, 56],
+    "wallCentersLogicalX": [-330, 330],
+    "hudClearanceCss": 4,
+    "behaviorChanged": false,
+    "serviceGridOrAnchorIdentityChanged": false,
+    "assetsEdited": false
+  },
+  "tests": {
+    "typescriptCompileExitCode": 0,
+    "nodeVersion": "20.13.0",
+    "fullAffectedFileExitCode": 0,
+    "passed": 77,
+    "failed": 0,
+    "skipped": 0,
+    "finalRunLog": "tmp/city-art07-gate-20261217/tests-run06.log"
+  },
+  "build": {
+    "tool": "Cocos Creator 3.8.7",
+    "isolatedWorktree": "tmp/city-art07-gate-20261217/source-worktree-run06",
+    "sourceCityPanelViewSha256": "f2e178e00d4a2f7863b44819967ac1e68c37e5d147101bc083acad312f0948ab",
+    "rawExitCode": 36,
+    "rawExitCodePreserved": true,
+    "webMobileTaskFinished": true,
+    "outputFiles": 340,
+    "indexHtmlSha256": "6aaf5a4eb7f3f2849e9247c102b8d1216618a8631cd9cba023ecfe9db75701cc",
+    "applicationJsSha256": "359f85dd922e2568aa991af95a5c356a0102042c891c0fabf9edc65fe695d61a",
+    "mainBundleSha256": "0bcd8f914d7cee1f3343c5f8c6fc75d2655523fd98a6062c6d8751c557f595b2",
+    "stderrNote": "Cocos emitted its mainBundleCompressionType fallback warning; raw exit 36 retained."
+  },
+  "runtime": {
+    "run03": {
+      "exitCode": 0,
+      "screenshot": "tmp/city-art07-gate-20261217/runtime-run03/city-entrance.png",
+      "screenshotSha256": "cf99039156c952f64ee5444885901435afe65fd96af905dcaf0a0d94d36baa79",
+      "visualVerdict": "REVISE"
+    },
+    "run06": {
+      "exitCode": 0,
+      "viewport": [1280, 720],
+      "layout": "north",
+      "buildingsReadBack": 15,
+      "localRequests": 21,
+      "fallbackRoutes": 8,
+      "unexpectedRequests": 0,
+      "blockedRequests": 0,
+      "failedRequests": 0,
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "cleanup": {
+        "pageClosed": true,
+        "contextClosed": true,
+        "browserClosed": true,
+        "previewClosed": true
+      },
+      "wallCenterGapCss": 913.098902359907,
+      "minimumHudClearanceCss": 5.33333333333331,
+      "wallBoundsCss": [
+        [-75.41316564247626, 183.45054882004644, 383.0054617940131, 511.99999999999994],
+        [1096.5494511799534, 1355.413165642476, 383.0054617940131, 511.99999999999994]
+      ],
+      "screenshot": "tmp/city-art07-gate-20261217/runtime-run06/city-entrance.png",
+      "screenshotSha256": "5132725de55124956efad6b28b489063ce6ecfd4b181f0473ff49a9fc2693cd2"
+    }
+  },
+  "visualVerdict": "PARTIAL_PASS",
+  "remaining": [
+    "The 1280x720 screenshot shows the main keep, continuous approach road, elevation, and two visible side-wall sections with an open center and clear action bar/navigation.",
+    "Existing wall-band art yields clipped edge flanks rather than a complete arched gatehouse; this bounded source/layout task does not add or generate architectural art.",
+    "A16 market plaza and full enclosing-wall composition remain unverified; CITY-ART-01 and overall visual acceptance remain open."
+  ],
+  "globalBoundaries": {
+    "candidate04": "REJECTED_VISUAL",
+    "p54": "102PASS/1FAIL",
+    "strictG01B09": "FAIL",
+    "runtime": "8 complete/2 PARTIAL/1 SKIP/exit2",
+    "researchBudget": 0,
+    "cityArt2749": "exit1/PARTIAL_NOT_ACCEPTED",
+    "legacyEconomicBinaryAB": "UNVERIFIED",
+    "realBackendPlayerDatabaseWechatNative": "NO_RUN",
+    "projectAcceptance": "INCOMPLETE"
+  }
+}

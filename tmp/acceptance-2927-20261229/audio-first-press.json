@@ -1,0 +1,98 @@
+{
+  "scope": "Local synthetic web-mobile and JUnit only. No native devices, production, user data or publication.",
+  "owner": "01a2bea5-ddf6-7911-bdc6-2168b173d2c5",
+  "turn": "01a2bea5-de95-7b43-8a3b-4280cef6f6f8",
+  "parent": "fb5c58a4c6d21e347574ff4029216ab8d9fd764a",
+  "base": "b73b1b8bfe913bd031878242fa1d40a6febbddd4",
+  "at": "2026-12-29T06:04:46+08:00",
+  "summary": "原批首跑报首点发声，自动复跑通过。对照组首点实按两次，累计七次。记录首次点击回执后再打印，首点一次、累计六次，两次补验及最终脚本均测得音源计数 0→0→5。",
+  "limits": "只验证浏览器引擎创建音源，未验证扬声器、真机和微信。原批使用旧探针。",
+  "identity": {
+    "sources": 23,
+    "inputs": 633,
+    "assets": 340,
+    "main": "9c289825ece1a65763be0b0f38403af17a15b0f1fbd6f0ffb3903d1449cd4821",
+    "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+    "jar": "fb82f80b5b32502c68214f5699855b27c6a1076e4a497b6fc0f1cfbf7d55606a"
+  },
+  "batchAtRead": {
+    "returned": 100,
+    "counts": {
+      "0": 86,
+      "TIMEOUT": 3,
+      "1": 3,
+      "PREREQ": 7,
+      "NO-RUN": 1
+    },
+    "original": {
+      "verify-audio-runtime.mjs": {
+        "exit": "0",
+        "log": "b5040a66399518e832a1804e0783df57010def65a22c230810689fe42cfd9e6e",
+        "retry": true,
+        "probe": "f4937605759307d6fcb84e8eedc150b68f9b8d89d721911dbed5de1e30439156"
+      }
+    },
+    "firstLogs": {
+      "verify-audio-runtime.mjs": "38bb3c01b941ae3f7a0cea0f16ef7f96349ef7af0f2ec73994e632af54b02cf8"
+    }
+  },
+  "results": {
+    "probes": [
+      "verify-audio-runtime.mjs"
+    ],
+    "comparison": {
+      "control": {
+        "exit": 1,
+        "sha": "1be6b88e55024805773ac651ff259f1cebd4bd06a7854034d10c1e065ca80034",
+        "log": "652d48071afa6f223d2eb17d8d4613249b9b4890f72cab76db80005e3caab44e",
+        "counts": {
+          "beforeTaps": 0,
+          "afterFirst": 1,
+          "afterMore": 6,
+          "firstPresses": 2,
+          "presses": 7
+        }
+      },
+      "single": {
+        "exit": 0,
+        "sha": "c470d8e8bb3a8b535156cc83d0a1494ab121a998539c7270457a4e9adadb51f4",
+        "log": "53130ac29b94e38a452d55556f6dd66fd96e299c131fc0db03eff7eaa32d6abd",
+        "counts": {
+          "beforeTaps": 0,
+          "afterFirst": 0,
+          "afterMore": 5,
+          "firstPresses": 1,
+          "presses": 6
+        }
+      },
+      "single2": {
+        "exit": 0,
+        "sha": "c470d8e8bb3a8b535156cc83d0a1494ab121a998539c7270457a4e9adadb51f4",
+        "log": "ae868483935d22f7a38b034bdf2541332438288d8d7822ea137637f43b881e08",
+        "counts": {
+          "beforeTaps": 0,
+          "afterFirst": 0,
+          "afterMore": 5,
+          "firstPresses": 1,
+          "presses": 6
+        }
+      }
+    },
+    "final": {
+      "exit": 0,
+      "probe": "b47edc08fda576ebafef0bd2df4b0acadb3a8b36b73ce5ca3cd9e14ca81c933f",
+      "base": "f4937605759307d6fcb84e8eedc150b68f9b8d89d721911dbed5de1e30439156",
+      "web": "250f1c285153747ce2bb3fca5deebc6e6a26c48707a8ffc89c71bef02f65a573",
+      "jar": "fb82f80b5b32502c68214f5699855b27c6a1076e4a497b6fc0f1cfbf7d55606a",
+      "log": "e82fd0db4c484704d221265bd9e8b5d950392274af023129ca78e0e67849907c",
+      "presses": {
+        "beforeTaps": 0,
+        "afterFirst": 0,
+        "afterMore": 5,
+        "firstPresses": 1,
+        "presses": 6
+      },
+      "at": "2026-12-29T05:48:18+08:00"
+    }
+  }
+}

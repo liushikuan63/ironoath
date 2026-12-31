@@ -26,6 +26,7 @@ export interface SessionDeps {
 
 export class GameSession {
   private readonly deps: SessionDeps
+  private loginRevision = 0
 
   constructor(deps: SessionDeps) {
     this.deps = deps
@@ -38,6 +39,9 @@ export class GameSession {
    */
   async login(deviceId: string, nickName: string,
               wxCode: string | null = null): Promise<NetOutcome<PlayerInitResp>> {
+    const loginRevision = ++this.loginRevision
+    // 直接调用登录也要先失效旧请求，过期 init 在网络层写 online/时钟前即被挡住。
+    this.deps.net.invalidatePlayerRequests()
     const request: PlayerInitReq = {
       requestId: this.deps.newRequestId(),
       deviceId,
@@ -50,8 +54,13 @@ export class GameSession {
     const outcome = await this.deps.net.post<PlayerInitReq, PlayerInitResp>(
       '/player/init',
       request,
-      { idempotent: true, queueWhenOffline: false },
+      { idempotent: true, queueWhenOffline: false, bindPlayerIdentity: true },
     )
+    // 网络层会把过期回执转为 network，仍须在这里先挡住旧失败对 Store.online 的改写。
+    if (loginRevision !== this.loginRevision) {
+      return { kind: 'network', message: '登录已由新的请求接替，请等待当前登录结果',
+        queued: false, requestId: null }
+    }
     const rttMs = this.deps.now() - sentAt
 
     if (outcome.kind !== 'ok') {

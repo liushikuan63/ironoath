@@ -1,6 +1,12 @@
 package com.ironoath.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -10,6 +16,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -24,11 +35,13 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.ironoath.common.BizException;
 import com.ironoath.common.ErrorCode;
 import com.ironoath.common.json.JsonUtils;
 import com.ironoath.core.army.ArmyRepository;
 import com.ironoath.core.army.ArmyState;
 import com.ironoath.core.city.CityRepository;
+import com.ironoath.core.lock.PlayerLock;
 import com.ironoath.core.march.MarchDueQueue;
 import com.ironoath.core.march.MarchRepository;
 import com.ironoath.core.player.PlayerRepository;
@@ -46,8 +59,11 @@ import com.ironoath.web.dto.generated.MarchReq;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.dto.generated.ReportReason;
 import com.ironoath.web.dto.generated.ReportReq;
+import com.ironoath.web.security.ContentSecurityClient;
+import com.ironoath.web.security.ContentSecurityGuard;
 import com.ironoath.web.service.MarchAppService;
 import com.ironoath.web.service.PlayerInitService;
+import com.ironoath.web.service.SocialAppService;
 import com.ironoath.web.social.SocialStore;
 import com.ironoath.web.store.memory.InMemoryArmyStore;
 import com.ironoath.web.store.memory.InMemoryCityStore;
@@ -87,7 +103,10 @@ class ReportBlockEndpointTest {
     @Autowired private MarchDueQueue dueQueue;
     @Autowired private MarchAppService marchAppService;
     @Autowired private BattleReportService battleReports;
-    @Autowired private SocialStore socialStore;
+    @Autowired private SocialAppService social;
+    @SpyBean private SocialStore socialStore;
+    @SpyBean private PlayerLock playerLock;
+    @SpyBean private ContentSecurityGuard contentSecurity;
 
     @BeforeEach
     void resetStores() {
@@ -153,6 +172,91 @@ class ReportBlockEndpointTest {
                 new ReportReq(newRequestId(), target, null, ReportReason.CHEAT_SUSPECT, null));
         assertThat(get200("/ops/report/recent", OPS_TOKEN, OPS_HEADER).get("total").asLong())
                 .isEqualTo(4);
+    }
+
+    @Test
+    void reportReplayAndBlankRequestIdNeverAddEvidence() throws Exception {
+        String reporter = newPlayer(1, 0, 0);
+        String target = newPlayer(1, 40, 40);
+        ReportReq report = new ReportReq(newRequestId(), target, "msg", ReportReason.SPAM, null);
+        post200("/social/report", reporter, report);
+        assertThat(postRaw("/social/report", reporter, report).get("code").asInt())
+                .isEqualTo(ErrorCode.REQUEST_DUPLICATED.code());
+        ReportReq blank = new ReportReq("  ", target, null, ReportReason.SPAM, null);
+        assertThat(postRaw("/social/report", reporter, blank).get("code").asInt())
+                .isEqualTo(ErrorCode.REQUEST_ID_MISSING.code());
+        assertThat(socialStore.reportTotalSince(0)).isOne();
+    }
+
+    @Test
+    void lastReportSlotCanExpireWhileReviewIsPending() throws Exception {
+        String reporter = newPlayer(1, 0, 0);
+        String target = newPlayer(1, 40, 40);
+        long now = 1_800_000_000_000L;
+        for (int i = 0; i < 2; i++) {
+            social.report(reporter, new ReportReq(newRequestId(), target, null, ReportReason.SPAM, null), now);
+        }
+        // 说明还在送检时，不带说明的另一条举报先占最后一格。送检回来必须重新计数。
+        CountDownLatch reviewing = new CountDownLatch(1);
+        CountDownLatch resume = new CountDownLatch(1);
+        doAnswer(call -> {
+            reviewing.countDown();
+            assertThat(resume.await(10, TimeUnit.SECONDS)).isTrue();
+            return null;
+        }).when(contentSecurity).requireClean(reporter, ContentSecurityClient.Scene.SOCIAL_LOG,
+                "待检", ErrorCode.SOCIAL_CHAT_CONTENT_INVALID, "举报说明");
+        ReportReq slower = new ReportReq(newRequestId(), target, "delayed", ReportReason.SPAM, "待检");
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            var pending = pool.submit(() -> social.report(reporter, slower, now));
+            assertThat(reviewing.await(10, TimeUnit.SECONDS)).isTrue();
+            social.report(reporter, new ReportReq(newRequestId(), target, "last", ReportReason.SPAM, null), now);
+            resume.countDown();
+            assertThatThrownBy(() -> pending.get(10, TimeUnit.SECONDS))
+                    .cause().isInstanceOfSatisfying(BizException.class, failure ->
+                            assertThat(failure.errorCode()).isEqualTo(ErrorCode.SOCIAL_REPORT_DUPLICATE));
+            assertThat(socialStore.reportCount(reporter, target, now)).isEqualTo(3);
+            assertThat(socialStore.reportsSince(now, 10)).extracting(SocialStore.ReportRecord::messageId)
+                    .contains("last").doesNotContain("delayed");
+            // 拒绝未写账，原号在窗口过去后可以重试。
+            social.report(reporter, slower, now + 86_400_001L);
+            assertThat(socialStore.reportCount(reporter, target, now)).isEqualTo(4);
+        } finally {
+            resume.countDown();
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    void reportLockTimeoutReleasesOnlyTheFailedRequest() {
+        String reporter = newPlayer(1, 0, 0);
+        String target = newPlayer(1, 40, 40);
+        ReportReq report = new ReportReq(newRequestId(), target, null, ReportReason.ABUSE, null);
+        doThrow(new PlayerLock.LockTimeoutException(reporter, 3000L)).doCallRealMethod()
+                .when(playerLock).runLocked(eq(reporter), anyLong(), any());
+        long now = 1_800_000_000_000L;
+        assertThatThrownBy(() -> social.report(reporter, report, now))
+                .isInstanceOf(PlayerLock.LockTimeoutException.class);
+        assertThat(socialStore.reportTotalSince(now)).isZero();
+        social.report(reporter, report, now);
+        assertThat(socialStore.reportTotalSince(now)).isOne();
+    }
+
+    @Test
+    void uncertainReportWriteCannotReopenRequest() {
+        String reporter = newPlayer(1, 0, 0);
+        String target = newPlayer(1, 40, 40);
+        ReportReq report = new ReportReq(newRequestId(), target, null, ReportReason.ABUSE, null);
+        doAnswer(call -> {
+            call.callRealMethod();
+            throw new IllegalStateException("写后回执丢失");
+        }).doCallRealMethod().when(socialStore).appendReport(any());
+        long now = 1_800_000_000_000L;
+        assertThatThrownBy(() -> social.report(reporter, report, now)).hasMessage("写后回执丢失");
+        assertThatThrownBy(() -> social.report(reporter, report, now))
+                .isInstanceOfSatisfying(BizException.class, failure ->
+                        assertThat(failure.errorCode()).isEqualTo(ErrorCode.REQUEST_DUPLICATED));
+        assertThat(socialStore.reportTotalSince(now)).isOne();
     }
 
     @Test

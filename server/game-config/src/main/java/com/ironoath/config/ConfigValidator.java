@@ -72,6 +72,10 @@ public final class ConfigValidator {
      * @return 全部错误项；空列表表示通过
      */
     public static List<Issue> validateTable(String tableName, JsonNode root) {
+        return validateTable(tableName, root, false);
+    }
+
+    static List<Issue> validateTable(String tableName, JsonNode root, boolean hasSeason) {
         List<Issue> issues = new ArrayList<>();
 
         if (root == null || !root.isObject()) {
@@ -124,6 +128,9 @@ public final class ConfigValidator {
         }
 
         Map<String, Rule> rules = parseRules(tableName, fieldTypesNode, issues);
+        if ("gacha".equals(tableName)) {
+            validateGachaUpRules(rules, issues);
+        }
 
         // ---------- 逐行校验 ----------
         Set<String> seenIds = new HashSet<>();
@@ -138,8 +145,64 @@ public final class ConfigValidator {
 
             validateRowAgainstRules(locationPrefix, row, rules, issues);
             validateNoUndeclaredFields(locationPrefix, row, rules, issues);
+            if ("gacha".equals(tableName)) {
+                validateGachaUpParameters(locationPrefix, row, issues);
+            }
+        }
+        if ("global".equals(tableName)) {
+            validateSettlement(rowsNode, hasSeason, issues);
         }
         return issues;
+    }
+
+    private static final List<String> SETTLEMENT_KEYS = List.of("SEASON_SETTLE_PAGE_SIZE",
+            "SEASON_ARCHIVE_RETENTION", "SEASON_REWARDED_TOP_N", "SEASON_COIN_PER_RANK", "SEASON_SETTLE_BOARD");
+    private static final Set<String> SETTLEMENT_BOARDS = Set.of("POWER", "KILL", "ALLIANCE", "NATION", "WAR");
+
+    /** 按消费端的类型与总额校验。先检查 JSON 整数范围，再取值，避免超长数字被截断。 */
+    static void validateSettlement(Iterable<JsonNode> rows, boolean required, List<Issue> issues) {
+        Map<String, JsonNode> params = new HashMap<>();
+        for (JsonNode row : rows) {
+            String key = row.path("id").asText();
+            if (SETTLEMENT_KEYS.contains(key)) {
+                params.put(key, row);
+            }
+        }
+        long top = 0;
+        long price = 0;
+        for (String key : SETTLEMENT_KEYS) {
+            JsonNode row = params.get(key);
+            String location = "global#" + key + ".value";
+            if (row == null) {
+                if (required) {
+                    issues.add(new Issue(location, "已配置赛季表，缺少结算参数"));
+                }
+                continue;
+            }
+            String type = row.path("valueType").asText();
+            JsonNode value = row.path("value");
+            if ("SEASON_SETTLE_BOARD".equals(key)) {
+                if (!"STRING".equals(type) || !value.isTextual() || !SETTLEMENT_BOARDS.contains(value.asText().trim())) {
+                    issues.add(new Issue(location, "必须是有效的结算榜单，取值为 " + SETTLEMENT_BOARDS));
+                }
+                continue;
+            }
+            boolean isPrice = "SEASON_COIN_PER_RANK".equals(key);
+            if (!"LONG".equals(type) || !value.isIntegralNumber() || !value.canConvertToLong()
+                    || (isPrice ? value.longValue() < 0 : !value.canConvertToInt() || value.intValue() < 1)) {
+                issues.add(new Issue(location, isPrice ? "必须是非负 LONG" : "必须是 1 到 2147483647 的 LONG 整数"));
+            } else if (isPrice) {
+                price = value.longValue();
+            } else if ("SEASON_REWARDED_TOP_N".equals(key)) {
+                top = value.longValue();
+            }
+        }
+        // top 在 int 正数范围内，乘积可由 long 表示。响应记录全榜总额，只验榜首会漏检。
+        long shares = top * (top + 1) / 2;
+        if (shares > 0 && price > Long.MAX_VALUE / shares) {
+            issues.add(new Issue("global#SEASON_COIN_PER_RANK.value",
+                    "按 SEASON_REWARDED_TOP_N 计算的全榜赛季币总额超过 long 上限"));
+        }
     }
 
     /**
@@ -265,6 +328,42 @@ public final class ConfigValidator {
     }
 
     // ---------- 内部：逐行校验 ----------
+
+    /** 旧整表也必须补齐结构化 UP 列，不能让缺列的旧配置装配成 primitive 0。 */
+    private static void validateGachaUpRules(Map<String, Rule> rules, List<Issue> issues) {
+        if (!new Rule(false, "DECIMAL_NONNEG", null).equals(rules.get("upShare"))) {
+            issues.add(new Issue("gacha.fieldTypes.upShare", "必须声明为必填 DECIMAL_NONNEG"));
+        }
+        if (!new Rule(false, "LONG_NONNEG", null).equals(rules.get("upGuaranteeAfter"))) {
+            issues.add(new Issue("gacha.fieldTypes.upGuaranteeAfter", "必须声明为必填 LONG_NONNEG"));
+        }
+    }
+
+    /** 与引擎 Pool 保持相同边界，让启动、生成与两种热更入口都在发布配置前拒绝误配。 */
+    private static void validateGachaUpParameters(String prefix, JsonNode row, List<Issue> issues) {
+        boolean hasUp = row.hasNonNull("upHeroId");
+        JsonNode share = row.get("upShare");
+        if (share != null && share.isTextual()) {
+            try {
+                BigDecimal value = new BigDecimal(share.asText().trim());
+                if (hasUp && (value.signum() <= 0 || value.compareTo(BigDecimal.ONE) > 0)) {
+                    issues.add(new Issue(prefix + ".upShare", "有 upHeroId 时 UP 占比必须落在 (0, 1]"));
+                } else if (!hasUp && value.signum() != 0) {
+                    issues.add(new Issue(prefix + ".upShare", "没有 upHeroId 时 UP 占比必须为 0"));
+                }
+            } catch (NumberFormatException ignored) {
+                // 非法十进制字符串已由通用字段规则报告。
+            }
+        }
+        JsonNode guarantee = row.get("upGuaranteeAfter");
+        if (guarantee != null && guarantee.isIntegralNumber()) {
+            if (!guarantee.canConvertToLong()) {
+                issues.add(new Issue(prefix + ".upGuaranteeAfter", "必须为 long 范围内的整数"));
+            } else if (!hasUp && guarantee.asLong() != 0L) {
+                issues.add(new Issue(prefix + ".upGuaranteeAfter", "没有 upHeroId 时 UP 强保次数必须为 0"));
+            }
+        }
+    }
 
     private static String extractRowId(String tableName, int index, JsonNode row,
                                        Set<String> seenIds, List<Issue> issues) {

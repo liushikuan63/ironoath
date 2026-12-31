@@ -1,0 +1,43 @@
+{
+  "passed": 1,
+  "total": 1,
+  "results": [
+    {
+      "folder": "360-starter-art",
+      "passed": true,
+      "before": "8867134482cd47efbe70b7a89d7d6fd1eecf178e2a247f36f1e305a5b02f05f7",
+      "after": "9053b32245b3db0042f8fb68e422717c029ac8d0b43a45cef4a43d84cba09edf",
+      "expected": 4.5,
+      "widths": [
+        5.449,
+        5.8,
+        5.961
+      ],
+      "changed": 65,
+      "largest": 65,
+      "connected": true,
+      "outside": 0,
+      "worstOutside": 0,
+      "labelGap": 178.595,
+      "labels": 1,
+      "route": [
+        [
+          672.375,
+          185.26360103626936
+        ],
+        [
+          675,
+          181.12499999999994
+        ],
+        [
+          678,
+          178.87499999999994
+        ],
+        [
+          679.5,
+          176.24999999999994
+        ]
+      ]
+    }
+  ]
+}

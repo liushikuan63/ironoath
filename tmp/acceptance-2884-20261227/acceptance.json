@@ -1,0 +1,106 @@
+{
+  "parent": "7564e466279300ae1086e465da565fbcdeee5bbf",
+  "writer": "01a2b4e9-936f-7472-ab6f-9570f236c44c",
+  "at": "2026-12-27T09:01:40+08:00",
+  "sourceBefore": {
+    "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": "14fdebb8bf1722c034862085def8a9dae8436317ca5df296b97cc5d867279d66",
+    "server/game-web/src/test/java/com/ironoath/web/StageEndpointTest.java": "69eb1b977667ac786289f4de5fe823d6b51fa70d60f6c3cecc7f45c6548d3161"
+  },
+  "sourceAfter": {
+    "server/game-web/src/main/java/com/ironoath/web/service/StageAppService.java": "0c70261390165ce602078e57e0b412c3f167ee5aff87edbc2af0906d50d41fbc",
+    "server/game-web/src/test/java/com/ironoath/web/StageEndpointTest.java": "d98d8c6db3af42d12701e6579f424d2b70cd8a31d83bd0a767936d9a2b3251d9"
+  },
+  "details": "关卡挑战允许中槽留空。此前 null 在战报复制名单时抛 NullPointerException，HTTP 500、业务码 1000，空串则写进战报。按原槽位结算技能，写战报时仅保留实际出战者。两项首红转 HTTP 2 过，同种子复算、兵力、体力与名单一致，另有装备生产路径 11 过，零跳过。",
+  "limits": "JDK17 Spring test 随机端口与内存存储。旧内存编译器缺 java.lang.instrument，原两次失败发生在启动阶段。七日 17/30 保留，实库和真机未验。",
+  "runs": {
+    "red": {
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-DargLine=-XX:ActiveProcessorCount=3 -Xmx1350m -Dserver.address=127.0.0.1",
+        "-Dtest=StageEndpointTest#sparseLineupPreservesCombatSlotsAndRecordsOnlyPresentHeroes",
+        "test"
+      ],
+      "start": "2026-12-27T08:58:04+08:00",
+      "head": "7564e466279300ae1086e465da565fbcdeee5bbf",
+      "inputs": "e03b45cd1c5f61ef11837e366569069d4f617508314ed02abd69def229dc5ffa",
+      "count": 1581,
+      "pid": 9864,
+      "exit": 1,
+      "end": "2026-12-27T08:58:43+08:00",
+      "sweepPid": 44496,
+      "tests": {
+        "com.ironoath.web.StageEndpointTest": {
+          "tests": 2,
+          "errors": 0,
+          "failures": 2,
+          "skipped": 0
+        }
+      },
+      "log": "4f8b3b34593934670e2d7b9994f6db4b08d49b65c8bf6b67092592e6226f3cf3",
+      "drift": []
+    },
+    "green": {
+      "cmd": [
+        "mvn.cmd",
+        "-o",
+        "-B",
+        "-ntp",
+        "-f",
+        "server/pom.xml",
+        "-pl",
+        "game-web",
+        "-am",
+        "-Dsurefire.failIfNoSpecifiedTests=false",
+        "-DargLine=-XX:ActiveProcessorCount=3 -Xmx1350m -Dserver.address=127.0.0.1",
+        "-Dtest=StageEndpointTest#sparseLineupPreservesCombatSlotsAndRecordsOnlyPresentHeroes,StageEquipSetProductionTest",
+        "test"
+      ],
+      "start": "2026-12-27T09:00:04+08:00",
+      "head": "7564e466279300ae1086e465da565fbcdeee5bbf",
+      "inputs": "7a853fa9f2d3268a3424679590225f6e447cb4b1799e08d986b48eb5423d560f",
+      "count": 1581,
+      "pid": 54408,
+      "exit": 0,
+      "end": "2026-12-27T09:00:30+08:00",
+      "sweepPid": 14400,
+      "tests": {
+        "com.ironoath.web.battle.StageEquipSetProductionTest": {
+          "tests": 11,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        "com.ironoath.web.StageEndpointTest": {
+          "tests": 2,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      },
+      "log": "258ebf5b0d517c60ee63aeb1a83f0119bee826c170bb7124aa37c3eadc11add6",
+      "drift": []
+    }
+  },
+  "sourceDrift": [],
+  "previousAttempt": {
+    "thread": "01a2b1ee-592b-74f3-8d8d-354cb7546015",
+    "line": 2381,
+    "lineHash": "2b248eb29c9c682188227964b3ab2cf587b68f37f92ebcf1843ea54d22212728",
+    "cause": "ClassNotFoundException: java.lang.instrument.IllegalClassFormatException"
+  },
+  "firstRed": [
+    "BattleReport.<init>(BattleReport.java:58) at StageAppService.doChallenge(StageAppService.java:258)",
+    "Expected [hero_ssr_01, hero_ssr_02] but empty slot retained at index 1"
+  ],
+  "entry": "POST /stage/challenge",
+  "integrationHead": "7564e466279300ae1086e465da565fbcdeee5bbf"
+}

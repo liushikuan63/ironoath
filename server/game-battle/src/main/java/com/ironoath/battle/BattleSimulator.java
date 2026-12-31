@@ -107,7 +107,8 @@ public final class BattleSimulator {
                         defOriginalTotal, summoned);
                 def.reinforce(reinforcement);
                 triggers.add(new SkillTrigger(round, SkillPhase.ROUND_START, BossMechanic.TRIGGER_SOURCE, 0,
-                        "boss_reinforcement", SkillEffect.BUFF_DEF, mechanic.ratioFixed(), summoned));
+                        "boss_reinforcement", SkillEffect.BUFF_DEF, mechanic.ratioFixed(), summoned,
+                        SkillTriggerSide.DEFENDER));
             }
 
             // ---- 阶段 1：回合开始。顺序固定：攻方先、守方后，同方按 slot 升序（B05 §1.4）----
@@ -132,8 +133,7 @@ public final class BattleSimulator {
             long defDefense = effectiveDefense(input, def, defCounts);
 
             // ---- BOSS 防御姿态：剩余兵力跌破阈值后防御提升 ----
-            // 逼玩家换兵种或在阈值之前打穿：一旦进入姿态，同样的输出效率会明显下降，
-            // 而「换更高穿透的兵种」是免费的应对，「把练度堆到能硬穿」要花钱
+            // 剩余兵力达到配置阈值后提高守方防御。本回合伤害继续使用调整后的有效防御。
             if (mechanic.type() == BossMechanic.Type.SHIELD_PHASE && defTotal > 0L) {
                 long triggerAt = FixedPoint.round(FixedPoint.mul(
                         FixedPoint.of(defOriginalTotal), mechanic.thresholdFixed()));
@@ -143,7 +143,7 @@ public final class BattleSimulator {
                     if (defDefense != before) {
                         triggers.add(new SkillTrigger(round, SkillPhase.EVERY_ROUND, BossMechanic.TRIGGER_SOURCE, 0,
                                 "boss_shield_phase", SkillEffect.BUFF_DEF, mechanic.bonusFixed(),
-                                defDefense - before));
+                                defDefense - before, SkillTriggerSide.DEFENDER));
                     }
                 }
             }
@@ -170,25 +170,20 @@ public final class BattleSimulator {
             lossToDefender += lossOf(defTotal, atkAttrition, atk.pendingExtraDamageRatio());
             lossToAttacker += lossOf(atkTotal, defAttrition, def.pendingExtraDamageRatio());
 
-            // ---- BOSS 反弹：守方本回合所受损失的一部分原样落回攻方 ----
-            // 逼玩家带治疗或减伤武将：反弹量与「你打了多少」成正比，
-            // 所以输出越高反弹越痛，纯堆输出这条路会被机制反噬。
-            // 用守方的实际损失（含技能额外伤害）作为基数，玩家才能从战报里反推出反弹来源
-            if (mechanic.type() == BossMechanic.Type.COUNTER_STRIKE && lossToDefender > 0L) {
+            // ---- 阶段 4：落地损失。双方伤害已按同一快照算完，先结算守方以取得实扣人数 ----
+            long grossDefLoss = sum(def.applyLoss(lossToDefender, rules));
+            // 反弹含技能造成的减员，排除超出守军余量的伤害。回合末治疗仍在双方扣兵之后结算。
+            if (mechanic.type() == BossMechanic.Type.COUNTER_STRIKE && grossDefLoss > 0L) {
                 long reflected = FixedPoint.round(FixedPoint.mul(
-                        FixedPoint.of(lossToDefender), mechanic.ratioFixed()));
+                        FixedPoint.of(grossDefLoss), mechanic.ratioFixed()));
                 if (reflected > 0L) {
                     lossToAttacker += reflected;
                     triggers.add(new SkillTrigger(round, SkillPhase.ON_HIT, BossMechanic.TRIGGER_SOURCE, 0,
-                            "boss_counter_strike", SkillEffect.DAMAGE, mechanic.ratioFixed(), reflected));
+                            "boss_counter_strike", SkillEffect.DAMAGE, mechanic.ratioFixed(), reflected,
+                            SkillTriggerSide.DEFENDER));
                 }
             }
-
-            // ---- 阶段 4：落地损失（按前排 0.5 / 中排 0.3 / 后排 0.2 分摊）----
-            Map<UnitType, Long> defLost = def.applyLoss(lossToDefender, rules);
-            Map<UnitType, Long> atkLost = atk.applyLoss(lossToAttacker, rules);
-            long grossDefLoss = sum(defLost);
-            long grossAtkLoss = sum(atkLost);
+            long grossAtkLoss = sum(atk.applyLoss(lossToAttacker, rules));
 
             // ---- 阶段 5：回合结束（ON_DEATH）。有单位阵亡才判定 ----
             if (grossDefLoss > 0L) {
@@ -333,17 +328,17 @@ public final class BattleSimulator {
             AttackMultipliers baseMultipliers = new AttackMultipliers(
                     0L,
                     army.techBonus().attackFixed(),
-                    army.equipBonusFixed(),
+                    army.attackEquipBonusFixed(),
                     FixedPoint.mul(counter, FixedPoint.ONE + siege),
                     rules.terrainAttack(input.terrain()),
                     otherModifier,
                     army.orgBonus().policyAttackFor(type));
             AttackMultipliers heroMultipliers = new AttackMultipliers(
-                    heroBonus,army.techBonus().attackFixed(),army.equipBonusFixed(),
+                    heroBonus,army.techBonus().attackFixed(),army.attackEquipBonusFixed(),
                     FixedPoint.mul(counter,FixedPoint.ONE+siege),rules.terrainAttack(input.terrain()),
                     otherModifier,army.orgBonus().policyAttackFor(type));
             AttackMultipliers fullMultipliers = new AttackMultipliers(
-                    heroBonus,army.techBonus().attackFixed(),army.equipBonusFixed(),
+                    heroBonus,army.techBonus().attackFixed(),army.attackEquipBonusFixed(),
                     FixedPoint.mul(counter,FixedPoint.ONE+siege),rules.terrainAttack(input.terrain()),
                     modifier.totalFixed()+side.attackBuff()-side.attackDebuff(),army.orgBonus().policyAttackFor(type));
             long perUnitBase=FixedPoint.mul(stats.attackFixed(),baseMultipliers.compose());
@@ -866,7 +861,8 @@ public final class BattleSimulator {
                         applied = 0L;
             }
             triggers.add(new SkillTrigger(round, phase, hero.heroId(), hero.slot(),
-                    skill.skillId(), skill.effect(), skill.valueFixed(), applied));
+                    skill.skillId(), skill.effect(), skill.valueFixed(), applied,
+                    attacker ? SkillTriggerSide.ATTACKER : SkillTriggerSide.DEFENDER));
         }
 
         /**
@@ -982,21 +978,21 @@ public final class BattleSimulator {
             if (amount <= 0L) {
                 return healed;
             }
-            List<UnitType> lostTypes = new ArrayList<>();
+            long remaining = amount;
+            long laterCapacity = totalLost;
             for (UnitType type : UnitType.values()) {
-                if (cumulativeLoss.get(type) > 0L) {
-                    lostTypes.add(type);
-                }
-            }
-            long allocated = 0L;
-            for (int i = 0; i < lostTypes.size(); i++) {
-                UnitType type = lostTypes.get(i);
                 long cap = cumulativeLoss.get(type);
-                // 最后一个兵种吃掉余数，保证分配总量精确等于 amount
-                long share = (i == lostTypes.size() - 1) ? amount - allocated : amount * cap / totalLost;
-                share = Math.max(0L, Math.min(share, cap));
+                if (cap == 0L) {
+                    continue;
+                }
+                laterCapacity -= cap;
+                // 沿用按比例向下取整、末种接余数的战报顺序。仅提前接下后续兵种装不下的部分。
+                // remaining <= cap + laterCapacity，故该下界和比例份额都不会超过本兵种损失。
+                long proportional = BigInteger.valueOf(amount).multiply(BigInteger.valueOf(cap))
+                        .divide(BigInteger.valueOf(totalLost)).longValueExact();
+                long share = Math.max(proportional, remaining - laterCapacity);
                 healed.put(type, share);
-                allocated += share;
+                remaining -= share;
             }
             for (UnitType type : UnitType.values()) {
                 long h = healed.get(type);

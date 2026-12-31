@@ -9,7 +9,7 @@
  *
  * <p>判据（都能失败）：① 已激活的动作按钮，其中心点必须落在画布内并留 4px 余量；
  * ② 点「取消」（最右那只）必须真的发出 `/city/cancel` 请求 —— 只算坐标不算"点得到"是假绿；
- * ③ 按钮之间不许重叠到互相压住（同一时刻激活的两个按钮中心距 ≥ 各自宽度的一半）。
+ * ③ 按钮之间不许重叠到互相压住（按实际 UITransform 四角投影检查触摸矩形交叠）。
  *
  * 退出码：0 全绿；1 判据失败；2 前置不满足（产物/后端/建号）。
  */
@@ -17,6 +17,7 @@ import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
 import { startPreviewServer } from './lib/preview-server.mjs'
+import { actionBarFailures } from './lib/city-phone-layout.mjs'
 import { resolveCocosClickPoint } from './lib/cocos-click.mjs'
 
 const ROOT = 'client/build/web-mobile'
@@ -255,17 +256,22 @@ const bar = await page.evaluate(() => {
   const visit = (node) => {
     if (/^Detail.*Button$/.test(node.name) || node.name === 'CollectAllButton') {
       const box = node.getComponent('cc.UITransform')
-      const screen = box === null || camera === null
-        ? null : camera.worldToScreen(box.convertToWorldSpaceAR(new window.cc.Vec3(0, 0, 0)))
-      const point = screen === null ? null : {
-        x: rect.left + screen.x / dpr,
-        y: rect.top + rect.height - screen.y / dpr,
+      // 用实际锚点和层级缩放投影四角，与触摸输入一样由设备像素换算到 CSS 像素。
+      const project = (u, v) => {
+        const world = box.convertToWorldSpaceAR(new window.cc.Vec3(
+          (u - box.anchorPoint.x) * box.width, (v - box.anchorPoint.y) * box.height, 0))
+        const screen = camera.worldToScreen(world)
+        return [rect.left + screen.x / dpr, rect.top + rect.height - screen.y / dpr]
       }
+      const corners = box && camera ? [project(0, 0), project(1, 0), project(0, 1), project(1, 1)] : []
+      const xs = corners.map(([x]) => x), ys = corners.map(([, y]) => y)
       buttons.push({
         name: node.name,
         active: node.activeInHierarchy === true,
         size: box === null ? null : [box.width, box.height],
-        point: point === null ? null : [Math.round(point.x), Math.round(point.y)],
+        point: corners.length ? project(0.5, 0.5) : null,
+        bounds: corners.length ? { left: Math.min(...xs), right: Math.max(...xs),
+          top: Math.min(...ys), bottom: Math.max(...ys) } : null,
       })
     }
     for (const child of node.children) visit(child)
@@ -278,6 +284,7 @@ const bar = await page.evaluate(() => {
   }
 })
 
+await page.screenshot({ path: path.join(OUT, '16-city-small-before-cancel.png') })
 const postsBefore = cityPosts.length
 const cancelPoint = await clickNode('DetailCancelButton')
 if (cancelPoint.verified === true) {
@@ -293,7 +300,7 @@ console.log(`[phone] 画布 ${JSON.stringify(bar.canvas)} 设计分辨率 ${JSON
   + ` 实际触摸视口 ${SMALL.width}x${SMALL.height}（窄窗前相 ${PHONE.width}x${PHONE.height}）`)
 for (const button of bar.buttons) {
   console.log(`   ${button.name} active=${button.active} 尺寸=${JSON.stringify(button.size)}`
-    + ` 屏幕点=${JSON.stringify(button.point)}`)
+    + ` 屏幕点=${JSON.stringify(button.point)} 触摸框=${JSON.stringify(button.bounds)}`)
 }
 console.log(`[phone] 触摸点「取消」@${JSON.stringify(cancelPoint)} → /city/* 新增`
   + ` [${cityPosts.slice(postsBefore).join('、') || '(无)'}]`)
@@ -310,36 +317,8 @@ if (narrowHint === null) {
 if (guardGone !== true) {
   failures.push(`拉到 ${SMALL.width}px 后「窗口太窄」提示层没消失 —— 够宽了还挡着就等于玩不了`)
 }
-const MARGIN = 4
-const visible = bar.buttons.filter((button) => button.active === true)
-if (visible.length === 0) {
-  failures.push('一只激活的动作按钮都没有 —— 判据走不到，不许当绿')
-}
-for (const button of visible) {
-  if (button.point === null) {
-    failures.push(`${button.name} 激活了但算不出屏幕坐标`)
-    continue
-  }
-  const [x, y] = button.point
-  if (x < bar.canvas.left + MARGIN || x > bar.canvas.left + bar.canvas.width - MARGIN
-      || y < bar.canvas.top + MARGIN || y > bar.canvas.top + bar.canvas.height - MARGIN) {
-    failures.push(`${button.name} 的中心点 (${x},${y}) 落在画布外/贴边 —— 手机横屏上点不到它`)
-  }
-}
-// 同时激活的按钮不许互相压住：中心距 ≥ 两者宽度一半的较大值
-for (let i = 0; i < visible.length; i++) {
-  for (let j = i + 1; j < visible.length; j++) {
-    const a = visible[i]
-    const b = visible[j]
-    if (a.point === null || b.point === null || a.size === null || b.size === null) continue
-    const gap = Math.hypot(a.point[0] - b.point[0], a.point[1] - b.point[1])
-    const need = Math.max(a.size[0], b.size[0]) / 2
-    if (gap < need) {
-      failures.push(`${a.name} 与 ${b.name} 叠在一起（中心距 ${gap.toFixed(0)} < ${need.toFixed(0)}）—— 会互相抢点击`)
-    }
-  }
-}
-if (!cityPosts.includes('cancel')) {
+failures.push(...actionBarFailures(bar))
+if (!cancelPoint.verified || !cityPosts.slice(postsBefore).includes('cancel')) {
   failures.push('在小屏上用**触摸**点「取消」没有发出 /city/cancel —— 按钮在这个尺寸下点不到')
 }
 if (errors.length > 0) {

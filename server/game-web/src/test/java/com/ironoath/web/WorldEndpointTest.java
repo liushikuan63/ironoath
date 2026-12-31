@@ -26,6 +26,7 @@ import com.ironoath.web.dto.generated.CityUpgradeReq;
 import com.ironoath.web.dto.generated.GatherResp;
 import com.ironoath.web.dto.generated.HeroIdReq;
 import com.ironoath.web.dto.generated.ItemCount;
+import com.ironoath.web.dto.generated.ItemUseReq;
 import com.ironoath.web.dto.generated.MarchAction;
 import com.ironoath.web.dto.generated.MarchIdReq;
 import com.ironoath.web.dto.generated.MarchReq;
@@ -92,6 +93,7 @@ class WorldEndpointTest {
     @Autowired private WorldController worldController;
     @Autowired private TimeService timeService;
     @Autowired private com.ironoath.web.service.ExileAppService exileAppService;
+    @Autowired private com.ironoath.web.service.BagAppService bagAppService;
     @Autowired private MarchAppService marchAppService;
     @Autowired private ArmyAppService armyAppService;
     @Autowired private HeroAppService heroAppService;
@@ -959,6 +961,26 @@ class WorldEndpointTest {
         assertThat(world.chunkVersion(to.chunkKey(chunkSize))).isGreaterThan(0L);
         assertThat(world.chunkVersion(from.chunkKey(chunkSize)))
                 .as("旧块版本号不变，那些已经持有旧块的客户端永远不会知道城走了").isGreaterThan(fromChunkBefore);
+    }
+
+    @Test
+    @DisplayName("先使用长免战牌再流亡，迁城响应、行军面板和存档使用同一免战期限")
+    void exileReturnsLongerExistingPeace() {
+        String playerId = newPlayer();
+        String item = "item_buff_peace_24h";
+        giveItems(playerId, item, 1L);
+        var card = bagAppService.useItem(playerId, new ItemUseReq(newRequestId(), item, 1L, null));
+        var response = worldController.exile(playerId, new ExileReq(newRequestId()));
+        assertThat(response.code()).isZero();
+        ExileResp exile = response.data();
+        assertThat(card.peaceUntil()).isGreaterThan(exile.serverNow() + exileAppService.peaceMillis());
+        var pvp = players.findByPlayerId(playerId).orElseThrow().pvp();
+        assertThat(pvp.exileAt()).isEqualTo(exile.serverNow());
+        assertThat(exile.nextExileAt()).isEqualTo(exile.serverNow() + exileAppService.cooldownMillis());
+        assertThat(pvp.closedUntil()).isNull();
+        assertThat(pvp.peaceUntil()).isEqualTo(card.peaceUntil());
+        assertThat(marchAppService.list(playerId).peaceUntil()).isEqualTo(pvp.peaceUntil());
+        assertThat(exile.peaceUntil()).as("流亡响应应返回合并后的免战时间").isEqualTo(pvp.peaceUntil());
     }
 
     @Test

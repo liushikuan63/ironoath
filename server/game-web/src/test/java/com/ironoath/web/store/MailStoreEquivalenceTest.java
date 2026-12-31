@@ -114,6 +114,30 @@ class MailStoreEquivalenceTest {
     }
 
     @Test
+    @DisplayName("到期未清理的邮件拒绝首次标读，保留未读时间为空")
+    void expiredUnreadMailRejectsFirstReadBeforePurge() {
+        for (MailStore store : bothStores()) {
+            store.save(mailAt("unread", "P-1", T0 - DAY, T0));
+            assertThat(store.markRead("P-1", "unread", T0)).as(label(store)).isFalse();
+            assertThat(store.findById("P-1", "unread").orElseThrow().readAt()).isNull();
+        }
+    }
+
+    @Test
+    @DisplayName("已读的原季补发回执到期保留，重复标读仍按到期拒绝")
+    void expiredRecoveryReceiptRejectsRepeatedReadAfterPurge() {
+        for (MailStore store : bothStores()) {
+            store.save(new MailRecord("receipt", "P-1", "BATTLE_PASS", "原季补发", "正文",
+                    List.of(gold(1L)), "battlePassRecovery:season-a", T0 - DAY, T0, null, null));
+            assertThat(store.markRead("P-1", "receipt", T0 - 1L)).as(label(store)).isTrue();
+            assertThat(store.purgeExpired(T0)).isZero();
+            assertThat(store.listOf("P-1", T0)).isEmpty();
+            assertThat(store.markRead("P-1", "receipt", T0 + 1L)).as(label(store)).isFalse();
+            assertThat(store.findById("P-1", "receipt").orElseThrow().readAt()).isEqualTo(T0 - 1L);
+        }
+    }
+
+    @Test
     @DisplayName("排序与清理两侧逐键一致：createdAt 倒序、同刻按 mailId、边界含整点")
     void orderingAndPurgeMatchOnBothStores() {
         for (MailStore store : bothStores()) {
@@ -222,6 +246,31 @@ class MailStoreEquivalenceTest {
     }
 
     // ---------- 夹具 ----------
+
+    @Test
+    @DisplayName("普通短编号、其他来源及其他类型的邮件到期仍清理")
+    void purgeOnlyKeepsMatchingGoldOverflowReceipts() {
+        requireMongo();
+        for (MailStore store : bothStores()) {
+            store.clear();
+            for (MailRecord row : List.of(
+                    expired("mail_0123456789abcdef", "OVERFLOW", "season:season_01"),
+                    expired("mail_0123456789abcdef0123456789abcdef", "OVERFLOW", "seasonal:season_01"),
+                    expired("mail_1123456789abcdef0123456789abcdef", "SYSTEM", "free_gold:signin"),
+                    expired("mail_2123456789abcdef0123456789abcdef", "OVERFLOW", "paid_order:paid_order:x"),
+                    expired("mail_3123456789abcdef0123456789abcdef", "OVERFLOW", "other:paid_gold:x"))) {
+                assertThat(row.durableGrantReceipt()).isFalse();
+                store.save(row);
+            }
+            assertThat(store.purgeExpired(T0)).isEqualTo(5);
+            assertThat(store.purgeExpired(T0)).isZero();
+        }
+    }
+
+    private static MailRecord expired(String id, String kind, String sourceRef) {
+        return new MailRecord(id, "P-1", kind, "到期邮件", "正文", List.of(gold(40)),
+                sourceRef, T0 - DAY, T0, null, null);
+    }
 
     private static String label(MailStore store) {
         return store.getClass().getSimpleName();

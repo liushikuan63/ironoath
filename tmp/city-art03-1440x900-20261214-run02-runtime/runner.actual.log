@@ -1,0 +1,18 @@
+{
+  "exit": 1,
+  "zoomBefore": 0.95,
+  "projectedAnchors": null,
+  "screenshot": null,
+  "cleanup": {
+    "pageClosed": true,
+    "contextClosed": true,
+    "browserClosed": true,
+    "previewClosed": true
+  },
+  "error": {
+    "name": "AssertionError",
+    "message": "Expected values to be strictly equal:\n\n0.95 !== 1.5\n",
+    "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0.95 !== 1.5\n\n    at file:///D:/tmp/ironoath-release-20261205/tmp/city-art03-1440x900-20261214-run02-runtime/verify-city-art03-1440x900-default.mjs:220:10"
+  },
+  "report": "D:\\tmp\\ironoath-release-20261205\\tmp\\city-art03-1440x900-20261214-run02-runtime\\report.actual.json"
+}

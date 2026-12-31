@@ -16,6 +16,7 @@ import java.util.Set;
 
 import com.ironoath.core.social.Alliance;
 import com.ironoath.core.social.Squad;
+import com.ironoath.web.social.AllianceMemberSync;
 import com.ironoath.web.social.SocialStore;
 
 /**
@@ -44,6 +45,7 @@ public final class InMemorySocialStore implements SocialStore {
     private final Map<String, String> squadIdByPlayer = new HashMap<>();
     private final Map<String, String> squadIdByName = new HashMap<>();
 
+    private final Map<String, AllianceMemberSync> memberSyncs = new LinkedHashMap<>();
     private final Map<String, Alliance> alliancesById = new LinkedHashMap<>();
     private final Map<String, String> allianceIdByPlayer = new HashMap<>();
     private final Map<String, List<AllianceMembershipEpoch>> allianceMembershipByPlayer = new HashMap<>();
@@ -240,6 +242,25 @@ public final class InMemorySocialStore implements SocialStore {
     }
 
     @Override
+    public synchronized Optional<AllianceSyncState> allianceSyncState(String playerId) {
+        // 退盟写入和解绑反查索引是两步，期间以当前成员表为准。
+        return allianceOf(playerId).filter(alliance -> alliance.isMember(playerId))
+                .map(alliance -> new AllianceSyncState(alliance, memberSyncs.get(alliance.id())));
+    }
+
+    @Override
+    public synchronized boolean saveMemberSync(String allianceId, long expectedCursor, AllianceMemberSync next) {
+        Alliance stored = alliancesById.get(allianceId);
+        AllianceMemberSync previous = memberSyncs.get(allianceId);
+        long actualCursor = previous == null ? 0 : previous.cursor();
+        if (stored == null || stored.version() != next.allianceVersion() || actualCursor != expectedCursor) {
+            return false;
+        }
+        memberSyncs.put(allianceId, next);
+        return true;
+    }
+
+    @Override
     public synchronized Optional<Alliance> allianceOf(String playerId) {
         String allianceId = allianceIdByPlayer.get(playerId);
         return allianceId == null ? Optional.empty() : Optional.ofNullable(alliancesById.get(allianceId)).map(Alliance::copy);
@@ -356,6 +377,7 @@ public final class InMemorySocialStore implements SocialStore {
         if(stored==null)return;
         requireExpectedVersion("联盟",alliance.id(),stored.version(),alliance.version()-1L);
         alliancesById.remove(alliance.id());
+        memberSyncs.remove(alliance.id());
         allianceIdByName.remove(alliance.name(), alliance.id());
         allianceIdByTag.remove(alliance.tag(), alliance.id());
         for (String playerId : stored.memberIds()) {
@@ -463,6 +485,15 @@ public final class InMemorySocialStore implements SocialStore {
      */
     @Override
     public synchronized void appendChat(String channelKey, ChatMessage message, int historyCap) {
+        if (historyCap < 1) {
+            return;
+        }
+        // 消息可能已经裁剪，未确认凭据仍占用同一频道的消息编号。
+        var unconfirmed = unconfirmedShares.get(channelKey);
+        if (unconfirmed != null && unconfirmed.stream()
+                .anyMatch(share -> share.messageId().equals(message.messageId()))) {
+            throw new IllegalStateException("战报分享消息编号尚未确认：" + message.messageId());
+        }
         Deque<ChatMessage> queue = chats.computeIfAbsent(channelKey, k -> new ArrayDeque<>());
         for (ChatMessage seen : queue) {
             if (seen.messageId().equals(message.messageId())) {
@@ -475,6 +506,38 @@ public final class InMemorySocialStore implements SocialStore {
         while (queue.size() > historyCap) {
             queue.pollFirst();
         }
+    }
+
+    private final Map<String, List<PendingShare>> unconfirmedShares = new HashMap<>();
+
+    @Override
+    public synchronized void appendSharedReport(String channelKey, ChatMessage message, int historyCap,
+                                                PendingShare share) {
+        share.validate(channelKey, message, historyCap);
+        // 与 Mongo 一致，在校验消息编号前清除到期凭据，仍在窗口内的消息继续占号。
+        var pending = unconfirmedShares.get(channelKey);
+        if (pending != null) {
+            pending.removeIf(item -> item.expiresAt() <= message.sentAt());
+        }
+        appendChat(channelKey, message, historyCap);
+        unconfirmedShares.computeIfAbsent(channelKey, key -> new ArrayList<>()).add(share);
+    }
+
+    @Override
+    public synchronized List<PendingShare> pendingShares(String channelKey, String reportId, long now) {
+        List<PendingShare> pending = unconfirmedShares.get(channelKey);
+        if (pending == null) return List.of();
+        pending.removeIf(item -> item.expiresAt() <= now);
+        if (pending.isEmpty()) unconfirmedShares.remove(channelKey);
+        return pending.stream().filter(item -> item.reportId().equals(reportId)).toList();
+    }
+
+    @Override
+    public synchronized void confirmShare(String channelKey, PendingShare share) {
+        List<PendingShare> pending = unconfirmedShares.get(channelKey);
+        if (pending == null) return;
+        pending.remove(share);
+        if (pending.isEmpty()) unconfirmedShares.remove(channelKey);
     }
 
     private final Map<String, Map<String, Long>> chatDeliveries = new HashMap<>();
@@ -607,6 +670,12 @@ public final class InMemorySocialStore implements SocialStore {
     @Override
     public synchronized List<RallySettlement> pendingRallySettlementsOf(String groupId) {
         return rallySettlements.values().stream().filter(s -> s.groupId().equals(groupId))
+                .sorted(Comparator.comparing(RallySettlement::settlementId)).toList();
+    }
+
+    @Override
+    public synchronized List<RallySettlement> pendingRallyPowerRefreshes() {
+        return rallySettlements.values().stream().filter(s -> Boolean.TRUE.equals(s.refreshPower()))
                 .sorted(Comparator.comparing(RallySettlement::settlementId)).toList();
     }
 
@@ -759,7 +828,7 @@ public final class InMemorySocialStore implements SocialStore {
     private final Map<String, Set<String>> blocked = new LinkedHashMap<>();
 
     @Override
-    public void appendReport(ReportRecord report) {
+    public synchronized void appendReport(ReportRecord report) {
         if (report == null) {
             throw new IllegalArgumentException("举报记录不得为 null");
         }
@@ -767,7 +836,7 @@ public final class InMemorySocialStore implements SocialStore {
     }
 
     @Override
-    public List<ReportRecord> reportsSince(long sinceMillis, int limit) {
+    public synchronized List<ReportRecord> reportsSince(long sinceMillis, int limit) {
         if (limit <= 0) {
             return List.of();
         }
@@ -784,7 +853,7 @@ public final class InMemorySocialStore implements SocialStore {
     }
 
     @Override
-    public int reportTotalSince(long sinceMillis) {
+    public synchronized int reportTotalSince(long sinceMillis) {
         int count = 0;
         for (ReportRecord report : reports) {
             if (report.createdAt() >= sinceMillis) {
@@ -795,7 +864,7 @@ public final class InMemorySocialStore implements SocialStore {
     }
 
     @Override
-    public int reportCount(String reporterId, String targetPlayerId, long sinceMillis) {
+    public synchronized int reportCount(String reporterId, String targetPlayerId, long sinceMillis) {
         int count = 0;
         for (ReportRecord report : reports) {
             if (report.reporterId().equals(reporterId)
@@ -848,14 +917,27 @@ public final class InMemorySocialStore implements SocialStore {
 
     @Override
     public void follow(String playerId, String targetPlayerId) {
-        if (playerId == null || targetPlayerId == null) {
-            throw new IllegalArgumentException("playerId / targetPlayerId 不得为 null");
-        }
-        followed.computeIfAbsent(playerId, key -> new LinkedHashSet<>()).add(targetPlayerId);
+        followIfRoom(playerId, targetPlayerId, Long.MAX_VALUE);
     }
 
     @Override
-    public void unfollow(String playerId, String targetPlayerId) {
+    public synchronized boolean followIfRoom(String playerId, String targetPlayerId, long cap) {
+        if (playerId == null || targetPlayerId == null) {
+            throw new IllegalArgumentException("playerId / targetPlayerId 不得为 null");
+        }
+        Set<String> mine = followed.getOrDefault(playerId, Set.of());
+        if (mine.contains(targetPlayerId)) {
+            return true;
+        }
+        if (mine.size() >= cap) {
+            return false;
+        }
+        followed.computeIfAbsent(playerId, key -> new LinkedHashSet<>()).add(targetPlayerId);
+        return true;
+    }
+
+    @Override
+    public synchronized void unfollow(String playerId, String targetPlayerId) {
         if (playerId == null || targetPlayerId == null) {
             throw new IllegalArgumentException("playerId / targetPlayerId 不得为 null");
         }
@@ -866,7 +948,7 @@ public final class InMemorySocialStore implements SocialStore {
     }
 
     @Override
-    public List<String> followedPlayers(String playerId) {
+    public synchronized List<String> followedPlayers(String playerId) {
         Set<String> mine = playerId == null ? null : followed.get(playerId);
         if (mine == null || mine.isEmpty()) {
             return List.of();
@@ -889,6 +971,7 @@ public final class InMemorySocialStore implements SocialStore {
         squadIdByPlayer.clear();
         squadIdByName.clear();
         alliancesById.clear();
+        memberSyncs.clear();
         allianceIdByPlayer.clear();
         allianceMembershipByPlayer.clear();
         rallies.clear();
@@ -900,6 +983,7 @@ public final class InMemorySocialStore implements SocialStore {
         pendingApplications.clear();
         chats.clear();
         chatDeliveries.clear();
+        unconfirmedShares.clear();
         unreadEvents.clear();
         helpRequests.clear();
         reports.clear();

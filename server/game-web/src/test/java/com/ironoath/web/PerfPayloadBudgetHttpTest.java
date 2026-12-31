@@ -13,6 +13,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +31,9 @@ import com.ironoath.common.json.JsonUtils;
 import com.ironoath.config.ConfigRegistry;
 import com.ironoath.web.dto.generated.PlayerInitReq;
 import com.ironoath.web.service.PlayerInitService;
+import com.ironoath.web.store.memory.InMemoryMarchStore;
+import com.ironoath.web.store.memory.InMemoryNationStore;
+import com.ironoath.web.store.memory.InMemoryWarStore;
 
 /**
  * 职责：把「单个接口响应 ≤ {@code PERF_PAYLOAD_MAX_BYTES}」从**探针事后量**变成**每次 CI 都会报警的不变式**。
@@ -83,8 +87,21 @@ class PerfPayloadBudgetHttpTest {
     @Autowired private MockMvc mockMvc;
     @Autowired private ConfigRegistry configs;
     @Autowired private PlayerInitService playerInitService;
+    @Autowired private com.ironoath.core.player.PlayerRepository players;
+    @Autowired private InMemoryMarchStore marches;
+    @Autowired private InMemoryNationStore nations;
+    @Autowired private InMemoryWarStore wars;
     /** 覆盖面那条用例的清单来源：服务端运行时自己注册了哪些 GET，这里就问它，不做第二份解析。 */
     @Autowired private RequestMappingHandlerMapping handlerMapping;
+
+    @BeforeEach
+    void resetSharedWarFixtures() {
+        // These endpoints trigger global lazy march recovery; a dangling War/Nation from another
+        // class must not make this fresh-player payload test depend on suite execution order.
+        marches.clear();
+        wars.clear();
+        nations.clear();
+    }
 
     @Test
     @DisplayName("六条最重的读接口：真实响应体都 ≤ 表里的 PERF_PAYLOAD_MAX_BYTES，且量到的是真数据")
@@ -124,7 +141,7 @@ class PerfPayloadBudgetHttpTest {
      *
      * <p><b>量的是哪些</b>：方法级映射里不含 {@code {}} 的那些（带路径参数的无法凭空构造合法 id，
      * 强行填假 id 量到的是"参数校验失败的信封"，不是玩家看到的那份）。{@code /ops} 前缀按运维端点排除：
-     * 它们要 ops token、也不受客户端 payload 预算约束。
+     * 它们要 ops token，需独立带凭据量实际数据，崩溃索引见 OpsEndpointTest。
      *
      * <p><b>为什么这条比"挑六条"强</b>：新加一条 GET 接口时不需要有人记得把它加进清单，
      * 注册表里有它就会自动被量。这条用例存在的意义正是"下一个写接口的人不必知道这个文件"。
@@ -200,6 +217,40 @@ class PerfPayloadBudgetHttpTest {
     }
 
     @Test
+    @DisplayName("历史条件随完整列表下发，各章节等级门槛前后均满足响应预算")
+    void stageConditionsStayWithinBudgetAtEveryChapterLevelBoundary() throws Exception {
+        String playerId = newPlayer();
+        Set<Integer> levels = new TreeSet<>();
+        levels.add(1);
+        for (var chapter : configs.all(com.ironoath.config.cfg.ChapterCfg.class)) {
+            int required = Math.toIntExact(chapter.requireMainLevel());
+            levels.add(Math.max(1, required - 1));
+            levels.add(required);
+        }
+        long budget = configs.longParam("PERF_PAYLOAD_MAX_BYTES");
+        int stageCount = configs.all(com.ironoath.config.cfg.StageCfg.class).size();
+        for (int level : levels) {
+            var save = players.findByPlayerId(playerId).orElseThrow();
+            save.setCityLevel(level);
+            players.save(save);
+            byte[] body = getBody("/stage/list", playerId);
+            JsonNode root = JsonUtils.readTree(new String(body, StandardCharsets.UTF_8));
+            assertThat(root.path("code").asInt()).isZero();
+            JsonNode stages = root.path("data").path("stages");
+            assertThat(stages).hasSize(stageCount);
+            for (JsonNode stage : stages) {
+                JsonNode progress = stage.path("progress");
+                assertThat(progress.path("stageId").asText()).isEqualTo(stage.path("stageId").asText());
+                for (String condition : List.of("cleared", "noLoss", "withinRounds")) {
+                    assertThat(progress.path(condition).isBoolean()).as(condition).isTrue();
+                }
+            }
+            LOG.info("stage/list 主城等级={} 字节={} 预算={}", level, body.length, budget);
+            assertWithinBudget("/stage/list level=" + level, body.length, budget);
+        }
+    }
+
+    @Test
     @DisplayName("负控：把预算压到「实测体积 − 1」，同一段断言必须判红——否则它守不住任何东西")
     void theBudgetAssertionCanActuallyFail() {
         assertThatThrownBy(() -> assertWithinBudget("/fixture", 5001, 5000L))
@@ -218,7 +269,7 @@ class PerfPayloadBudgetHttpTest {
      * 从 Spring 自己的映射表里取「无路径参数的 GET 端点」。
      *
      * <p>排除三类：含 {@code {}} 的（要真实 id）、{@code /ops} 前缀（运维端点，走 ops token，
-     * 不受客户端 payload 预算约束）、{@code /error}（容器的错误转发口，不是业务端点）。
+     * 由带凭据的用例另验）、{@code /error}（容器的错误转发口，不是业务端点）。
      */
     private List<String> parameterlessGetPaths() {
         Set<String> paths = new TreeSet<>();

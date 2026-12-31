@@ -12,6 +12,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -32,7 +40,7 @@ import com.ironoath.web.service.PlayerInitService;
 
 /**
  * 职责：战令两个端点的端到端验证（B24 验收 2：「积分只来自任务/活动；档位领取幂等」）。
- * 依赖：Spring Boot Test + MockMvc；test profile（内存存储）。
+ * 依赖：Spring Boot Test、MockMvc 与随机端口 HTTP；test profile（内存存储）。
  *
  * <p><b>积分这一段由 {@code battlePass.addPoints} 直接铺</b>：它**就是**生产里唯一的加分入口
  * （任务与活动的领奖路径调它，那两处各自有自己的用例），所以这里从它入手不算绕过 —— 绕过是把
@@ -46,13 +54,15 @@ import com.ironoath.web.service.PlayerInitService;
  *   <li><b>领取是幂等的</b>：同一档再领一次是 {BATTLE_PASS_ALREADY_CLAIMED} 而不是再发一份。</li>
  * </ul>
  */
-@SpringBootTest
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class BattlePassEndpointTest {
 
     private static final String PLAYER_HEADER = "X-Player-Id";
 
+    @LocalServerPort private int serverPort;
+    @Autowired private TestRestTemplate http;
     @Autowired private MockMvc mockMvc;
     @Autowired private BattlePassService battlePass;
     @Autowired private PlayerInitService playerInitService;
@@ -101,23 +111,32 @@ class BattlePassEndpointTest {
 
     @Test
     @DisplayName("积分到 150 就能领第 1 档免费奖励：真拿到木材箱，再领一次被拒（幂等）")
-    void claimingTheFirstFreeTierGrantsTheRewardOnce() {
+    void claimingTheFirstFreeTierGrantsTheRewardOnce() throws Exception {
         String playerId = player();
         battlePass.addPoints(playerId, 150L, "test");
 
-        BattlePassClaimResp claimed = battlePass.claim(playerId,
-                new BattlePassClaimReq(newId(), 1L, BattlePassTrack.FREE));
-        assertThat(claimed.track()).isEqualTo(BattlePassTrack.FREE);
-        assertThat(claimed.reward().rewardId()).isEqualTo("item_res_wood_10k");
+        BattlePassClaimReq request = new BattlePassClaimReq(newId(), 1L, BattlePassTrack.FREE);
+        JsonNode receipt = claimViaHttp(playerId, request);
+        assertThat(receipt.path("track").asText()).isEqualTo("FREE");
+        assertThat(receipt.path("tier").asLong()).isEqualTo(1L);
+        assertThat(receipt.path("reward").path("rewardId").asText()).isEqualTo("item_res_wood_10k");
+        assertThat(receipt.path("status").path("tiers").get(0).path("freeClaimed").asBoolean()).isTrue();
         assertThat(bag.countOf(playerId, "item_res_wood_10k")).as("免费线第 1 档真发了木材箱").isEqualTo(1L);
-        assertThat(claimed.status().tiers().get(0).freeClaimed()).isTrue();
 
-        assertThatThrownBy(() -> battlePass.claim(playerId,
-                new BattlePassClaimReq(newId(), 1L, BattlePassTrack.FREE)))
-                .isInstanceOf(BizException.class)
-                .extracting(e -> ((BizException) e).errorCode())
-                .as("再领一次是「已领过」而不是再发一份")
-                .isEqualTo(ErrorCode.BATTLE_PASS_ALREADY_CLAIMED);
+        ResponseEntity<String> duplicateResponse = claimRequest(playerId,
+                new BattlePassClaimReq(newId(), 1L, BattlePassTrack.FREE));
+        assertThat(duplicateResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+        String duplicateBody = duplicateResponse.getBody();
+        JsonNode duplicate = JsonUtils.readTree(duplicateBody);
+        assertThat(duplicate.path("code").isIntegralNumber())
+                .as("重复领取错误回执必须包含整数业务码：%s", duplicateBody)
+                .isTrue();
+        assertThat(duplicate.path("code").asInt())
+                .as("HTTP 路由应将重复领取映射为稳定业务错误码：%s", duplicateBody)
+                .isEqualTo(ErrorCode.BATTLE_PASS_ALREADY_CLAIMED.code());
+        assertThat(duplicate.path("msg").asText())
+                .as("重复领取的错误回执应解释档位已领")
+                .contains("已经领过");
         assertThat(bag.countOf(playerId, "item_res_wood_10k")).as("被拒的那次不能再发").isEqualTo(1L);
     }
 
@@ -222,6 +241,24 @@ class BattlePassEndpointTest {
     private MvcResult perform(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder builder)
             throws Exception {
         return mockMvc.perform(builder).andExpect(status().isOk()).andReturn();
+    }
+
+    private JsonNode claimViaHttp(String playerId, BattlePassClaimReq request) throws Exception {
+        ResponseEntity<String> response = claimRequest(playerId, request);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        String body = response.getBody();
+        JsonNode root = JsonUtils.readTree(body);
+        assertThat(root.path("code").isIntegralNumber()).as("成功回执必须包含整数业务码：%s", root).isTrue();
+        assertThat(root.path("code").asInt()).as("接口没有回成功：%s", body).isZero();
+        return root.path("data");
+    }
+
+    private ResponseEntity<String> claimRequest(String playerId, BattlePassClaimReq request) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(PLAYER_HEADER, playerId);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        return http.postForEntity("http://127.0.0.1:" + serverPort + "/battlePass/claim",
+                new HttpEntity<>(JsonUtils.toJson(request), headers), String.class);
     }
 
     private static JsonNode okData(MvcResult result) throws Exception {

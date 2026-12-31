@@ -20,7 +20,7 @@ import type {
   EquipForgeBlockReason, EquipInstanceListView, EquipInstanceView, EquipRarity, EquipSlot,
 } from '../../net/generated/EquipProtocol'
 
-/** 槽位名。表里没有的取值退回枚举名，不显示空白。 */
+/** 槽位名。未知槽位显示中性中文说明。 */
 export function slotLabel(slot: EquipSlot): string {
   switch (slot) {
     case 'WEAPON':
@@ -32,7 +32,7 @@ export function slotLabel(slot: EquipSlot): string {
     case 'ACCESSORY':
       return '饰品'
     default:
-      return String(slot)
+      return '未知装备部位'
   }
 }
 
@@ -56,7 +56,7 @@ export function blockReasonText(reason: EquipForgeBlockReason): string | null {
     case 'IRON_LOW':
       return '铁矿不足'
     default:
-      return String(reason)
+      return '暂不能强化'
   }
 }
 

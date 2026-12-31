@@ -14,21 +14,22 @@
  * `/equip/instances` 对得上（名字/强化等级/铁耗/状态都独立重算，不从页面抄）；③ 行数据里不出现 heroId；
  * ④ 行都落在页面内、零页面错误。截图落 `client/build/equip-verify/`。
  */
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
 import { startPreviewServer } from './lib/preview-server.mjs'
 import { hideGuideOverlay } from './lib/guide-overlay.mjs'
 import { makeStubRead } from './lib/route-stub.mjs'
+import { clickNodeViaCocos } from './lib/cocos-click.mjs'
 
 /**
  * V11 的夹具模式（`EQUIP_STUB=1`）。
  *
- * <p><b>为什么需要它</b>：dev 上**没有任何途径拿到一件装备** —— `scripts/verify-b20.sh:182` 记着这条
- * （"全仓库没有一张表发放装备"，#165 ⑥），新号既没有装备也没有跳门槛的后门。
- * 于是"强化键点得动、请求体带的是 uid 与幂等键、灰键零请求"这三条在真后端上**永远量不到**。
- * 夹具把这两件（一件能强化、一件满级）注入 `GET /equip/instances`，判据就能失败；
- * 真实读数仍会打印在"后端现状"那一行，不混。
+ * <p>普通账号可经生产关卡的章节宝箱取得装备，首章通关奖励为竹符。
+ * 真后端相需先完成合法通章，核对实际装备 uid、资源及强化资格。
+ * 新号空库会保留强化相关 SKIP；真实强化后重读服务端实例，再寻找灰键对照。
+ * 夹具提供一件可强化装备与一件满级装备，覆盖强化请求体、幂等键和灰键零请求。
+ * fixture 结果与普通账号实际取装、强化结果分别记录，不能互相代替。
  */
 const STUB = process.env.EQUIP_STUB === '1'
 const STUB_INSTANCES = [
@@ -106,7 +107,7 @@ async function fetchJson(pathName, playerId) {
 
 /** 点武将行上的「装备库」按钮（真点击：与真人按下走的是同一个回调）。 */
 async function clickArmory(page) {
-  return page.evaluate(`(() => {
+  const target = await page.evaluate(`(() => {
     const scene = window.cc.director.getScene()
     const game = scene.getChildByName('Canvas').getChildByName('Game')
     const heroPanel = game.children.find(c => c.name === 'hero')
@@ -119,9 +120,13 @@ async function clickArmory(page) {
     }
     walk(heroPanel)
     if (!found) return 'no-button'
-    found.emit('touch-start')
-    return 'clicked'
+    return { uuid: found.uuid }
   })()`)
+  if (typeof target === 'string') return target
+  const point = await clickNodeViaCocos(page, { uuid: target.uuid, within: 'hero' })
+  writeFileSync(path.join(OUT, 'armory-pointer.actual.json'), JSON.stringify(point, null, 2))
+  if (!point.clicked) throw Error('装备库入口点击坐标不可信 ' + JSON.stringify(point))
+  return 'clicked'
 }
 
 const deviceId = `equip-runtime-${Date.now()}`
@@ -158,9 +163,27 @@ url.searchParams.set('panel', 'hero')
 if (STUB) {
   // 必须挂在 goto **之前**（深链一进去就发请求，晚挂等于那一格读到空态 —— route-stub 头注释里那条坑）
   const stubRead = makeStubRead(context)
-  stubRead('**/equip/instances', { instances: STUB_INSTANCES })
+  const snapshot = 'ab'.repeat(32)
+  await stubRead(/\/equip\/instances(?:\?.*)?$/, url => {
+    const query = new URL(url).searchParams
+    const serverNow = Date.now()
+    if (query.get('paged') !== 'true') return { instances: STUB_INSTANCES, serverNow }
+    const offset = query.has('offset') ? Number(query.get('offset')) : 0
+    if (offset !== 0 && (offset !== 1 || query.get('snapshot') !== snapshot)) {
+      throw Error('装备夹具收到错误的续页游标')
+    }
+    return { instances: [STUB_INSTANCES[offset]], serverNow, offset, snapshot, totalCount: STUB_INSTANCES.length }
+  })
   console.log('  （夹具模式：/equip/instances 由桩提供两件 —— 一件能强化、一件满级）')
 }
+// 登录后异步挂载礼包，先绑定同次回执，再判断遮罩是否已经出现。
+const giftPopupRead = page.waitForResponse(response => response.request().method() === 'GET'
+  && response.status() === 200 && new URL(response.url()).pathname === '/gift/popup', { timeout: 25000 })
+  .then(async response => {
+    const body = await response.json()
+    return { httpStatus: response.status(), code: body.code, popup: body.data?.popup }
+  })
+  .catch(error => ({ error: { name: error.name, message: error.message } }))
 await page.goto(url.toString(), { waitUntil: 'networkidle' })
 // 自检：产物里那两处写死的后端地址有没有真的被改写成本轮要打的那棵。
 // 漏了这一句，传错变量名就是"打到另一台机器上读数"，红得像是产品缺陷（台账 #371）。
@@ -168,6 +191,60 @@ preview.assertRewritten()
 await page.waitForFunction(() => window.cc !== undefined && window.cc.director.getScene() !== null)
 await hideGuideOverlay(page)
 await page.waitForTimeout(1800)
+
+// 礼包请求晚于离线汇总投递，先等同次回执，避免漏关晚到的遮罩。
+const giftPopupHidden = () => {
+  const game = window.cc.director.getScene()?.getChildByName('Canvas')?.getChildByName('Game')
+  return !game?.getChildByName('giftPopup')?.activeInHierarchy
+}
+const giftRead = await giftPopupRead
+writeFileSync(path.join(OUT, 'gift-popup-read.actual.json'), JSON.stringify(giftRead, null, 2))
+if (giftRead.httpStatus !== 200 || giftRead.code !== 0 || typeof giftRead.popup !== 'boolean') {
+  throw Error('同次礼包读取未取得成功布尔回执 ' + JSON.stringify(giftRead))
+}
+if (giftRead.popup) {
+  await page.waitForFunction(() => {
+    const game = window.cc.director.getScene()?.getChildByName('Canvas')?.getChildByName('Game')
+    return game?.getChildByName('giftPopup')?.activeInHierarchy === true
+  }, null, { timeout: 5000 })
+}
+
+// 同号自然取装期间可能跨过离线汇总阈值，先经玩家出口关闭真实遮罩。
+const offlineReportHidden = () => {
+  const visible = node => {
+    if (!node?.activeInHierarchy) return false
+    if (node.name === 'OfflineReport') return true
+    return (node.children ?? []).some(visible)
+  }
+  return !visible(window.cc.director.getScene())
+}
+const modalExit = { beforeVisible: !(await page.evaluate(offlineReportHidden)), point: null, afterVisible: null }
+writeFileSync(path.join(OUT, 'offline-report-exit.actual.json'), JSON.stringify(modalExit, null, 2))
+if (modalExit.beforeVisible) {
+  await page.screenshot({ path: path.join(OUT, 'offline-report-before.png') })
+  modalExit.point = await clickNodeViaCocos(page, { name: '离线汇总知道了', within: 'OfflineReport' })
+  if (modalExit.point.clicked !== true) throw Error('离线汇总关闭点未通过引擎命中自检 ' + JSON.stringify(modalExit.point))
+  await page.waitForFunction(offlineReportHidden, null, { timeout: 5000 })
+  await hideGuideOverlay(page)
+}
+modalExit.afterVisible = !(await page.evaluate(offlineReportHidden))
+writeFileSync(path.join(OUT, 'offline-report-exit.actual.json'), JSON.stringify(modalExit, null, 2))
+
+// 礼包与离线汇总各自接收触摸，通过礼包自己的玩家出口释放装备库入口。
+const giftExit = { beforeVisible: !(await page.evaluate(giftPopupHidden)), point: null, afterVisible: null }
+writeFileSync(path.join(OUT, 'gift-popup-exit.actual.json'), JSON.stringify(giftExit, null, 2))
+if (giftExit.beforeVisible) {
+  giftExit.point = await clickNodeViaCocos(page, { name: 'close', within: 'giftPopup' })
+  writeFileSync(path.join(OUT, 'gift-popup-exit.actual.json'), JSON.stringify(giftExit, null, 2))
+  if (giftExit.point.clicked !== true || giftExit.point.verified !== true) {
+    throw Error('礼包关闭点未通过引擎命中自检 ' + JSON.stringify(giftExit.point))
+  }
+  await page.waitForFunction(giftPopupHidden, null, { timeout: 5000 })
+}
+giftExit.afterVisible = !(await page.evaluate(giftPopupHidden))
+writeFileSync(path.join(OUT, 'gift-popup-exit.actual.json'), JSON.stringify(giftExit, null, 2))
+// 礼包关闭会恢复被抑制的引导帧，释放弹层后再隐藏一次，避免重新遮住装备库。
+await hideGuideOverlay(page)
 
 const before = await page.evaluate(PANEL_SNAPSHOT)
 checkTrue('装备页挂上了场景（equipPanel 节点在）', before !== null)
@@ -187,7 +264,9 @@ const instancesList = STUB ? STUB_INSTANCES : instances.instances
 // ① 入口：真点武将行上的「装备库」
 const clicked = await clickArmory(page)
 if (clicked === 'clicked') {
-  ok('在武将行上点到了「装备库」按钮')
+  await page.waitForFunction(() => window.cc.director.getScene().getChildByName('Canvas')
+    .getChildByName('Game').getChildByName('equipPanel')?.activeInHierarchy, null, { timeout: 5000 })
+  ok('真实指针点击「装备库」后装备页激活')
 } else {
   skip(`入口点击：${clicked === 'no-button' ? '武将页当前没有行（无武将）' : '找不到武将页节点'}`
     + ' ⇒ 入口在 dev 不可达，改由编排层驱动；"可点达"这条算未验证')
@@ -249,22 +328,56 @@ check('每一件装备都有「强化」键', forgeKeys?.length ?? -1, instances
 check('键的 uid 与服务端下发的实例一一对应',
   instancesList.every((item) => (forgeKeys ?? []).includes(item.uid)), true)
 
-/** 按 uid 点那颗「强化」键（真 emit，与真人按下走同一个回调）。 */
-const clickForge = async (uid) => page.evaluate(`(() => {
-  const scene = window.cc.director.getScene()
-  const game = scene.getChildByName('Canvas').getChildByName('Game')
-  const node = game.getChildByName('equipPanel')
-  let found = null
-  const walk = (n) => {
-    if (found) return
-    if (n.name === 'forge-${uid}') { found = n; return }
-    for (const child of n.children) walk(child)
+// 生产强化键在 touch-end 提交，ScrollView 可能取消触摸，必须走完整引擎输入。
+// 灰键也使用同一 pointer 路径，并核对它确实收到输入，避免零请求假绿。
+const forgePointerEvidence = []
+async function clickForge(uid) {
+  const observer = await page.evaluateHandle(uid => {
+    const cc = window.cc
+    const game = cc.director.getScene()?.getChildByName('Canvas')?.getChildByName('Game')
+    const panels = (game?.children ?? []).filter(node => node.name === 'equipPanel'
+      && node.activeInHierarchy && cc.isValid(node, true))
+    if (panels.length !== 1) throw Error('Expected one current active equipment panel')
+    const matches = []
+    const walk = node => {
+      if (!node.activeInHierarchy || !cc.isValid(node, true)) return
+      if (node.name === 'forge-' + uid) matches.push(node)
+      for (const child of node.children) walk(child)
+    }
+    walk(panels[0])
+    if (matches.length !== 1) throw Error('Expected one current equipment forge target')
+    const node = matches[0]
+    const events = []
+    const record = event => events.push({ type: event.type,
+      target: event.target?.uuid, currentTarget: event.currentTarget?.uuid })
+    const productionHandler = node.hasEventListener('touch-end')
+    node.on('touch-start', record, undefined, true)
+    node.on('touch-end', record, undefined, true)
+    return { node, record, events, uuid: node.uuid, productionHandler }
+  }, uid)
+  let point
+  let observed
+  try {
+    const uuid = await observer.evaluate(value => value.uuid)
+    point = await clickNodeViaCocos(page, { uuid, within: 'equipPanel' })
+  } finally {
+    try {
+      observed = await observer.evaluate(value => {
+        value.node.off('touch-start', value.record, undefined, true)
+        value.node.off('touch-end', value.record, undefined, true)
+        return { uuid: value.uuid, productionHandler: value.productionHandler,
+          events: value.events }
+      })
+    } finally {
+      await observer.dispose()
+    }
   }
-  walk(node)
-  if (!found) return 'no-key'
-  found.emit('touch-start')
-  return 'clicked'
-})()`)
+  const receivedByTarget = ['touch-start', 'touch-end'].every(type => observed.events.some(event =>
+    event.type === type && event.target === observed.uuid && event.currentTarget === observed.uuid))
+  const result = { uid, point, ...observed, receivedByTarget }
+  forgePointerEvidence.push(result)
+  return result
+}
 
 const forgeable = instancesList.find((item) => item.canForge === true)
 if (forgeable === undefined) {
@@ -273,7 +386,8 @@ if (forgeable === undefined) {
   const before = forgePosts.length
   const clickedForge = await clickForge(forgeable.uid)
   await page.waitForTimeout(1500)
-  checkTrue(`能强化的那一件点得动（${forgeable.name}）`, clickedForge === 'clicked')
+  checkTrue(`能强化的那一件收到完整pointer（${forgeable.name}）`,
+    clickedForge.point.clicked && clickedForge.receivedByTarget && clickedForge.productionHandler)
   check('点下去真的发出了 POST /equip/forge（新增请求数）', forgePosts.length - before, 1)
   const sent = forgePosts[forgePosts.length - 1] ?? {}
   check('请求体带的是这一件的 uid（不是配置行 id）', sent.equipUid, forgeable.uid)
@@ -281,17 +395,41 @@ if (forgeable === undefined) {
   await page.screenshot({ path: path.join(OUT, 'equip-forge-after.png') })
 }
 
-// 对照组：不能强化的那一件，点了必须**零请求**（灰键不吃触摸）
-const blocked = instancesList.find((item) => item.canForge === false)
+// 真实强化会改变等级、铁矿和资格，灰键对照必须使用强化后的服务端实例。
+// 桩模式保留同一份夹具，其强化请求体与灰键判据不变。
+const blockedInstances = STUB ? instancesList : (await fetchJson('/equip/instances', playerId)).instances
+const blocked = blockedInstances.find((item) => item.canForge === false)
 if (blocked === undefined) {
   skip('后端没有一件 canForge=false 的装备 ⇒ 灰键那条对照组未验证')
 } else {
+  if (!STUB) {
+    // 等真实视图完成刷新，避免把上一帧仍可强化的键当成灰键再提交一次。
+    await page.waitForFunction(uid => {
+      const cc = window.cc
+      const game = cc.director.getScene()?.getChildByName('Canvas')?.getChildByName('Game')
+      const panels = (game?.children ?? []).filter(node => node.name === 'equipPanel'
+        && node.activeInHierarchy && cc.isValid(node, true))
+      if (panels.length !== 1) return false
+      const matches = []
+      const walk = node => {
+        if (!node.activeInHierarchy || !cc.isValid(node, true)) return
+        if (node.name === 'forge-' + uid) matches.push(node)
+        for (const child of node.children) walk(child)
+      }
+      walk(panels[0])
+      return matches.length === 1 && !matches[0].hasEventListener('touch-end')
+    }, blocked.uid, { timeout: 5000 })
+  }
   const beforeBlocked = forgePosts.length
   const clickedBlocked = await clickForge(blocked.uid)
   await page.waitForTimeout(900)
+  checkTrue(`灰键收到完整pointer（${blocked.name}）`,
+    clickedBlocked.point.clicked && clickedBlocked.receivedByTarget)
+  check('灰键未绑定生产强化回调', clickedBlocked.productionHandler, false)
   check('灰键点了不发请求（对照组：请求数不变）', forgePosts.length - beforeBlocked, 0)
-  ok(`灰键仍然点得到节点（${blocked.name}，${clickedBlocked}）—— 它只是不吃触摸`)
 }
+writeFileSync(path.join(OUT, 'equip-forge-pointer.actual.json'),
+  JSON.stringify({ fixture: STUB, targets: forgePointerEvidence, forgePosts }, null, 2) + '\n')
 
 // 行数必须与服务端一致（这一页没有滚动：少画一件 = 那件玩家够不到）
 const drawnRows = snap.labels.filter((l) => l.includes(' · 强化 +')).length

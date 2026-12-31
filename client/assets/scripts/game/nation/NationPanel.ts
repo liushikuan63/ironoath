@@ -461,8 +461,9 @@ export function buildNationPanel(input: NationPanelInput): NationPanelView {
       capital: null,
       treasury: null,
       candidates,
+      // 候选只取国家榜首页，读取失败时也会清空。空列表无法说明本服是否已有国家。
       candidatesNotice: candidates.length === 0
-        ? '本服还没有国家可以加入：你是第一个，先建一个。'
+        ? '暂无候选国家，请稍后再查看。'
         : '下面是本服现有的国家（不是全部）。',
       found: { text: '创建国家', enabled: true, reason: null },
       leave: OFF_ACTION,

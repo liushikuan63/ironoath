@@ -214,14 +214,14 @@ public class CityAppService {
             return performUpgradeRequest(playerId, req, claim, now ->
                     playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doUpgrade(playerId, req, now)));
         } catch (RuntimeException e) {
-            if (claim.requestId != null) idempotency.release(claim.requestId);
+            if (claim.reservation != null) idempotency.releaseClaim(claim.reservation);
             throw e;
         }
     }
 
     /** One call's successful reservation; cleanup belongs outside the complete lock lifecycle. */
     private static final class UpgradeClaim {
-        String requestId;
+        IdempotencyStore.Claim reservation;
     }
 
     private CityUpgradeResp performUpgradeRequest(String playerId, CityUpgradeReq req, UpgradeClaim claim,
@@ -231,10 +231,8 @@ public class CityAppService {
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
 
         // 第一道防线：幂等占用
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
-        claim.requestId = req.requestId();
+        claim.reservation = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId()));
         return action.apply(now);
     }
 
@@ -281,6 +279,7 @@ public class CityAppService {
         int availableQueues = rules.availableQueues(isInNewbieProtect(player, now), city.extraQueues());
         long finishAt = city.startUpgrade(instance.instanceId(), durationSeconds, availableQueues, now);
 
+        resourceRates.refreshAfterSettledCityChange(player, city, now);
         players.save(player);
         // 第三道防线：乐观锁。锁失效时（多实例 + JVM 内锁）这里是最后一道网
         cities.save(playerId, city, ctx.cityVersion());
@@ -652,7 +651,7 @@ public class CityAppService {
             });
         } catch (RuntimeException e) {
             // Includes final unlock failure, after any successful request reservation and business write.
-            if (claim.requestId != null) idempotency.release(claim.requestId);
+            if (claim.reservation != null) idempotency.releaseClaim(claim.reservation);
             throw e;
         }
     }
@@ -809,8 +808,14 @@ public class CityAppService {
         long now = timeService.serverNow();
         return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> {
             Ctx ctx = load(playerId, now);
+            PlayerTech settledTech = ctx.player().tech();
             T result = action.apply(new CitySnapshot(
                     ctx.player(), ctx.city(), ctx.rules(), ctx.settlement(), now));
+            // Item research completion changes the rate after load has already settled the old side.
+            // Queue starts/cancels retain their levels and need no additional rate-authority read.
+            if (!settledTech.levels().equals(ctx.player().tech().levels())) {
+                resourceRates.refreshAfterSettledTechChange(ctx.player(), settledTech, ctx.settlement().rates(), now);
+            }
             players.save(ctx.player());
             cities.save(playerId, ctx.city(), ctx.cityVersion());
             return result;
@@ -851,13 +856,12 @@ public class CityAppService {
         }
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
+        var claim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId()));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doSpeedUp(playerId, req, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(claim);
             throw e;
         }
     }
@@ -898,8 +902,7 @@ public class CityAppService {
         long limit = rules.adSpeedupDailyLimit();
         String dayKey = dayKey(now);
         if (!dailyCounter.tryConsume(SCOPE_AD_SPEEDUP, playerId, dayKey, limit)) {
-            throw new BizException(ErrorCode.RATE_LIMITED,
-                    "广告加速今日已达上限 " + limit + " 次，明日 " + dayKey + " 之后重置");
+            throw new DailyLimitReachedException(DailyLimitReachedException.Action.CITY_AD_SPEEDUP, limit, now);
         }
         try {
             return city.speedUp(buildingId, rules.adSpeedupSeconds(), now);
@@ -937,7 +940,7 @@ public class CityAppService {
      * 用加速道具加速某建筑（B04 §4）。
      *
      * <p><b>幂等键与玩家锁都在本方法这里</b>，不在 {@code BagAppService.useItem}：那一边对 SPEEDUP 类
-     * 在 {@code tryAcquire} <b>之前</b>就分流返回了（谁改状态谁占键），所以这一路如果也不占，
+     * 在 {@code tryClaim} <b>之前</b>就分流返回了（谁改状态谁占键），所以这一路如果也不占，
      * 症状就是弱网重投一次 /item/use 白扣一张付费建造令 —— 钱货两讫的动作没有去重，
      * 在 B19 的口径里等价于一次可复现的资产损失。训练那一路与研究那一路本来就是各自占键的，
      * 这次把建造这一路补齐到同一条纪律上。
@@ -955,15 +958,14 @@ public class CityAppService {
                                       long count, long now, String requestId) {
         requireRequestId(requestId);
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        var claim = idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS,
                     () -> doUseSpeedUpItem(playerId, buildingId, itemId, count, now));
         } catch (RuntimeException e) {
             // 副作用没产生，必须释放键，否则玩家重试被永久挡在门外
-            idempotency.release(requestId);
+            idempotency.releaseClaim(claim);
             throw e;
         }
     }
@@ -1094,13 +1096,12 @@ public class CityAppService {
         }
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(requestId, now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId);
-        }
+        var claim = idempotency.tryClaim(requestId, now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + requestId));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> action.run(now, buildingId));
         } catch (RuntimeException e) {
-            idempotency.release(requestId);
+            idempotency.releaseClaim(claim);
             throw e;
         }
     }
@@ -1114,6 +1115,7 @@ public class CityAppService {
         Ctx ctx = load(playerId, now);
         CityState city = ctx.city();
         city.pause(buildingId, now);
+        players.save(ctx.player());
         cities.save(playerId, city, ctx.cityVersion());
         BuildingInstance instance = city.building(buildingId);
         LOG.info("暂停升级 playerId={} building={} 剩余={}秒", playerId, buildingId,
@@ -1125,6 +1127,7 @@ public class CityAppService {
         Ctx ctx = load(playerId, now);
         CityState city = ctx.city();
         city.resume(buildingId, now);
+        players.save(ctx.player());
         cities.save(playerId, city, ctx.cityVersion());
         BuildingInstance instance = city.building(buildingId);
         LOG.info("恢复升级 playerId={} building={} 剩余={}秒", playerId, buildingId,
@@ -1144,13 +1147,12 @@ public class CityAppService {
         }
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
+        var claim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId()));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doCancel(playerId, req, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(claim);
             throw e;
         }
     }
@@ -1178,6 +1180,7 @@ public class CityAppService {
             city.removeUnbuilt(req.buildingId());
             slotFreed = true;
         }
+        resourceRates.refreshAfterSettledCityChange(player, city, now);
         players.save(player);
         cities.save(playerId, city, ctx.cityVersion());
         // 取消之后目标就不在了，请求也不能留在别人的可帮列表里 ——
@@ -1205,13 +1208,12 @@ public class CityAppService {
         requireRequestId(req.requestId());
         long now = timeService.serverNow();
         long ttlMs = configs.longParam("REQUEST_ID_TTL_SECONDS") * 1000L;
-        if (!idempotency.tryAcquire(req.requestId(), now, ttlMs)) {
-            throw new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId());
-        }
+        var claim = idempotency.tryClaim(req.requestId(), now, ttlMs)
+                .orElseThrow(() -> new BizException(ErrorCode.REQUEST_DUPLICATED, "requestId=" + req.requestId()));
         try {
             return playerLock.runLocked(playerId, LOCK_TIMEOUT_MS, () -> doCollect(playerId, req, now));
         } catch (RuntimeException e) {
-            idempotency.release(req.requestId());
+            idempotency.releaseClaim(claim);
             throw e;
         }
     }
@@ -1249,7 +1251,12 @@ public class CityAppService {
             if (resource != null && target.level() > 0
                     && configs.get(com.ironoath.config.cfg.ResourceCfg.class, resource).manualLearningRequired())
                 player.confirmManualOutput(resource);
-            collected.add(toView(target, now));
+            // collected is this request's completed upgrades, not the manual-output target.
+            // A preceding list may already have settled the level; reporting it again makes
+            // the client announce another upgrade although this request only confirms output.
+            if (settlement.harvested().contains(requested)) {
+                collected.add(toView(target, now));
+            }
         } else {
             for (String id : settlement.harvested()) {
                 collected.add(toView(city.building(id), now));
@@ -1355,7 +1362,8 @@ public class CityAppService {
         BuildingCfg cfg = configs.get(BuildingCfg.class, b.configId());
         return new BuildingView(b.instanceId(), b.configId(), cfg.name(), b.level(), b.gridX(), b.gridY(),
                 com.ironoath.web.dto.generated.BuildingStatus.valueOf(b.status().name()),
-                b.upgradeFinishAt(), b.remainingSeconds(now), b.progressFixed(now),
+                b.upgradeFinishAt(), b.lastFinishedAt() == 0 ? null : b.lastFinishedAt(),
+                b.remainingSeconds(now), b.progressFixed(now),
                 b.upgradeStartedAt(), b.upgradeTotalSeconds(), b.helpCount());
     }
 

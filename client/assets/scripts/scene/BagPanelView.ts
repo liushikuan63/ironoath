@@ -25,7 +25,7 @@ import { itemArtKeyForConfig } from '../game/art/ArtFamilies'
 import { resourceName } from '../game/ui/ResourceNames'
 import { ChoiceOverlay } from './ChoiceOverlay'
 import { NodePool } from './NodePool'
-import { applySystemUiFont, capWidth } from './UiFont'
+import { applySystemUiFont, capWidth, oneLineFloorHeight } from './UiFont'
 
 const { ccclass } = _decorator
 
@@ -41,6 +41,10 @@ const COLOR_WARNING = new Color(200, 96, 64, 255)
 const COLOR_PERCENT = new Color(120, 176, 96, 255)
 
 const PANEL_WIDTH = 680
+const VALUE_X = PANEL_WIDTH / 2 - 120
+const OPEN_BATCH_X = PANEL_WIDTH / 2 - 128
+const ACTION_WIDTH = 46
+const CHEST_VALUE_X = OPEN_BATCH_X - ACTION_WIDTH / 2 - 12
 const ROW_HEIGHT = 46
 const ROW_GAP = 4
 const HEADER_HEIGHT = 134
@@ -97,6 +101,8 @@ export class BagPanelView extends Component {
   private openPicker: ChoiceOverlay | null = null
   /** 最近一次开箱的回执。切页签或换类型页就丢掉（那时它已经从"刚才那一下"变成过期信息） */
   private receipt: string | null = null
+  /** 最近一次失败。列表刷新与翻页保留，下一次操作或切换内容时清除。 */
+  private blocked: string | null = null
   /** 玩家自己点过页签没有。点过之后，资源明细的再挂载就不许把面板切回那一页 */
   private tabChosen = false
 
@@ -152,6 +158,21 @@ export class BagPanelView extends Component {
     this.onOpenBatch = null
   }
 
+  /** 预拉可早于 onLoad，已画出的行和两份待挂载快照必须一起清理。 */
+  resetSession(): void {
+    this.pendingBag = null
+    this.pendingResources = null
+    this.bag = null
+    this.resources = null
+    this.receipt = null
+    this.blocked = null
+    this.bagPageType = null
+    this.page = 0
+    this.targetPicker?.hide()
+    this.openPicker?.hide()
+    this.render()
+  }
+
   /** 装载资源产出明细（GET /resource/detail）。 */
   attachResources(resp: ResourceDetailResp): void {
     if (this.rowPool === null) {
@@ -173,10 +194,15 @@ export class BagPanelView extends Component {
       this.pendingBag = resp
       return
     }
+    const previousType = this.currentBagPage()?.type
     this.bag = buildBagPanel(resp)
     // 原来选中的类型页可能在新数据里已经空了（道具用完了），此时退回第一页
     if (this.bagPageType !== null && !this.bag.pages.some((page) => page.type === this.bagPageType)) {
       this.bagPageType = null
+    }
+    // 分类消失或默认首类变化时，不能把旧类页码带给新列表，也不能打断资源明细翻页。
+    if (this.tab === 'bag' && previousType !== this.currentBagPage()?.type) {
+      this.page = 0
     }
     this.render()
   }
@@ -189,6 +215,7 @@ export class BagPanelView extends Component {
     this.tabChosen = true
     this.page = 0
     this.receipt = null
+    this.blocked = null
     this.render()
   }
 
@@ -213,11 +240,22 @@ export class BagPanelView extends Component {
    * 颜色换成绿：同一行既报"背包已满"也报"开出了什么"时，玩家靠颜色分得清是好是坏。
    */
   showChestReceipt(resp: OpenBatchResp): void {
+    this.blocked = null
     this.receipt = chestReceiptText(resp)
-    if (this.warningLabel !== null) {
-      // 同一行既报"背包已满"也报"开出了什么"时，玩家靠颜色分得清是好是坏
-      this.warningLabel.color = COLOR_PERCENT
-    }
+    this.render()
+  }
+
+  /** 统一报错出口的背包落点。保存在状态里，避免随后的列表刷新抹掉原因。 */
+  showBlocked(message: string): void {
+    this.blocked = message
+    this.receipt = null
+    this.render()
+  }
+
+  /** 玩家开始下一次使用或开箱时，上一条失败已不再属于当前操作。 */
+  clearBlocked(): void {
+    if (this.blocked === null) return
+    this.blocked = null
     this.render()
   }
 
@@ -256,13 +294,14 @@ export class BagPanelView extends Component {
     }
     const width = Math.min(112, (PAGE_STRIP_WIDTH - (pages.length - 1) * PAGE_GAP) / pages.length)
     const total = pages.length * width + (pages.length - 1) * PAGE_GAP
+    const current = this.currentBagPage()
     pages.forEach((page, index) => {
       const node = new Node(`Page_${page.type}`)
       node.layer = holder.layer
       holder.addChild(node)
       node.setPosition(new Vec3(-total / 2 + width / 2 + index * (width + PAGE_GAP), 0, 0))
       node.addComponent(UITransform).setContentSize(new Size(width, PAGE_HEIGHT))
-      const selected = page.type === this.bagPageType
+      const selected = page === current
       if (!applyCommandButton(node, selected ? 'hover' : 'normal', width, PAGE_HEIGHT)) {
         const graphics = node.addComponent(Graphics)
         graphics.fillColor = COLOR_PANEL
@@ -276,8 +315,8 @@ export class BagPanelView extends Component {
         selected ? COLOR_COPPER_GOLD : COLOR_TEXT_DIM, 15)
       // 名字自带数量：玩家不用点进去就知道这一类有几个（`items.length` 是服务端那份的行数）
       label.string = `${page.typeText} ${page.items.length}`
-      label.overflow = Label.Overflow.SHRINK
-      node.getComponent(UITransform)?.setContentSize(new Size(width, PAGE_HEIGHT))
+      capWidth(label, width - 12)
+      label.enableWrapText = false
       node.on('touch-start', (_event: EventTouch) => this.selectBagPage(page.type), this)
     })
   }
@@ -297,14 +336,18 @@ export class BagPanelView extends Component {
     const top = height / 2 - PADDING
     this.headerLabel = this.addLabel(this.node, 'Header', 0, top - 20, COLOR_COPPER_GOLD, 22)
     // 说明行的载体：C 档浮动提示条（比主面板暖一档的铁面 + 细铜边），替掉原先"字直接浮在面板上"。
-    // 挂在说明行之前 ⇒ 文字在条子之上；26 高对 border 4 顶底 = 0.15 ≤ §二 的 0.6，不吃内容。
+    // 先画底板，文字和底板共用单行盒高，带页码时只按宽度缩字。
+    const hintHeight = oneLineFloorHeight()
     const hint = new Node('WarningPlate')
     hint.layer = this.node.layer
     this.node.addChild(hint)
-    hint.addComponent(UITransform).setContentSize(new Size(420, 26))
+    hint.addComponent(UITransform).setContentSize(new Size(420, hintHeight))
     hint.setPosition(new Vec3(0, top - 48, 0))
-    applySlicedSprite(hint, 'ui.plate.tooltip', 420, 26)
+    applySlicedSprite(hint, 'ui.plate.tooltip', 420, hintHeight)
     this.warningLabel = this.addLabel(this.node, 'Warning', 0, top - 48, COLOR_WARNING, 15)
+    capWidth(this.warningLabel, 408)
+    this.warningLabel.lineHeight = 21
+    this.warningLabel.enableWrapText = false
     // 两颗翻页键与那句页码同一行、摆在行区下方那一格，y 由 render() 跟着最后一行走
     this.prevPageButton = this.buildPagerButton('PrevPageButton', -PANEL_WIDTH / 2 + 46)
     this.nextPageButton = this.buildPagerButton('NextPageButton', PANEL_WIDTH / 2 - 46)
@@ -330,6 +373,8 @@ export class BagPanelView extends Component {
       }
       const label = this.addLabel(node, 'Caption', 0, 0, COLOR_TEXT, 16)
       label.string = item.text
+      capWidth(label, 98)
+      label.enableWrapText = false
       this.tabLabels.set(item.tab, label)
       this.tabButtons.set(item.tab, node)
       const tab = item.tab
@@ -388,6 +433,8 @@ export class BagPanelView extends Component {
     this.canPrev = this.page > 0
     this.canNext = this.page < pages - 1
     if (this.warningLabel !== null) {
+      this.warningLabel.color = this.blocked === null && this.receipt !== null && this.tab === 'bag'
+        ? COLOR_PERCENT : COLOR_WARNING
       // 说明行被开箱回执占着时**并列**写页码，不是不写：只写回执会让玩家以为这一屏就是全部
       this.warningLabel.string = !paged ? warning
         : (warning === '' ? `${pageNotice(this.page, pages)} · 共 ${total} 项`
@@ -422,7 +469,7 @@ export class BagPanelView extends Component {
     detail.horizontalAlign = Label.HorizontalAlign.LEFT
     detail.node.getComponent(UITransform)?.setAnchorPoint(0, 0.5)
     capWidth(detail, 270)
-    const value = this.addLabel(node, 'Value', PANEL_WIDTH / 2 - 120, 0, COLOR_COPPER_GOLD, 16)
+    const value = this.addLabel(node, 'Value', VALUE_X, 0, COLOR_COPPER_GOLD, 16)
     value.horizontalAlign = Label.HorizontalAlign.RIGHT
     value.node.getComponent(UITransform)?.setAnchorPoint(1, 0.5)
 
@@ -431,20 +478,20 @@ export class BagPanelView extends Component {
     const buttons: Array<{ name: string; text: string; x: number }> = [
       { name: 'UseButton', text: '使用', x: PANEL_WIDTH / 2 - 48 },
       // 「全开」只在宝箱页出现（B04 验收 3：一次最多 100，逐箱上限取 chest.maxBatchCount）
-      { name: 'OpenBatchButton', text: '全开', x: PANEL_WIDTH / 2 - 128 },
+      { name: 'OpenBatchButton', text: '全开', x: OPEN_BATCH_X },
     ]
     for (const button of buttons) {
       const buttonNode = new Node(button.name)
       buttonNode.layer = node.layer
       node.addChild(buttonNode)
       buttonNode.setPosition(new Vec3(button.x, 0, 0))
-      buttonNode.addComponent(UITransform).setContentSize(new Size(46, 26))
-      if (!applyCommandButton(buttonNode, 'normal', 46, 26)) {
+      buttonNode.addComponent(UITransform).setContentSize(new Size(ACTION_WIDTH, 26))
+      if (!applyCommandButton(buttonNode, 'normal', ACTION_WIDTH, 26)) {
         const buttonGraphics = buttonNode.addComponent(Graphics)
         buttonGraphics.fillColor = COLOR_PANEL
         buttonGraphics.strokeColor = COLOR_COPPER_GOLD
         buttonGraphics.lineWidth = 1
-        buttonGraphics.roundRect(-23, -13, 46, 26, 4)
+        buttonGraphics.roundRect(-ACTION_WIDTH / 2, -13, ACTION_WIDTH, 26, 4)
         buttonGraphics.fill()
         buttonGraphics.stroke()
       }
@@ -523,6 +570,7 @@ export class BagPanelView extends Component {
   }
 
   private warningText(): string {
+    if (this.blocked !== null) return this.blocked
     // 开箱回执优先占这一行：`render()` 每次都会重算说明行，直接写 Label 会被下一次渲染抹掉
     // （实测：开完 5 个箱，那行字变成了资源页的「STAMINA 已满仓」）
     if (this.receipt !== null && this.tab === 'bag') {
@@ -568,7 +616,11 @@ export class BagPanelView extends Component {
       detail.string = row.detail
       detail.color = row.detailColor
     }
+    const canOpenBatch = row.chest && row.itemId !== null && row.count > 0
     if (value !== undefined && value !== null) {
+      // Value 是右锚点。只在全开可见时让出按钮和间距，池化复用到普通行时恢复原位。
+      const right = canOpenBatch ? CHEST_VALUE_X : VALUE_X
+      value.node.setPosition(new Vec3(right, 0, 0))
       value.string = row.value
     }
     if (icon !== null) {
@@ -593,7 +645,7 @@ export class BagPanelView extends Component {
     const openBatch = node.getChildByName('OpenBatchButton')
     if (openBatch !== null) {
       // 只有宝箱页、且真有库存才给「全开」：拿着 0 个摆一只可点的按钮只会被服务端拒
-      openBatch.active = row.chest && row.itemId !== null && row.count > 0
+      openBatch.active = canOpenBatch
       openBatch.off('touch-start')
       if (openBatch.active && row.itemId !== null) {
         const itemId = row.itemId
@@ -651,15 +703,15 @@ export class BagPanelView extends Component {
     return out
   }
 
+  /** null 表示跟随服务端首类。高亮和物品行必须取同一页，不把默认值写成手动选择。 */
+  private currentBagPage() {
+    const pages = this.bag?.pages
+    return this.bagPageType === null ? pages?.[0] : pages?.find(page => page.type === this.bagPageType)
+  }
+
   /** 背包页的行：当前类型页签下的道具，顺序照搬服务端的 sortKey 升序。 */
   private bagRows(): RowDraft[] {
-    const bag = this.bag
-    if (bag === null) {
-      return []
-    }
-    const page = this.bagPageType === null
-      ? bag.pages[0]
-      : bag.pages.find((item) => item.type === this.bagPageType)
+    const page = this.currentBagPage()
     if (page === undefined) {
       return []
     }
@@ -686,6 +738,7 @@ export class BagPanelView extends Component {
     // 换道具类别 = 换一份列表，页号留着会停在错位的地方
     this.page = 0
     this.receipt = null
+    this.blocked = null
     this.render()
   }
 }

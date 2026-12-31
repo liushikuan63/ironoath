@@ -178,9 +178,9 @@ public class BattleArmyFactory {
      * @param sideId            这一方的标识（战报与日志用）
      * @param folded            {@link #fold} 的结果
      * @param heroes            上阵武将快照，由调用方从 B06 的武将状态构造（本类不负责）
-     * @param equipBonusFixed   装备套装对攻击乘区的贡献，来自 {@code HeroCalculator.TeamBonus.equipSetAtkFixed}。
-     *                          <b>必须是独立乘区</b>：合进武将乘区就违反 B06 禁止项
-     *                          「不要让武将加成污染其他乘区」
+     * @param equipBonusFixed   既有装备增量，保留攻击与防御的旧语义。
+     *                          套装攻击使用单独的 {@code equipSetAtkBonusFixed} 入参，
+     *                          与武将乘区隔离，并且只作用于攻击乘区 C
      * @param hospitalCapacity  医院容量，决定伤兵能救回多少（超出的部分死亡）
      * @param techBonus         乘区 B（B05 §1.3）。<b>由调用方算好传入</b>，本类不去查联盟账本 ——
      *                          那样会让「折算兵种属性」这一件事与社交状态纠缠，也就没法单独验证。
@@ -198,6 +198,22 @@ public class BattleArmyFactory {
                 OrgBonus.none());
     }
 
+    /** 普通 PVE 单独传入套装攻击增量，旧装备字段仍可独立使用。 */
+    public ArmySide toSide(String sideId, Folded folded, List<HeroSnapshot> heroes,
+                           long equipBonusFixed, long equipSetAtkBonusFixed,
+                           TechBonus techBonus, long hospitalCapacity) {
+        return toSide(sideId, folded, heroes, equipBonusFixed, techBonus, hospitalCapacity,
+                OrgBonus.none(), List.of(), equipSetAtkBonusFixed);
+    }
+
+    /** 普通玩家队伍同时保留独立套装攻击与国策、城墙等组织乘区。 */
+    public ArmySide toSide(String sideId, Folded folded, List<HeroSnapshot> heroes,
+                           long equipBonusFixed, long equipSetAtkBonusFixed,
+                           TechBonus techBonus, long hospitalCapacity, OrgBonus orgBonus) {
+        return toSide(sideId, folded, heroes, equipBonusFixed, techBonus, hospitalCapacity,
+                orgBonus, List.of(), equipSetAtkBonusFixed);
+    }
+
     /** 带组织侧加成（乘区 G / H）的七参形状。<b>玩家对玩家的战斗必须走它</b>，否则国策永远不生效。 */
     public ArmySide toSide(String sideId, Folded folded, List<HeroSnapshot> heroes,
                            long equipBonusFixed, TechBonus techBonus, long hospitalCapacity,
@@ -209,6 +225,13 @@ public class BattleArmyFactory {
     public ArmySide toSide(String sideId, Folded folded, List<HeroSnapshot> heroes,
                            long equipBonusFixed, TechBonus techBonus, long hospitalCapacity,
                            OrgBonus orgBonus, List<BattleMember> members) {
+        return toSide(sideId, folded, heroes, equipBonusFixed, techBonus, hospitalCapacity,
+                orgBonus, members, 0L);
+    }
+
+    private ArmySide toSide(String sideId, Folded folded, List<HeroSnapshot> heroes,
+                            long equipBonusFixed, TechBonus techBonus, long hospitalCapacity,
+                            OrgBonus orgBonus, List<BattleMember> members, long equipSetAtkBonusFixed) {
         if (folded == null) {
             throw new IllegalArgumentException("folded 不得为 null");
         }
@@ -216,7 +239,7 @@ public class BattleArmyFactory {
         return new ArmySide(sideId, heroes == null ? List.of() : heroes, folded.counts(),
                 techBonus == null ? TechBonus.none() : techBonus,
                 equipBonusFixed, FormationType.STANDARD, hospitalCapacity,
-                orgBonus == null ? OrgBonus.none() : orgBonus,members);
+                orgBonus == null ? OrgBonus.none() : orgBonus, members, equipSetAtkBonusFixed);
     }
 
     /**
