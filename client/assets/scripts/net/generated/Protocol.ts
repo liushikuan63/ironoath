@@ -172,6 +172,8 @@ export interface ApiResult {
   serverNow: number
   /** 排查用详情，生产环境会剥离为 null；玩家必须看到的内容放在 msg。 */
   detail: string | null
+  /** 由 Result.isSuccess() 派生，存在时等于 code === 0。兼容省略该字段的回包。 */
+  success?: boolean
 }
 
 /**

@@ -2,6 +2,7 @@ package com.ironoath.codegen;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 职责：把中立模型输出成 Java 源文件（enum + record）。
@@ -66,13 +67,17 @@ public final class JavaProtoEmitter {
 
         boolean needList = def.fields().stream().anyMatch(f -> f.javaType().startsWith("List<"));
         boolean needMap = def.fields().stream().anyMatch(f -> f.javaType().startsWith("Map<"));
+        boolean hasOmittable = def.fields().stream().anyMatch(ProtoSchema.Field::omitIfNull);
+        if (hasOmittable) {
+            sb.append("import com.fasterxml.jackson.annotation.JsonInclude;\n");
+        }
         if (needList) {
             sb.append("import java.util.List;\n");
         }
         if (needMap) {
             sb.append("import java.util.Map;\n");
         }
-        if (needList || needMap) {
+        if (hasOmittable || needList || needMap) {
             sb.append('\n');
         }
 
@@ -82,6 +87,9 @@ public final class JavaProtoEmitter {
         sb.append("public record ").append(def.name()).append("(\n");
         for (int i = 0; i < def.fields().size(); i++) {
             ProtoSchema.Field f = def.fields().get(i);
+            if (f.omitIfNull()) {
+                sb.append("        @JsonInclude(JsonInclude.Include.NON_NULL)\n");
+            }
             sb.append("        ").append(f.javaType()).append(' ').append(f.name());
             sb.append(i == def.fields().size() - 1 ? ")" : ",");
             if (!f.comment().isBlank()) {
@@ -89,7 +97,17 @@ public final class JavaProtoEmitter {
             }
             sb.append('\n');
         }
-        sb.append("{\n}\n");
+        sb.append("{\n");
+        if (hasOmittable) {
+            // 保留新增可省略字段前的构造签名。旧调用者不提供该字段时，重写 JSON 仍省略它。
+            String parameters = def.fields().stream().filter(f -> !f.omitIfNull())
+                    .map(f -> f.javaType() + " " + f.name()).collect(Collectors.joining(", "));
+            String arguments = def.fields().stream().map(f -> f.omitIfNull() ? "null" : f.name())
+                    .collect(Collectors.joining(", "));
+            sb.append("    public ").append(def.name()).append("(").append(parameters).append(") {\n")
+                    .append("        this(").append(arguments).append(");\n    }\n");
+        }
+        sb.append("}\n");
         return sb.toString();
     }
 

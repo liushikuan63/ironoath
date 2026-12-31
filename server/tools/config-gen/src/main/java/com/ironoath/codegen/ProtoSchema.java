@@ -18,7 +18,15 @@ import java.util.Map;
 public final class ProtoSchema {
 
     /** 一个字段的双端类型。 */
-    public record Field(String name, String javaType, String tsType, String comment, boolean tsOptional) {
+    public record Field(String name, String javaType, String tsType, String comment,
+                        boolean tsOptional, boolean omitIfNull) {
+        public Field(String name, String javaType, String tsType, String comment) {
+            this(name, javaType, tsType, comment, false, false);
+        }
+
+        public Field(String name, String javaType, String tsType, String comment, boolean tsOptional) {
+            this(name, javaType, tsType, comment, tsOptional, false);
+        }
     }
 
     /**
@@ -129,18 +137,18 @@ public final class ProtoSchema {
             boolean isRequired = requiredNames.contains(fieldName);
             String comment = spec.hasNonNull("description") ? spec.get("description").asText() : "";
             TypePair type = resolveType(sourceFile, defName + "." + fieldName, spec);
-            // 非必填字段在 Java 侧用装箱类型表达可空，TS 侧加 | null
-            if (!isRequired) {
-                type = type.asNullable();
-            }
-            // 可省略与可空是两个约束。仅显式标记的非必填字段输出 ?，保留其余协议的既有类型。
+            // TS 的 ? 表示可省略，null 由字段自身声明决定。Java 仍用装箱类型承接缺省。
             JsonNode optional = spec.get("x-ts-optional");
             if (optional != null && (!optional.isBoolean() || (isRequired && optional.booleanValue()))) {
                 throw new CodeGenException("Schema[" + sourceFile + "] " + defName + "." + fieldName
                         + " 的 x-ts-optional 必须为布尔值，且必填字段不能标记为可省略");
             }
-            fields.add(new Field(fieldName, type.javaType(), type.tsType(), comment,
-                    optional != null && optional.booleanValue()));
+            boolean tsOptional = optional != null && optional.booleanValue();
+            TypePair storage = isRequired ? type : type.asNullable();
+            // 仅为显式选择省略语义、且不允许 null 的字段保留缺省。可空字段继续按原配置输出。
+            boolean omitIfNull = tsOptional && (spec.has("type") || spec.has("$ref")) && !declaresNull(spec);
+            fields.add(new Field(fieldName, storage.javaType(), tsOptional ? type.tsType() : storage.tsType(),
+                    comment, tsOptional, omitIfNull));
         }
         if (fields.isEmpty()) {
             throw new CodeGenException("Schema[" + sourceFile + "] 的对象 " + defName + " 没有任何字段");
